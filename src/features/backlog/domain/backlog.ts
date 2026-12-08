@@ -8,7 +8,7 @@ import type {
   QueueItem,
   QueueState,
 } from "../../../shared/kernel/quest";
-import { nextGeneratedId } from "../../../shared/kernel/questSelectors";
+import { nextGeneratedId, selectableCopyDeviceIds } from "../../../shared/kernel/questSelectors";
 import { findScheduleConflicts, normalizeScheduleSessions } from "../../../shared/kernel/schedule";
 
 function nowIso(): string {
@@ -249,12 +249,13 @@ export function finishMission(
   form: CompletionFormValue
 ): QuestData {
   const mission = data.missions.find(item => item.id === missionId);
-  if (!mission) return data;
+  if (!mission || mission.status !== "active") return data;
   const game = data.games.find(item => item.id === mission.gameId);
   if (!game) return data;
   const copy =
     game.copies.find(item => item.id === form.copyId) ??
     game.copies.find(item => item.id === mission.copyId);
+  if (form.deviceId && copy && !selectableCopyDeviceIds(data, copy).includes(form.deviceId)) return data;
   const resolvedCopyId = copy?.id;
   const shouldCountCompletion =
     form.scope === "game" || mission.contentType === "campaign" || mission.contentType === "replay";
@@ -453,11 +454,11 @@ export function activateMission(
   }
 
   const game = data.games.find(item => item.id === form.gameId);
-  if (!game) return data;
+  if (!game) return original;
   const copy = game.copies.find(item => item.id === form.copyId);
-  if (!copy) return data;
+  if (!copy || !selectableCopyDeviceIds(data, copy).includes(form.activeDeviceId)) return original;
   const content = game.contents.find(item => item.id === form.contentId);
-  if (!content) return data;
+  if (!content) return original;
   const existingMission = existingMissionId
     ? data.missions.find(item => item.id === existingMissionId)
     : null;

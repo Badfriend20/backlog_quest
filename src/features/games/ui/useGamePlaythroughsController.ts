@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { Journey } from "../../../shared/kernel/quest";
-import { copyDeviceIds, deviceName, nextGeneratedId } from "../../../shared/kernel/questSelectors";
+import { selectableCopyDeviceIds, deviceName, nextGeneratedId } from "../../../shared/kernel/questSelectors";
 import { createPlaythroughDraft } from "../domain/playthroughDraft";
 import type { GameDraftController } from "./gameEditorControllerTypes";
 import { UNKNOWN_GAME_RELATION } from "./gameEditorDraft";
@@ -57,7 +57,7 @@ export function useGamePlaythroughsController({
         if ("copyId" in patch) {
           const copy = current.copies.find(item => item.id === patch.copyId);
           if (copy) {
-            const deviceIds = copyDeviceIds(data, copy);
+            const deviceIds = selectableCopyDeviceIds(data, copy);
             next.platform = copy.library;
             if (!next.deviceId || !deviceIds.includes(next.deviceId)) next.deviceId = deviceIds[0];
             next.device = next.deviceId ? deviceName(data, next.deviceId) : UNKNOWN_GAME_RELATION;

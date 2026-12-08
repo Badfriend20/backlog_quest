@@ -310,6 +310,7 @@ export function replacePlatforms(data: QuestData, platforms: Resource[]): QuestD
       ...game,
       copies,
       playthroughs: game.playthroughs.map(play => {
+        if (play.finishedAt || ["Terminado", "Completado", "Abandonado"].includes(play.status)) return play;
         const selectedCopy = copies.find(copy => copy.id === play.copyId);
         const allowed = selectedCopy?.deviceIds ?? [];
         const deviceId = play.deviceId && validIds.has(play.deviceId) ? play.deviceId : allowed[0];
@@ -350,6 +351,13 @@ export function replacePlatforms(data: QuestData, platforms: Resource[]): QuestD
   return {
     ...data,
     platforms,
+    catalogs: {
+      ...data.catalogs,
+      platforms: data.catalogs.platforms.map(channel => ({
+        ...channel,
+        compatibleResourceIds: channel.compatibleResourceIds?.filter(id => validIds.has(id)),
+      })),
+    },
     games,
     missions,
     queue,
@@ -387,6 +395,9 @@ export function replaceCopyPlatforms(data: QuestData, platformDraft: Channel[]):
     const canonical = canonicalByName.get(nameKey);
     if (canonical) {
       idMap.set(item.id, canonical.id);
+      canonical.compatibleResourceIds = canonical.compatibleResourceIds === undefined || item.compatibleResourceIds === undefined
+        ? undefined
+        : [...new Set([...canonical.compatibleResourceIds, ...item.compatibleResourceIds])];
       continue;
     }
     const platform = { ...item, name };
@@ -409,7 +420,9 @@ export function replaceCopyPlatforms(data: QuestData, platformDraft: Channel[]):
       copies,
       playthroughs: game.playthroughs.map(play => {
         const copy = copies.find(item => item.id === play.copyId);
-        return copy ? { ...play, platform: copy.library } : play;
+        return copy && !play.finishedAt && !["Terminado", "Completado", "Abandonado"].includes(play.status)
+          ? { ...play, platform: copy.library }
+          : play;
       }),
     };
   });

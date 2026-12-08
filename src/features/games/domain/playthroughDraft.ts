@@ -1,5 +1,5 @@
 import type { QuestData, Activity, Journey } from "../../../shared/kernel/quest";
-import { copyDeviceIds, deviceName } from "../../../shared/kernel/questSelectors";
+import { selectableCopyDeviceIds, deviceName } from "../../../shared/kernel/questSelectors";
 
 const UNKNOWN_LABEL = "Por confirmar";
 
@@ -21,7 +21,7 @@ export function createPlaythroughDraft(
   const copy = game.copies.find(item => item.id === preferredCopyId) ?? game.copies[0];
   const content = game.contents.find(item => item.id === contentId) ?? game.contents[0];
   if (!copy || !content) return undefined;
-  const deviceId = copyDeviceIds(data, copy)[0];
+  const deviceId = selectableCopyDeviceIds(data, copy)[0];
   return {
     id,
     number: Math.max(0, ...game.playthroughs.map(item => item.number)) + 1,

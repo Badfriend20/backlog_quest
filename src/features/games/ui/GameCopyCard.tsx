@@ -1,6 +1,7 @@
 import type { QuestData, CrossCopyProgress, ActivityVariant } from "../../../shared/kernel/quest";
 import {
   accessMethodOptions,
+  compatibleResourceIds,
   copyDeviceIds,
   copyDeviceLabel,
   CROSS_COPY_PROGRESS_HELP,
@@ -122,9 +123,10 @@ export function GameCopyCard({
             <DeviceMultiSelect
               data={data}
               selectedIds={selectedDeviceIds}
+              allowedIds={compatibleResourceIds(data, copy.platformId)}
               onChange={ids => updateCopyDevices(copy.id, ids)}
             />
-            <small>Las opciones provienen de la vista {capitalizeTerm(terms.resources)}.</small>
+            <small>Las opciones dependen del {terms.channel}. Las relaciones anteriores se conservan hasta que las edites.</small>
           </div>
           <label>
             <span>{capitalizeTerm(terms.accessMethod)}</span>

@@ -296,7 +296,7 @@ export function normalizeCurrentBacklog(data: QuestData): QuestData {
       const platformName = platformNameWithoutOwnership(copy.library, copy.ownership);
       const copyPlatform = resolveCopyPlatform(copyPlatforms, copy.platformId, platformName);
       const deviceIds = (
-        copy.deviceIds?.length ? copy.deviceIds : inferDeviceIds(platformData, copy.device)
+        copy.deviceIds ?? inferDeviceIds(platformData, copy.device)
       ).filter(
         (id, index, all) =>
           platforms.some(platform => platform.id === id) && all.indexOf(id) === index
@@ -326,7 +326,10 @@ export function normalizeCurrentBacklog(data: QuestData): QuestData {
       const inferred =
         play.deviceId && platforms.some(platform => platform.id === play.deviceId)
           ? play.deviceId
-          : (inferDeviceIds(platformData, play.device)[0] ?? allowed[0]);
+          : (inferDeviceIds(platformData, play.device)[0] ??
+            (play.finishedAt || ["Terminado", "Completado", "Abandonado"].includes(play.status)
+              ? undefined
+              : allowed[0]));
       return {
         ...play,
         contentTitle: play.contentTitle ?? selectedContent?.title,
@@ -523,7 +526,12 @@ export function normalizeCurrentBacklog(data: QuestData): QuestData {
                 }
             )
           : data.catalogs.priorities,
-      platforms: copyPlatforms,
+      platforms: copyPlatforms.map(channel => ({
+        ...channel,
+        compatibleResourceIds: Array.isArray(channel.compatibleResourceIds)
+          ? [...new Set(channel.compatibleResourceIds)].filter(id => platforms.some(resource => resource.id === id))
+          : undefined,
+      })),
       ownership: data.catalogs.ownership ?? [],
       deviceKinds: data.catalogs.deviceKinds ?? [],
       queueStates: data.catalogs.queueStates?.length

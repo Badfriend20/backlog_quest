@@ -1,6 +1,7 @@
 import type { QuestData, Journey } from "../../../shared/kernel/quest";
 import {
   copyDeviceIds,
+  selectableCopyDeviceIds,
   copyDeviceLabel,
   deviceName,
   inferDeviceIds,
@@ -40,7 +41,9 @@ export function GamePlaythroughCard({
   const selectedCopy = draft.copies.find(copy => copy.id === play.copyId);
   const selectedContent = draft.contents.find(content => content.id === play.contentId);
   const allowedDeviceIds = selectedCopy
-    ? copyDeviceIds(data, selectedCopy)
+    ? (play.finishedAt || ["Terminado", "Completado", "Abandonado"].includes(play.status)
+        ? [...new Set([...copyDeviceIds(data, selectedCopy), ...(play.deviceId ? [play.deviceId] : [])])]
+        : selectableCopyDeviceIds(data, selectedCopy))
     : data.platforms.filter(platform => platform.active).map(platform => platform.id);
   const selectedDeviceId = play.deviceId ?? inferDeviceIds(data, play.device)[0] ?? "";
   const linkedMission = data.missions.find(mission => mission.playthroughId === play.id);

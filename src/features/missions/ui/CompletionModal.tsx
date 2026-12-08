@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { QuestData, CompletionFormValue, Mission } from "../../../shared/kernel/quest";
 import {
-  copyDeviceIds,
+  selectableCopyDeviceIds,
   copyDeviceLabel,
   deviceName,
   inferDeviceIds,
@@ -33,7 +33,7 @@ export function CompletionModal({
   const [replayIntent, setReplayIntent] = useState<CompletionFormValue["replayIntent"]>("maybe");
   const [copyId, setCopyId] = useState(mission.copyId);
   const selectedCopy = game.copies.find(copy => copy.id === copyId) ?? game.copies[0];
-  const allowedDeviceIds = copyDeviceIds(data, selectedCopy);
+  const allowedDeviceIds = selectableCopyDeviceIds(data, selectedCopy);
   const [deviceId, setDeviceId] = useState(
     mission.activeDeviceId ??
       inferDeviceIds(data, mission.activeDevice)[0] ??
@@ -45,7 +45,7 @@ export function CompletionModal({
   function selectCopy(nextCopyId: string) {
     setCopyId(nextCopyId);
     const nextCopy = game.copies.find(copy => copy.id === nextCopyId);
-    const nextDeviceIds = copyDeviceIds(data, nextCopy);
+    const nextDeviceIds = selectableCopyDeviceIds(data, nextCopy);
     setDeviceId(current => (nextDeviceIds.includes(current) ? current : (nextDeviceIds[0] ?? "")));
   }
   return (

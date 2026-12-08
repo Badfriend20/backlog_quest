@@ -1,6 +1,8 @@
 import { useMemo, useState } from "react";
 import type { Activity, ActivityVariant, QuickVariantPreset } from "../../../shared/kernel/quest";
 import {
+  compatibleResourceIds,
+  copyDeviceIds,
   deviceLabel,
   deviceName,
   getSlotLabel,
@@ -89,7 +91,10 @@ export function useGameCopiesController({
   }
 
   function addCopyFromPreset(preset: QuickVariantPreset) {
-    beginCopy(createGameCopyFromPreset(preset, nextCopyId(), getSlotLabel(data, "flexible")));
+    const allowed = new Set(compatibleResourceIds(data, preset.platformId));
+    const deviceIds = preset.deviceIds.filter(id => allowed.has(id));
+    const copy = createGameCopyFromPreset({ ...preset, deviceIds }, nextCopyId(), getSlotLabel(data, "flexible"));
+    beginCopy({ ...copy, device: deviceLabel(data, deviceIds) });
     setSessionPresets(current => [preset, ...current.filter(item => item.key !== preset.key)]);
     setShowQuickOptions(false);
   }
@@ -99,7 +104,7 @@ export function useGameCopiesController({
       ...current,
       copies: current.copies.map(copy => (copy.id === copyId ? { ...copy, ...patch } : copy)),
       playthroughs: current.playthroughs.map(playthrough => {
-        if (playthrough.copyId !== copyId) return playthrough;
+        if (playthrough.copyId !== copyId || playthrough.finishedAt || ["Terminado", "Completado", "Abandonado"].includes(playthrough.status)) return playthrough;
         const updatedCopy = current.copies.find(copy => copy.id === copyId);
         return {
           ...playthrough,
@@ -111,7 +116,10 @@ export function useGameCopiesController({
 
   function updateCopyPlatform(copyId: string, platformId: string) {
     const platform = data.catalogs.platforms.find(item => item.id === platformId);
-    updateCopy(copyId, { platformId: platform?.id, library: platform?.name ?? "" });
+    const copy = draft.copies.find(item => item.id === copyId);
+    const allowed = new Set(compatibleResourceIds(data, platform?.id));
+    const deviceIds = copyDeviceIds(data, copy).filter(id => allowed.has(id));
+    updateCopy(copyId, { platformId: platform?.id, library: platform?.name ?? "", deviceIds, device: deviceLabel(data, deviceIds) });
   }
 
   function addCopyPlatform(copyId: string, name: string) {
@@ -127,11 +135,13 @@ export function useGameCopiesController({
       playthroughs: current.playthroughs.map(playthrough => {
         if (
           playthrough.copyId !== copyId ||
+          playthrough.finishedAt ||
+          ["Terminado", "Completado", "Abandonado"].includes(playthrough.status) ||
           !playthrough.deviceId ||
           deviceIds.includes(playthrough.deviceId)
         )
           return playthrough;
-        const deviceId = deviceIds[0];
+        const deviceId = undefined;
         return {
           ...playthrough,
           deviceId,

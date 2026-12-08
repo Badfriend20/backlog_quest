@@ -227,7 +227,28 @@ export function copyDeviceIds(
   if (!copy) return [];
   const valid = new Set(data.platforms.map(platform => platform.id));
   const saved = (copy.deviceIds ?? []).filter(id => valid.has(id));
-  return saved.length ? saved : inferDeviceIds(data, copy.device);
+  return copy.deviceIds !== undefined ? saved : inferDeviceIds(data, copy.device);
+}
+
+export function compatibleResourceIds(
+  data: Pick<QuestData, "catalogs" | "platforms">,
+  channelId: string | undefined
+): string[] {
+  const channel = data.catalogs.platforms.find(item => item.id === channelId);
+  const allowed = channel?.compatibleResourceIds;
+  return data.platforms
+    .filter(resource => resource.active && (allowed === undefined || allowed.includes(resource.id)))
+    .map(resource => resource.id);
+}
+
+export function selectableCopyDeviceIds(
+  data: Pick<QuestData, "catalogs" | "platforms">,
+  copy: ActivityVariant | null | undefined
+): string[] {
+  if (!copy) return [];
+  const channel = resolveCopyPlatform(data.catalogs.platforms, copy.platformId, copy.library);
+  const allowed = new Set(compatibleResourceIds(data, channel?.id));
+  return copyDeviceIds(data, copy).filter(id => allowed.has(id));
 }
 
 export function deviceLabels(data: Pick<QuestData, "platforms">, ids: string[]): string[] {

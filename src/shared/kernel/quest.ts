@@ -184,6 +184,8 @@ export interface Channel {
   id: string;
   name: string;
   active: boolean;
+  /** Undefined: unrestricted (legacy); an empty array: no compatible resources. */
+  compatibleResourceIds?: string[];
 }
 
 export interface SlotDefinition {
