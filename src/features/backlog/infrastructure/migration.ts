@@ -323,13 +323,12 @@ export function normalizeCurrentBacklog(data: QuestData): QuestData {
       const selectedCopy = copies.find(copy => copy.id === play.copyId);
       const selectedContent = contents.find(content => content.id === play.contentId);
       const allowed = selectedCopy?.deviceIds ?? [];
+      const historical = play.finishedAt || ["Terminado", "Completado", "Abandonado"].includes(play.status);
+      const fallbackDevice = historical ? undefined : allowed[0];
       const inferred =
         play.deviceId && platforms.some(platform => platform.id === play.deviceId)
           ? play.deviceId
-          : (inferDeviceIds(platformData, play.device)[0] ??
-            (play.finishedAt || ["Terminado", "Completado", "Abandonado"].includes(play.status)
-              ? undefined
-              : allowed[0]));
+          : (inferDeviceIds(platformData, play.device)[0] ?? fallbackDevice);
       return {
         ...play,
         contentTitle: play.contentTitle ?? selectedContent?.title,

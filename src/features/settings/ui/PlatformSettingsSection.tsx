@@ -33,7 +33,7 @@ export function PlatformSettingsSection({
   }
 
   return (
-    <EditableCatalogSection
+    <EditableCatalogSection<Channel>
       initialItems={data.catalogs.platforms}
       createItem={() => ({
         id: `platform-${Date.now()}`,

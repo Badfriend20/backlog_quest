@@ -163,7 +163,7 @@ export function LibraryView({
             + Agregar {terms.activity}
           </Button>
         </SectionHeading>
-        {!filtered.length && <p role="status">No hay resultados. Prueba otros filtros o agrega una actividad.</p>}
+        {!filtered.length && <output>No hay resultados. Prueba otros filtros o agrega una actividad.</output>}
         <LibraryGrid className={layout === "list" ? "library-list-mode" : undefined}>
           {filtered.map(game => {
             const active = data.missions.some(

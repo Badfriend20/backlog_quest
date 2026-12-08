@@ -81,7 +81,7 @@ export function SettingsView(props: SettingsViewProps) {
         {(section === "all" || section === "data") && <PortabilitySettingsSection data={data} storage={storage} onReplaceData={onReplaceData} />}
         {(section === "all" || section === "data") && <StorageSettingsSection data={data} />}
         {(section === "all" || section === "data") && <DangerSettingsSection onReset={onReset} />}
-        {(section === "all" || section === "interface") && <section className="update-settings"><h2>Actualizaciones</h2><Button onClick={() => void checkUpdate()}>Buscar actualizaciones</Button><p role="status">{updateStatus}</p></section>}
+        {(section === "all" || section === "interface") && <section className="update-settings"><h2>Actualizaciones</h2><Button onClick={() => void checkUpdate()}>Buscar actualizaciones</Button><output>{updateStatus}</output></section>}
       </SettingsGrid>
     </SettingsScope>
   );

@@ -18,12 +18,14 @@ export function useBacklogCommands(initialData: QuestData, storage: BacklogStora
 
   const [storageError, setStorageError] = useState("");
   useEffect(() => {
+    let message = "";
     try {
       storage.save(data);
-      setStorageError("");
     } catch (error) {
-      setStorageError(error instanceof Error ? error.message : "No se pudieron guardar los datos locales.");
+      message = error instanceof Error ? error.message : "No se pudieron guardar los datos locales.";
     }
+    const timeout = window.setTimeout(() => setStorageError(message), 0);
+    return () => window.clearTimeout(timeout);
   }, [data, storage]);
   useEffect(() => {
     if (!notification) return;
@@ -61,11 +63,12 @@ export function useBacklogCommands(initialData: QuestData, storage: BacklogStora
   function replace(imported: QuestData) {
     try { storage.replace?.(imported); } catch (error) {
       setStorageError(error instanceof Error ? error.message : "No se pudo importar el respaldo.");
-      return;
+      return false;
     }
     setData(imported);
     setUndoSnapshot(null);
     notify("Respaldo importado y migrado correctamente.");
+    return true;
   }
 
   function reset() {

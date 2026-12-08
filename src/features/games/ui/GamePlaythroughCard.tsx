@@ -40,11 +40,13 @@ export function GamePlaythroughCard({
   const editing = editingPlaythroughId === play.id;
   const selectedCopy = draft.copies.find(copy => copy.id === play.copyId);
   const selectedContent = draft.contents.find(content => content.id === play.contentId);
-  const allowedDeviceIds = selectedCopy
-    ? (play.finishedAt || ["Terminado", "Completado", "Abandonado"].includes(play.status)
-        ? [...new Set([...copyDeviceIds(data, selectedCopy), ...(play.deviceId ? [play.deviceId] : [])])]
-        : selectableCopyDeviceIds(data, selectedCopy))
-    : data.platforms.filter(platform => platform.active).map(platform => platform.id);
+  const historical = play.finishedAt || ["Terminado", "Completado", "Abandonado"].includes(play.status);
+  let allowedDeviceIds = data.platforms.filter(platform => platform.active).map(platform => platform.id);
+  if (selectedCopy) {
+    allowedDeviceIds = historical
+      ? [...new Set([...copyDeviceIds(data, selectedCopy), ...(play.deviceId ? [play.deviceId] : [])])]
+      : selectableCopyDeviceIds(data, selectedCopy);
+  }
   const selectedDeviceId = play.deviceId ?? inferDeviceIds(data, play.device)[0] ?? "";
   const linkedMission = data.missions.find(mission => mission.playthroughId === play.id);
   const copyLabel = selectedCopy

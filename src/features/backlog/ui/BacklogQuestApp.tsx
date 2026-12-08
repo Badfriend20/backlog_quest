@@ -3,10 +3,7 @@ import { ThemeProvider } from "styled-components";
 import type {
   AppView,
   QuestData,
-  Channel,
   Activity,
-  Resource,
-  OwnershipDisplayRules,
 } from "../../../shared/kernel/quest";
 import { findScheduleConflicts } from "../../../shared/kernel/schedule";
 import { getThemeColors, themeStyle } from "../../settings";
@@ -17,16 +14,14 @@ import { recommendationMoveMessage } from "../../queue";
 import type { BacklogStorage } from "../application/ports";
 import { moveRecommendation } from "../application/recommendationMovement";
 import { useBacklogCommands } from "../application/useBacklogCommands";
+import { createCatalogCommands } from "../application/catalogCommands";
 import {
   appendGame,
   linkMissionRelation,
   removeCopy,
   removeGameContent,
   removePlaythrough,
-  replaceCopyPlatforms,
-  replaceOwnershipCatalog,
   replaceGame,
-  replacePlatforms,
   updateActivityPriority,
 } from "../application/backlogMutations";
 import { BacklogView } from "./BacklogView";
@@ -92,31 +87,7 @@ export function BacklogQuestApp({
     setSelectedGameId(closeEditor ? null : game.id);
   }
 
-  function updatePlatforms(platforms: Resource[], channels?: Channel[]) {
-    commands.commit(
-      current => {
-        const next = replacePlatforms(current, platforms);
-        return channels ? replaceCopyPlatforms(next, channels) : next;
-      },
-      "Recursos guardados y referencias actualizadas."
-    );
-  }
-
-  function updateCopyPlatforms(platforms: Channel[]) {
-    commands.commit(
-      current => replaceCopyPlatforms(current, platforms),
-      "Canales guardados y modalidades actualizadas.",
-      false
-    );
-  }
-
-  function updateOwnershipCatalog(ownership: string[], rules: OwnershipDisplayRules) {
-    commands.commit(
-      current => replaceOwnershipCatalog(current, ownership, rules),
-      "Formas de acceso guardadas; los valores históricos permanecen intactos.",
-      false
-    );
-  }
+  const { updatePlatforms, updateCopyPlatforms, updateOwnershipCatalog } = createCatalogCommands(commands.commit);
 
   function openMissionRelation(missionId: string, kind: GameEditorMissionIntent["kind"]) {
     const mission = data.missions.find(item => item.id === missionId);
@@ -247,8 +218,7 @@ export function BacklogQuestApp({
                 onCopyPlatformsChange={updateCopyPlatforms}
                 onOwnershipCatalogChange={updateOwnershipCatalog}
                 onReplaceData={imported => {
-                  commands.replace(imported);
-                  setView(imported.preferences.activeView || "dashboard");
+                  if (commands.replace(imported)) setView(imported.preferences.activeView || "dashboard");
                 }}
                 demoActive={commands.demoActive}
                 onStartDemo={example => {

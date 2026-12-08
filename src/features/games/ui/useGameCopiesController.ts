@@ -118,7 +118,8 @@ export function useGameCopiesController({
     const copy = draft.copies.find(item => item.id === copyId);
     const allowed = new Set(compatibleResourceIds(data, platform?.id));
     const deviceIds = copyDeviceIds(data, copy).filter(id => allowed.has(id));
-    updateCopy(copyId, { platformId: platform?.id, library: platform?.name ?? "", deviceIds, device: deviceLabel(data, deviceIds) });
+    updateCopy(copyId, { platformId: platform?.id, library: platform?.name ?? "" });
+    updateCopyDevices(copyId, deviceIds);
   }
 
   function addCopyPlatform(copyId: string, name: string) {
