@@ -7,6 +7,7 @@ const reveal = keyframes`
   to { opacity: 1; transform: translateY(0); }
 `;
 import { Eyebrow } from "../layout";
+import { Icon } from "../atoms/Icon";
 
 const MODAL_HISTORY_KEY = "backlogQuestModal";
 
@@ -102,7 +103,7 @@ function unregisterModalHistory(id: string) {
   }, 0);
 }
 
-const Backdrop = styled.div`
+const Backdrop = styled.div<{ $sheet: boolean }>`
   position: fixed;
   inset: 0;
   z-index: 50;
@@ -113,6 +114,7 @@ const Backdrop = styled.div`
 
   @media (max-width: 760px) {
     padding: 0;
+    align-items: ${({$sheet})=>$sheet?"end":"center"};
   }
 `;
 
@@ -127,7 +129,7 @@ const DismissLayer = styled.button`
   cursor: default;
 `;
 
-const Dialog = styled.dialog<{ $large: boolean }>`
+const Dialog = styled.dialog<{ $large: boolean; $sheet:boolean }>`
   position: relative;
   z-index: 1;
   width: ${({ $large }) => ($large ? "min(1400px, calc(100vw - 36px))" : "min(820px, 100%)")};
@@ -144,10 +146,10 @@ const Dialog = styled.dialog<{ $large: boolean }>`
 
   @media (max-width: 760px) {
     width: 100%;
-    height: 100dvh;
-    max-height: 100dvh;
+    height: ${({$sheet})=>$sheet?"auto":"100dvh"};
+    max-height: ${({$sheet})=>$sheet?"85dvh":"100dvh"};
     border: 0;
-    border-radius: 0;
+    border-radius: ${({$sheet})=>$sheet?"24px 24px 0 0":"0"};
     padding: 16px 16px calc(16px + env(safe-area-inset-bottom));
   }
 `;
@@ -173,6 +175,8 @@ const Header = styled.div`
 `;
 
 const CloseButton = styled.button`
+  display:grid;
+  place-items:center;
   width: 44px;
   height: 44px;
   flex: 0 0 auto;
@@ -198,7 +202,7 @@ export function Modal({
   onClose: () => void;
   canClose?: () => boolean;
   children: React.ReactNode;
-  size?: "default" | "large";
+  size?: "default" | "large" | "sheet";
 }>) {
   const modalId = useId();
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -249,7 +253,7 @@ export function Modal({
   }, [modalId, onClose, canClose]);
 
   return (
-    <Backdrop>
+    <Backdrop $sheet={size==="sheet"}>
       <DismissLayer
         type="button"
         aria-label="Cerrar modal"
@@ -260,6 +264,7 @@ export function Modal({
         tabIndex={-1}
         open
         $large={size === "large"}
+        $sheet={size==="sheet"}
         aria-modal="true"
         aria-label={title}
       >
@@ -269,7 +274,7 @@ export function Modal({
             <h2>{title}</h2>
           </div>
           <CloseButton type="button" onClick={() => requestModalClose(modalId)} aria-label="Cerrar">
-            X
+            <Icon name="close" size={24}/>
           </CloseButton>
         </Header>
         {children}

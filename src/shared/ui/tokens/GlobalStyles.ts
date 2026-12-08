@@ -35,6 +35,10 @@ export const GlobalStyles = createGlobalStyle`
     --orange: #ffa45e;
     --red: #ff6f7d;
     --shadow: 0 16px 44px rgba(0, 0, 0, 0.28);
+    --radius-card: 16px;
+    --radius-control: 12px;
+    --duration-fast: 160ms;
+    --duration-normal: 220ms;
   }
 
   * {
@@ -70,7 +74,7 @@ export const GlobalStyles = createGlobalStyle`
   input:focus-visible,
   select:focus-visible,
   textarea:focus-visible {
-    outline: 3px solid rgba(97, 231, 255, 0.45);
+    outline: 2px solid var(--cyan);
     outline-offset: 2px;
   }
 
@@ -110,8 +114,10 @@ export const GlobalStyles = createGlobalStyle`
     width: 100%;
     padding: 10px 11px;
     border: 1px solid var(--border);
-    border-radius: 10px;
+    border-radius: var(--radius-control);
     min-height: 44px;
+    transition: border-color var(--duration-fast) ease, background var(--duration-fast) ease;
+    &:hover:not(:disabled) { border-color: var(--cyan); }
     background: var(--input);
     color: var(--input-text);
   }
@@ -130,4 +136,7 @@ export const GlobalStyles = createGlobalStyle`
   textarea {
     resize: vertical;
   }
+  input:not([type="checkbox"]):not([type="radio"]), select, textarea { min-width: 0; }
+  @media (pointer:coarse) { input:not([type="checkbox"]):not([type="radio"]),select,textarea { font-size:16px; } }
+  svg[aria-hidden="true"] { flex-shrink:0; vertical-align:middle; }
 `;

@@ -14,9 +14,10 @@ export const tooltipAnchorStyles = css`
     max-width: 260px;
     padding: 8px 10px;
     border: 1px solid var(--cyan);
-    background: #090611;
+    background: var(--panel-3);
     color: var(--text);
-    box-shadow: 4px 4px 0 #030205;
+    box-shadow: var(--shadow);
+    border-radius: var(--radius-control, 10px);
     font:
       500 0.74rem/1.4 Inter,
       ui-sans-serif,
@@ -40,7 +41,7 @@ export const tooltipAnchorStyles = css`
     height: 8px;
     border-right: 1px solid var(--cyan);
     border-bottom: 1px solid var(--cyan);
-    background: #090611;
+    background: var(--panel-3);
     opacity: 0;
     visibility: hidden;
     transform: translateX(-50%) rotate(45deg);
@@ -64,7 +65,7 @@ export const tooltipAnchorStyles = css`
       position: fixed;
       left: 14px;
       right: 14px;
-      bottom: 18px;
+      bottom: calc(88px + env(safe-area-inset-bottom));
       width: auto;
       max-width: none;
       transform: none;

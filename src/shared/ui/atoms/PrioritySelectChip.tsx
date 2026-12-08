@@ -2,6 +2,7 @@ import { useId } from "react";
 import styled from "styled-components";
 import { useDismissiblePopover } from "../hooks";
 import { chipBaseStyles } from "./Chip";
+import { Icon } from "./Icon";
 
 export interface PrioritySelectOption {
   id: string;
@@ -17,7 +18,7 @@ const PriorityMenuRoot = styled.div`
 
 const PriorityTrigger = styled.button`
   ${chipBaseStyles}
-  min-height: 32px;
+  min-height: 44px;
   gap: 5px;
   border-color: var(--yellow);
   background: rgba(255, 213, 106, 0.08);
@@ -44,8 +45,10 @@ const PriorityMenu = styled.div`
   padding: 6px;
   border: 1px solid var(--border);
   background: var(--panel);
-  box-shadow: 4px 4px 0 var(--background);
+  box-shadow: var(--shadow);
+  border-radius: var(--radius-card);
 
+  @media (max-width: 760px) { position: fixed; inset: auto 12px calc(76px + env(safe-area-inset-bottom)) 12px; width:auto; max-height:60dvh; overflow:auto; }
   > span {
     padding: 7px 9px 5px;
     color: var(--muted);
@@ -55,7 +58,8 @@ const PriorityMenu = styled.div`
   }
 
   button {
-    min-height: 38px;
+    min-height: 44px;
+    border-radius: 8px;
     padding: 8px 9px;
     border: 0;
     background: transparent;
@@ -97,7 +101,7 @@ export function PrioritySelectChip({
         aria-controls={menuId}
         onClick={toggle}
       >
-        {value} <span aria-hidden="true">▾</span>
+        {value} <Icon name="down" size={16}/>
       </PriorityTrigger>
       {open && (
         <PriorityMenu id={menuId} role="menu">
