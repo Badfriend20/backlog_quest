@@ -16,7 +16,7 @@ export function WorkspaceSettings({
   const [name, setName] = useState("");
   const [error, setError] = useState("");
   const [rename, setRename] = useState("");
-  const [message,setMessage]=useState("");
+  const [message, setMessage] = useState("");
   if (!storage.workspaces || !storage.activeWorkspace) return null;
   function run(action: () => void) {
     try {
@@ -62,10 +62,44 @@ export function WorkspaceSettings({
       >
         Crear y abrir espacio
       </Button>
-      <label>Renombrar espacio activo<input maxLength={60} value={rename} onChange={event=>setRename(event.target.value)}/></label>
-      <Button disabled={demoActive || !rename.trim()} onClick={()=>run(()=>{storage.renameWorkspace?.(storage.activeWorkspace?.() ?? "default",rename);setRename("");})}>Guardar nombre</Button>
-      <Button disabled={demoActive} onClick={()=>run(()=>storage.exportWorkspaces?.(data))}>Exportar todos los espacios</Button>
-      <label>Importar conjunto como espacios nuevos<input type="file" accept=".json,application/json" disabled={demoActive} onChange={async event=>{const file=event.target.files?.[0];if(!file)return;try{const count=storage.importWorkspaces?.(await file.text())??0;setMessage(`${count} espacios importados sin reemplazar los actuales.`);setError("");}catch(reason){setError(reason instanceof Error?reason.message:"No se pudo importar.");}}}/></label><output>{message}</output>
+      <label>
+        Renombrar espacio activo
+        <input maxLength={60} value={rename} onChange={event => setRename(event.target.value)} />
+      </label>
+      <Button
+        disabled={demoActive || !rename.trim()}
+        onClick={() =>
+          run(() => {
+            storage.renameWorkspace?.(storage.activeWorkspace?.() ?? "default", rename);
+            setRename("");
+          })
+        }
+      >
+        Guardar nombre
+      </Button>
+      <Button disabled={demoActive} onClick={() => run(() => storage.exportWorkspaces?.(data))}>
+        Exportar todos los espacios
+      </Button>
+      <label>
+        Importar conjunto como espacios nuevos
+        <input
+          type="file"
+          accept=".json,application/json"
+          disabled={demoActive}
+          onChange={async event => {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            try {
+              const count = storage.importWorkspaces?.(await file.text()) ?? 0;
+              setMessage(`${count} espacios importados sin reemplazar los actuales.`);
+              setError("");
+            } catch (reason) {
+              setError(reason instanceof Error ? reason.message : "No se pudo importar.");
+            }
+          }}
+        />
+      </label>
+      <output>{message}</output>
       {error && <p role="alert">{error}</p>}
     </SettingsCard>
   );

@@ -479,7 +479,11 @@ function durationLabel(min: number, max: number): string {
   return `${min}–${max} min`;
 }
 
-export function generateSchedule(data: QuestData, start = new Date(), dayCount = Math.max(1, data.preferences.scheduleWeeks) * 7): GeneratedScheduleItem[] {
+export function generateSchedule(
+  data: QuestData,
+  start = new Date(),
+  dayCount = Math.max(1, data.preferences.scheduleWeeks) * 7
+): GeneratedScheduleItem[] {
   const days = Math.max(1, Math.min(366, dayCount));
   const today = new Date(start);
   today.setHours(12, 0, 0, 0);

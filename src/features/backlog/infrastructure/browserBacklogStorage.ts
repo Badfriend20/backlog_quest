@@ -15,7 +15,10 @@ function listWorkspaces(): WorkspaceInfo[] {
     const parsed: unknown = JSON.parse(localStorage.getItem(WORKSPACES_KEY) ?? "[]");
     if (Array.isArray(parsed))
       return [
-        { ...DEFAULT_WORKSPACE, name: localStorage.getItem(DEFAULT_NAME_KEY) || DEFAULT_WORKSPACE.name },
+        {
+          ...DEFAULT_WORKSPACE,
+          name: localStorage.getItem(DEFAULT_NAME_KEY) || DEFAULT_WORKSPACE.name,
+        },
         ...parsed.filter(
           (item): item is WorkspaceInfo =>
             item &&
@@ -199,40 +202,115 @@ function switchWorkspace(id: string, current: QuestData) {
 function renameWorkspace(id: string, name: string) {
   const title = name.trim();
   const list = listWorkspaces();
-  if (!title || !list.some(item => item.id === id) || list.some(item => item.id !== id && item.name.toLocaleLowerCase() === title.toLocaleLowerCase())) throw new Error("El nombre debe ser único y no estar vacío.");
-  if (id === "default") localStorage.setItem(DEFAULT_NAME_KEY,title);
-  else localStorage.setItem(WORKSPACES_KEY, JSON.stringify(list.filter(item => item.id !== "default").map(item => item.id === id ? { ...item, name: title } : item)));
+  if (
+    !title ||
+    !list.some(item => item.id === id) ||
+    list.some(item => item.id !== id && item.name.toLocaleLowerCase() === title.toLocaleLowerCase())
+  )
+    throw new Error("El nombre debe ser único y no estar vacío.");
+  if (id === "default") localStorage.setItem(DEFAULT_NAME_KEY, title);
+  else
+    localStorage.setItem(
+      WORKSPACES_KEY,
+      JSON.stringify(
+        list
+          .filter(item => item.id !== "default")
+          .map(item => (item.id === id ? { ...item, name: title } : item))
+      )
+    );
 }
 function exportWorkspaces(current: QuestData) {
   saveBacklog(current);
-  const spaces = listWorkspaces().map(item => ({ ...item, data: localStorage.getItem(scopedKey(DATA_KEY,item.id)), previous: localStorage.getItem(scopedKey("backlog-quest:previous-data:v2",item.id)), demoSnapshot: localStorage.getItem(scopedKey("backlog-quest:demo-snapshot:v2",item.id)) }));
-  const url = URL.createObjectURL(new Blob([JSON.stringify({ format: "backlog-quest-workspaces", version: 1, spaces }, null, 2)], {type:"application/json"}));
-  const anchor = document.createElement("a");anchor.href=url;anchor.download="backlog-quest-espacios.json";anchor.click();URL.revokeObjectURL(url);
+  const spaces = listWorkspaces().map(item => ({
+    ...item,
+    data: localStorage.getItem(scopedKey(DATA_KEY, item.id)),
+    previous: localStorage.getItem(scopedKey("backlog-quest:previous-data:v2", item.id)),
+    demoSnapshot: localStorage.getItem(scopedKey("backlog-quest:demo-snapshot:v2", item.id)),
+  }));
+  const url = URL.createObjectURL(
+    new Blob(
+      [JSON.stringify({ format: "backlog-quest-workspaces", version: 1, spaces }, null, 2)],
+      { type: "application/json" }
+    )
+  );
+  const anchor = document.createElement("a");
+  anchor.href = url;
+  anchor.download = "backlog-quest-espacios.json";
+  anchor.click();
+  URL.revokeObjectURL(url);
 }
 
-type BundleSpace = {name:string;data:string|null;previous?:string|null;demoSnapshot?:string|null};
-type ImportedSpace = {id:string;name:string;data:QuestData;previous?:string|null;demoSnapshot?:string|null};
-function prepareSpaces(spaces:BundleSpace[],existing:WorkspaceInfo[]):ImportedSpace[]{
-  const names=new Set(existing.map(item=>item.name.toLocaleLowerCase()));
-  return spaces.filter(item=>item.data!==null).map(item=>{
-    if(typeof item.name!=="string"||!item.name.trim()||typeof item.data!=="string")throw new Error("Espacio inválido.");
-    const data=normalizeBacklog(JSON.parse(item.data));let name=item.name.trim();let suffix=2;
-    while(names.has(name.toLocaleLowerCase()))name=`${item.name} (${suffix++})`;
-    names.add(name.toLocaleLowerCase());return {id:crypto.randomUUID(),name,data,previous:item.previous,demoSnapshot:item.demoSnapshot};
-  });
+type BundleSpace = {
+  name: string;
+  data: string | null;
+  previous?: string | null;
+  demoSnapshot?: string | null;
+};
+type ImportedSpace = {
+  id: string;
+  name: string;
+  data: QuestData;
+  previous?: string | null;
+  demoSnapshot?: string | null;
+};
+function prepareSpaces(spaces: BundleSpace[], existing: WorkspaceInfo[]): ImportedSpace[] {
+  const names = new Set(existing.map(item => item.name.toLocaleLowerCase()));
+  return spaces
+    .filter(item => item.data !== null)
+    .map(item => {
+      if (typeof item.name !== "string" || !item.name.trim() || typeof item.data !== "string")
+        throw new Error("Espacio inválido.");
+      const data = normalizeBacklog(JSON.parse(item.data));
+      let name = item.name.trim();
+      let suffix = 2;
+      while (names.has(name.toLocaleLowerCase())) name = `${item.name} (${suffix++})`;
+      names.add(name.toLocaleLowerCase());
+      return {
+        id: crypto.randomUUID(),
+        name,
+        data,
+        previous: item.previous,
+        demoSnapshot: item.demoSnapshot,
+      };
+    });
 }
-function writeImportedSpace(entry:ImportedSpace,written:string[]){
-  const records=[ [DATA_KEY,JSON.stringify(entry.data)],["backlog-quest:previous-data:v2",entry.previous],["backlog-quest:demo-snapshot:v2",entry.demoSnapshot] ] as const;
-  for(const [kind,raw] of records){if(typeof raw!=="string")continue;const key=scopedKey(kind,entry.id);localStorage.setItem(key,raw);written.push(key);}
+function writeImportedSpace(entry: ImportedSpace, written: string[]) {
+  const records = [
+    [DATA_KEY, JSON.stringify(entry.data)],
+    ["backlog-quest:previous-data:v2", entry.previous],
+    ["backlog-quest:demo-snapshot:v2", entry.demoSnapshot],
+  ] as const;
+  for (const [kind, raw] of records) {
+    if (typeof raw !== "string") continue;
+    const key = scopedKey(kind, entry.id);
+    localStorage.setItem(key, raw);
+    written.push(key);
+  }
 }
 function importWorkspaces(text: string): number {
-  const bundle=JSON.parse(text) as {format?:string;version?:number;spaces?:BundleSpace[]};
-  if(bundle.format!=="backlog-quest-workspaces"||bundle.version!==1||!Array.isArray(bundle.spaces))throw new Error("Formato de espacios no compatible.");
-  const existing=listWorkspaces();
-  const entries=prepareSpaces(bundle.spaces,existing);
-  const written:string[]=[];
-  try{for(const entry of entries)writeImportedSpace(entry,written);localStorage.setItem(WORKSPACES_KEY,JSON.stringify([...existing.filter(item=>item.id!=="default"),...entries.map(({id,name})=>({id,name}))]));}
-  catch(error){for(const key of written)localStorage.removeItem(key);throw error;}
+  const bundle = JSON.parse(text) as { format?: string; version?: number; spaces?: BundleSpace[] };
+  if (
+    bundle.format !== "backlog-quest-workspaces" ||
+    bundle.version !== 1 ||
+    !Array.isArray(bundle.spaces)
+  )
+    throw new Error("Formato de espacios no compatible.");
+  const existing = listWorkspaces();
+  const entries = prepareSpaces(bundle.spaces, existing);
+  const written: string[] = [];
+  try {
+    for (const entry of entries) writeImportedSpace(entry, written);
+    localStorage.setItem(
+      WORKSPACES_KEY,
+      JSON.stringify([
+        ...existing.filter(item => item.id !== "default"),
+        ...entries.map(({ id, name }) => ({ id, name })),
+      ])
+    );
+  } catch (error) {
+    for (const key of written) localStorage.removeItem(key);
+    throw error;
+  }
   return entries.length;
 }
 

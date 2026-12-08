@@ -2,52 +2,85 @@ import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import { chromium } from "playwright";
 
-const browser = await chromium.launch({headless:true});
+const browser = await chromium.launch({ headless: true });
 const base = "http://127.0.0.1:4173/";
-const profiles=["videojuegos","generico","lectura","aprendizaje","proyectos","personalizado-cocina"];
-await fs.mkdir("artifacts/v3",{recursive:true});
-try{
-  for(const profile of profiles){
-    const data=JSON.parse(await fs.readFile(`public/examples/backlog-quest-ejemplo-${profile}.json`,"utf8"));
-    data.preferences.activeView="dashboard";
-    const context=await browser.newContext({viewport:{width:1280,height:720}});
-    const page=await context.newPage();const errors=[];
-    page.on("pageerror",error=>errors.push(error.message));
-    await page.addInitScript(value=>{if(!localStorage.getItem("backlog-quest:data:v2"))localStorage.setItem("backlog-quest:data:v2",JSON.stringify(value));},data);
-    await page.goto(base);await page.locator("main h1").waitFor();
-    const nav=page.locator(".sidebar nav");
+const profiles = [
+  "videojuegos",
+  "generico",
+  "lectura",
+  "aprendizaje",
+  "proyectos",
+  "personalizado-cocina",
+];
+await fs.mkdir("artifacts/v3", { recursive: true });
+try {
+  for (const profile of profiles) {
+    const data = JSON.parse(
+      await fs.readFile(`public/examples/backlog-quest-ejemplo-${profile}.json`, "utf8")
+    );
+    data.preferences.activeView = "dashboard";
+    const context = await browser.newContext({ viewport: { width: 1280, height: 720 } });
+    const page = await context.newPage();
+    const errors = [];
+    page.on("pageerror", error => errors.push(error.message));
+    await page.addInitScript(value => {
+      if (!localStorage.getItem("backlog-quest:data:v2"))
+        localStorage.setItem("backlog-quest:data:v2", JSON.stringify(value));
+    }, data);
+    await page.goto(base);
+    await page.locator("main h1").waitFor();
+    const nav = page.locator(".sidebar nav");
     await nav.locator("button").nth(2).click();
-    const activity=data.games.find(game=>!game.private);
-    if(activity){
-      await page.getByRole("button",{name:`Abrir ${activity.title}`,exact:true}).click();
-      await page.getByRole("heading",{name:activity.title,exact:true}).waitFor();
-      await page.getByRole("button",{name:"← Volver",exact:true}).click();
-      await page.getByRole("button",{name:`Abrir ${activity.title}`,exact:true}).waitFor();
+    const activity = data.games.find(game => !game.private);
+    if (activity) {
+      await page.getByRole("button", { name: `Abrir ${activity.title}`, exact: true }).click();
+      await page.getByRole("heading", { name: activity.title, exact: true }).waitFor();
+      await page.getByRole("button", { name: "← Volver", exact: true }).click();
+      await page.getByRole("button", { name: `Abrir ${activity.title}`, exact: true }).waitFor();
     }
     await nav.locator("button").nth(3).click();
-    await page.getByRole("button",{name:"Vista mensual",exact:true}).click();
-    await page.getByRole("button",{name:"Siguiente",exact:true}).click();
-    await page.screenshot({path:`artifacts/v3/${profile}-desktop.png`,fullPage:true});
-    assert.deepEqual(errors,[],`Errores de navegador en ${profile}`);
+    await page.getByRole("button", { name: "Vista mensual", exact: true }).click();
+    await page.getByRole("button", { name: "Siguiente", exact: true }).click();
+    await page.screenshot({ path: `artifacts/v3/${profile}-desktop.png`, fullPage: true });
+    assert.deepEqual(errors, [], `Errores de navegador en ${profile}`);
     await context.close();
   }
-  const data=JSON.parse(await fs.readFile("public/examples/backlog-quest-ejemplo-videojuegos.json","utf8"));data.preferences.activeView="dashboard";
-  const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:1});
-  const page=await context.newPage();
-  await page.addInitScript(value=>{if(!localStorage.getItem("backlog-quest:data:v2"))localStorage.setItem("backlog-quest:data:v2",JSON.stringify(value));},data);
-  await page.goto(base);await page.locator(".mobile-bottom-nav").waitFor();
+  const data = JSON.parse(
+    await fs.readFile("public/examples/backlog-quest-ejemplo-videojuegos.json", "utf8")
+  );
+  data.preferences.activeView = "dashboard";
+  const context = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+    deviceScaleFactor: 1,
+  });
+  const page = await context.newPage();
+  await page.addInitScript(value => {
+    if (!localStorage.getItem("backlog-quest:data:v2"))
+      localStorage.setItem("backlog-quest:data:v2", JSON.stringify(value));
+  }, data);
+  await page.goto(base);
+  await page.locator(".mobile-bottom-nav").waitFor();
   await page.locator(".mobile-bottom-nav button").nth(2).click();
-  const activity=data.games.find(game=>!game.private);
-  if(activity){
-    await page.getByRole("button",{name:`Abrir ${activity.title}`,exact:true}).click();
-    await page.getByRole("heading",{name:activity.title,exact:true}).waitFor();
-    await page.goBack();await page.getByRole("button",{name:`Abrir ${activity.title}`,exact:true}).waitFor();
+  const activity = data.games.find(game => !game.private);
+  if (activity) {
+    await page.getByRole("button", { name: `Abrir ${activity.title}`, exact: true }).click();
+    await page.getByRole("heading", { name: activity.title, exact: true }).waitFor();
+    await page.goBack();
+    await page.getByRole("button", { name: `Abrir ${activity.title}`, exact: true }).waitFor();
   }
-  await page.screenshot({path:"artifacts/v3/mobile-library.png",fullPage:true});
-  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+2),"Desbordamiento horizontal móvil");
-  await page.evaluate(()=>navigator.serviceWorker.ready);
+  await page.screenshot({ path: "artifacts/v3/mobile-library.png", fullPage: true });
+  assert.ok(
+    await page.evaluate(() => globalThis.document.documentElement.scrollWidth <= globalThis.window.innerWidth + 2),
+    "Desbordamiento horizontal móvil"
+  );
+  await page.evaluate(() => navigator.serviceWorker.ready);
   await context.setOffline(true);
-  await page.reload();await page.locator(".mobile-bottom-nav").waitFor();
-  await page.screenshot({path:"artifacts/v3/mobile-offline.png",fullPage:true});
+  await page.reload();
+  await page.locator(".mobile-bottom-nav").waitFor();
+  await page.screenshot({ path: "artifacts/v3/mobile-offline.png", fullPage: true });
   await context.close();
-}finally{await browser.close();}
+} finally {
+  await browser.close();
+}

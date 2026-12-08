@@ -163,7 +163,15 @@ export function QueueView({
                     <div className="queue-position">
                       <strong>{item.position}</strong>
                       {onMovePosition && !item.pinned && (
-                        <QueueMoveButton title={game.title} gameId={game.id} position={item.position} max={data.queue.length} dragging={dragging} setDragging={setDragging} onMove={onMovePosition} />
+                        <QueueMoveButton
+                          title={game.title}
+                          gameId={game.id}
+                          position={item.position}
+                          max={data.queue.length}
+                          dragging={dragging}
+                          setDragging={setDragging}
+                          onMove={onMovePosition}
+                        />
                       )}
                       <ReorderControls
                         upDisabled={item.pinned || item.position === 1}

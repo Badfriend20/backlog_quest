@@ -97,7 +97,9 @@ export const BacklogScope = styled.div`
   .nav-button.active {
     border-color: var(--purple-2);
     background: color-mix(in srgb, var(--purple) 15%, var(--panel));
-    transition: background 180ms ease, color 180ms ease;
+    transition:
+      background 180ms ease,
+      color 180ms ease;
     color: var(--text);
     box-shadow: inset 3px 0 0 var(--purple);
   }

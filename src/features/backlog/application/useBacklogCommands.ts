@@ -42,8 +42,17 @@ export function useBacklogCommands(initialData: QuestData, storage: BacklogStora
 
   function commit(updater: (current: QuestData) => QuestData, message: string, canUndo = true) {
     const next = updater(data);
-    if (canUndo && next !== data) setUndoSnapshots(previous=>[...previous.slice(-9),structuredClone(data)]);
-    else if (!canUndo && (next.games!==data.games || next.catalogs!==data.catalogs || next.platforms!==data.platforms || next.queue!==data.queue || next.missions!==data.missions)) setUndoSnapshots([]);
+    if (canUndo && next !== data)
+      setUndoSnapshots(previous => [...previous.slice(-9), structuredClone(data)]);
+    else if (
+      !canUndo &&
+      (next.games !== data.games ||
+        next.catalogs !== data.catalogs ||
+        next.platforms !== data.platforms ||
+        next.queue !== data.queue ||
+        next.missions !== data.missions)
+    )
+      setUndoSnapshots([]);
     setData(next);
     setNotification({ message, undo: canUndo });
   }
@@ -58,9 +67,16 @@ export function useBacklogCommands(initialData: QuestData, storage: BacklogStora
 
   function undo() {
     if (!undoSnapshot) return;
-    setData(current=>({...undoSnapshot,preferences:{...current.preferences,quickCopyPresets:undoSnapshot.preferences.quickCopyPresets,quickCopyPresetsReady:undoSnapshot.preferences.quickCopyPresetsReady}}));
-    setUndoSnapshots(previous=>previous.slice(0,-1));
-    setNotification({message:"Última acción deshecha.",undo:undoSnapshots.length>1});
+    setData(current => ({
+      ...undoSnapshot,
+      preferences: {
+        ...current.preferences,
+        quickCopyPresets: undoSnapshot.preferences.quickCopyPresets,
+        quickCopyPresetsReady: undoSnapshot.preferences.quickCopyPresetsReady,
+      },
+    }));
+    setUndoSnapshots(previous => previous.slice(0, -1));
+    setNotification({ message: "Última acción deshecha.", undo: undoSnapshots.length > 1 });
   }
 
   function replace(imported: QuestData) {

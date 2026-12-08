@@ -36,7 +36,10 @@ function stopModalHistoryListeners() {
 function closeTopModalFromHistory() {
   const entry = modalHistoryStack.at(-1);
   if (!entry || currentModalMarker() === entry.marker) return;
-  if (entry.canClose && !entry.canClose()) { window.history.pushState({ ...window.history.state, [MODAL_HISTORY_KEY]: entry.marker }, ""); return; }
+  if (entry.canClose && !entry.canClose()) {
+    window.history.pushState({ ...window.history.state, [MODAL_HISTORY_KEY]: entry.marker }, "");
+    return;
+  }
   modalHistoryStack.pop();
   entry.close();
   stopModalHistoryListeners();

@@ -44,7 +44,11 @@ export function GameEditor({
     existingQuickKeys,
     addCopyFromPreset,
   } = editor;
-  const dirty = game ? JSON.stringify(draft) !== JSON.stringify(game) : Boolean(draft.title.trim() || draft.notes.trim() || draft.copies.length || draft.contents.length);
+  const dirty = game
+    ? JSON.stringify(draft) !== JSON.stringify(game)
+    : Boolean(
+        draft.title.trim() || draft.notes.trim() || draft.copies.length || draft.contents.length
+      );
   const confirmClose = () => !dirty || window.confirm("¿Salir sin guardar los cambios pendientes?");
   return (
     <GamesScope>
@@ -89,7 +93,13 @@ export function GameEditor({
           {tab === "playthroughs" && <GamePlaythroughsPanel data={data} editor={editor} />}
           {tab === "general" && (
             <ModalActions>
-              <Button onClick={() => { if (confirmClose()) onClose(); }}>Cancelar</Button>
+              <Button
+                onClick={() => {
+                  if (confirmClose()) onClose();
+                }}
+              >
+                Cancelar
+              </Button>
               <Button type="submit" variant="primary">
                 Guardar cambios generales
               </Button>
