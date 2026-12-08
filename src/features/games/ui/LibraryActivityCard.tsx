@@ -79,9 +79,9 @@ export function LibraryActivityCard({
             : game.notes || "Sin notas."}
         </p>
         <ProgressRow>
-          <span>{game.progress.completions} terminaciones</span>
+          <span>{game.progress.completions} {game.progress.completions===1?"terminación":"terminaciones"}</span>
           <span>
-            {game.progress.replays} {terms.repetitions}
+            {game.progress.replays} {game.progress.replays===1?terms.repetition:terms.repetitions}
           </span>
         </ProgressRow>
         <ChipList>

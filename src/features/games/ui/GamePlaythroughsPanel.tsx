@@ -24,8 +24,7 @@ export function GamePlaythroughsPanel({
             {terms.journeys} y {terms.repetitions}
           </h3>
           <p>
-            Consulta cada {terms.journey} en resumen y abre su edición cuando necesites
-            actualizarla.
+            Consulta cada {terms.journey} y abre su edición cuando sea necesario.
           </p>
         </div>
         <Button
@@ -34,7 +33,7 @@ export function GamePlaythroughsPanel({
           title={
             canCreate
               ? undefined
-              : `Agrega al menos una ${terms.variant} y un ${terms.content} antes de crear un ${terms.journey}.`
+              : `Registra ${terms.variant} y ${terms.content} antes de crear ${terms.journey}.`
           }
           onClick={addPlaythrough}
         >
@@ -43,16 +42,16 @@ export function GamePlaythroughsPanel({
       </div>
       {!draft.copies.length && (
         <EmptyState>
-          Para crear un {terms.journey} primero necesitas registrar al menos una {terms.variant}.
+          Para crear {terms.journey}, primero registra {terms.variant}.
         </EmptyState>
       )}
       {!draft.contents.length && (
         <EmptyState>
-          Para crear un {terms.journey} primero necesitas registrar al menos un {terms.content}.
+          Para crear {terms.journey}, primero registra {terms.content}.
         </EmptyState>
       )}
       {!draft.playthroughs.length && (
-        <EmptyState>Todavía no hay {terms.journeys} registrados.</EmptyState>
+        <EmptyState>Todavía no hay {terms.journeys}.</EmptyState>
       )}
       <div className="relation-card-list">
         {draft.playthroughs.map(play => (

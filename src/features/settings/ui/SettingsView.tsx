@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Button } from "../../../shared/ui";
 import type { QuestData, Channel, OwnershipDisplayRules } from "../../../shared/kernel/quest";
 import type { BacklogStorage } from "../../backlog";
+import {SettingsSearch} from "./SettingsSearch";
 import { ThemeSettings } from "./ThemeSettings";
 import { WorkspaceSettings } from "./WorkspaceSettings";
 import { RecoverySettings } from "./RecoverySettings";
@@ -77,6 +78,7 @@ export function SettingsView(props: SettingsViewProps) {
   const visible = (category: string) => section === "all" || section === category;
   return (
     <SettingsScope>
+      <SettingsSearch onNavigate={(category,id)=>{setSection(category);window.requestAnimationFrame(()=>document.getElementById("settings-"+id)?.firstElementChild?.scrollIntoView({block:"start"}));}}/>
       <div className="settings-categories" aria-label="Categorías de configuración">
         <Button variant={section === "all" ? "primary" : "ghost"} onClick={() => setSection("all")}>
           Todas
@@ -93,45 +95,45 @@ export function SettingsView(props: SettingsViewProps) {
       </div>
       <SettingsGrid>
         {visible("appearance") && (
-          <ThemeSettings preferences={data.preferences} onChange={onChange} />
+          <div id="settings-themes" style={{display:"contents"}}><ThemeSettings preferences={data.preferences} onChange={onChange} /></div>
         )}
-        {visible("catalogs") && <VocabularySettingsSection data={data} onChange={onChange} />}
-        {visible("plan") && <SlotSettingsSection data={data} onChange={onChange} />}
+        {visible("catalogs") && <div id="settings-vocabulary" style={{display:"contents"}}><VocabularySettingsSection data={data} onChange={onChange} /></div>}
+        {visible("plan") && <div id="settings-slots" style={{display:"contents"}}><SlotSettingsSection data={data} onChange={onChange} /></div>}
         {visible("catalogs") && (
-          <OwnershipSettingsSection data={data} onChange={onOwnershipCatalogChange} />
+          <div id="settings-ownership" style={{display:"contents"}}><OwnershipSettingsSection data={data} onChange={onOwnershipCatalogChange} /></div>
         )}
         {visible("catalogs") && (
-          <PlatformSettingsSection data={data} onChange={onCopyPlatformsChange} />
+          <div id="settings-channels" style={{display:"contents"}}><PlatformSettingsSection data={data} onChange={onCopyPlatformsChange} /></div>
         )}
-        {visible("plan") && <QueueSettingsSection data={data} onChange={onChange} />}
-        {visible("plan") && <CalendarSettingsSection data={data} onChange={onChange} />}
-        {visible("interface") && <InterfaceSettingsSection data={data} onChange={onChange} />}
+        {visible("plan") && <div id="settings-queue" style={{display:"contents"}}><QueueSettingsSection data={data} onChange={onChange} /></div>}
+        {visible("plan") && <div id="settings-calendar" style={{display:"contents"}}><CalendarSettingsSection data={data} onChange={onChange} /></div>}
+        {visible("interface") && <div id="settings-interface" style={{display:"contents"}}><InterfaceSettingsSection data={data} onChange={onChange} /></div>}
         {visible("data") && (
-          <ExampleDataSettingsSection
+          <div id="settings-examples" style={{display:"contents"}}><ExampleDataSettingsSection
             storage={storage}
             demoActive={demoActive}
             onStartDemo={onStartDemo}
             onRestoreDemo={onRestoreDemo}
             onKeepDemo={onKeepDemo}
-          />
+          /></div>
         )}
         {visible("data") && (
-          <PortabilitySettingsSection data={data} storage={storage} onReplaceData={onReplaceData} />
+          <div id="settings-portability" style={{display:"contents"}}><PortabilitySettingsSection data={data} storage={storage} onReplaceData={onReplaceData} /></div>
         )}
         {visible("data") && (
-          <WorkspaceSettings data={data} storage={storage} demoActive={demoActive} />
+          <div id="settings-workspaces" style={{display:"contents"}}><WorkspaceSettings data={data} storage={storage} demoActive={demoActive} /></div>
         )}
-        {visible("data") && <StorageSettingsSection data={data} />}
+        {visible("data") && <div id="settings-storage" style={{display:"contents"}}><StorageSettingsSection data={data} /></div>}
         {visible("data") && (
-          <RecoverySettings data={data} storage={storage} onReplaceData={onReplaceData} />
+          <div id="settings-recovery" style={{display:"contents"}}><RecoverySettings data={data} storage={storage} onReplaceData={onReplaceData} /></div>
         )}
-        {visible("data") && <DangerSettingsSection onReset={onReset} />}
+        {visible("data") && <div id="settings-danger" style={{display:"contents"}}><DangerSettingsSection onReset={onReset} /></div>}
         {visible("interface") && (
-          <section className="update-settings">
+          <div id="settings-updates" style={{display:"contents"}}><section className="update-settings">
             <h2>Actualizaciones</h2>
             <Button onClick={() => void checkUpdate()}>Buscar actualizaciones</Button>
             <output>{updateStatus}</output>
-          </section>
+          </section></div>
         )}
       </SettingsGrid>
     </SettingsScope>

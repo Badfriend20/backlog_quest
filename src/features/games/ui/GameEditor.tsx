@@ -173,7 +173,7 @@ export function GameEditor({
                     variant="primary"
                     disabled={relationEditing || !draft.title.trim()}
                   >
-                    {isNew ? "Crear actividad" : "Guardar cambios generales"}
+                    {isNew ? `Crear ${terms.activity}` : "Guardar cambios generales"}
                   </Button>
                 </ModalActions>
               )}

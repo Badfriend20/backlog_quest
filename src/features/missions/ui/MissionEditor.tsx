@@ -182,7 +182,7 @@ export function MissionEditor({
           <label className="wide-field">
             <span>{capitalizeTerm(terms.content)}</span>
             <select value={contentId} onChange={event => setContentId(event.target.value)}>
-              <option value="">Selecciona un {terms.content}</option>
+              <option value="">Selecciona {terms.content}</option>
               {game.contents.map(content => (
                 <option key={content.id} value={content.id}>
                   {content.title}
@@ -195,19 +195,18 @@ export function MissionEditor({
                 if (confirmClose()) onManageContents(game.id);
               }}
             >
-              Administrar {terms.contents} de la {terms.activity}
+              Administrar {terms.contents}
             </Button>
           </label>
           {!game.contents.length && (
             <div className="dependency-warning wide-field">
-              Esta {terms.activity} aún no tiene {terms.contents}. Agrega al menos uno antes de
-              activar la {terms.mission}.
+              No hay {terms.contents}. Registra al menos una opción antes de activar {terms.mission}.
             </div>
           )}
           <label className="wide-field">
             <span>{capitalizeTerm(terms.variant)} o versión</span>
             <select value={copyId} onChange={event => selectCopy(event.target.value)}>
-              <option value="">Selecciona una {terms.variant}</option>
+              <option value="">Selecciona {terms.variant}</option>
               {game.copies.map(item => (
                 <option key={item.id} value={item.id}>
                   {item.library} · {copyDeviceLabel(data, item)} · {item.ownership}

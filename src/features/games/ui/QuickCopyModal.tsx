@@ -60,7 +60,7 @@ export function QuickCopyModal({
     );
   }
   return (
-    <Modal title="Opciones de agregado rápido" eyebrow="CANAL + FORMA DE ACCESO" onClose={onClose}>
+    <Modal title="Opciones de agregado rápido" eyebrow={`${terms.channel.toUpperCase()} + ${terms.accessMethod.toUpperCase()}`} onClose={onClose}>
       <div className="quick-option-list">
         {presets.map(preset => {
           const exists = existingKeys.has(preset.key);
@@ -84,7 +84,7 @@ export function QuickCopyModal({
           <Eyebrow>NUEVA COMBINACIÓN</Eyebrow>
           <h3>Configurar y agregar</h3>
           <p>
-            Al guardar la actividad, esta combinación aparecerá primero en futuros agregados
+            Al guardar cambios, esta combinación aparecerá primero en futuros agregados
             rápidos.
           </p>
         </div>
@@ -156,7 +156,7 @@ export function QuickCopyModal({
           disabled={!library || existingKeys.has(quickCopyKey(library, ownership, platformId))}
           onClick={createCustom}
         >
-          Agregar esta modalidad
+          Agregar {terms.variant}
         </Button>
       </ModalActions>
     </Modal>

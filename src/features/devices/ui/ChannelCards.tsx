@@ -5,6 +5,7 @@ import {
   compatibleResourceIds,
 } from "../../../shared/kernel/questSelectors";
 import { Button, CardSurface, CardTopline, Icon, StatusChip } from "../../../shared/ui";
+import {useVocabulary,capitalizeTerm} from "../../../shared/vocabulary";
 import { lastCatalogUse, visibleCatalogGames } from "../domain/catalogUsage";
 export function ChannelCards({
   data,
@@ -17,10 +18,11 @@ export function ChannelCards({
   activeOnly: boolean;
   onOpenCollection?(filter: { channel?: string; resource?: string }): void;
 }) {
+  const terms=useVocabulary();
   const games = visibleCatalogGames(data);
   return (
     <section>
-      <h2>Canales</h2>
+      <h2>{capitalizeTerm(terms.channels)}</h2>
       <div className="platform-grid">
         {data.catalogs.platforms
           .filter(
@@ -59,7 +61,7 @@ export function ChannelCards({
                 </CardTopline>
                 <h3>{channel.name}</h3>
                 <p>
-                  {related.length} actividades · {active} misiones activas · {resources} recursos
+                  {related.length} {related.length===1?terms.activity:terms.activities} · {active} misiones activas · {resources} recursos
                   compatibles
                 </p>
                 <small>
@@ -68,7 +70,7 @@ export function ChannelCards({
                 </small>
                 {onOpenCollection && (
                   <Button onClick={() => onOpenCollection({ channel: channel.id })}>
-                    Ver actividades de {channel.name}
+                    Ver {terms.activities} de {channel.name}
                   </Button>
                 )}
               </CardSurface>

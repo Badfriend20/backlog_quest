@@ -3,7 +3,7 @@ import { quickCopyKey, quickCopyLabel } from "../../../shared/kernel/questSelect
 import { Button, EmptyState, Eyebrow, Stack } from "../../../shared/ui";
 import { GameCopyCard } from "./GameCopyCard";
 import type { GameEditorController } from "./useGameEditor";
-import { useVocabulary } from "../../../shared/vocabulary";
+import { useVocabulary,capitalizeTerm as capitalizeFirst } from "../../../shared/vocabulary";
 
 export function GameCopiesPanel({
   data,
@@ -20,9 +20,9 @@ export function GameCopiesPanel({
         <div>
           <Eyebrow>{terms.variants.toUpperCase()} Y VERSIONES</Eyebrow>
           <h3>
-            {terms.variants} de la {terms.activity}
+            {capitalizeFirst(terms.variants)} · {draft.title||terms.activity}
           </h3>
-          <p>Consulta cada {terms.variant} en resumen y abre su edición cuando la necesites.</p>
+          <p>Consulta cada {terms.variant} y abre su edición cuando sea necesario.</p>
         </div>
         <div>
           <Button variant="primary" disabled={Boolean(editor.editingCopyId)} onClick={addBlankCopy}>
@@ -36,7 +36,7 @@ export function GameCopiesPanel({
             <Eyebrow>AGREGADO RÁPIDO</Eyebrow>
             <h3>Configuraciones usadas recientemente</h3>
             <p>
-              Se generan desde {terms.channel} y {terms.accessMethod}. Guardar una {terms.activity}{" "}
+              Se generan desde {terms.channel} y {terms.accessMethod}. Guardar cambios{" "}
               mueve sus combinaciones al frente.
             </p>
           </div>
@@ -64,7 +64,7 @@ export function GameCopiesPanel({
           })}
           {!quickPresets.length && (
             <EmptyState>
-              Guarda una {terms.variant} o configura una opción para crear tus primeros accesos
+              Registra {terms.variant} o configura una opción para crear tus primeros accesos
               rápidos.
             </EmptyState>
           )}
@@ -72,7 +72,7 @@ export function GameCopiesPanel({
       </section>
       {!draft.copies.length && (
         <EmptyState>
-          No hay {terms.variants}. Agrega al menos una antes de activar una {terms.mission}.
+          No hay {terms.variants}. Registra al menos una opción antes de activar {terms.mission}.
         </EmptyState>
       )}
       <div className="relation-card-list">

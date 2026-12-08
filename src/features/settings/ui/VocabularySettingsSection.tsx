@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { QuestData, VocabularyProfileId, VocabularyTerms } from "../../../shared/kernel/quest";
 import { Button, Eyebrow, SelectableCardButton } from "../../../shared/ui";
-import { VOCABULARY_PROFILES } from "../../../shared/vocabulary";
+import { VOCABULARY_PROFILES,resolveVocabulary,capitalizeTerm } from "../../../shared/vocabulary";
 import type { SettingsChangeHandler } from "./settingsTypes";
 import { SettingsCard, SettingsSectionHeading } from "./SettingsStyles";
 import { VocabularyEditorModal } from "./VocabularyEditorModal";
@@ -12,6 +12,7 @@ export function VocabularySettingsSection({
 }: Readonly<{ data: QuestData; onChange: SettingsChangeHandler }>) {
   const [editing, setEditing] = useState(false);
   const active = data.preferences.vocabularyProfile;
+  const terms=resolveVocabulary(data.preferences);
 
   function select(profile: VocabularyProfileId) {
     onChange({ vocabularyProfile: profile }, "Vocabulario de la aplicación actualizado.");
@@ -51,6 +52,7 @@ export function VocabularySettingsSection({
           <small>Define cada término; los campos vacíos usan el valor genérico.</small>
         </SelectableCardButton>
       </div>
+      <p><strong>Vista previa:</strong> {capitalizeTerm(terms.collection)} · Agregar {terms.activity} · 2 {terms.activities} · {capitalizeTerm(terms.variants)} · {capitalizeTerm(terms.contents)} · {capitalizeTerm(terms.journeys)} · {terms.statusActive} · {terms.statusFinished}</p>
       {editing && (
         <VocabularyEditorModal
           value={data.preferences.customVocabulary}

@@ -98,14 +98,14 @@ export function ActivityDetail({
           <h3>
             {capitalizeTerm(terms.variants)} ({game.copies.length})
           </h3>
-          {!game.copies.length && <p>No hay {terms.variants} registradas.</p>}
+          {!game.copies.length && <p>No hay {terms.variants}.</p>}
           {game.copies.map(copy => (
             <div key={copy.id}>
               <strong>
                 {copy.library} · {copy.ownership}
               </strong>
               <p>
-                {copy.device} · {copy.status}
+                {copy.device} · {activityStatusLabel(copy.status,terms)}
               </p>
             </div>
           ))}
@@ -114,7 +114,7 @@ export function ActivityDetail({
           <h3>
             {capitalizeTerm(terms.contents)} ({game.contents.length})
           </h3>
-          {!game.contents.length && <p>No hay {terms.contents} registrados.</p>}
+          {!game.contents.length && <p>No hay {terms.contents}.</p>}
           {game.contents.map(content => (
             <div key={content.id}>
               <strong>{content.title}</strong>
@@ -128,7 +128,7 @@ export function ActivityDetail({
           <h3>
             {capitalizeTerm(terms.journeys)} ({game.playthroughs.length})
           </h3>
-          {!game.playthroughs.length && <p>No hay {terms.journeys} registrados.</p>}
+          {!game.playthroughs.length && <p>No hay {terms.journeys}.</p>}
           {game.playthroughs.map(play => (
             <div key={play.id}>
               <strong>

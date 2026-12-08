@@ -42,6 +42,7 @@ export function GameGeneralPanel({
         <span>Nombre</span>
         <input
           required
+          placeholder={`Nombre de ${terms.activity}`}
           value={draft.title}
           onChange={event => patch("title", event.target.value)}
         />
@@ -133,7 +134,7 @@ export function GameGeneralPanel({
           checked={draft.private}
           onChange={event => patch("private", event.target.checked)}
         />
-        <span>{capitalizeTerm(terms.activity)} privada</span>
+        <span>Privacidad de {terms.activity}</span>
       </CheckRow>
       <label className="wide-field">
         <span>Etiquetas (separadas por coma)</span>
@@ -166,7 +167,7 @@ export function GameGeneralPanel({
           <label>
             <span>Requiere completar antes</span>
             <select value="" onChange={event => addDependency(event.target.value)}>
-              <option value="">Agregar {terms.activity} previa…</option>
+              <option value="">Seleccionar dependencia…</option>
               {dependencyOptions.map(game => (
                 <option
                   key={game.id}
@@ -181,7 +182,7 @@ export function GameGeneralPanel({
               ))}
             </select>
             <small>
-              Las dependencias pendientes bloquean la {terms.activity} en la lista. Las opciones que
+              Las dependencias pendientes bloquean el acceso en la lista. Las opciones que
               formarían un ciclo están deshabilitadas.
             </small>
           </label>
