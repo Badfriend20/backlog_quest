@@ -1,0 +1,80 @@
+import assert from "node:assert/strict";
+import fs from "node:fs/promises";
+import { chromium } from "playwright";
+const browser=await chromium.launch();
+const base="http://127.0.0.1:4173/";
+const key="backlog-quest:data:v2";
+const out="artifacts/v3";
+const axePath="/tmp/bq-browser/node_modules/axe-core/axe.min.js";
+const read=async profile=>JSON.parse(await fs.readFile("public/examples/backlog-quest-ejemplo-"+profile+".json","utf8"));
+const results=[];
+async function context(data,options={}){
+ const ctx=await browser.newContext({viewport:{width:1280,height:800},acceptDownloads:true,...options});
+ const page=await ctx.newPage();const errors=[];page.on("pageerror",error=>errors.push(error.message));
+ await page.addInitScript(({data,key})=>{if(!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify(data));},{data,key});
+ await page.goto(base);await page.locator("main h1").waitFor();
+ return {ctx,page,errors};
+}
+async function navigate(page,index,mobile=false){
+ if(!mobile){await page.locator(".sidebar nav button").nth(index).click();return;}
+ if(index<4){await page.locator(".mobile-bottom-nav button").nth(index).click();return;}
+ await page.locator(".mobile-bottom-nav button").nth(4).click();
+ await page.getByRole("dialog",{name:"Más secciones"}).locator("nav button").nth(index-4).click();
+}
+async function inspect(page,label){
+ await page.addScriptTag({path:axePath});
+ const result=await page.evaluate(async()=>{const r=await globalThis.axe.run(globalThis.document,{runOnly:{type:"tag",values:["wcag2a","wcag2aa","wcag21aa"]}});return r.violations.map(v=>({id:v.id,impact:v.impact,nodes:v.nodes.map(n=>({target:n.target,summary:n.failureSummary})).slice(0,4),count:v.nodes.length}));});
+ const bounds=await page.evaluate(()=>({width:globalThis.innerWidth,scroll:globalThis.document.documentElement.scrollWidth}));
+ results.push({label,bounds,violations:result});
+ await page.screenshot({path:out+"/phase7-"+label+".png",animations:"disabled"});
+ console.log("PHASE7_A11Y "+JSON.stringify({label,bounds,violations:result.map(v=>({id:v.id,count:v.count,impact:v.impact}))}));
+}
+function seedPrivate(data){
+ const game=data.games.find(g=>g.private)??data.games.at(-1);
+ const publicGame=data.games.find(g=>g.id!==game.id&&!g.private);
+ game.private=true;game.title="PRIVADO-CENTINELA-7129";game.tags=["ETIQUETA-PRIVADA-7129"];game.notes="NOTAS-PRIVADAS-7129";game.status="Disponible";
+ publicGame.dependencies=[game.id];
+ const active=data.missions.find(m=>m.status==="active");
+ if(active){
+  game.copies=structuredClone(publicGame.copies);game.contents=structuredClone(publicGame.contents);game.playthroughs=[{...publicGame.playthroughs[0],id:"private-journey",number:1,copyId:game.copies[0]?.id,contentId:game.contents[0]?.id,platform:"Canal",device:"Recurso",status:"Terminado",startedAt:"2025-01-01",finishedAt:"2025-02-01",notes:"NOTAS-PRIVADAS-7129"}];
+  const copy=game.copies[0];const content=game.contents[0];
+  Object.assign(active,{gameId:game.id,copyId:copy?.id,contentId:content?.id,contentTitle:"CONTENIDO-PRIVADO-7129",playthroughId:"private-journey"});
+ }
+ data.activityLog.unshift({id:"private-log",type:"test",gameId:game.id,missionId:null,at:"2026-01-01",description:game.title+" NOTAS-PRIVADAS-7129"});
+ data.preferences.hidePrivateByDefault=true;
+ data.preferences.queueFilters=undefined;
+ return {game,publicGame};
+}
+async function assertHidden(page){const text=await page.locator("main").innerText();assert.ok(!/PRIVADO-CENTINELA-7129|NOTAS-PRIVADAS-7129|CONTENIDO-PRIVADO-7129|ETIQUETA-PRIVADA-7129/.test(text),"Fuga visible de privacidad");}
+try{
+ const data=await read("videojuegos");data.preferences.activeView="dashboard";const {game}=seedPrivate(data);
+ const {ctx,page,errors}=await context(data);
+ for(let i=0;i<6;i++){await navigate(page,i);await assertHidden(page);}
+ await navigate(page,2);await page.getByRole("button",{name:"Buscar globalmente"}).click();const search=page.getByRole("dialog");await search.locator("input").fill(game.title);await search.getByText("Sin coincidencias.",{exact:true}).waitFor();await page.keyboard.press("Escape");await search.waitFor({state:"hidden"});
+ await page.getByLabel("Mostrar privados",{exact:true}).check();await page.getByRole("button",{name:"Abrir "+game.title,exact:true}).waitFor();await page.getByLabel("Mostrar privados",{exact:true}).uncheck();await assertHidden(page);
+ await navigate(page,4);await page.getByPlaceholder("Buscar en el historial").fill(game.title);assert.equal(await page.getByRole("button",{name:"Exportar historial CSV"}).isDisabled(),true);
+ await navigate(page,3);const download=page.waitForEvent("download");await page.getByRole("button",{name:"Exportar calendario ICS"}).click();assert.ok(!(await fs.readFile(await (await download).path(),"utf8")).includes(game.title));
+ await navigate(page,2);await page.getByRole("button",{name:"+ Juego",exact:true}).click();const editor=page.getByRole("dialog").last();await editor.getByLabel("Nombre",{exact:true}).fill("Borrador protegido");
+ await editor.getByRole("button",{name:"Edición avanzada"}).click();const tabs=editor.getByRole("tab");await tabs.first().focus();await page.keyboard.press("ArrowRight");assert.equal(await tabs.nth(1).getAttribute("aria-selected"),"true");await page.keyboard.press("End");assert.equal(await tabs.nth(2).getAttribute("aria-selected"),"true");await page.keyboard.press("Home");assert.equal(await tabs.first().getAttribute("aria-selected"),"true");
+ await tabs.nth(1).click();await editor.getByRole("button",{name:"Configurar",exact:true}).click();const nested=page.getByRole("dialog").last();await nested.waitFor();await page.keyboard.press("Shift+Tab");assert.ok(await nested.evaluate(el=>el.contains(globalThis.document.activeElement)));await inspect(page,"nested-modal");
+ await page.keyboard.press("Escape");await nested.waitFor({state:"hidden"});assert.ok(await editor.evaluate(el=>el.contains(globalThis.document.activeElement)));
+ page.once("dialog",d=>d.dismiss());await page.keyboard.press("Escape");await editor.waitFor();page.once("dialog",d=>d.accept());await page.keyboard.press("Escape");await editor.waitFor({state:"hidden"});
+ assert.deepEqual(errors,[]);await ctx.close();
+ for(const config of [{width:360,height:780,theme:"midnight",profile:"videojuegos"},{width:390,height:844,theme:"light",profile:"generico"},{width:768,height:1024,theme:"forest",profile:"lectura"},{width:1280,height:800,theme:"graphite",profile:"videojuegos"}]){
+  const data=await read(config.profile);data.preferences.activeView="dashboard";data.preferences.theme=config.theme;
+  const mobile=config.width<760;
+  const {ctx,page,errors}=await context(data,{viewport:{width:config.width,height:config.height},hasTouch:mobile,isMobile:mobile,reducedMotion:"reduce"});
+  for(let i=0;i<7;i++){await navigate(page,i,mobile);await inspect(page,config.width+"-"+config.theme+"-"+i);}
+  assert.deepEqual(errors,[]);await ctx.close();
+ }
+ const large=await read("generico");const sample=large.games.find(g=>g.copies.length&&g.contents.length);const q=large.queue.find(q=>q.gameId===sample.id)??large.queue[0];
+ large.games=Array.from({length:1000},(_,i)=>({...structuredClone(sample),id:"large-"+i,title:"Registro "+String(i).padStart(4,"0"),private:false,archived:false,dependencies:[],copies:Array.from({length:2},(_,j)=>({...sample.copies[0],id:"copy-"+i+"-"+j})),contents:[{...sample.contents[0],id:"content-"+i}],playthroughs:Array.from({length:3},(_,j)=>({id:"journey-"+i+"-"+j,number:j+1,copyId:"copy-"+i+"-0",contentId:"content-"+i,platform:sample.copies[0].library,device:sample.copies[0].device,deviceId:sample.copies[0].deviceIds?.[0],status:"Terminado",startedAt:"2025-01-01",finishedAt:"2025-02-01",notes:""}))}));
+ large.queue=large.games.map((g,i)=>({...q,gameId:g.id,position:i+1,state:"queued",pinned:false,pinnedPosition:null,preferredCopyId:g.copies[0].id}));large.missions=[];large.scheduleRules=[];large.scheduleOverrides=[];large.activityLog=[];large.preferences.activeView="library";
+ const start=Date.now();const big=await context(large);const timings={loadMs:Date.now()-start};
+ await big.page.getByRole("heading",{name:"1000 resultados",exact:true}).waitFor();assert.equal(await big.page.getByRole("button",{name:/^Abrir Registro /}).count(),60);
+ let stamp=Date.now();await big.page.locator(".search-field input").fill("Registro 0999");await big.page.getByRole("button",{name:"Abrir Registro 0999",exact:true}).waitFor();timings.searchMs=Date.now()-stamp;
+ await big.page.locator(".search-field input").fill("");stamp=Date.now();await navigate(big.page,1);await big.page.getByRole("button",{name:"Manual",exact:true}).click();assert.equal(await big.page.locator(".queue-row").count(),60);timings.queueMs=Date.now()-stamp;
+ stamp=Date.now();await navigate(big.page,4);await big.page.getByRole("button",{name:"Exportar historial CSV"}).waitFor();assert.equal(await big.page.locator(".table-wrap tbody tr").count(),60);timings.historyMs=Date.now()-stamp;
+ const csvDownload=big.page.waitForEvent("download");await big.page.getByRole("button",{name:"Exportar historial CSV"}).click();const csv=await fs.readFile(await (await csvDownload).path(),"utf8");assert.equal(csv.trim().split("\r\n").length,3001);
+ assert.deepEqual(big.errors,[]);await big.ctx.close();console.log("PHASE7_LARGE "+JSON.stringify(timings));await fs.writeFile(out+"/phase7-large.json",JSON.stringify(timings,null,2));
+}finally{await fs.writeFile(out+"/phase7-a11y.json",JSON.stringify(results,null,2));await browser.close();}
