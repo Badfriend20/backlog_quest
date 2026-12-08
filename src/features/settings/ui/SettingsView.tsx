@@ -73,7 +73,7 @@ export function SettingsView(props: SettingsViewProps) {
     { id: "interface", label: "Interfaz" },
     { id: "data", label: "Datos y respaldos" },
   ];
-  const visible=(category:string)=>section==="all"||section===category;
+  const visible = (category: string) => section === "all" || section === category;
   return (
     <SettingsScope>
       <div className="settings-categories" aria-label="Categorías de configuración">
@@ -94,27 +94,17 @@ export function SettingsView(props: SettingsViewProps) {
         {visible("appearance") && (
           <ThemeSettings preferences={data.preferences} onChange={onChange} />
         )}
-        {visible("catalogs") && (
-          <VocabularySettingsSection data={data} onChange={onChange} />
-        )}
-        {visible("plan") && (
-          <SlotSettingsSection data={data} onChange={onChange} />
-        )}
+        {visible("catalogs") && <VocabularySettingsSection data={data} onChange={onChange} />}
+        {visible("plan") && <SlotSettingsSection data={data} onChange={onChange} />}
         {visible("catalogs") && (
           <OwnershipSettingsSection data={data} onChange={onOwnershipCatalogChange} />
         )}
         {visible("catalogs") && (
           <PlatformSettingsSection data={data} onChange={onCopyPlatformsChange} />
         )}
-        {visible("plan") && (
-          <QueueSettingsSection data={data} onChange={onChange} />
-        )}
-        {visible("plan") && (
-          <CalendarSettingsSection data={data} onChange={onChange} />
-        )}
-        {visible("interface") && (
-          <InterfaceSettingsSection data={data} onChange={onChange} />
-        )}
+        {visible("plan") && <QueueSettingsSection data={data} onChange={onChange} />}
+        {visible("plan") && <CalendarSettingsSection data={data} onChange={onChange} />}
+        {visible("interface") && <InterfaceSettingsSection data={data} onChange={onChange} />}
         {visible("data") && (
           <ExampleDataSettingsSection
             storage={storage}

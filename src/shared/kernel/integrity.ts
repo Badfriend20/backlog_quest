@@ -23,20 +23,25 @@ function reference(
 ) {
   if (value && !allowed.has(value)) report(severity, path, "Referencia inexistente: " + value);
 }
-function inspectCopies(data:QuestData,game:Activity,report:Report,resources:Set<string>,channels:Set<string>){
- const path="games."+game.id;
-    for (const copy of game.copies) {
-      reference(copy.platformId, channels, path + ".copies." + copy.id, report);
+function inspectCopies(
+  data: QuestData,
+  game: Activity,
+  report: Report,
+  resources: Set<string>,
+  channels: Set<string>
+) {
+  const path = "games." + game.id;
+  for (const copy of game.copies) {
+    reference(copy.platformId, channels, path + ".copies." + copy.id, report);
+    for (const resource of copy.deviceIds ?? [])
+      reference(resource, resources, path + ".copies." + copy.id, report);
+    const channel = data.catalogs.platforms.find(item => item.id === copy.platformId);
+    if (channel?.compatibleResourceIds !== undefined) {
       for (const resource of copy.deviceIds ?? [])
-        reference(resource, resources, path + ".copies." + copy.id, report);
-      const channel = data.catalogs.platforms.find(item => item.id === copy.platformId);
-      if (channel?.compatibleResourceIds !== undefined) {
-        for (const resource of copy.deviceIds ?? [])
-          if (!channel.compatibleResourceIds?.includes(resource))
-            report("warning", path + ".copies." + copy.id, "Recurso no compatible: " + resource);
-      }
+        if (!channel.compatibleResourceIds?.includes(resource))
+          report("warning", path + ".copies." + copy.id, "Recurso no compatible: " + resource);
     }
-
+  }
 }
 function inspectActivities(
   data: QuestData,
@@ -62,7 +67,7 @@ function inspectActivities(
     for (const dep of game.dependencies) reference(dep, games, path + ".dependencies", report);
     if (game.dependencies.includes(game.id))
       report("error", path + ".dependencies", "Dependencia de sí misma.");
-    inspectCopies(data,game,report,resources,channels);
+    inspectCopies(data, game, report, resources, channels);
     for (const play of game.playthroughs) {
       reference(play.copyId, copies, path + ".playthroughs." + play.id, report, "warning");
       reference(play.contentId, contents, path + ".playthroughs." + play.id, report, "warning");

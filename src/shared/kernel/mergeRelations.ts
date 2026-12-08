@@ -16,7 +16,7 @@ function addUnique<T extends { id: string }>(
   }
   return [...local, ...additions];
 }
-function validateCopies(data:QuestData,destination:Activity,copies:Activity["copies"]){
+function validateCopies(data: QuestData, destination: Activity, copies: Activity["copies"]) {
   const resources = new Set(data.platforms.map(item => item.id));
   const channels = new Set(data.catalogs.platforms.map(item => item.id));
   for (const copy of copies.filter(item => !destination.copies.some(old => old.id === item.id))) {
@@ -25,9 +25,13 @@ function validateCopies(data:QuestData,destination:Activity,copies:Activity["cop
     if (copy.deviceIds?.some(id => !resources.has(id)))
       throw new Error("La modalidad usa un recurso que falta en el destino.");
   }
-
 }
-function validateJourneys(destination:Activity,playthroughs:Activity["playthroughs"],copies:Activity["copies"],contents:Activity["contents"]){
+function validateJourneys(
+  destination: Activity,
+  playthroughs: Activity["playthroughs"],
+  copies: Activity["copies"],
+  contents: Activity["contents"]
+) {
   for (const play of playthroughs.filter(
     item => !destination.playthroughs.some(old => old.id === item.id)
   )) {
@@ -38,7 +42,6 @@ function validateJourneys(destination:Activity,playthroughs:Activity["playthroug
     if (play.contentId && !contents.some(content => content.id === play.contentId))
       throw new Error("Selecciona también el contenido del recorrido.");
   }
-
 }
 export function mergeRelationAdditions(
   data: QuestData,
@@ -66,7 +69,7 @@ export function mergeRelationAdditions(
         "recorrido"
       )
     : destination.playthroughs;
-  validateCopies(data,destination,copies);
-  validateJourneys(destination,playthroughs,copies,contents);
+  validateCopies(data, destination, copies);
+  validateJourneys(destination, playthroughs, copies, contents);
   return { contents, copies, playthroughs };
 }
