@@ -29,10 +29,12 @@ try{
  await page.goto(base);await search.waitFor();
  const original=queuePositions(await state());
  await search.fill(target.title);
+ await page.waitForFunction(value=>JSON.parse(localStorage.getItem("backlog-quest:data:v2")).preferences.queueFilters?.query===value,target.title);
  assert.equal(await page.locator(".full-queue .queue-row").count(),1);
  assert.equal(await page.locator(".rotation-list li").count(),1);
  await page.reload();await search.waitFor();assert.equal(await search.inputValue(),target.title);
  await search.fill("");
+ await page.waitForFunction(()=>JSON.parse(localStorage.getItem("backlog-quest:data:v2")).preferences.queueFilters?.query==="");
  await page.locator(".rotation-list details summary").first().click();
  assert.ok(await page.locator(".rotation-list details[open] dd").count()>=6);
  await button("Simular y ajustar rotación").click();
@@ -48,7 +50,7 @@ try{
  await page.screenshot({path:"artifacts/v3/phase5-rotation.png",animations:"disabled"});
  await button("Simular y ajustar rotación").click();
  await button("Organizar selección").click();
- await page.getByLabel(new RegExp(target.title)).check();
+ await page.getByRole("checkbox",{name:new RegExp(target.title)}).check();
  await button("Mover al principio").click();
  await page.waitForFunction(id=>JSON.parse(localStorage.getItem("backlog-quest:data:v2")).queue.find(i=>i.gameId===id).position===4,target.id);
  assert.equal((await state()).queue.find(i=>i.pinned).position,1);

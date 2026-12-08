@@ -13,7 +13,7 @@ export function ScheduleDayCard({data,day:item,selected,onSelect,onEditMission,o
                         <small>{load.min}–{load.max} min estimados</small>
                       </div>
                       {item.missions.length ? (
-                        item.missions.map(({ mission, game, slotId, label, duration }) => {
+                        item.missions.map(({ mission, game, slotId, label, duration,overrideId }) => {
                           const links = missionLinkState(data, mission);
                           return (
                             <article
@@ -29,7 +29,7 @@ export function ScheduleDayCard({data,day:item,selected,onSelect,onEditMission,o
                                 className="schedule-mission-open"
                                 onClick={() => onEditMission(mission.id)}
                               >
-                                <span>{label}</span>
+                                <span>{label}{overrideId?" · Excepción":""}</span>
                                 <strong>{game.title}</strong>
                                 <small>
                                   {mission.activeDevice} · {duration}

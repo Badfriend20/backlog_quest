@@ -5,7 +5,7 @@ export const ScheduleScope = styled.div`
 
   .schedule-grid {
     display: grid;
-    grid-template-columns: repeat(7, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 165px), 1fr));
     gap: 9px;
   }
   .plan-mission-manager {
@@ -82,11 +82,15 @@ export const ScheduleScope = styled.div`
   }
   .schedule-date {
     display: flex;
+    flex-wrap:wrap;
+    align-items:center;
     justify-content: space-between;
     gap: 6px;
     padding-bottom: 9px;
     border-bottom: 1px solid var(--border);
   }
+  .schedule-date small { flex-basis:100%; color:var(--muted); }
+  .schedule-date button { width:100%; }
   .schedule-date span {
     color: var(--muted);
     font-size: 0.72rem;

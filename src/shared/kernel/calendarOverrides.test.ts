@@ -4,12 +4,13 @@ import { applyCalendarChange,removeCalendarChange,scheduleLoad,normalizeCalendar
 import { generateSchedule } from "./questSelectors";
 import { calendarIcs } from "./calendarExport";
 const DATE="2030-02-04";
+const NEXT_DATE="2030-02-05";
 function fixture(){
  const data=createBacklogFixture();const mission=data.missions.find(m=>m.status==="active")!;
  data.scheduleRules=[{id:"rule",missionId:mission.id,sessions:[{weekday:1,slotId:"first"},{weekday:1,slotId:"second"}],durationMin:30,durationMax:60,enabled:true}];
  return {data,mission};
 }
-function change(missionId:string,patch:Partial<CalendarChange>={}):CalendarChange{return {date:DATE,missionId,action:"move",sourceSlot:"first",targetDate:"2030-02-05",slotId:"first",durationMin:45,durationMax:75,notes:"Prueba",...patch};}
+function change(missionId:string,patch:Partial<CalendarChange>={}):CalendarChange{return {date:DATE,missionId,action:"move",sourceSlot:"first",targetDate:NEXT_DATE,slotId:"first",durationMin:45,durationMax:75,notes:"Prueba",...patch};}
 const day=(data:ReturnType<typeof fixture>["data"],date=DATE)=>generateSchedule(data,new Date(date+"T12:00:00"),1)[0];
 describe("excepciones y exportación de calendario",()=>{
  it("omite una sola franja y conserva recurrencia y otros días",()=>{
@@ -21,9 +22,9 @@ describe("excepciones y exportación de calendario",()=>{
  it("mueve una sesión, modifica duración y restaura todo el cambio desde cualquiera de sus fechas",()=>{
   const {data,mission}=fixture();const result=applyCalendarChange(data,change(mission.id),DATE);
   expect(result.error).toBeUndefined();expect(day(result.data).missions).toHaveLength(1);
-  expect(scheduleLoad([day(result.data,"2030-02-05")])).toEqual({min:45,max:75});
-  const moved=applyCalendarChange(result.data,change(mission.id,{date:"2030-02-05",targetDate:"2030-02-06"}),DATE);
-  expect(moved.error).toBeUndefined();expect(day(moved.data,"2030-02-05").missions).toHaveLength(0);
+  expect(scheduleLoad([day(result.data,NEXT_DATE)])).toEqual({min:45,max:75});
+  const moved=applyCalendarChange(result.data,change(mission.id,{date:NEXT_DATE,targetDate:"2030-02-06"}),DATE);
+  expect(moved.error).toBeUndefined();expect(day(moved.data,NEXT_DATE).missions).toHaveLength(0);
   const restored=removeCalendarChange(moved.data,moved.data.scheduleOverrides.find(o=>o.action==="add")!.id);
   expect(restored.scheduleOverrides).toEqual([]);expect(day(restored).missions).toHaveLength(2);
  });
@@ -41,8 +42,8 @@ describe("excepciones y exportación de calendario",()=>{
   expect(day(result.data).missions).toHaveLength(0);
  });
  it("conserva skip heredado de todo el día y añade con franja preferida",()=>{
-  const {data,mission}=fixture();data.scheduleOverrides=normalizeCalendarOverrides([{id:"skip",missionId:mission.id,date:DATE,action:"skip",notes:"anterior"},{id:"add",missionId:mission.id,date:"2030-02-05",action:"add",notes:"anterior"}]);
-  expect(day(data).missions).toHaveLength(0);expect(day(data,"2030-02-05").missions[0].slotId).toBe(mission.slotId);
+  const {data,mission}=fixture();data.scheduleOverrides=normalizeCalendarOverrides([{id:"skip",missionId:mission.id,date:DATE,action:"skip",notes:"anterior"},{id:"add",missionId:mission.id,date:NEXT_DATE,action:"add",notes:"anterior"}]);
+  expect(day(data).missions).toHaveLength(0);expect(day(data,NEXT_DATE).missions[0].slotId).toBe(mission.slotId);
  });
  it("exporta eventos de día completo sin fabricar horas, con duración y privacidad",()=>{
   const {data,mission}=fixture();const game=data.games.find(g=>g.id===mission.gameId)!;game.title="Título, especial; x";

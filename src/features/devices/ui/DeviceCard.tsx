@@ -43,7 +43,7 @@ export function DeviceCard({
     <>
       <CardSurface className="platform-card">
         <CardTopline>
-          <Icon name="library" size={20}/><StatusChip tone={device.active?"status-green":"status-purple"}>{device.kind}</StatusChip>
+          <Icon name="platforms" size={20}/><StatusChip tone={device.active?"status-green":"status-purple"}>{device.kind}</StatusChip>
           <PriorityChip>{device.priority}</PriorityChip>
         </CardTopline>
 

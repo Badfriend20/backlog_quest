@@ -17,6 +17,7 @@ export const QueueScope = styled.div`
     border: 1px dashed var(--border);
   }
 
+  .queue-position { min-width:0; flex-wrap:wrap; }
   .queue-toolbar {
     display: flex;
     align-items: end;
@@ -39,7 +40,7 @@ export const QueueScope = styled.div`
   }
   .queue-row {
     display: grid;
-    grid-template-columns: 78px minmax(0, 1fr) auto;
+    grid-template-columns: minmax(100px, 140px) minmax(0, 1fr) auto;
     align-items: center;
     gap: 16px;
     background: var(--panel);
@@ -100,7 +101,7 @@ export const QueueScope = styled.div`
   }
   @media (max-width: 1180px) {
     .queue-row {
-      grid-template-columns: 68px minmax(0, 1fr);
+      grid-template-columns: minmax(100px, 140px) minmax(0, 1fr);
     }
     .queue-actions {
       grid-column: 2;
@@ -113,7 +114,7 @@ export const QueueScope = styled.div`
       flex-direction: column;
     }
     .queue-row {
-      grid-template-columns: 58px minmax(0, 1fr);
+      grid-template-columns: minmax(90px, 110px) minmax(0, 1fr);
       gap: 10px;
     }
     .queue-position {
