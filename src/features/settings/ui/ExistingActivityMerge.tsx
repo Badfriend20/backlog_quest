@@ -13,6 +13,7 @@ const labels = {
   tags: "Etiquetas",
   goals: "Objetivos",
   customFields: "Campos personalizados",
+  measuredProgress: "Progreso cuantificable",
   sessions: "Sesiones realizadas",
   contents: "Contenidos",
   copies: "Modalidades",
@@ -90,7 +91,7 @@ export function ExistingActivityMerge({
               {!["contents", "copies", "playthroughs"].includes(field) && (
                 <option value="incoming">Usar respaldo</option>
               )}
-              {field !== "notes" && (
+              {!["notes", "measuredProgress"].includes(field) && (
                 <option value="append">Agregar nuevos, conservar coincidencias</option>
               )}
             </select>

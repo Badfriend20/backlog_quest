@@ -2,12 +2,21 @@ import type { Activity, QuestData } from "./quest";
 import { normalize } from "./questSelectors";
 import { mergeRelationAdditions } from "./mergeRelations";
 export type MergeField =
-  "notes" | "tags" | "goals" | "customFields" | "sessions" | "contents" | "copies" | "playthroughs";
+  | "notes"
+  | "tags"
+  | "goals"
+  | "customFields"
+  | "measuredProgress"
+  | "sessions"
+  | "contents"
+  | "copies"
+  | "playthroughs";
 export const MERGE_FIELDS: MergeField[] = [
   "notes",
   "tags",
   "goals",
   "customFields",
+  "measuredProgress",
   "sessions",
   "contents",
   "copies",
@@ -44,6 +53,8 @@ export function mergeExistingActivity(
     patch.customFields = structuredClone(source.customFields ?? []);
   if (plan.customFields === "append")
     patch.customFields = appendUnique(destination.customFields, source.customFields);
+  if (plan.measuredProgress === "incoming")
+    patch.measuredProgress = structuredClone(source.measuredProgress);
   if (plan.sessions === "incoming") patch.sessions = structuredClone(source.sessions ?? []);
   if (plan.sessions === "append")
     patch.sessions = appendUnique(destination.sessions, source.sessions);

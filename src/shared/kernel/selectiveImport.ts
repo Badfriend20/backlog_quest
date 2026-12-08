@@ -1,5 +1,6 @@
 import type { Activity, QuestData } from "./quest";
 import { normalize } from "./questSelectors";
+import { mergeNamedItems } from "./portableCatalogs";
 
 function assertUniqueIds(existing: Set<string>, ids: string[], title: string, kind: string) {
   for (const id of ids) {
@@ -103,6 +104,16 @@ export function mergeSelectedActivities(
     incoming.catalogs.platforms,
     channelIds
   );
+  const statuses = new Set(
+    selected.flatMap(game => [
+      game.status,
+      ...game.copies.map(copy => copy.status),
+      ...game.playthroughs.map(play => play.status),
+    ])
+  );
+  const priorities = new Set(
+    selected.flatMap(game => [game.priority, ...game.copies.map(copy => copy.priority)])
+  );
   const queue = selected.map((game, index) => {
     const original = incoming.queue.find(item => item.gameId === game.id);
     const blocked = game.dependencies.some(
@@ -134,6 +145,16 @@ export function mergeSelectedActivities(
     catalogs: {
       ...current.catalogs,
       platforms: channels,
+      statuses: mergeNamedItems(
+        current.catalogs.statuses,
+        incoming.catalogs.statuses.filter(item => statuses.has(item.label)),
+        item => item.label
+      ),
+      priorities: mergeNamedItems(
+        current.catalogs.priorities,
+        incoming.catalogs.priorities.filter(item => priorities.has(item.label)),
+        item => item.label
+      ),
       ownership: [
         ...new Set([
           ...current.catalogs.ownership,

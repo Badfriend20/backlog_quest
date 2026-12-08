@@ -38,7 +38,7 @@ export function useAppRoute(initialView: AppView, workspaceId = "default") {
       scroll.current.set(key(currentRoute.current), window.scrollY);
     }
     function onPop() {
-      const next = readRoute(initialView);
+      const next = readRoute(initialView, workspaceId);
       if (key(next) === key(currentRoute.current)) return;
       remember();
       currentRoute.current = next;

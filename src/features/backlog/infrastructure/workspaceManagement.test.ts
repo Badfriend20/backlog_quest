@@ -1,6 +1,7 @@
 // @vitest-environment happy-dom
 import { beforeEach, afterEach, describe, expect, it, vi } from "vitest";
 import { createBacklogFixture } from "../../../shared/testing/backlogFixture";
+import { normalizeBacklog } from "./migration";
 import {
   addWorkspace,
   changeWorkspaceArchive,
@@ -31,7 +32,9 @@ describe("administración avanzada de espacios", () => {
     const copy = readWorkspaceRegistry().find(item => item.name === "Copia")!;
     expect(copy.id).not.toBe(source.id);
     const raw = localStorage.getItem(workspaceKey(DATA_KEY, copy.id))!;
-    expect(JSON.parse(raw).games).toEqual(data.games);
+    expect(JSON.parse(raw).games).toEqual(
+      JSON.parse(JSON.stringify(normalizeBacklog(data))).games
+    );
     expect(JSON.parse(localStorage.getItem(workspaceKey(DATA_KEY, source.id))!).games).toEqual(
       data.games
     );

@@ -30,6 +30,14 @@ jobs:
         if: ${{ !cancelled() }}
       - run: npm run format:check
         if: ${{ !cancelled() }}
+      - name: Report formatting differences (read-only)
+        if: ${{ failure() }}
+        run: |
+          while IFS= read -r file; do
+            [ -f "$file" ] || continue
+            printf 'FORMAT_DIFF %s\n' "$file"
+            npx prettier "$file" | diff -u "$file" - || true
+          done < <(npx prettier --list-different . 2>/dev/null || true)
       - name: Compile local audit package
         run: |
           npx tsc --target ES2022 --module commonjs --outDir artifacts/private-audit --rootDir src --skipLibCheck src/features/backlog/infrastructure/migration.ts src/shared/kernel/integrity.ts

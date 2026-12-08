@@ -6,6 +6,8 @@ import { SettingsCard } from "./SettingsStyles";
 import { SelectiveImport } from "./SelectiveImport";
 import { ExistingActivityMerge } from "./ExistingActivityMerge";
 import { IntegrityReport } from "./IntegrityReport";
+import { PartialExportSettings } from "./PartialExportSettings";
+import { PartialImportSettings } from "./PartialImportSettings";
 import { inspectIntegrity } from "../../../shared/kernel/integrity";
 
 export function PortabilitySettingsSection({
@@ -110,6 +112,8 @@ export function PortabilitySettingsSection({
           </div>
         </section>
       )}
+      <PartialExportSettings data={data} />
+      <PartialImportSettings data={data} storage={storage} onReplaceData={onReplaceData} />
       {error && (
         <p className="error-message" role="alert">
           {error}
