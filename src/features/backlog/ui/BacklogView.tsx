@@ -25,7 +25,7 @@ interface BacklogViewProps {
   data: QuestData;
   storage: BacklogStorage;
   onOpenView(view: AppView): void;
-  onOpenCollection(filter:{channel?:string;resource?:string}):void;
+  onOpenCollection(filter: { channel?: string; resource?: string }): void;
   onSelectGame(id: string): void;
   onCreateGame(): void;
   onBulkEdit(ids: string[], patch: ActivityBulkPatch): void;
@@ -33,10 +33,10 @@ interface BacklogViewProps {
   onActivate(gameId: string): void;
   onMove(id: string, direction: -1 | 1): void;
   onMovePosition(id: string, position: number): void;
-  onGroupMove(ids:string[],target:"start"|"end"):void;
-  onQueueFiltersChange(filters:QueueFilters):void;
-  onCalendarChange(change:CalendarChange):string|undefined;
-  onRemoveCalendarChange(id:string):string|undefined;
+  onGroupMove(ids: string[], target: "start" | "end"): void;
+  onQueueFiltersChange(filters: QueueFilters): void;
+  onCalendarChange(change: CalendarChange): string | undefined;
+  onRemoveCalendarChange(id: string): string | undefined;
   onMoveRecommendation(id: string, target: RecommendationMoveTarget): void;
   onPreferencesChange(patch: Partial<AppPreferences>, message: string): void;
   onPlatformsChange(platforms: Resource[], channels?: Channel[]): void;
@@ -64,7 +64,9 @@ export function BacklogView(props: BacklogViewProps) {
           onMoveRecommendation={props.onMoveRecommendation}
           onGroupMove={props.onGroupMove}
           onFiltersChange={props.onQueueFiltersChange}
-          onWeightsChange={(rotationWeights:RotationWeights)=>props.onPreferencesChange({rotationWeights},"Pesos de rotación guardados.")}
+          onWeightsChange={(rotationWeights: RotationWeights) =>
+            props.onPreferencesChange({ rotationWeights }, "Pesos de rotación guardados.")
+          }
           onChangePriority={props.missionActions.onChangePriority}
         />
       );

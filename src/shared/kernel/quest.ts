@@ -180,10 +180,10 @@ export interface ScheduleOverride {
   missionId: string;
   action: "skip" | "add";
   notes: string;
-  slotId?:string;
-  durationMin?:number;
-  durationMax?:number;
-  changeId?:string;
+  slotId?: string;
+  durationMin?: number;
+  durationMax?: number;
+  changeId?: string;
 }
 
 export interface ActivityItem {
@@ -302,14 +302,30 @@ export interface MissionTemplate {
   notes: string;
 }
 export interface RotationWeights {
-  priority:number;manualOrder:number;rotationDebt:number;devicePriority:number;activeDevicePenalty:number;diversityAdjustment:number;
+  priority: number;
+  manualOrder: number;
+  rotationDebt: number;
+  devicePriority: number;
+  activeDevicePenalty: number;
+  diversityAdjustment: number;
 }
 export interface QueueFilters {
-  query:string;state:string;priority:string;channel:string;resource:string;tag:string;dateFrom?:string;dateTo?:string;dependency:"all"|"ready"|"blocked";availability:"all"|"ready"|"future";showArchived:boolean;showPrivate:boolean;
+  query: string;
+  state: string;
+  priority: string;
+  channel: string;
+  resource: string;
+  tag: string;
+  dateFrom?: string;
+  dateTo?: string;
+  dependency: "all" | "ready" | "blocked";
+  availability: "all" | "ready" | "future";
+  showArchived: boolean;
+  showPrivate: boolean;
 }
 export interface AppPreferences {
-  rotationWeights?:RotationWeights;
-  queueFilters?:QueueFilters;
+  rotationWeights?: RotationWeights;
+  queueFilters?: QueueFilters;
   dashboardModules?: DashboardModule[];
   activityTemplates?: ActivityTemplate[];
   missionTemplates?: MissionTemplate[];

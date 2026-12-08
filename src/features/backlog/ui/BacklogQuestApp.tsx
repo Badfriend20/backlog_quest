@@ -205,7 +205,7 @@ export function BacklogQuestApp({
                       "Posición de lista actualizada."
                     )
                   }
-                  {...phase5Actions(commands,changeView)}
+                  {...phase5Actions(commands, changeView)}
                   onMoveRecommendation={(id, target) =>
                     commands.commit(
                       current => moveRecommendation(current, id, target),

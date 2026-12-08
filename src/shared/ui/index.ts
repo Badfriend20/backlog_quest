@@ -3,4 +3,4 @@ export * from "./hooks";
 export * from "./layout";
 export * from "./organisms";
 
-export {openFilteredCollection} from "./hooks/openFilteredCollection";
+export { openFilteredCollection } from "./hooks/openFilteredCollection";

@@ -3,7 +3,10 @@ import {
   normalizedActivityTemplates,
   normalizedMissionTemplates,
 } from "../../../shared/kernel/activityTools";
-import { normalizeRotationWeights,normalizeQueueFilters } from "../../../shared/kernel/rotationPreferences";
+import {
+  normalizeRotationWeights,
+  normalizeQueueFilters,
+} from "../../../shared/kernel/rotationPreferences";
 import { normalizeCalendarOverrides } from "../../../shared/kernel/calendarOverrides";
 import { normalizeActivityExtras } from "../../../shared/kernel/activityExtras";
 import type {
@@ -506,8 +509,15 @@ export function normalizeCurrentBacklog(data: QuestData): QuestData {
     schemaVersion: 2,
     meta: normalizeMeta(data.meta),
     preferences: {
-      rotationWeights:data.preferences.rotationWeights?normalizeRotationWeights(data.preferences.rotationWeights):undefined,
-      queueFilters:data.preferences.queueFilters?normalizeQueueFilters(data.preferences.queueFilters,!data.preferences.hidePrivateByDefault):undefined,
+      rotationWeights: data.preferences.rotationWeights
+        ? normalizeRotationWeights(data.preferences.rotationWeights)
+        : undefined,
+      queueFilters: data.preferences.queueFilters
+        ? normalizeQueueFilters(
+            data.preferences.queueFilters,
+            !data.preferences.hidePrivateByDefault
+          )
+        : undefined,
       dashboardModules: Array.isArray(data.preferences.dashboardModules)
         ? data.preferences.dashboardModules.filter(
             (id, index, list) => DASHBOARD_MODULES.includes(id) && list.indexOf(id) === index

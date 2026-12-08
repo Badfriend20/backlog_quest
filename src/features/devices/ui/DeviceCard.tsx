@@ -1,8 +1,20 @@
 import { useState } from "react";
 import type { QuestData, Resource } from "../../../shared/kernel/quest";
-import { lastCatalogUse,visibleCatalogGames } from "../domain/catalogUsage";
-import { activeMissions, copyDeviceIds, normalize,formatDate } from "../../../shared/kernel/questSelectors";
-import { Button, CardSurface, CardTopline, PriorityChip, StatusChip,Icon } from "../../../shared/ui";
+import { lastCatalogUse, visibleCatalogGames } from "../domain/catalogUsage";
+import {
+  activeMissions,
+  copyDeviceIds,
+  normalize,
+  formatDate,
+} from "../../../shared/kernel/questSelectors";
+import {
+  Button,
+  CardSurface,
+  CardTopline,
+  PriorityChip,
+  StatusChip,
+  Icon,
+} from "../../../shared/ui";
 import { DeviceRelationsModal } from "./DeviceRelationsModal";
 import { capitalizeTerm, useVocabulary } from "../../../shared/vocabulary";
 
@@ -21,11 +33,11 @@ export function DeviceCard({
   onEdit(): void;
   onSelectGame(id: string): void;
   onEditMission(id: string): void;
-  onOpenCollection?():void;
+  onOpenCollection?(): void;
 }) {
   const terms = useVocabulary();
   const [relationView, setRelationView] = useState<RelationView>(null);
-  const visible=visibleCatalogGames(data);
+  const visible = visibleCatalogGames(data);
   const games = visible
     .map(game => ({
       game,
@@ -34,16 +46,20 @@ export function DeviceCard({
     .filter(item => item.copies.length > 0);
   const missions = activeMissions(data).filter(
     mission =>
-      visible.some(game=>game.id===mission.gameId)&&(mission.activeDeviceId === device.id ||
-      (!mission.activeDeviceId &&
-        normalize(mission.activeDevice).includes(normalize(device.name.split(" / ")[0]))))
+      visible.some(game => game.id === mission.gameId) &&
+      (mission.activeDeviceId === device.id ||
+        (!mission.activeDeviceId &&
+          normalize(mission.activeDevice).includes(normalize(device.name.split(" / ")[0]))))
   );
 
   return (
     <>
       <CardSurface className="platform-card">
         <CardTopline>
-          <Icon name="platforms" size={20}/><StatusChip tone={device.active?"status-green":"status-purple"}>{device.kind}</StatusChip>
+          <Icon name="platforms" size={20} />
+          <StatusChip tone={device.active ? "status-green" : "status-purple"}>
+            {device.kind}
+          </StatusChip>
           <PriorityChip>{device.priority}</PriorityChip>
         </CardTopline>
 
@@ -56,7 +72,10 @@ export function DeviceCard({
           {device.name}
         </button>
         <p className="platform-card-notes">{device.notes}</p>
-        <small>Último uso registrado: {formatDate(lastCatalogUse(data,"resource",device.id,device.name))}</small>
+        <small>
+          Último uso registrado:{" "}
+          {formatDate(lastCatalogUse(data, "resource", device.id, device.name))}
+        </small>
         <small>
           {device.active ? "Disponible" : "No disponible"} · {capitalizeTerm(terms.channels)}{" "}
           compatibles
@@ -84,7 +103,9 @@ export function DeviceCard({
 
         <div className="platform-card-actions">
           <Button onClick={onEdit}>Editar</Button>
-          {onOpenCollection&&<Button onClick={onOpenCollection}>Ver actividades de {device.name}</Button>}
+          {onOpenCollection && (
+            <Button onClick={onOpenCollection}>Ver actividades de {device.name}</Button>
+          )}
         </div>
       </CardSurface>
 

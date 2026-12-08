@@ -1,5 +1,5 @@
 import type { Activity, QuestData, QueueItem, RotationWeights } from "../../../shared/kernel/quest";
-import { normalizeRotationWeights,localDateKey } from "../../../shared/kernel/rotationPreferences";
+import { normalizeRotationWeights, localDateKey } from "../../../shared/kernel/rotationPreferences";
 import { unresolvedDependencies } from "../../../shared/kernel/questSelectors";
 
 const PRIORITY_SCORE: Readonly<Record<string, number>> = {
@@ -54,19 +54,27 @@ export interface RotationPlan {
 export interface RotationPlanOptions {
   limit?: number;
   referenceDate?: string | Date;
-  weights?:Partial<RotationWeights>;
-  eligibleIds?:ReadonlySet<string>;
-  includePrivate?:boolean;
+  weights?: Partial<RotationWeights>;
+  eligibleIds?: ReadonlySet<string>;
+  includePrivate?: boolean;
 }
 
 export function explainRotationCandidate(candidate: RotationCandidate): string {
   const device = candidate.item.preferredDevice || "Este recurso";
-  const b=candidate.breakdown;
-  if(b.diversityAdjustment<0)return "La repetición del recurso reduce la puntuación para diversificar.";
-  if(b.activeDevicePenalty>0)return `${device} ya tiene una misión activa; se aplica una penalización.`;
-  if(candidate.item.pinned&&candidate.item.pinnedPosition&&b.manualOrder>0)return `Posición fija #${candidate.item.pinnedPosition} disponible; se suma su influencia manual.`;
-  const factors=[{value:b.priority,label:"La prioridad de la actividad aporta la mayor puntuación."},{value:b.manualOrder,label:"La posición manual aporta la mayor puntuación."},{value:b.rotationDebt,label:`${device} acumula deuda por rotación.`},{value:b.devicePriority,label:"La prioridad del recurso aporta la mayor puntuación."}].sort((a,b)=>b.value-a.value);
-  return factors[0].value>0?factors[0].label:"Sin aportes positivos con estos pesos.";
+  const b = candidate.breakdown;
+  if (b.diversityAdjustment < 0)
+    return "La repetición del recurso reduce la puntuación para diversificar.";
+  if (b.activeDevicePenalty > 0)
+    return `${device} ya tiene una misión activa; se aplica una penalización.`;
+  if (candidate.item.pinned && candidate.item.pinnedPosition && b.manualOrder > 0)
+    return `Posición fija #${candidate.item.pinnedPosition} disponible; se suma su influencia manual.`;
+  const factors = [
+    { value: b.priority, label: "La prioridad de la actividad aporta la mayor puntuación." },
+    { value: b.manualOrder, label: "La posición manual aporta la mayor puntuación." },
+    { value: b.rotationDebt, label: `${device} acumula deuda por rotación.` },
+    { value: b.devicePriority, label: "La prioridad del recurso aporta la mayor puntuación." },
+  ].sort((a, b) => b.value - a.value);
+  return factors[0].value > 0 ? factors[0].label : "Sin aportes positivos con estos pesos.";
 }
 
 export function isRotationEligible(
@@ -86,7 +94,7 @@ export function isRotationEligible(
   const preferredDevice = data.platforms.find(device => device.id === item.preferredDeviceId);
   const copy = game.copies.find(candidate => candidate.id === item.preferredCopyId);
   const channel = data.catalogs.platforms.find(candidate => candidate.id === copy?.platformId);
-  if(channel?.active===false)return false;
+  if (channel?.active === false) return false;
   if (
     preferredDevice &&
     channel?.compatibleResourceIds !== undefined &&
@@ -150,7 +158,7 @@ function applyDiversity(
   candidate: RotationCandidate,
   remaining: RotationCandidate[],
   selected: RotationCandidate[],
-  weight:number
+  weight: number
 ): RotationCandidate {
   const previous = selected.slice(-2);
   const repeatsDevice =
@@ -160,10 +168,13 @@ function applyDiversity(
   const hasAlternative = remaining.some(
     entry => entry.deviceId && entry.deviceId !== candidate.deviceId
   );
-  const diversityAdjustment = repeatsDevice && hasAlternative ? Math.round(-THIRD_DEVICE_REPEAT_PENALTY*weight*100)/100 : 0;
+  const diversityAdjustment =
+    repeatsDevice && hasAlternative
+      ? Math.round(-THIRD_DEVICE_REPEAT_PENALTY * weight * 100) / 100
+      : 0;
   return {
     ...candidate,
-    score: Math.round((candidate.score + diversityAdjustment)*100)/100,
+    score: Math.round((candidate.score + diversityAdjustment) * 100) / 100,
     breakdown: { ...candidate.breakdown, diversityAdjustment },
   };
 }
@@ -177,12 +188,20 @@ export function buildRotationPlan(
   ).toISOString();
   const referenceDate = new Date(generatedAt);
   const deviceActivity = collectRecentDeviceActivity(data);
-  const weights=normalizeRotationWeights(options.weights??data.preferences.rotationWeights);
+  const weights = normalizeRotationWeights(options.weights ?? data.preferences.rotationWeights);
   const baseCandidates = data.queue
-    .filter(item => (!options.eligibleIds||options.eligibleIds.has(item.gameId)) && isRotationEligible(data, item, generatedAt))
+    .filter(
+      item =>
+        (!options.eligibleIds || options.eligibleIds.has(item.gameId)) &&
+        isRotationEligible(data, item, generatedAt)
+    )
     .map((item): RotationCandidate | null => {
       const game = data.games.find(candidate => candidate.id === item.gameId);
-      if (!game || (game.private && !(options.includePrivate??!data.preferences.hidePrivateByDefault))) return null;
+      if (
+        !game ||
+        (game.private && !(options.includePrivate ?? !data.preferences.hidePrivateByDefault))
+      )
+        return null;
       const device = data.platforms.find(candidate => candidate.id === item.preferredDeviceId);
       const deviceId = device?.id;
       const breakdown: RotationScoreBreakdown = {
@@ -203,7 +222,8 @@ export function buildRotationPlan(
             : 0,
         diversityAdjustment: 0,
       };
-      for(const key of Object.keys(weights) as (keyof RotationWeights)[])breakdown[key]=Math.round(breakdown[key]*weights[key]*100)/100;
+      for (const key of Object.keys(weights) as (keyof RotationWeights)[])
+        breakdown[key] = Math.round(breakdown[key] * weights[key] * 100) / 100;
       return {
         item,
         game,
@@ -223,7 +243,9 @@ export function buildRotationPlan(
   const limit = Math.max(0, options.limit ?? remaining.length);
   while (remaining.length > 0 && candidates.length < limit) {
     const ranked = remaining
-      .map(candidate => applyDiversity(candidate, remaining, candidates,weights.diversityAdjustment))
+      .map(candidate =>
+        applyDiversity(candidate, remaining, candidates, weights.diversityAdjustment)
+      )
       .sort(compareCandidates);
     const selected = ranked[0];
     candidates.push(selected);

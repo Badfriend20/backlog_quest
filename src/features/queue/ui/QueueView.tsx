@@ -1,7 +1,7 @@
 import { useSessionViewState } from "../../../shared/ui";
 import { useState } from "react";
 import { QueueMoveButton } from "./QueueMoveButton";
-import type { QuestData,QueueFilters,RotationWeights } from "../../../shared/kernel/quest";
+import type { QuestData, QueueFilters, RotationWeights } from "../../../shared/kernel/quest";
 import {
   Button,
   Callout,
@@ -49,18 +49,29 @@ export function QueueView({
   onMovePosition?: (gameId: string, position: number) => void;
   onMoveRecommendation: (gameId: string, target: RecommendationMoveTarget) => void;
   onChangePriority: (gameId: string, priority: string) => void;
-  onFiltersChange?(filters:QueueFilters):void;
-  onWeightsChange?(weights:RotationWeights):void;
-  onGroupMove?(ids:string[],position:"start"|"end"):void;
+  onFiltersChange?(filters: QueueFilters): void;
+  onWeightsChange?(weights: RotationWeights): void;
+  onGroupMove?(ids: string[], position: "start" | "end"): void;
 }) {
-  const [localFilters,setLocalFilters]=useState(()=>normalizeQueueFilters(data.preferences.queueFilters,!data.preferences.hidePrivateByDefault));
-  const filters=onFiltersChange?normalizeQueueFilters(data.preferences.queueFilters,!data.preferences.hidePrivateByDefault):localFilters;
-  const changeFilters=onFiltersChange??setLocalFilters;
-  const [dragging,setDragging]=useState<string|null>(null);
-  const [mode,setMode]=useSessionViewState<"both"|"suggested"|"manual">("queue:mode","both");
-  const terms=useVocabulary();
-  const items=filteredQueue(data,filters);
-  const rotationPlan=buildRotationPlan(data,{limit:data.preferences.queueDisplayCount,includePrivate:filters.showPrivate,eligibleIds:new Set(items.map(item=>item.gameId))});
+  const [localFilters, setLocalFilters] = useState(() =>
+    normalizeQueueFilters(data.preferences.queueFilters, !data.preferences.hidePrivateByDefault)
+  );
+  const filters = onFiltersChange
+    ? normalizeQueueFilters(data.preferences.queueFilters, !data.preferences.hidePrivateByDefault)
+    : localFilters;
+  const changeFilters = onFiltersChange ?? setLocalFilters;
+  const [dragging, setDragging] = useState<string | null>(null);
+  const [mode, setMode] = useSessionViewState<"both" | "suggested" | "manual">(
+    "queue:mode",
+    "both"
+  );
+  const terms = useVocabulary();
+  const items = filteredQueue(data, filters);
+  const rotationPlan = buildRotationPlan(data, {
+    limit: data.preferences.queueDisplayCount,
+    includePrivate: filters.showPrivate,
+    eligibleIds: new Set(items.map(item => item.gameId)),
+  });
   return (
     <QueueScope>
       <Stack>
@@ -95,9 +106,13 @@ export function QueueView({
             intención de repetición.
           </p>
         </Callout>
-        <QueueFiltersPanel data={data} filters={filters} onChange={changeFilters}/>
-        <p>{items.length} {terms.activities}</p>
-        {mode !== "manual" && <RotationSimulator data={data} filters={filters} onSave={onWeightsChange}/>}
+        <QueueFiltersPanel data={data} filters={filters} onChange={changeFilters} />
+        <p>
+          {items.length} {terms.activities}
+        </p>
+        {mode !== "manual" && (
+          <RotationSimulator data={data} filters={filters} onSave={onWeightsChange} />
+        )}
         {mode !== "manual" && (
           <section aria-labelledby="rotation-heading">
             <SectionHeading>
@@ -131,7 +146,14 @@ export function QueueView({
                 <h2>Orden manual</h2>
               </div>
             </SectionHeading>
-            {onGroupMove&&<QueueGroupActions key={JSON.stringify(filters)} items={items} data={data} onMove={onGroupMove}/>}
+            {onGroupMove && (
+              <QueueGroupActions
+                key={JSON.stringify(filters)}
+                items={items}
+                data={data}
+                onMove={onGroupMove}
+              />
+            )}
             <section className="full-queue">
               {items.map(item => {
                 const game = data.games.find(candidate => candidate.id === item.gameId);

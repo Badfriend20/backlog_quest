@@ -23,7 +23,11 @@ export function ActiveMissionList({
   onAddPlaythroughForMission(missionId: string): void;
   onFinish(missionId: string): void;
 }) {
-  const missions = activeMissions(data).filter(mission=>!data.preferences.hidePrivateByDefault||!data.games.find(game=>game.id===mission.gameId)?.private);
+  const missions = activeMissions(data).filter(
+    mission =>
+      !data.preferences.hidePrivateByDefault ||
+      !data.games.find(game => game.id === mission.gameId)?.private
+  );
 
   return (
     <section className="plan-mission-manager">

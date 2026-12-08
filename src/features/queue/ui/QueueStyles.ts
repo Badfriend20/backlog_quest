@@ -17,7 +17,10 @@ export const QueueScope = styled.div`
     border: 1px dashed var(--border);
   }
 
-  .queue-position { min-width:0; flex-wrap:wrap; }
+  .queue-position {
+    min-width: 0;
+    flex-wrap: wrap;
+  }
   .queue-toolbar {
     display: flex;
     align-items: end;

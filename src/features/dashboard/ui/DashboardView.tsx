@@ -45,7 +45,10 @@ export function DashboardView({
   const today = new Date();
   const todayKey = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
   const todayPlan = generateSchedule(data).find(item => item.date === todayKey);
-  const todaySessions=todayPlan?.missions.filter(item=>!item.game.private||!data.preferences.hidePrivateByDefault)??[];
+  const todaySessions =
+    todayPlan?.missions.filter(
+      item => !item.game.private || !data.preferences.hidePrivateByDefault
+    ) ?? [];
   const finished = data.games.filter(game =>
     ["Terminado", "Completado"].includes(game.status)
   ).length;

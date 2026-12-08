@@ -1,13 +1,80 @@
 import type { QuestData } from "../../../shared/kernel/quest";
-import { resolveCopyPlatform,formatDate,compatibleResourceIds } from "../../../shared/kernel/questSelectors";
-import { Button,CardSurface,CardTopline,Icon,StatusChip } from "../../../shared/ui";
-import { lastCatalogUse,visibleCatalogGames } from "../domain/catalogUsage";
-export function ChannelCards({data,query,activeOnly,onOpenCollection}:{data:QuestData;query:string;activeOnly:boolean;onOpenCollection?(filter:{channel?:string;resource?:string}):void}){
- const games=visibleCatalogGames(data);
- return <section><h2>Canales</h2><div className="platform-grid">{data.catalogs.platforms.filter(c=>(!activeOnly||c.active)&&c.name.toLowerCase().includes(query.toLowerCase())).map(channel=>{
- const related=games.filter(game=>game.copies.some(copy=>resolveCopyPlatform(data.catalogs.platforms,copy.platformId,copy.library)?.id===channel.id));
- const active=data.missions.filter(m=>m.status==="active"&&related.some(game=>game.id===m.gameId&&game.copies.some(copy=>copy.id===m.copyId&&resolveCopyPlatform(data.catalogs.platforms,copy.platformId,copy.library)?.id===channel.id))).length;
- const resources=compatibleResourceIds(data,channel.id).length;
- return <CardSurface key={channel.id} className="platform-card"><CardTopline><Icon name="library" size={20}/><StatusChip tone={channel.active?"status-green":"status-purple"}>{channel.active?"Activo":"Inactivo"}</StatusChip></CardTopline><h3>{channel.name}</h3><p>{related.length} actividades · {active} misiones activas · {resources} recursos compatibles</p><small>Último uso registrado: {formatDate(lastCatalogUse(data,"channel",channel.id,channel.name))}</small>{onOpenCollection&&<Button onClick={()=>onOpenCollection({channel:channel.id})}>Ver actividades de {channel.name}</Button>}</CardSurface>;
- })}</div></section>;
+import {
+  resolveCopyPlatform,
+  formatDate,
+  compatibleResourceIds,
+} from "../../../shared/kernel/questSelectors";
+import { Button, CardSurface, CardTopline, Icon, StatusChip } from "../../../shared/ui";
+import { lastCatalogUse, visibleCatalogGames } from "../domain/catalogUsage";
+export function ChannelCards({
+  data,
+  query,
+  activeOnly,
+  onOpenCollection,
+}: {
+  data: QuestData;
+  query: string;
+  activeOnly: boolean;
+  onOpenCollection?(filter: { channel?: string; resource?: string }): void;
+}) {
+  const games = visibleCatalogGames(data);
+  return (
+    <section>
+      <h2>Canales</h2>
+      <div className="platform-grid">
+        {data.catalogs.platforms
+          .filter(
+            c => (!activeOnly || c.active) && c.name.toLowerCase().includes(query.toLowerCase())
+          )
+          .map(channel => {
+            const related = games.filter(game =>
+              game.copies.some(
+                copy =>
+                  resolveCopyPlatform(data.catalogs.platforms, copy.platformId, copy.library)
+                    ?.id === channel.id
+              )
+            );
+            const active = data.missions.filter(
+              m =>
+                m.status === "active" &&
+                related.some(
+                  game =>
+                    game.id === m.gameId &&
+                    game.copies.some(
+                      copy =>
+                        copy.id === m.copyId &&
+                        resolveCopyPlatform(data.catalogs.platforms, copy.platformId, copy.library)
+                          ?.id === channel.id
+                    )
+                )
+            ).length;
+            const resources = compatibleResourceIds(data, channel.id).length;
+            return (
+              <CardSurface key={channel.id} className="platform-card">
+                <CardTopline>
+                  <Icon name="library" size={20} />
+                  <StatusChip tone={channel.active ? "status-green" : "status-purple"}>
+                    {channel.active ? "Activo" : "Inactivo"}
+                  </StatusChip>
+                </CardTopline>
+                <h3>{channel.name}</h3>
+                <p>
+                  {related.length} actividades · {active} misiones activas · {resources} recursos
+                  compatibles
+                </p>
+                <small>
+                  Último uso registrado:{" "}
+                  {formatDate(lastCatalogUse(data, "channel", channel.id, channel.name))}
+                </small>
+                {onOpenCollection && (
+                  <Button onClick={() => onOpenCollection({ channel: channel.id })}>
+                    Ver actividades de {channel.name}
+                  </Button>
+                )}
+              </CardSurface>
+            );
+          })}
+      </div>
+    </section>
+  );
 }

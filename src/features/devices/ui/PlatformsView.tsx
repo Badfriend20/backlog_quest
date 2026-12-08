@@ -16,7 +16,7 @@ interface PlatformsViewProps {
   onEditMission(id: string): void;
   onPlatformsChange(platforms: Resource[], channels?: Channel[]): void;
   onCopyPlatformsChange(platforms: Channel[]): void;
-  onOpenCollection?(filter:{channel?:string;resource?:string}):void;
+  onOpenCollection?(filter: { channel?: string; resource?: string }): void;
 }
 
 export function PlatformsView({
@@ -31,7 +31,7 @@ export function PlatformsView({
   const [selectedDevice, setSelectedDevice] = useState<Resource>();
   const [isCreating, setIsCreating] = useState(false);
   const [query, setQuery] = useSessionViewState("devices:query", "");
-  const [activeOnly,setActiveOnly]=useSessionViewState("devices:activeOnly",false);
+  const [activeOnly, setActiveOnly] = useSessionViewState("devices:activeOnly", false);
 
   function openEditor(device: Resource, creating = false) {
     setSelectedDevice(device);
@@ -54,13 +54,29 @@ export function PlatformsView({
         Buscar {terms.resources} y {terms.channels}
         <input value={query} onChange={event => setQuery(event.target.value)} />
       </label>
-      <label><input type="checkbox" checked={activeOnly} onChange={e=>setActiveOnly(e.target.checked)}/>Solo activos</label>
-      <ChannelCards data={data} query={query} activeOnly={activeOnly} onOpenCollection={onOpenCollection}/>
+      <label>
+        <input
+          type="checkbox"
+          checked={activeOnly}
+          onChange={e => setActiveOnly(e.target.checked)}
+        />
+        Solo activos
+      </label>
+      <ChannelCards
+        data={data}
+        query={query}
+        activeOnly={activeOnly}
+        onOpenCollection={onOpenCollection}
+      />
       <h2>{capitalizeTerm(terms.resources)}</h2>
       <CompatibilityMatrix data={data} onChange={onCopyPlatformsChange} />
       <div className="platform-grid">
         {data.platforms
-          .filter(platform => (!activeOnly||platform.active)&&platform.name.toLocaleLowerCase().includes(query.toLocaleLowerCase()))
+          .filter(
+            platform =>
+              (!activeOnly || platform.active) &&
+              platform.name.toLocaleLowerCase().includes(query.toLocaleLowerCase())
+          )
           .map(platform => (
             <DeviceCard
               key={platform.id}
@@ -69,7 +85,9 @@ export function PlatformsView({
               onEdit={() => openEditor(platform)}
               onSelectGame={onSelectGame}
               onEditMission={onEditMission}
-              onOpenCollection={onOpenCollection?()=>onOpenCollection({resource:platform.id}):undefined}
+              onOpenCollection={
+                onOpenCollection ? () => onOpenCollection({ resource: platform.id }) : undefined
+              }
             />
           ))}
       </div>

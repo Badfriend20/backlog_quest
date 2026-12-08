@@ -32,19 +32,25 @@ const Calendar = styled.div`
 export function MonthlyCalendar({
   data,
   onEditMission,
-  onCalendarChange,onRemoveCalendarChange,
+  onCalendarChange,
+  onRemoveCalendarChange,
 }: {
   data: QuestData;
   onEditMission(id: string): void;
-  onCalendarChange?(change:CalendarChange):string|undefined;
-  onRemoveCalendarChange?(id:string):string|undefined;
+  onCalendarChange?(change: CalendarChange): string | undefined;
+  onRemoveCalendarChange?(id: string): string | undefined;
 }) {
   const [month, setMonth] = useState(
     () => new Date(new Date().getFullYear(), new Date().getMonth(), 1, 12)
   );
   const [selected, setSelected] = useState<string | null>(null);
   const days = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate();
-  const items = generateSchedule(data, month, days).map(day=>({...day,missions:day.missions.filter(item=>!item.game.private||!data.preferences.hidePrivateByDefault)}));
+  const items = generateSchedule(data, month, days).map(day => ({
+    ...day,
+    missions: day.missions.filter(
+      item => !item.game.private || !data.preferences.hidePrivateByDefault
+    ),
+  }));
   const offset = (month.getDay() - data.preferences.weekStartsOn + 7) % 7;
 
   const today = new Date();
@@ -85,8 +91,27 @@ export function MonthlyCalendar({
         Proyección de las reglas activas, no sesiones históricas. Las fechas pasadas no se
         proyectan.
       </p>
-      <p>Carga estimada del mes futuro: {scheduleLoad(items.filter(item=>item.date>=todayKey)).min}–{scheduleLoad(items.filter(item=>item.date>=todayKey)).max} min</p>
-      <Button onClick={()=>{const start=month<today?today:month;const count=days-start.getDate()+1;const url=URL.createObjectURL(new Blob([calendarIcs(data,start,count)],{type:"text/calendar;charset=utf-8"}));const link=document.createElement("a");link.href=url;link.download="backlog-quest-mes.ics";link.click();URL.revokeObjectURL(url);}}>Exportar mes ICS</Button>
+      <p>
+        Carga estimada del mes futuro:{" "}
+        {scheduleLoad(items.filter(item => item.date >= todayKey)).min}–
+        {scheduleLoad(items.filter(item => item.date >= todayKey)).max} min
+      </p>
+      <Button
+        onClick={() => {
+          const start = month < today ? today : month;
+          const count = days - start.getDate() + 1;
+          const url = URL.createObjectURL(
+            new Blob([calendarIcs(data, start, count)], { type: "text/calendar;charset=utf-8" })
+          );
+          const link = document.createElement("a");
+          link.href = url;
+          link.download = "backlog-quest-mes.ics";
+          link.click();
+          URL.revokeObjectURL(url);
+        }}
+      >
+        Exportar mes ICS
+      </Button>
       <Calendar>
         {Array.from({ length: 7 }, (_, i) => (
           <small key={i}>
@@ -125,7 +150,15 @@ export function MonthlyCalendar({
             </Button>
           ))}
           {!day.missions.length && <p>Sin sesiones programadas.</p>}
-          {onCalendarChange&&onRemoveCalendarChange&&<CalendarDayActions key={day.date} data={data} date={day.date} onChange={onCalendarChange} onRemove={onRemoveCalendarChange}/>}
+          {onCalendarChange && onRemoveCalendarChange && (
+            <CalendarDayActions
+              key={day.date}
+              data={data}
+              date={day.date}
+              onChange={onCalendarChange}
+              onRemove={onRemoveCalendarChange}
+            />
+          )}
         </section>
       )}
     </CardSurface>

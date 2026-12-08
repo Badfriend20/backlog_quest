@@ -8,10 +8,19 @@ export const ScheduleScope = styled.div`
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 165px), 1fr));
     gap: 9px;
   }
-  .schedule-grid.agenda-list {grid-template-columns:1fr;}
-  .agenda-list .schedule-date {display:grid;grid-template-columns:1fr auto;}
-  .agenda-list .schedule-date small {grid-column:1/-1;}
-  .agenda-list .schedule-mission {width:100%;}
+  .schedule-grid.agenda-list {
+    grid-template-columns: 1fr;
+  }
+  .agenda-list .schedule-date {
+    display: grid;
+    grid-template-columns: 1fr auto;
+  }
+  .agenda-list .schedule-date small {
+    grid-column: 1/-1;
+  }
+  .agenda-list .schedule-mission {
+    width: 100%;
+  }
   .plan-mission-manager {
     padding: 16px;
     border: 1px solid var(--border);
@@ -86,15 +95,20 @@ export const ScheduleScope = styled.div`
   }
   .schedule-date {
     display: flex;
-    flex-wrap:wrap;
-    align-items:center;
+    flex-wrap: wrap;
+    align-items: center;
     justify-content: space-between;
     gap: 6px;
     padding-bottom: 9px;
     border-bottom: 1px solid var(--border);
   }
-  .schedule-date small { flex-basis:100%; color:var(--muted); }
-  .schedule-date button { width:100%; }
+  .schedule-date small {
+    flex-basis: 100%;
+    color: var(--muted);
+  }
+  .schedule-date button {
+    width: 100%;
+  }
   .schedule-date span {
     color: var(--muted);
     font-size: 0.72rem;
