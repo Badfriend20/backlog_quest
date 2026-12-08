@@ -2,6 +2,12 @@
 
 Rama de desarrollo, sin publicar a producción. El esquema JSON sigue en 2 con extensiones opcionales. Los datos personales no se incorporan al repositorio.
 
+## Continuidad
+
+El alcance detallado, estado comprobado, siguiente tarea y criterios de cierre se mantienen en
+[V3_CHECKLIST.md](V3_CHECKLIST.md). Este documento conserva el resumen de implementación y
+las decisiones de diseño; si hay diferencias, verificar el checklist y el código/CI actual.
+
 ## Estado por fase
 
 Fase 1: implementación y validación completas en el commit `20f0374`. El migrador compilado se ejecutó localmente sobre ambos respaldos privados: 124 actividades, 159 modalidades, 47 recorridos, 10 misiones; orden e identificadores conservados, idempotencia y cero errores. Seis advertencias por reglas antiguas de misiones cerradas. 147 pruebas y CI técnico satisfactorio. Ver `V3_FASE_1.md`.

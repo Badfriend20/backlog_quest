@@ -1,0 +1,182 @@
+# Backlog Quest 3.0 — checklist maestro de renovación
+
+## Cómo retomar el trabajo en otro chat
+
+Este archivo es la fuente de verdad del alcance y del siguiente paso de la renovación. Leerlo junto con `CONTEXT.md`, `docs/V3_RENOVACION.md` y el código de la rama `v3-renovacion`. El usuario aprobó el alcance completo y el rediseño profundo; no se necesita aprobación entre fases. Priorizar terminar una fase antes de repartir avances entre varias. No reducir el alcance para declarar terminado el trabajo.
+
+- `[x]`: implementación comprobada en el alcance indicado. No implica que todos los casos de una fase estén validados.
+- `[ ]`: pendiente, parcial o aún no verificado. Un elemento implementado sin prueba específica se identifica como tal.
+- Una fase se cierra cuando se completan sus criterios, se documentan límites y se comprueban las regresiones pertinentes.
+- Mantener este checklist actualizado en el mismo commit que cierre cada tarea, con referencia a evidencia o pruebas.
+- Los commits intermedios son puntos de control, no entregas finales. Continuar mientras haya capacidad real de ejecución. Si hay un bloqueo, documentar exactamente qué falta, dónde y cómo reproducirlo.
+- No hacer merge a `main` ni publicar sin aprobación expresa. No subir respaldos personales, datos de usuario ni capturas que los contengan.
+- Conservar el esquema JSON 2 mediante extensiones opcionales compatibles; documentar cualquier cambio incompatible antes de introducirlo.
+- Mantener React, TypeScript, Styled Components, límites de features/kernel compartido y Atomic Design conforme a la arquitectura existente. No desactivar reglas para conseguir un CI verde.
+
+## Punto de continuación — 2026-12-08
+
+Rama: `v3-renovacion`. PR borrador: [#1](https://github.com/Badfriend20/backlog_quest/pull/1).
+Último commit de implementación auditado: `a801b03a78576f8d481d324d537915965484013d`.
+Fases 0–3: cerradas en su alcance registrado, con regresión global aún pendiente. Fase 4: funcionalidades principales incorporadas; cierre técnico y pruebas específicas pendientes. Fases 5–8: parciales.
+
+**Siguiente tarea: refactorizar `src/features/games/ui/LibraryView.tsx`** (supera 350 líneas tras formatear). Extraer filtros o tarjetas a componentes propios y/o un controlador; conservar selección, accesibilidad, filtros por espacio, layout, favoritos y archivado. No modificar el límite de arquitectura.
+
+- [Validación técnica del commit](https://github.com/Badfriend20/backlog_quest/actions/runs/48102570668): 156/156 pruebas, build y lint correctos. Fallo en arquitectura por LibraryView. Prettier se ejecutó en el runner antes de verificar formato; todavía hay que guardar el resultado en la rama y restaurar CI de solo verificación.
+- [Regresión Chromium del mismo commit](https://github.com/Badfriend20/backlog_quest/actions/runs/48102570648): satisfactoria. No sustituye las pruebas específicas de las nuevas funciones de fase 4.
+- [Validación fase 1](https://github.com/Badfriend20/backlog_quest/actions/runs/48097921575), [regresión fases 2–3](https://github.com/Badfriend20/backlog_quest/actions/runs/48101426317).
+- Reanudar desde el HEAD real de la rama y comprobar CI antes de escribir; no asumir que este SHA sigue siendo HEAD.
+- Después de cerrar fase 4: fases 5, 6, 8 y verificación integral de fase 7 (la accesibilidad y las regresiones se comprueban también durante cada fase). Actualizar el orden de continuación según dependencias reales, sin eliminar tareas.
+
+## Fase 0 — Preparación (cerrada)
+
+- [x] Rama de renovación separada y PR borrador; producción intacta.
+- [x] Documentación de contratos, términos y migración; ejemplos públicos sintéticos.
+- [x] CI de compilación, Vitest, arquitectura, codificación, ESLint y Prettier.
+- [x] CI de navegador Chromium con capturas y prueba offline.
+
+## Fase 1 — Modelo e integridad (cerrada en alcance validado)
+
+- [x] Relación canal–recurso de muchos a muchos; editar desde ambos extremos.
+- [x] Diferenciar compatibilidad ausente (sin restricción) y lista vacía (ningún recurso).
+- [x] Filtrado de modalidades y recursos en selección; validación de activación.
+- [x] Matriz de compatibilidad, manejo de canales fusionados/desactivados y referencias históricas.
+- [x] Vista previa de importación, diagnóstico de referencias y rechazo de IDs duplicados.
+- [x] Protección frente a escritura de pestaña obsoleta; respaldo anterior y recuperación explícita.
+- [x] Deshacer varias operaciones, recuperación de demostración, manejo de errores de almacenamiento.
+- [x] Importación selectiva y fusión explícita de notas, etiquetas, objetivos, campos y sesiones.
+- [x] Adición segura de contenidos, modalidades y recorridos cerrados a registros existentes, sin reasignar misiones.
+- [x] Auditoría real local del migrador con los dos respaldos privados: identificadores, orden, historial, idempotencia y cero errores de integridad; seis advertencias históricas conservadas.
+- [x] Evidencia: `20f0374`, `docs/V3_FASE_1.md`, 147 pruebas.
+- [ ] Regresión final: repetir auditoría con el migrador definitivo, revisar almacenamiento lleno y cambios concurrentes; no subir el respaldo. Esta tarea se cierra en fase 7.
+
+## Fase 2 — Sistema de diseño (cerrada en alcance validado)
+
+- [x] Tokens de color, superficies, radios, espaciado y transiciones.
+- [x] Botones, iconos SVG, chips, controles de prioridad, interruptores y segmentación reutilizables.
+- [x] Filtros responsivos, panel inferior móvil, modales y menús con teclado.
+- [x] Cuatro temas refinados y pruebas de contraste de texto y estados.
+- [x] Tamaños táctiles y movimiento reducido.
+- [x] Capturas Chromium de vistas principales, temas y panel móvil.
+- [ ] Regresión visual final tras las funcionalidades nuevas: unificar controles restantes, comprobar estados vacío/error/carga real, contraste, foco, iconografía, tooltips y ausencia de desbordamiento. Se cierra en fase 7.
+
+## Fase 3 — Navegación (cerrada en alcance validado)
+
+- [x] Barra inferior Inicio, Lista, Colección, Plan y Más.
+- [x] Barra lateral plegable en escritorio y vista compacta tablet.
+- [x] Búsqueda global bajo demanda (Ctrl/Cmd+K), atajo de creación y acciones rápidas.
+- [x] Filtros y layout conservados por pestaña y espacio.
+- [x] Historial de vistas y detalle, restauración de scroll y retorno del editor.
+- [x] Protección de borradores al cerrar editor y menú Más con historial.
+- [x] Regresión técnica y Chromium: 152 pruebas en el corte de fases 2–3.
+- [ ] Regresión final con modales anidados, navegación jerárquica en Android/PWA instalada, gestos de atrás, safe areas y etiquetas completas. Se cierra en fase 7.
+
+## Fase 4 — Flujo principal y catálogo (en cierre)
+
+Implementaciones presentes en `d16b525` y `a801b03`, pero no declarar cerrada esta fase hasta pasar sus pruebas específicas.
+
+- [x] Inicio con resumen, misiones activas, plan diario, recomendaciones, balance y bitácora.
+- [x] Colección con lista/cuadrícula, búsqueda y filtros relacionados canal–recurso.
+- [x] Detalle de actividad separado del editor, acciones de misión y navegación.
+- [x] Personalización de módulos de inicio mediante preferencias.
+- [x] Portadas locales opcionales comprimidas (sin enlaces externos).
+- [x] Favoritos, archivado reversible y exclusión de archivados de rotación.
+- [x] Duplicación de actividad sin copiar historial ni identificadores de modalidades.
+- [x] Edición múltiple de favoritos, archivo, prioridad y etiquetas.
+- [x] Creación rápida y modo avanzado.
+- [x] Prevención de dependencias circulares al editar/crear.
+- [x] Plantillas de actividades y de planificación de misiones.
+- [ ] Refactorizar LibraryView a menos de 350 líneas; extraer composición y lógica sin romper filtros.
+- [ ] Guardar formato definitivo y quitar el paso temporal Format for review de CI.
+- [ ] Verificar que favoritos, portadas, archivo, plantillas y módulos sobreviven guardar, recargar, exportar e importar.
+- [ ] Verificar que una misión activa no se archiva, que una archivada no se activa ni recomienda y que restaurar conserva orden, relaciones e historial.
+- [ ] Verificar duplicación con contenidos, modalidades, notas y campos; garantizar IDs nuevos y cero recorridos/misiones heredados.
+- [ ] Verificar edición masiva con selección visible, cambios de filtro, privacidad y deshacer.
+- [ ] Verificar creación rápida, avanzada, contenido inicial, aplicación/eliminación de plantillas y guardado de borrador; impedir referencias inválidas.
+- [ ] Validar ciclos transitivos, selección de modalidad y contenido, incompatibilidad de recurso y conflictos de franjas.
+- [ ] Revisar UX de editor y detalle: secciones claras, guardado accesible, confirmación de cambios sin guardar, acciones contextualizadas y estado vacío.
+- [ ] Revisar listas grandes, filtros de etiquetas/contenidos y agrupación/paginación si hacen falta; conservar el rendimiento.
+- [ ] Revisar duplicación/reordenamiento de contenidos y modalidades, historial y advertencias al desvincular relaciones; evitar cambios destructivos implícitos.
+- [ ] Verificar pausa, aplazamiento, abandono, finalización, nuevo recorrido y registro real de sesiones.
+- [ ] CI verde sin modificaciones automáticas, pruebas de navegador de estos flujos, actualizar documentación y marcar fase cerrada.
+
+## Fase 5 — Rotación, recursos y planificación
+
+- [x] Orden manual separado de recomendación dinámica, posiciones fijadas y movimiento por flechas/posición.
+- [x] Arrastre HTML y táctil desde manejador entre posiciones visibles.
+- [x] Filtros básicos de estado y búsqueda; matriz canal–recurso editable.
+- [x] Agenda semanal y calendario mensual navegable más allá del horizonte.
+- [ ] Filtros avanzados de lista: prioridad, canal, recurso, etiquetas, estado, dependencias y fecha; conservar preferencias y limpiar de manera intuitiva.
+- [ ] Mostrar filtros también en sugerencias cuando corresponda, sin mutar orden manual ni perder posiciones fijas.
+- [ ] Pesos configurables del algoritmo: prioridad, orden manual, deuda de rotación, prioridad de recurso, penalización por recurso activo y diversidad. Mantener valores actuales como default, validar límites y ofrecer restablecer.
+- [ ] Desglose de puntuación por factor y explicación comprensible; suma consistente con ranking.
+- [ ] Simulación con fecha/pesos/filtros temporales sin guardar ni reordenar la lista; comparar ranking actual y simulado.
+- [ ] Acciones de organización por grupos/selección cuando sean compatibles con posiciones fijas y dependencias.
+- [ ] Mejorar recursos/canales: estado activo, iconos o color, conteos, último uso y acceso a actividades filtradas.
+- [ ] Excepciones individuales de calendario: omitir/agregar/cambiar sesión puntual, sin alterar regla recurrente; detectar conflictos de día/franja.
+- [ ] Navegación de fechas, hoy, agenda/semana/mes, sesiones con rango de duración y edición directa de excepciones.
+- [ ] Carga diaria/semanal estimada a partir de duración mínima/máxima, distinguir del tiempo real registrado.
+- [ ] Exportar calendario (ICS) con fechas/franjas y duración cuando proceda; respetar zona horaria y no inventar horas exactas para franjas sin horario.
+- [ ] Pruebas de reglas, pesos, orden, diversidad, fechas, excepciones, conflictos, exportación y regresión táctil/teclado. CI verde y documentación.
+
+## Fase 6 — Personalización e historial
+
+- [x] Historial en tarjetas móviles/tabla escritorio, búsqueda, estado y recurso.
+- [x] Estadísticas y gráficas de doce meses de recorridos cerrados y minutos reales registrados.
+- [x] Configuración por categorías, paletas editables y copiar tema predefinido.
+- [ ] Colecciones inteligentes mediante filtros guardados, nombrar/editar/eliminar y volver a aplicar sin duplicar actividades.
+- [ ] Filtros de historial por actividad, fecha inicial/final, resultado, canal y recurso; agrupación mes/año y acceso a detalle/recorrido.
+- [ ] Estadísticas por periodos elegibles, terminaciones/repeticiones y comparativa de recursos; diferenciar tiempo real de planificación.
+- [ ] Exportar historial CSV de los filtros activos, escapado correcto, UTF-8 y privacidad.
+- [ ] Buscador de configuración que localice opciones y navegue a su categoría.
+- [ ] Tema automático siguiendo preferencia del sistema, sin romper custom ni los cuatro presets.
+- [ ] Guardar, aplicar, renombrar, duplicar y eliminar varios temas personalizados.
+- [ ] Importar/exportar temas con validación de formato, colores y contraste; no sobrescribir sin decisión explícita.
+- [ ] Revisar densidad de tarjetas, tamaños y movimiento reducido; conservar elección en JSON.
+- [ ] Auditoría de los seis perfiles de vocabulario (gaming, genérico, lectura, aprendizaje, proyectos y personalizado); títulos, formularios, estados, mensajes, placeholders, singular/plural y creación rápida, sin modificar identificadores.
+- [ ] Pruebas de persistencia, compatibilidad de JSON antiguo, filtros, estadísticas, CSV, temas y ejemplos genéricos. CI verde y documentación.
+
+## Fase 7 — PWA, accesibilidad y validación integral
+
+- [x] Comprobación manual de actualizaciones de PWA, foco y teclado en modales.
+- [x] Pruebas de navegador con seis ejemplos, móvil emulado y recarga offline.
+- [ ] Obtener CI completamente verde en la rama definitiva, sin formateo automático previo a comprobaciones.
+- [ ] Ejecutar pruebas integrales específicas de fases 4–6 y 8, incluidas operaciones destructivas y deshacer.
+- [ ] Ejecutar auditoría de migración local sobre respaldos originales con código definitivo; verificar round-trip, relaciones e historial. Guardar solo resultados agregados.
+- [ ] Validar con colección grande sintética (p. ej., 1000 actividades, múltiples modalidades/recorridos) y documentar tiempos, problemas y mejoras reales.
+- [ ] Revisar capturas reales de todas las vistas y flujos principales a varios anchos móvil, tablet y escritorio, cuatro temas y genérico.
+- [ ] Revisar accesibilidad con herramientas automatizadas y teclado: nombres accesibles, foco, modales anidados, tabs, contraste, targets, zoom, movimiento reducido, scroll y safe areas.
+- [ ] Verificar privacidad de actividades privadas en búsqueda, colección, lista, inicio, sugerencias, historial y exportaciones conforme a preferencias y contratos.
+- [ ] Verificar actualización de service worker, protección de borradores, persistencia, offline después de primera carga, instalación y recuperación de errores de almacenamiento.
+- [ ] Probar Android físico/PWA instalada: Back, menú, modales, teclado, arrastre, rotación de pantalla, instalación y actualización. No declarar comprobado con emulación solamente; si no hay dispositivo disponible, dejar caso manual explícito con instrucciones para reproducir y separar del cierre automatizado.
+- [ ] Documentar evidencias, limitaciones y pasos para prueba manual. No presentar pruebas ausentes como satisfactorias.
+
+## Fase 8 — Expansiones funcionales
+
+- [x] Objetivos por actividad, campos de texto y sesiones reales manuales.
+- [x] Temporizador con pausa/reanudación y edición de sesiones; limitado a sesión de navegador, no servicio de fondo.
+- [x] Espacios independientes, renombrado y exportación/importación conjunta sin sobrescribir.
+- [x] Importación selectiva de nuevas actividades y fusión por campo.
+- [ ] Campos personalizados tipados: texto, número, fecha, booleano y selección; editar/validar, conservar campos anteriores como texto y exportar/importar.
+- [ ] Unidades de progreso configurables por actividad (páginas, capítulos, módulos, porcentaje, etc.), valor actual/objetivo opcionales; no inventar progreso a partir del historial.
+- [ ] Objetivos mensuales/anuales con periodo, métrica y objetivo; progreso calculado desde registros reales y resultados conservados.
+- [ ] Administración avanzada de espacios: duplicar/vaciar/archivar/restaurar/eliminar con confirmación, impedir pérdida accidental del principal, conservar separación y selección activa.
+- [ ] Exportaciones individuales de actividades, catálogos y configuraciones con formatos identificados, vista previa, compatibilidad y tratamiento de dependencias; no incluir datos ajenos innecesariamente.
+- [ ] Verificar recuperación/exportación de todos los espacios, almacenamiento lleno y migración de datos anteriores.
+- [ ] Pruebas unitarias y navegador de todos los flujos; CI verde, documentación y fase cerrada.
+
+## Cierre de versión — después de las fases
+
+- [ ] Actualizar documentación funcional, arquitectura, migración, offline, pruebas y changelog conforme al código final.
+- [ ] Actualizar versión a 3.0 de forma consistente (package, lockfile, interfaz, PWA y demás referencias).
+- [ ] Mantener PR actualizado con alcance, evidencia, límites y pruebas manuales pendientes.
+- [ ] Revisar diff final y confirmar que no contiene respaldos ni datos personales.
+- [ ] Obtener aprobación del usuario para merge/publicación. No publicar antes.
+- [ ] Tras aprobación, seguir proceso de publicación, comprobar versión y funcionamiento en producción.
+
+## Registro de evidencia y continuidad
+
+| Fecha | Fase | Evidencia | Resultado |
+|---|---|---|---|
+| 2026-12-08 | 1 | `20f0374`, CI 48097921575, auditoría local | 147 pruebas; migración sin errores, seis advertencias históricas |
+| 2026-12-08 | 2–3 | `df01914`, CI 48101426402 y 48101426317 | 152 pruebas, regresión Chromium satisfactoria |
+| 2026-12-08 | 4 | `a801b03`, CI 48102570668 y 48102570648 | 156 pruebas y navegador satisfactorios; arquitectura falla por LibraryView > 350 líneas |
