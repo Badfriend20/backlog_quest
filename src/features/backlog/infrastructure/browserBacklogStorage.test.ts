@@ -9,6 +9,7 @@ beforeEach(() => {
   vi.resetModules();
 });
 afterEach(() => {
+  vi.restoreAllMocks();
   localStorage.clear();
   sessionStorage.clear();
 });
@@ -59,6 +60,53 @@ describe("protección de respaldo local", () => {
       JSON.parse(localStorage.getItem(dataKey + ":" + imported?.id) ?? "{}").games
     ).toHaveLength(initial.games.length);
     expect(localStorage.getItem(dataKey)).toBe(raw);
+  });
+  it("preserva los archivados, respaldos y espacios sin datos", async () => {
+    const { browserBacklogStorage: storage } = await import("./browserBacklogStorage");
+    const raw = JSON.stringify(createBacklogFixture());
+    const bundle = {
+      format: "backlog-quest-workspaces",
+      version: 1,
+      spaces: [
+        { name: "Archivo", archived: true, data: raw, previous: raw, demoSnapshot: raw },
+        { name: "Vacío", data: null },
+      ],
+    };
+    expect(storage.importWorkspaces?.(JSON.stringify(bundle))).toBe(2);
+    const archive = storage.workspaces?.().find(item => item.name === "Archivo");
+    expect(archive?.archived).toBe(true);
+    expect(localStorage.getItem("backlog-quest:previous-data:v2:" + archive?.id)).toBe(raw);
+    expect(localStorage.getItem("backlog-quest:demo-snapshot:v2:" + archive?.id)).toBe(raw);
+    expect(storage.workspaces?.().some(item => item.name === "Vacío")).toBe(true);
+  });
+  it("revierte una importación de espacios si no cabe el registro", async () => {
+    const { browserBacklogStorage: storage } = await import("./browserBacklogStorage");
+    const initial = createBacklogFixture();
+    storage.load(initial);
+    storage.save(initial);
+    const raw = localStorage.getItem(dataKey);
+    const keysBefore = Object.keys(localStorage).sort();
+    const original = Storage.prototype.setItem;
+    vi.spyOn(Storage.prototype, "setItem").mockImplementation(function (
+      this: Storage,
+      key: string,
+      value: string
+    ) {
+      if (key === "backlog-quest:workspaces:v1")
+        throw new DOMException("Sin espacio", "QuotaExceededError");
+      original.call(this, key, value);
+    });
+    expect(() =>
+      storage.importWorkspaces?.(
+        JSON.stringify({
+          format: "backlog-quest-workspaces",
+          version: 1,
+          spaces: [{ name: "Importado", data: raw }],
+        })
+      )
+    ).toThrow();
+    expect(localStorage.getItem(dataKey)).toBe(raw);
+    expect(Object.keys(localStorage).sort()).toEqual(keysBefore);
   });
   it("guarda el espacio secundario en una clave diferente", async () => {
     const initial = createBacklogFixture();

@@ -64,6 +64,7 @@ export function PortabilitySettingsSection({
         )}
         <input
           ref={inputRef}
+          data-testid="full-backup-input"
           hidden
           type="file"
           accept="application/json,.json"

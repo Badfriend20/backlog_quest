@@ -17,6 +17,7 @@ export interface BacklogStorage {
   emptyWorkspace?(id: string): void;
   deleteWorkspace?(id: string): void;
   exportWorkspaces?(current: QuestData): void;
+  exportStoredWorkspaces?(): void;
   importWorkspaces?(text: string): number;
   clear(): void;
   loadDemoSnapshot(): QuestData | null;

@@ -249,7 +249,7 @@ try {
   assert.equal(exported.preferences.missionTemplates.length, 1);
   assert.ok(!exported.preferences.dashboardModules.includes("metrics"));
   await page.reload();
-  await page.locator("input[type=file][accept='application/json,.json']").setInputFiles({
+  await page.getByTestId("full-backup-input").setInputFiles({
     name: "phase4-backup.json",
     mimeType: "application/json",
     buffer: Buffer.from(JSON.stringify(exported)),

@@ -33,6 +33,7 @@ jobs:
           status=0
           node scripts/smoke-phase7.mjs || status=$?
           node scripts/smoke-phase7-pwa.mjs || status=$?
+          node scripts/smoke-phase8.mjs || status=$?
           exit "$status"
       - uses: actions/upload-artifact@v6
         if: always()

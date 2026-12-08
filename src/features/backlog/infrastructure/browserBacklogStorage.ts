@@ -206,6 +206,10 @@ function duplicateWorkspace(id: string, name: string, current: QuestData) {
 
 function exportWorkspaces(current: QuestData) {
   saveBacklog(current);
+  exportStoredWorkspaces();
+}
+
+function exportStoredWorkspaces() {
   const spaces = readWorkspaceRegistry().map(item => ({
     ...item,
     data: localStorage.getItem(scopedKey(DATA_KEY, item.id)),
@@ -236,35 +240,42 @@ type ImportedSpace = {
   id: string;
   name: string;
   archived?: boolean;
-  data: QuestData;
+  data: string | null;
   previous?: string | null;
   demoSnapshot?: string | null;
 };
 function prepareSpaces(spaces: BundleSpace[], existing: WorkspaceInfo[]): ImportedSpace[] {
   const names = new Set(existing.map(item => item.name.toLocaleLowerCase()));
-  return spaces
-    .filter(item => item.data !== null)
-    .map(item => {
-      if (typeof item.name !== "string" || !item.name.trim() || typeof item.data !== "string")
-        throw new Error("Espacio inválido.");
-      const data = normalizeBacklog(JSON.parse(item.data));
-      let name = item.name.trim();
-      let suffix = 2;
-      while (names.has(name.toLocaleLowerCase())) name = `${item.name} (${suffix++})`;
-      names.add(name.toLocaleLowerCase());
-      return {
-        id: crypto.randomUUID(),
-        name,
-        archived: item.archived === true,
-        data,
-        previous: item.previous,
-        demoSnapshot: item.demoSnapshot,
-      };
-    });
+  return spaces.map(item => {
+    if (
+      !item ||
+      typeof item.name !== "string" ||
+      !item.name.trim() ||
+      (item.data !== null && typeof item.data !== "string") ||
+      (item.archived !== undefined && typeof item.archived !== "boolean") ||
+      [item.previous, item.demoSnapshot].some(raw => raw != null && typeof raw !== "string")
+    )
+      throw new Error("Espacio inválido.");
+    const data = item.data === null ? null : JSON.stringify(normalizeBacklog(JSON.parse(item.data)));
+    const baseName = item.name.trim().slice(0, 50);
+    let name = baseName;
+    let suffix = 2;
+    while (names.has(name.toLocaleLowerCase())) name = `${baseName} (${suffix++})`;
+    names.add(name.toLocaleLowerCase());
+    return {
+      id: crypto.randomUUID(),
+      name,
+      archived: item.archived === true,
+      data,
+      previous: item.previous,
+      demoSnapshot: item.demoSnapshot,
+    };
+  });
 }
+
 function writeImportedSpace(entry: ImportedSpace, written: string[]) {
   const records = [
-    [DATA_KEY, JSON.stringify(entry.data)],
+    [DATA_KEY, entry.data],
     [PREVIOUS_KEY, entry.previous],
     [DEMO_KEY, entry.demoSnapshot],
   ] as const;
@@ -307,6 +318,7 @@ export const browserBacklogStorage: BacklogStorage = {
   emptyWorkspace: id => emptyStoredWorkspace(id, activeId),
   deleteWorkspace: id => deleteStoredWorkspace(id, activeId),
   exportWorkspaces,
+  exportStoredWorkspaces,
   workspaces: listWorkspaces,
   activeWorkspace: () => activeId,
   createWorkspace,

@@ -87,6 +87,12 @@ export function WorkspaceSettings({
       <Button disabled={demoActive} onClick={() => run(() => storage.exportWorkspaces?.(data))}>
         Exportar todos los espacios
       </Button>
+      {storage.exportStoredWorkspaces && (
+        <Button onClick={() => run(() => storage.exportStoredWorkspaces?.())}>
+          Exportar espacios guardados sin guardar cambios
+        </Button>
+      )}
+      <p>El conjunto incluye datos privados, espacios archivados y respaldos locales.</p>
       <label>
         Importar conjunto como espacios nuevos
         <input
@@ -95,6 +101,7 @@ export function WorkspaceSettings({
           disabled={demoActive}
           onChange={async event => {
             const file = event.target.files?.[0];
+            event.target.value = "";
             if (!file) return;
             try {
               const count = storage.importWorkspaces?.(await file.text()) ?? 0;
