@@ -16,10 +16,10 @@ Este archivo es la fuente de verdad del alcance y del siguiente paso de la renov
 ## Punto de continuación — 2026-12-08
 
 Rama: `v3-renovacion`. PR borrador: [#1](https://github.com/Badfriend20/backlog_quest/pull/1).
-Último commit de implementación auditado: `a1cefc3e5af046f43ea3729eb0c347b6264b5abc`.
-Fases 0–6: cerradas en su alcance registrado. Fase 7: validación automatizada del corte actual aprobada; cierre integral pendiente de fase 8 y prueba manual en Android físico. Fase 8: parcial, pendiente de autorización.
+Último corte con validación técnica completa y auditoría privada: `c13ad5d2b971c69c42beb15f1a241589741d29ca`. Los cambios posteriores no modifican el migrador.
+Fases 0–6: cerradas en su alcance registrado. Fase 7: validación automatizada del corte actual aprobada; cierre integral pendiente de fase 8 y prueba manual en Android físico. Fase 8: funcionalidades pendientes implementadas; cierre sujeto a CI final de las pruebas nuevas y regresión Chromium.
 
-**Fase 8 autorizada por el usuario; repetir y cerrar los pendientes de fase 7 tras completar fase 8.** Al autorizarse, completar las expansiones funcionales pendientes de esa fase y repetir la regresión integral y la auditoría local privada. No declarar aprobada la instalación en Android físico hasta realizar el guion manual documentado.
+**Fase 8 autorizada e implementada; terminar validación y cierre antes de iniciar publicación.** Repetir la regresión integral sobre el último commit. Auditoría local del migrador repetida en los respaldos del 23 de octubre y 8 de diciembre; ver [V3_FASE_8.md](V3_FASE_8.md). No declarar aprobada la instalación en Android físico hasta realizar el guion manual documentado.
 
 - [Validación técnica fase 7](https://github.com/Badfriend20/backlog_quest/actions/runs/48150060572): 194/194 pruebas en 46 archivos; compilación, arquitectura, texto, ESLint y Prettier sin formateo automático.
 - [Aceptación Chromium fase 7](https://github.com/Badfriend20/backlog_quest/actions/runs/48150060541): 29 comprobaciones axe sin infracciones detectadas, 28 vistas sin desbordamiento, 1000 actividades, CSV completo de 3000 recorridos, privacidad, actualización real de service worker y protección de datos aprobadas. Ver [V3_FASE_7.md](V3_FASE_7.md).
@@ -172,16 +172,15 @@ Las estadísticas de tiempo real se calculan a nivel de actividad; no se atribuy
 - [x] Temporizador con pausa/reanudación y edición de sesiones; limitado a sesión de navegador, no servicio de fondo.
 - [x] Espacios independientes, renombrado y exportación/importación conjunta sin sobrescribir.
 - [x] Importación selectiva de nuevas actividades y fusión por campo.
-- [ ] Implementación de campos tipados y progreso: 197/197 pruebas, compilación y arquitectura aprobadas en el primer corte; se corrigió el error de lint y se ajustó formato. Metas por periodo implementadas en el siguiente corte, pendientes de CI y navegador.
-- [ ] Campos personalizados tipados: texto, número, fecha, booleano y selección; editar/validar, conservar campos anteriores como texto y exportar/importar.
-- [ ] Unidades de progreso configurables por actividad (páginas, capítulos, módulos, porcentaje, etc.), valor actual/objetivo opcionales; no inventar progreso a partir del historial.
-- [ ] Objetivos mensuales/anuales con periodo, métrica y objetivo; progreso calculado desde registros reales y resultados conservados.
-- [ ] Administración avanzada: implementación inicial con principal y espacio activo protegidos, archivo reversible y borrado solo de archivados, pendiente de CI y navegador.
-- [ ] Administración avanzada de espacios: duplicar/vaciar/archivar/restaurar/eliminar con confirmación, impedir pérdida accidental del principal, conservar separación y selección activa.
-- [ ] Exportaciones parciales implementadas con formato `backlog-quest-partial` v1 y vista previa de importación/exportación. Falta CI y aceptación.
-- [ ] Exportaciones individuales de actividades, catálogos y configuraciones con formatos identificados, vista previa, compatibilidad y tratamiento de dependencias; no incluir datos ajenos innecesariamente.
+- [x] Campos personalizados tipados: texto, número, fecha, booleano y selección; editar/validar, conservar campos anteriores como texto y exportar/importar.
+- [x] Unidades de progreso configurables por actividad (páginas, capítulos, módulos, porcentaje, etc.), valor actual/objetivo opcionales; no inventar progreso a partir del historial.
+- [x] Objetivos mensuales/anuales con periodo, métrica y objetivo; progreso calculado desde registros reales y resultados conservados.
+- [x] Administración avanzada de espacios: duplicar/vaciar/archivar/restaurar/eliminar con confirmación, impedir pérdida accidental del principal, conservar separación y selección activa.
+- [x] Exportaciones individuales de actividades, catálogos y configuraciones con formatos identificados, vista previa, compatibilidad y tratamiento de dependencias; no incluir datos ajenos innecesariamente.
 - [ ] Verificar recuperación/exportación de todos los espacios, almacenamiento lleno y migración de datos anteriores.
 - [ ] Pruebas unitarias y navegador de todos los flujos; CI verde, documentación y fase cerrada.
+
+**Evidencia fase 8:** [validación técnica de implementación](https://github.com/Badfriend20/backlog_quest/actions/runs/48189890421), 207/207 pruebas, compilación, arquitectura, texto, lint y Prettier. El corte posterior incorpora recuperación de espacios guardados, pruebas de cuota y aceptación Chromium específica (`scripts/smoke-phase8.mjs`); verificar las últimas ejecuciones antes de cerrar. [Informe de fase 8](V3_FASE_8.md).
 
 ## Cierre de versión — después de las fases
 

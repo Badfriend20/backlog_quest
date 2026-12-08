@@ -170,7 +170,9 @@ try {
     }));
   });
   assert.deepEqual(issues, []);
-  assert.ok(await page.evaluate(() => globalThis.document.documentElement.scrollWidth <= globalThis.innerWidth + 1));
+  assert.ok(
+    await page.evaluate(() => globalThis.document.documentElement.scrollWidth <= globalThis.innerWidth + 1)
+  );
   await fs.mkdir("artifacts/v3", { recursive: true });
   await page.screenshot({ path: "artifacts/v3/phase8-mobile.png", animations: "disabled" });
   assert.deepEqual(errors, []);

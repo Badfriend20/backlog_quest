@@ -13,7 +13,7 @@ Rama: `v3-renovacion`. Sin publicación ni merge a producción.
 
 Ejecutada en el entorno local, usando el migrador compilado de la rama en el corte `29dcf0e` (sin modificación posterior del migrador). No se publicaron datos, títulos, notas ni identificadores.
 
-Ambos archivos: 124 actividades, 159 modalidades, 127 contenidos, 47 recorridos, 10 misiones, 124 entradas de lista, 37 eventos. Identificadores y orden conservados; datos del historial cerrado conservados; round-trip idempotente. Cero errores de integridad y seis advertencias heredadas. Repetir esta auditoría cuando se complete la fase 8.
+Ambos archivos: 124 actividades, 159 modalidades, 127 contenidos, 47 recorridos, 10 misiones, 124 entradas de lista, 37 eventos. Identificadores y orden conservados; datos del historial cerrado conservados; round-trip idempotente. Cero errores de integridad y seis advertencias heredadas. Auditoría repetida con el migrador de fase 8 sobre los respaldos del 23 de octubre y 8 de diciembre: cero errores y ninguna advertencia nueva. Ver resultados agregados y corte exacto en [V3_FASE_8.md](V3_FASE_8.md).
 
 ## Evidencia de volumen y revisión visual
 
