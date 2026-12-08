@@ -102,11 +102,11 @@ export function GameEditor({
               </ModalActions>
             </div>
           )}
-          {isNew && onPreferencesChange && !relationEditing && (
+          {!missionIntent && onPreferencesChange && !relationEditing && (
             <ActivityTemplateTools
               data={data}
               draft={draft}
-              onApply={editor.setDraft}
+              onApply={isNew?editor.setDraft:undefined}
               onPreferencesChange={onPreferencesChange}
             />
           )}

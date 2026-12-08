@@ -13,7 +13,7 @@ export function ActivityTemplateTools({
 }: {
   data: QuestData;
   draft: Activity;
-  onApply(game: Activity): void;
+  onApply?(game: Activity): void;
   onPreferencesChange(patch: Partial<AppPreferences>, message: string): void;
 }) {
   const [selected, setSelected] = useState("");
@@ -23,6 +23,7 @@ export function ActivityTemplateTools({
   return (
     <details>
       <summary>Plantillas reutilizables</summary>
+      {!onApply&&<p>Guarda esta configuración para usarla en una actividad nueva. No se aplica sobre actividades existentes.</p>}
       <FormGrid>
         <label>
           Plantilla
@@ -37,7 +38,7 @@ export function ActivityTemplateTools({
         </label>
         <div>
           <Button
-            disabled={!template}
+            disabled={!template || !onApply}
             onClick={() => {
               if (
                 template &&
@@ -45,7 +46,7 @@ export function ActivityTemplateTools({
                   "¿Aplicar la plantilla? Se reemplazarán los campos y modalidades del borrador nuevo."
                 )
               )
-                onApply(applyActivityTemplate(data, draft, template));
+                onApply?.(applyActivityTemplate(data, draft, template));
             }}
           >
             Aplicar

@@ -38,6 +38,7 @@ export function GameContentCard({
   return (
     <EditableRelationCard
       editing={editing}
+      editDisabled={Boolean(editingContentId)&&!editing}
       identifier={content.id}
       title={content.title || "Contenido sin nombre"}
       badges={
