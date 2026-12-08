@@ -28,6 +28,15 @@ describe("excepciones y exportación de calendario",()=>{
   const restored=removeCalendarChange(moved.data,moved.data.scheduleOverrides.find(o=>o.action==="add")!.id);
   expect(restored.scheduleOverrides).toEqual([]);expect(day(restored).missions).toHaveLength(2);
  });
+ it("no restaura una excepción si otro evento puntual ocupa su franja original",()=>{
+ const {data,mission}=fixture();
+ const moved=applyCalendarChange(data,change(mission.id),DATE).data;
+ const another={...mission,id:"another",gameId:data.games[1].id,scheduleRuleId:null};
+ moved.missions=[...moved.missions,another];
+ const occupied=applyCalendarChange(moved,change(another.id,{action:"add",targetDate:DATE}),DATE);
+ expect(occupied.error).toBeUndefined();
+ expect(removeCalendarChange(occupied.data,moved.scheduleOverrides[0].id)).toBe(occupied.data);
+ });
  it("rechaza franja ocupada y fecha inválida sin mutación",()=>{
   const {data,mission}=fixture();const before=structuredClone(data);
   expect(applyCalendarChange(data,change(mission.id,{targetDate:DATE,slotId:"second"}),DATE).data).toBe(data);

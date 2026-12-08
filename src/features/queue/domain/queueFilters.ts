@@ -10,7 +10,9 @@ function matchesMetadata(game:Activity,filters:QueueFilters){
 function matchesAvailability(data:QuestData,game:Activity,item:QuestData["queue"][number],filters:QueueFilters,day:string){
  const blocked=unresolvedDependencies(data,game).length>0;
  if(filters.dependency==="blocked"&&!blocked||filters.dependency==="ready"&&blocked)return false;
- const future=[item.availableFrom,game.availableFrom].some(date=>date&&date>day);
+ const date=[item.availableFrom,game.availableFrom].filter((value):value is string=>Boolean(value)).sort().at(-1);
+ if(filters.dateFrom&&(!date||date<filters.dateFrom)||filters.dateTo&&(!date||date>filters.dateTo))return false;
+ const future=Boolean(date&&date>day);
  return filters.availability==="all"|| (filters.availability==="future"?future:!future);
 }
 export function filteredQueue(data:QuestData,filters:QueueFilters,day=localDateKey()){

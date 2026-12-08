@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef,useState } from "react";
 import type { QuestData } from "../../../shared/kernel/quest";
 import type { CalendarChange } from "../../../shared/kernel/calendarOverrides";
 import { scheduleLoad } from "../../../shared/kernel/calendarOverrides";
@@ -17,6 +17,7 @@ export function ScheduleView(props:Props){
  const [mode,setMode]=useState<"week"|"month"|"agenda">("week");
  const [start,setStart]=useState(localDateKey);
  const [selected,setSelected]=useState(localDateKey);
+ const exceptionRef=useRef<HTMLDivElement>(null);
  const date=new Date(start+"T12:00:00");
  const weekLength=7-((date.getDay()-data.preferences.weekStartsOn+7)%7);
  const periodCount=mode==="agenda"?Math.max(1,data.preferences.scheduleWeeks)*7:weekLength;
@@ -31,8 +32,8 @@ export function ScheduleView(props:Props){
  {mode==="month"?<MonthlyCalendar data={data} onEditMission={onEditMission} onCalendarChange={onCalendarChange} onRemoveCalendarChange={onRemoveCalendarChange}/>:<>
  <SectionHeading><Button disabled={start<=localDateKey()} onClick={()=>move(mode==="agenda"?-periodCount:-7)}>Anterior</Button><Button onClick={()=>{setStart(localDateKey());setSelected(localDateKey());}}>Hoy</Button><Button onClick={()=>move(mode==="agenda"?periodCount:weekLength)}>Siguiente</Button><label>Desde<input type="date" min={localDateKey()} value={start} onChange={e=>{if(e.target.value>=localDateKey()){setStart(e.target.value);setSelected(e.target.value);}}}/></label><Button onClick={download}>Exportar calendario ICS</Button></SectionHeading>
  <h2>{formatDate(days[0].date)} – {formatDate(days.at(-1)!.date)}</h2><p>Carga estimada del periodo: {load.min}–{load.max} min</p>
- <div className="schedule-grid">{days.map(day=><ScheduleDayCard key={day.id} data={data} day={day} selected={selected===day.date} onSelect={()=>setSelected(day.date)} onEditMission={props.onEditMission} onFinish={props.onFinish} onManageContentsForMission={props.onManageContentsForMission} onAddCopyForMission={props.onAddCopyForMission} onAddPlaythroughForMission={props.onAddPlaythroughForMission}/>)}</div>
- {onCalendarChange&&onRemoveCalendarChange&&<CalendarDayActions key={selected} data={data} date={selected} onChange={onCalendarChange} onRemove={onRemoveCalendarChange}/>}
+ <div ref={exceptionRef}>{onCalendarChange&&onRemoveCalendarChange&&<CalendarDayActions key={selected} data={data} date={selected} onChange={onCalendarChange} onRemove={onRemoveCalendarChange}/>}</div>
+ <div className={mode==="agenda"?"schedule-grid agenda-list":"schedule-grid"}>{days.map(day=><ScheduleDayCard key={day.id} data={data} day={day} selected={selected===day.date} onSelect={()=>{setSelected(day.date);exceptionRef.current?.scrollIntoView({block:"start"});}} onEditMission={props.onEditMission} onFinish={props.onFinish} onManageContentsForMission={props.onManageContentsForMission} onAddCopyForMission={props.onAddCopyForMission} onAddPlaythroughForMission={props.onAddPlaythroughForMission}/>)}</div>
  </>}
  </Stack></ScheduleScope>;
 }

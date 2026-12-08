@@ -8,6 +8,10 @@ export const ScheduleScope = styled.div`
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 165px), 1fr));
     gap: 9px;
   }
+  .schedule-grid.agenda-list {grid-template-columns:1fr;}
+  .agenda-list .schedule-date {display:grid;grid-template-columns:1fr auto;}
+  .agenda-list .schedule-date small {grid-column:1/-1;}
+  .agenda-list .schedule-mission {width:100%;}
   .plan-mission-manager {
     padding: 16px;
     border: 1px solid var(--border);

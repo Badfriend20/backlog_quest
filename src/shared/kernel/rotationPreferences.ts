@@ -8,7 +8,7 @@ export function normalizeRotationWeights(value?:Partial<RotationWeights>):Rotati
 export function defaultQueueFilters(showPrivate=false):QueueFilters{return {query:"",state:"",priority:"",channel:"",resource:"",tag:"",dependency:"all",availability:"all",showArchived:false,showPrivate};}
 export function normalizeQueueFilters(value:Partial<QueueFilters>|undefined,showPrivate=false):QueueFilters{
  const defaults=defaultQueueFilters(showPrivate);if(!value)return defaults;
- for(const key of ["query","state","priority","channel","resource","tag"] as const){if(typeof value[key]==="string")defaults[key]=value[key];}
+ for(const key of ["query","state","priority","channel","resource","tag","dateFrom","dateTo"] as const){if(typeof value[key]==="string"&&value[key])defaults[key]=value[key];}
  if(value.dependency==="ready"||value.dependency==="blocked")defaults.dependency=value.dependency;
  if(value.availability==="ready"||value.availability==="future")defaults.availability=value.availability;
  if(typeof value.showArchived==="boolean")defaults.showArchived=value.showArchived;
