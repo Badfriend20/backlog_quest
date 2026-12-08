@@ -176,7 +176,7 @@ export function LibraryView({
           </CheckRow>
           </section>
         </ResponsiveFilters>
-        <div className="library-tools"><SegmentedControl label="Distribución de colección" value={layout} options={[{value:"grid",label:"Cuadrícula"},{value:"list",label:"Lista"}]} onChange={setLayout}/></div>
+        <div className="library-tools"><SegmentedControl<"grid" | "list"> label="Distribución de colección" value={layout} options={[{value:"grid",label:"Cuadrícula"},{value:"list",label:"Lista"}]} onChange={setLayout}/></div>
         <SectionHeading>
           <div>
             <Eyebrow>CATÁLOGO</Eyebrow>

@@ -19,7 +19,7 @@ function PopoverHarness({ onOpenChange }: { onOpenChange(open: boolean): void })
       <button ref={triggerRef} type="button" onClick={toggle}>
         Alternar
       </button>
-      {open && <div>Contenido</div>}
+      {open && <div>Contenido<button type="button" role="menuitem">Primera</button><button type="button" role="menuitem">Segunda</button></div>}
     </div>
   );
 }
@@ -108,6 +108,7 @@ describe("useDismissiblePopover", () => {
     outside.remove();
   });
 
+  it("permite navegar opciones mediante flechas y teclas de inicio y fin",()=>{act(()=>root.render(<PopoverHarness onOpenChange={()=>undefined}/>));const trigger=container.querySelector("button")!;act(()=>trigger.click());trigger.focus();act(()=>document.dispatchEvent(new KeyboardEvent("keydown",{key:"ArrowDown"})));expect(document.activeElement?.textContent).toBe("Primera");act(()=>document.dispatchEvent(new KeyboardEvent("keydown",{key:"End"})));expect(document.activeElement?.textContent).toBe("Segunda");});
   it("limpia los listeners al cerrar y al desmontar", () => {
     const removeListener = vi.spyOn(document, "removeEventListener");
     act(() => root.render(<PopoverHarness onOpenChange={() => undefined} />));
