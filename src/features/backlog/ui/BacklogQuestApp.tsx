@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { ThemeProvider } from "styled-components";
 import type { AppView, QuestData, Activity } from "../../../shared/kernel/quest";
+import { applyCalendarChange,removeCalendarChange } from "../../../shared/kernel/calendarOverrides";
 import { moveQueueGroup } from "../../../shared/kernel/queueGroup";
 import { editActivities } from "../../../shared/kernel/activityTools";
 import { findScheduleConflicts } from "../../../shared/kernel/schedule";
@@ -205,6 +206,8 @@ export function BacklogQuestApp({
                       "Posición de lista actualizada."
                     )
                   }
+                  onCalendarChange={change=>{const result=applyCalendarChange(data,change);if(result.error)return result.error;commands.commit(()=>result.data,"Excepción de calendario guardada.");}}
+                  onRemoveCalendarChange={id=>{commands.commit(current=>removeCalendarChange(current,id),"Excepción eliminada.");}}
                   onGroupMove={(ids,target)=>commands.commit(current=>moveQueueGroup(current,ids,target),"Grupo reorganizado.")}
                   onMoveRecommendation={(id, target) =>
                     commands.commit(

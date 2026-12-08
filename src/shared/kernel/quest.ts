@@ -180,6 +180,10 @@ export interface ScheduleOverride {
   missionId: string;
   action: "skip" | "add";
   notes: string;
+  slotId?:string;
+  durationMin?:number;
+  durationMax?:number;
+  changeId?:string;
 }
 
 export interface ActivityItem {

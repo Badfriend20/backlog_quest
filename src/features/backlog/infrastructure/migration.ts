@@ -4,6 +4,7 @@ import {
   normalizedMissionTemplates,
 } from "../../../shared/kernel/activityTools";
 import { normalizeRotationWeights,normalizeQueueFilters } from "../../../shared/kernel/rotationPreferences";
+import { normalizeCalendarOverrides } from "../../../shared/kernel/calendarOverrides";
 import { normalizeActivityExtras } from "../../../shared/kernel/activityExtras";
 import type {
   QuestData,
@@ -585,7 +586,7 @@ export function normalizeCurrentBacklog(data: QuestData): QuestData {
     queue,
     missions,
     scheduleRules,
-    scheduleOverrides: data.scheduleOverrides ?? [],
+    scheduleOverrides: normalizeCalendarOverrides(data.scheduleOverrides),
     activityLog: data.activityLog ?? [],
   };
 }

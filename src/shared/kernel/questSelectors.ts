@@ -471,6 +471,9 @@ export interface GeneratedScheduleItem {
     slotId: string;
     label: string;
     duration: string;
+    durationMin:number;
+    durationMax:number;
+    overrideId?:string;
   }>;
 }
 
@@ -496,31 +499,29 @@ export function generateSchedule(
     date.setDate(today.getDate() + index);
     const dateKey = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
     const weekday = date.getDay();
-    const missions = data.scheduleRules.flatMap(rule => {
-      if (!rule.enabled) return [];
-      const skipped = overrides.some(
-        override =>
-          override.date === dateKey &&
-          override.missionId === rule.missionId &&
-          override.action === "skip"
-      );
-      if (skipped) return [];
-      const mission = data.missions.find(
-        item => item.id === rule.missionId && item.status === "active"
-      );
-      if (!mission) return [];
-      const game = data.games.find(item => item.id === mission.gameId);
-      if (!game) return [];
-      return rule.sessions
-        .filter(session => session.weekday === weekday)
-        .map(session => ({
-          mission,
-          game,
-          slotId: session.slotId,
-          label: getSlotLabel(data, session.slotId),
-          duration: durationLabel(rule.durationMin, rule.durationMax),
-        }));
-    });
+    const dayOverrides=overrides.filter(override=>override.date===dateKey);
+    const missions:GeneratedScheduleItem["missions"] = [];
+    for(const mission of data.missions){
+      if(mission.status!=="active" || mission.startedAt.slice(0,10)>dateKey)continue;
+      const game=data.games.find(item=>item.id===mission.gameId);
+      if(!game||game.archived)continue;
+      const rule=data.scheduleRules.find(item=>item.missionId===mission.id&&item.enabled);
+      const changes=dayOverrides.filter(override=>override.missionId===mission.id);
+      const slots=new Map<string,GeneratedScheduleItem["missions"][number]>();
+      for(const session of rule?.sessions??[]){
+        if(session.weekday!==weekday||changes.some(change=>change.action==="skip"&&(!change.slotId||change.slotId===session.slotId)))continue;
+        slots.set(session.slotId,{mission,game,slotId:session.slotId,label:getSlotLabel(data,session.slotId),durationMin:rule!.durationMin,durationMax:rule!.durationMax,duration:durationLabel(rule!.durationMin,rule!.durationMax)});
+      }
+      for(const change of changes.filter(item=>item.action==="add")){
+        const slotId=change.slotId??mission.slotId;
+        const durationMin=change.durationMin??rule?.durationMin??30;
+        const durationMax=change.durationMax??rule?.durationMax??60;
+        slots.set(slotId,{mission,game,slotId,label:getSlotLabel(data,slotId),durationMin,durationMax,duration:durationLabel(durationMin,durationMax),overrideId:change.id});
+      }
+      missions.push(...slots.values());
+    }
+    const slotOrder=["first","second","secondary","flexible"];
+    missions.sort((a,b)=>slotOrder.indexOf(a.slotId)-slotOrder.indexOf(b.slotId)||a.game.title.localeCompare(b.game.title,"es"));
     result.push({
       id: `CAL-${dateKey}`,
       date: dateKey,

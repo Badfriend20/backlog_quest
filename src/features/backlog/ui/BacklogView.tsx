@@ -8,6 +8,7 @@ import type {
   QueueFilters,
   RotationWeights,
 } from "../../../shared/kernel/quest";
+import type { CalendarChange } from "../../../shared/kernel/calendarOverrides";
 import { DashboardView } from "../../dashboard";
 import { PlatformsView } from "../../devices";
 import { HistoryView } from "../../history";
@@ -32,6 +33,8 @@ interface BacklogViewProps {
   onMove(id: string, direction: -1 | 1): void;
   onMovePosition(id: string, position: number): void;
   onGroupMove(ids:string[],target:"start"|"end"):void;
+  onCalendarChange(change:CalendarChange):string|undefined;
+  onRemoveCalendarChange(id:string):string|undefined;
   onMoveRecommendation(id: string, target: RecommendationMoveTarget): void;
   onPreferencesChange(patch: Partial<AppPreferences>, message: string): void;
   onPlatformsChange(platforms: Resource[], channels?: Channel[]): void;
@@ -78,6 +81,8 @@ export function BacklogView(props: BacklogViewProps) {
       return (
         <ScheduleView
           data={data}
+          onCalendarChange={props.onCalendarChange}
+          onRemoveCalendarChange={props.onRemoveCalendarChange}
           onEditMission={props.onEditMission}
           onManageContentsForMission={props.missionActions.onManageContentsForMission}
           onAddCopyForMission={props.missionActions.onAddCopyForMission}
