@@ -103,7 +103,9 @@ export function PeriodGoalSettings({
           disabled={!validPeriodGoal(draft)}
           onClick={() => {
             const next = { ...draft, id: editing ?? crypto.randomUUID() };
-            save(editing ? goals.map(goal => (goal.id === editing ? next : goal)) : [...goals, next]);
+            save(
+              editing ? goals.map(goal => (goal.id === editing ? next : goal)) : [...goals, next]
+            );
           }}
         >
           {editing ? "Guardar objetivo de periodo" : "Crear objetivo de periodo"}

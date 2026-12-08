@@ -48,7 +48,9 @@ export function mergePortableCatalogs(current: QuestData, incoming: QuestData): 
         item => item.label
       ),
       ownership: [...new Set([...current.catalogs.ownership, ...incoming.catalogs.ownership])],
-      deviceKinds: [...new Set([...current.catalogs.deviceKinds, ...incoming.catalogs.deviceKinds])],
+      deviceKinds: [
+        ...new Set([...current.catalogs.deviceKinds, ...incoming.catalogs.deviceKinds]),
+      ],
     },
     meta: { ...current.meta, updatedAt: new Date().toISOString() },
   };

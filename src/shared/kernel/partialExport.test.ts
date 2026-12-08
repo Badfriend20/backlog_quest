@@ -47,9 +47,7 @@ describe("exportaciones parciales", () => {
     expect(raw).not.toContain("games");
     expect(parsePartial(raw)).toEqual(bundle);
     expect(() =>
-      parsePartial(
-        JSON.stringify({ ...bundle, preferences: { queueDisplayCount: "no válido" } })
-      )
+      parsePartial(JSON.stringify({ ...bundle, preferences: { queueDisplayCount: "no válido" } }))
     ).toThrow();
   });
   it("agrega catálogos sin reemplazar existentes y rechaza colisiones", () => {

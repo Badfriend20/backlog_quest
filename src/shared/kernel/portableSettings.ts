@@ -6,9 +6,14 @@ import { ROTATION_FACTORS } from "./rotationPreferences";
 type Validator = (value: unknown) => boolean;
 const boolean: Validator = value => typeof value === "boolean";
 const string: Validator = value => typeof value === "string";
-const oneOf = (values: readonly unknown[]): Validator => value => values.includes(value);
-const integer = (min: number, max: number): Validator => value =>
-  typeof value === "number" && Number.isSafeInteger(value) && value >= min && value <= max;
+const oneOf =
+  (values: readonly unknown[]): Validator =>
+  value =>
+    values.includes(value);
+const integer =
+  (min: number, max: number): Validator =>
+  value =>
+    typeof value === "number" && Number.isSafeInteger(value) && value >= min && value <= max;
 const record = (value: unknown): value is Record<string, unknown> =>
   Boolean(value && typeof value === "object" && !Array.isArray(value));
 
@@ -25,9 +30,7 @@ function validSlots(value: unknown) {
       item.slots.length === 2 &&
       item.slots.every(
         (slot, index) =>
-          record(slot) &&
-          slot.id === ["first", "second"][index] &&
-          typeof slot.label === "string"
+          record(slot) && slot.id === ["first", "second"][index] && typeof slot.label === "string"
       )
   );
 }
@@ -35,8 +38,7 @@ function validSlots(value: unknown) {
 const validators: Partial<Record<keyof AppPreferences, Validator>> = {
   theme: oneOf(["midnight", "graphite", "forest", "light", "custom", "system"]),
   customTheme: isThemeColors,
-  savedThemes: value =>
-    Array.isArray(value) && normalizeSavedThemes(value).length === value.length,
+  savedThemes: value => Array.isArray(value) && normalizeSavedThemes(value).length === value.length,
   activeSavedThemeId: string,
   fontScale: oneOf([1, 1.1, 1.2]),
   motionPreference: oneOf(["system", "reduced"]),

@@ -16,7 +16,13 @@ function displayValue(item: ActivityField) {
   return item.value === "true" ? "Sí" : "No";
 }
 
-export function TypedActivityFields({ game, onSave }: { game: Activity; onSave(game: Activity): void }) {
+export function TypedActivityFields({
+  game,
+  onSave,
+}: {
+  game: Activity;
+  onSave(game: Activity): void;
+}) {
   const [editing, setEditing] = useState<string | null>(null);
   const [label, setLabel] = useState("");
   const [type, setType] = useState<ActivityFieldType>("text");
@@ -50,8 +56,7 @@ export function TypedActivityFields({ game, onSave }: { game: Activity; onSave(g
       <h3>Campos personalizados</h3>
       {fields.map(item => (
         <div key={item.id}>
-          <strong>{item.label}:</strong>{" "}
-          {displayValue(item)}{" "}
+          <strong>{item.label}:</strong> {displayValue(item)}{" "}
           <Button
             size="compact"
             onClick={() => {

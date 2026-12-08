@@ -25,8 +25,8 @@ export function WorkspaceManagement({
     <section>
       <h3>Administrar espacios</h3>
       <p>
-        El principal y el activo están protegidos. Cambia a otro espacio antes de vaciar, archivar
-        o eliminar. Los archivados conservan sus datos y se incluyen en el respaldo conjunto.
+        El principal y el activo están protegidos. Cambia a otro espacio antes de vaciar, archivar o
+        eliminar. Los archivados conservan sus datos y se incluyen en el respaldo conjunto.
       </p>
       <FormGrid>
         <label>

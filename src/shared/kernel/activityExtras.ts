@@ -6,13 +6,7 @@ export function normalizeActivityExtras(
   game: Activity
 ): Pick<
   Activity,
-  | "sessions"
-  | "goals"
-  | "customFields"
-  | "favorite"
-  | "archived"
-  | "cover"
-  | "measuredProgress"
+  "sessions" | "goals" | "customFields" | "favorite" | "archived" | "cover" | "measuredProgress"
 > {
   return {
     favorite: typeof game.favorite === "boolean" ? game.favorite : undefined,
