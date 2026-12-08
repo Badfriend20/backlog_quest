@@ -123,6 +123,7 @@ export const GlobalStyles = createGlobalStyle`
   }
 
   input[type="checkbox"], input[type="radio"] { min-height: auto; accent-color: var(--purple); }
+  .reduce-motion, .reduce-motion *, .reduce-motion *::before, .reduce-motion *::after {animation-duration:0.01ms !important;transition-duration:0.01ms !important;scroll-behavior:auto !important;}
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
   }

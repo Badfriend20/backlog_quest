@@ -8,6 +8,7 @@ import {
   normalizeQueueFilters,
 } from "../../../shared/kernel/rotationPreferences";
 import { normalizeCalendarOverrides } from "../../../shared/kernel/calendarOverrides";
+import {normalizeSavedThemes,normalizeFontScale,isThemeColors} from "../../../shared/kernel/themePreferences";
 import { normalizeSmartCollections } from "../../../shared/kernel/smartCollections";
 import { normalizeActivityExtras } from "../../../shared/kernel/activityExtras";
 import type {
@@ -511,6 +512,10 @@ export function normalizeCurrentBacklog(data: QuestData): QuestData {
     meta: normalizeMeta(data.meta),
     preferences: {
       smartCollections:normalizeSmartCollections(data.preferences.smartCollections),
+      savedThemes:normalizeSavedThemes(data.preferences.savedThemes),
+      activeSavedThemeId:normalizeSavedThemes(data.preferences.savedThemes).find(item=>item.id===data.preferences.activeSavedThemeId)?.id,
+      fontScale:normalizeFontScale(data.preferences.fontScale),
+      motionPreference:data.preferences.motionPreference==="reduced"?"reduced":"system",
       rotationWeights: data.preferences.rotationWeights
         ? normalizeRotationWeights(data.preferences.rotationWeights)
         : undefined,
@@ -530,7 +535,7 @@ export function normalizeCurrentBacklog(data: QuestData): QuestData {
       theme: ["midnight", "graphite", "forest", "light", "custom", "system"].includes(data.preferences.theme)
         ? data.preferences.theme
         : "midnight",
-      customTheme: { ...DEFAULT_CUSTOM_THEME, ...data.preferences.customTheme },
+      customTheme:isThemeColors({...DEFAULT_CUSTOM_THEME,...data.preferences.customTheme})?{...DEFAULT_CUSTOM_THEME,...data.preferences.customTheme}:DEFAULT_CUSTOM_THEME,
       vocabularyProfile: [
         "generic",
         "gaming",

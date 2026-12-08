@@ -3,9 +3,10 @@ import { ThemeProvider } from "styled-components";
 import type { AppView, QuestData, Activity } from "../../../shared/kernel/quest";
 import { editActivities } from "../../../shared/kernel/activityTools";
 import { findScheduleConflicts } from "../../../shared/kernel/schedule";
-import { getThemeColors, themeStyle } from "../../settings";
+import { getThemeColors, themeStyle,useSystemTheme } from "../../settings";
 import { VocabularyProvider } from "../../../shared/vocabulary";
 import { GameEditor, type GameEditorMissionIntent, type SavedMissionRelation } from "../../games";
+import {useFontScale} from "./useFontScale";
 import { useAppRoute } from "./useAppRoute";
 import { phase5Actions } from "../application/phase5Actions";
 import { AppActivityDetail } from "./AppActivityDetail";
@@ -48,6 +49,8 @@ export function BacklogQuestApp({
 }) {
   const commands = useBacklogCommands(initialData, storage);
   const { data } = commands;
+  const systemLight=useSystemTheme();
+  useFontScale(data.preferences.fontScale);
   const [initialView] = useState<AppView>(data.preferences.activeView || "dashboard");
   const { route, setView, openDetail, closeDetail } = useAppRoute(initialView);
   const view = route.view;
@@ -141,12 +144,12 @@ export function BacklogQuestApp({
   });
 
   return (
-    <ThemeProvider theme={getThemeColors(data.preferences.theme, data.preferences.customTheme)}>
+    <ThemeProvider theme={getThemeColors(data.preferences.theme, data.preferences.customTheme,systemLight)}>
       <VocabularyProvider preferences={data.preferences}>
         <BacklogScope>
           <div
-            className={`app-shell ${data.preferences.compactCards ? "compact-mode" : ""}`}
-            style={themeStyle(data.preferences.theme, data.preferences.customTheme)}
+            className={`app-shell ${data.preferences.compactCards ? "compact-mode" : ""} ${data.preferences.motionPreference==="reduced"?"reduce-motion":""}`}
+            style={themeStyle(data.preferences.theme, data.preferences.customTheme,systemLight)}
           >
             <AppNavigation activeView={view} onNavigate={changeView} />
 

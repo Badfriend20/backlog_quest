@@ -1,5 +1,7 @@
 import type { AppPreferences, ThemeColors } from "../../../shared/kernel/quest";
 import { Button, Eyebrow, SelectableCardButton } from "../../../shared/ui";
+import {SavedThemes} from "./SavedThemes";
+import {themeContrastIssues} from "../../../shared/kernel/themePreferences";
 import { THEMES } from "../domain/themes";
 import { SettingsCard, SettingsSectionHeading } from "./SettingsStyles";
 
@@ -27,7 +29,7 @@ interface ThemeSettingsProps {
 export function ThemeSettings({ preferences, onChange }: ThemeSettingsProps) {
   function updateColor(key: keyof ThemeColors, value: string) {
     onChange(
-      { theme: "custom", customTheme: { ...preferences.customTheme, [key]: value } },
+      { theme: "custom", activeSavedThemeId:undefined,customTheme: { ...preferences.customTheme, [key]: value } },
       "Tema personalizado actualizado."
     );
   }
@@ -46,7 +48,7 @@ export function ThemeSettings({ preferences, onChange }: ThemeSettingsProps) {
           <SelectableCardButton
             $selected={preferences.theme === theme.id}
             key={theme.id}
-            onClick={() => onChange({ theme: theme.id }, `Tema ${theme.label} aplicado.`)}
+            onClick={() => onChange({ theme: theme.id,activeSavedThemeId:undefined }, `Tema ${theme.label} aplicado.`)}
           >
             <span className="theme-swatches" aria-hidden="true">
               <i style={{ background: theme.colors.background }} />
@@ -57,6 +59,7 @@ export function ThemeSettings({ preferences, onChange }: ThemeSettingsProps) {
             <small>{theme.description}</small>
           </SelectableCardButton>
         ))}
+        <SelectableCardButton $selected={preferences.theme==="system"} onClick={()=>onChange({theme:"system",activeSavedThemeId:undefined},"Tema del sistema aplicado.")}><strong>Automático</strong><small>Claro u oscuro según tu dispositivo.</small></SelectableCardButton>
         <SelectableCardButton
           $selected={preferences.theme === "custom"}
           onClick={() => onChange({ theme: "custom" }, "Tema personalizado aplicado.")}
@@ -77,7 +80,7 @@ export function ThemeSettings({ preferences, onChange }: ThemeSettingsProps) {
               key={theme.id}
               onClick={() =>
                 onChange(
-                  { theme: "custom", customTheme: { ...theme.colors } },
+                  { theme: "custom", activeSavedThemeId:undefined,customTheme: { ...theme.colors } },
                   "Paleta copiada al tema personalizado."
                 )
               }
@@ -87,6 +90,8 @@ export function ThemeSettings({ preferences, onChange }: ThemeSettingsProps) {
           ))}
         </div>
       )}
+      <SavedThemes preferences={preferences} onChange={onChange}/>
+      {preferences.theme === "custom" && themeContrastIssues(preferences.customTheme).length>0&&<p role="status">Algunos colores no alcanzan contraste AA de 4.5:1. Revisa el texto y los acentos antes de guardar una paleta.</p>}
       {preferences.theme === "custom" && (
         <div className="color-grid">
           {COLOR_FIELDS.map(field => (
