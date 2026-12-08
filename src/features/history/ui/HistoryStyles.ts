@@ -11,7 +11,7 @@ export const HistoryScope = styled.div`
   }
   table {
     width: 100%;
-    min-width: 900px;
+    min-width: 1080px;
     border-collapse: collapse;
     background: var(--panel);
   }
@@ -35,6 +35,14 @@ export const HistoryScope = styled.div`
   td {
     color: var(--text);
     font-size: 0.85rem;
+  }
+  td:nth-child(5), td:nth-child(9) {
+    white-space: nowrap;
+  }
+  td:nth-child(5) > *, td:nth-child(9) button {
+    white-space: nowrap;
+    overflow-wrap: normal;
+    word-break: normal;
   }
   .history-mobile {
     display: none;

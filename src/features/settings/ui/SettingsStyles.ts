@@ -137,6 +137,7 @@ export const ExampleDatasetCard = styled(CardSurface)`
 
 export const SettingsScope = styled.div`
   .settings-categories {
+    margin-top: 12px;
     display: flex;
     gap: 8px;
     flex-wrap: wrap;
@@ -251,7 +252,7 @@ export const SettingsScope = styled.div`
     color: var(--muted);
     font-size: 0.8rem;
   }
-  .settings-form label {
+  .settings-form label:not(:has(input[type="checkbox"])) {
     display: grid;
     gap: 6px;
     color: var(--muted);

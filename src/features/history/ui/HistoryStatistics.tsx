@@ -50,8 +50,9 @@ export function HistoryStatistics({
         <h3>Comparativa por {terms.resource}</h3>
         {stats.resources.map((item, index) => (
           <p key={item.label + index}>
-            {item.label} · {item.closed} cierres · {item.completed} terminaciones · {item.repeated}{" "}
-            {terms.repetitions}
+            {item.label} · {item.closed} {item.closed === 1 ? "cierre" : "cierres"} · {item.completed}{" "}
+            {item.completed === 1 ? "terminación" : "terminaciones"} · {item.repeated}{" "}
+            {item.repeated === 1 ? terms.repetition : terms.repetitions}
           </p>
         ))}
         {!stats.resources.length && <p>Sin cierres en este periodo.</p>}

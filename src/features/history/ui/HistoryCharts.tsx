@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { ActualSession } from "../../../shared/kernel/quest";
 import type { HistoryRow, HistoryFilters } from "../domain/history";
+import { useVocabulary, capitalizeTerm } from "../../../shared/vocabulary";
 import { CardSurface } from "../../../shared/ui";
 import styled from "styled-components";
 const Bars = styled.div`
@@ -34,6 +35,7 @@ export function HistoryCharts({
   sessions: ActualSession[];
   filters: HistoryFilters;
 }) {
+  const terms = useVocabulary();
   const [metric, setMetric] = useState<"closed" | "minutes">("closed");
   const records =
     metric === "closed"
@@ -80,7 +82,7 @@ export function HistoryCharts({
           value={metric}
           onChange={event => setMetric(event.target.value === "minutes" ? "minutes" : "closed")}
         >
-          <option value="closed">Recorridos cerrados</option>
+          <option value="closed">{capitalizeTerm(terms.journeys)} con cierre</option>
           <option value="minutes">Minutos registrados</option>
         </select>
       </label>
@@ -98,7 +100,7 @@ export function HistoryCharts({
       <small>
         {metric === "minutes"
           ? "Solo sesiones realmente registradas."
-          : "Incluye recorridos con fecha de cierre, independientemente del resultado."}
+          : "Incluye registros con fecha de cierre, independientemente del resultado."}
       </small>
     </CardSurface>
   );

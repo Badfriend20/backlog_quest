@@ -47,7 +47,7 @@ export function HistoryView({
         <HistoryStatistics stats={stats} rows={rows} filters={filters} />
         <div className="history-toolbar">
           <output>
-            {rows.length} {terms.journeys}
+            {rows.length} {rows.length === 1 ? terms.journey : terms.journeys}
           </output>
           <Button disabled={!rows.length} onClick={download}>
             Exportar historial CSV
