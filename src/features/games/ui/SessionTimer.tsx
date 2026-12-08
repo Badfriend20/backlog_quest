@@ -3,7 +3,8 @@ import { Button } from "../../../shared/ui";
 
 type Timer = { started: number | null; elapsed: number };
 export function SessionTimer({ activityId, onUse }: { activityId: string; onUse(minutes: number): void }) {
-  const key = `backlog-quest:session-timer:${activityId}`;
+  const workspace = sessionStorage.getItem("backlog-quest:active-workspace:v1") ?? "default";
+  const key = `backlog-quest:session-timer:${workspace}:${activityId}`;
   const [timer, setTimer] = useState<Timer>(() => {
     try { const value = JSON.parse(sessionStorage.getItem(key) ?? "null"); if(value && Number.isFinite(value.elapsed) && (value.started === null || Number.isFinite(value.started))) return value; } catch { /* optional session storage */ }
     return {started:null,elapsed:0};

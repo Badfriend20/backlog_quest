@@ -4,6 +4,7 @@ import { Button, Eyebrow } from "../../../shared/ui";
 import type { BacklogStorage } from "../../backlog";
 import { SettingsCard } from "./SettingsStyles";
 import { SelectiveImport } from "./SelectiveImport";
+import { ExistingActivityMerge } from "./ExistingActivityMerge";
 
 export function PortabilitySettingsSection({
   data,
@@ -80,6 +81,7 @@ export function PortabilitySettingsSection({
               return saved;
             }}
           />
+          <ExistingActivityMerge current={data} incoming={pending.data} onMerge={merged=>{const saved=onReplaceData(merged);if(saved!==false)setPending(undefined);return saved;}} />
           <div className="button-stack">
             <Button onClick={() => storage.export(data)}>Respaldar datos actuales</Button>
             <Button onClick={() => setPending(undefined)}>Cancelar</Button>

@@ -15,7 +15,8 @@ export function useBacklogCommands(initialData: QuestData, storage: BacklogStora
     storage.loadDemoSnapshot()
   );
   const [notification, setNotification] = useState<BacklogNotification | null>(null);
-  const [undoSnapshot, setUndoSnapshot] = useState<QuestData | null>(null);
+  const [undoSnapshots, setUndoSnapshots] = useState<QuestData[]>([]);
+  const undoSnapshot = undoSnapshots.at(-1);
 
   const [storageError, setStorageError] = useState("");
   useEffect(() => {
@@ -40,10 +41,10 @@ export function useBacklogCommands(initialData: QuestData, storage: BacklogStora
   }
 
   function commit(updater: (current: QuestData) => QuestData, message: string, canUndo = true) {
-    setData(current => {
-      if (canUndo) setUndoSnapshot(structuredClone(current));
-      return updater(current);
-    });
+    const next = updater(data);
+    if (canUndo && next !== data) setUndoSnapshots(previous=>[...previous.slice(-9),structuredClone(data)]);
+    else if (!canUndo && (next.games!==data.games || next.catalogs!==data.catalogs || next.platforms!==data.platforms || next.queue!==data.queue || next.missions!==data.missions)) setUndoSnapshots([]);
+    setData(next);
     setNotification({ message, undo: canUndo });
   }
 
@@ -57,9 +58,9 @@ export function useBacklogCommands(initialData: QuestData, storage: BacklogStora
 
   function undo() {
     if (!undoSnapshot) return;
-    setData(undoSnapshot);
-    setUndoSnapshot(null);
-    notify("Última acción deshecha.");
+    setData(current=>({...undoSnapshot,preferences:{...current.preferences,quickCopyPresets:undoSnapshot.preferences.quickCopyPresets,quickCopyPresetsReady:undoSnapshot.preferences.quickCopyPresetsReady}}));
+    setUndoSnapshots(previous=>previous.slice(0,-1));
+    setNotification({message:"Última acción deshecha.",undo:undoSnapshots.length>1});
   }
 
   function replace(imported: QuestData) {
@@ -70,7 +71,7 @@ export function useBacklogCommands(initialData: QuestData, storage: BacklogStora
       return false;
     }
     setData(imported);
-    setUndoSnapshot(null);
+    setUndoSnapshots([]);
     notify("Respaldo importado y migrado correctamente.");
     return true;
   }
@@ -87,7 +88,7 @@ export function useBacklogCommands(initialData: QuestData, storage: BacklogStora
         ? emptyWorkspace(data, data.meta.title)
         : structuredClone(initialData)
     );
-    setUndoSnapshot(null);
+    setUndoSnapshots([]);
     notify("Datos restaurados al respaldo inicial.");
     return true;
   }
@@ -97,7 +98,7 @@ export function useBacklogCommands(initialData: QuestData, storage: BacklogStora
     if (!demoSnapshot) storage.saveDemoSnapshot(session.snapshot);
     setDemoSnapshot(session.snapshot);
     setData(session.data);
-    setUndoSnapshot(null);
+    setUndoSnapshots([]);
     notify("Demostración temporal iniciada. Tus datos reales están respaldados.");
     return session.data;
   }
@@ -108,7 +109,7 @@ export function useBacklogCommands(initialData: QuestData, storage: BacklogStora
     storage.clearDemoSnapshot();
     setDemoSnapshot(null);
     setData(restored);
-    setUndoSnapshot(null);
+    setUndoSnapshots([]);
     notify("Tus datos anteriores fueron restaurados.");
     return restored;
   }
@@ -116,7 +117,7 @@ export function useBacklogCommands(initialData: QuestData, storage: BacklogStora
   function keepDemo() {
     storage.clearDemoSnapshot();
     setDemoSnapshot(null);
-    setUndoSnapshot(null);
+    setUndoSnapshots([]);
     notify("La demostración quedó guardada como tus datos principales.");
   }
 

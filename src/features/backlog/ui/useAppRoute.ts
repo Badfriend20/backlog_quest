@@ -20,6 +20,7 @@ function readRoute(fallback: AppView): AppRoute {
 
 export function useAppRoute(initialView: AppView) {
   const scroll = useRef(0);
+  const currentRoute = useRef<AppRoute>({view:initialView,gameId:null});
   const [route, setRoute] = useState<AppRoute>(() => ({ view: initialView, gameId: null }));
   useEffect(() => {
     window.history.replaceState(
@@ -28,8 +29,11 @@ export function useAppRoute(initialView: AppView) {
     );
     function onPop() {
       const next = readRoute(initialView);
+      const previous = currentRoute.current;
+      if (next.view === previous.view && next.gameId === previous.gameId) return;
+      currentRoute.current = next;
       setRoute(next);
-      if (!next.gameId) window.requestAnimationFrame(() => window.scrollTo(0, scroll.current));
+      if (!next.gameId && previous.gameId) window.requestAnimationFrame(() => window.scrollTo(0, scroll.current));
     }
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
@@ -38,6 +42,7 @@ export function useAppRoute(initialView: AppView) {
     if (next.view === route.view && next.gameId === route.gameId) return;
     if (next.gameId && !route.gameId) scroll.current = window.scrollY;
     window.history.pushState({ [ROUTE_KEY]: next }, "");
+    currentRoute.current = next;
     setRoute(next);
     window.scrollTo(0, 0);
   }

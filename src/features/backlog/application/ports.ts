@@ -12,6 +12,7 @@ export interface BacklogStorage {
   switchWorkspace?(id: string, current: QuestData): void;
   renameWorkspace?(id: string, name: string): void;
   exportWorkspaces?(current: QuestData): void;
+  importWorkspaces?(text: string): number;
   clear(): void;
   loadDemoSnapshot(): QuestData | null;
   saveDemoSnapshot(data: QuestData): void;

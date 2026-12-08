@@ -16,9 +16,10 @@ export function MonthlyCalendar({ data, onEditMission }: { data: QuestData; onEd
   const days = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate();
   const items = generateSchedule(data, month, days);
   const offset = (month.getDay() - data.preferences.weekStartsOn + 7) % 7;
-  const day = items.find(item => item.date === selected) ?? items[0];
+
   const today = new Date();
   const todayKey = `${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,"0")}-${String(today.getDate()).padStart(2,"0")}`;
+  const day = items.find(item => item.date === selected) ?? items.find(item=>item.date>=todayKey);
   const past = month.getFullYear() < today.getFullYear() || (month.getFullYear() === today.getFullYear() && month.getMonth() < today.getMonth());
   function move(amount: number) { setMonth(current => new Date(current.getFullYear(), current.getMonth()+amount,1,12)); setSelected(null); }
   return <CardSurface>
