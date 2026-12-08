@@ -48,7 +48,13 @@ const PriorityMenu = styled.div`
   box-shadow: var(--shadow);
   border-radius: var(--radius-card);
 
-  @media (max-width: 760px) { position: fixed; inset: auto 12px calc(76px + env(safe-area-inset-bottom)) 12px; width:auto; max-height:60dvh; overflow:auto; }
+  @media (max-width: 760px) {
+    position: fixed;
+    inset: auto 12px calc(76px + env(safe-area-inset-bottom)) 12px;
+    width: auto;
+    max-height: 60dvh;
+    overflow: auto;
+  }
   > span {
     padding: 7px 9px 5px;
     color: var(--muted);
@@ -101,7 +107,7 @@ export function PrioritySelectChip({
         aria-controls={menuId}
         onClick={toggle}
       >
-        {value} <Icon name="down" size={16}/>
+        {value} <Icon name="down" size={16} />
       </PriorityTrigger>
       {open && (
         <PriorityMenu id={menuId} role="menu">

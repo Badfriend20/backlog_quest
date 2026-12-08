@@ -32,7 +32,7 @@ export function HelpTooltip({ label, tooltip }: { label: string; tooltip: string
     <Label>
       {label}
       <HelpButton type="button" data-tooltip={tooltip} aria-label={`${label}: ${tooltip}`}>
-        <Icon name="info" size={18}/>
+        <Icon name="info" size={18} />
       </HelpButton>
     </Label>
   );

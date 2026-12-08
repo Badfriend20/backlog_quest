@@ -114,7 +114,7 @@ const Backdrop = styled.div<{ $sheet: boolean }>`
 
   @media (max-width: 760px) {
     padding: 0;
-    align-items: ${({$sheet})=>$sheet?"end":"center"};
+    align-items: ${({ $sheet }) => ($sheet ? "end" : "center")};
   }
 `;
 
@@ -129,7 +129,7 @@ const DismissLayer = styled.button`
   cursor: default;
 `;
 
-const Dialog = styled.dialog<{ $large: boolean; $sheet:boolean }>`
+const Dialog = styled.dialog<{ $large: boolean; $sheet: boolean }>`
   position: relative;
   z-index: 1;
   width: ${({ $large }) => ($large ? "min(1400px, calc(100vw - 36px))" : "min(820px, 100%)")};
@@ -146,10 +146,10 @@ const Dialog = styled.dialog<{ $large: boolean; $sheet:boolean }>`
 
   @media (max-width: 760px) {
     width: 100%;
-    height: ${({$sheet})=>$sheet?"auto":"100dvh"};
-    max-height: ${({$sheet})=>$sheet?"85dvh":"100dvh"};
+    height: ${({ $sheet }) => ($sheet ? "auto" : "100dvh")};
+    max-height: ${({ $sheet }) => ($sheet ? "85dvh" : "100dvh")};
     border: 0;
-    border-radius: ${({$sheet})=>$sheet?"24px 24px 0 0":"0"};
+    border-radius: ${({ $sheet }) => ($sheet ? "24px 24px 0 0" : "0")};
     padding: 16px 16px calc(16px + env(safe-area-inset-bottom));
   }
 `;
@@ -175,8 +175,8 @@ const Header = styled.div`
 `;
 
 const CloseButton = styled.button`
-  display:grid;
-  place-items:center;
+  display: grid;
+  place-items: center;
   width: 44px;
   height: 44px;
   flex: 0 0 auto;
@@ -253,7 +253,7 @@ export function Modal({
   }, [modalId, onClose, canClose]);
 
   return (
-    <Backdrop $sheet={size==="sheet"}>
+    <Backdrop $sheet={size === "sheet"}>
       <DismissLayer
         type="button"
         aria-label="Cerrar modal"
@@ -264,7 +264,7 @@ export function Modal({
         tabIndex={-1}
         open
         $large={size === "large"}
-        $sheet={size==="sheet"}
+        $sheet={size === "sheet"}
         aria-modal="true"
         aria-label={title}
       >
@@ -274,7 +274,7 @@ export function Modal({
             <h2>{title}</h2>
           </div>
           <CloseButton type="button" onClick={() => requestModalClose(modalId)} aria-label="Cerrar">
-            <Icon name="close" size={24}/>
+            <Icon name="close" size={24} />
           </CloseButton>
         </Header>
         {children}

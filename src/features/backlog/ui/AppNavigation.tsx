@@ -73,7 +73,9 @@ export function AppNavigation({ activeView, onNavigate }: Readonly<AppNavigation
               aria-label={mobileMenuOpen ? "Cerrar navegación" : "Abrir navegación"}
               onClick={toggle}
             >
-              <span aria-hidden="true"><Icon name={mobileMenuOpen?"close":"menu"} size={24}/></span>
+              <span aria-hidden="true">
+                <Icon name={mobileMenuOpen ? "close" : "menu"} size={24} />
+              </span>
             </button>
           </div>
           {mobileMenuOpen && (
@@ -121,7 +123,7 @@ export function AppNavigation({ activeView, onNavigate }: Readonly<AppNavigation
             onClick={toggle}
           >
             <span aria-hidden="true" className="bottom-icon">
-              <Icon name="more" size={22}/>
+              <Icon name="more" size={22} />
             </span>
             <span>Más</span>
           </button>

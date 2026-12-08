@@ -21,7 +21,25 @@ function contrastRatio(left: string, right: string): number {
   return (luminances[0] + 0.05) / (luminances[1] + 0.05);
 }
 
-describe("contraste de las cuatro paletas",()=>{for(const theme of THEMES){it(`${theme.label}: texto normal y secundario`,()=>{for(const surface of [theme.colors.panel,theme.colors.panelAlt,theme.colors.sidebar,theme.colors.container]){expect(contrastRatio(theme.colors.text,surface)).toBeGreaterThanOrEqual(4.5);expect(contrastRatio(theme.colors.muted,surface)).toBeGreaterThanOrEqual(4.5);}const style=themeStyle(theme.id,unusedCustomTheme) as Record<string,string>;expect(contrastRatio(style["--primary-text"],theme.colors.primary)).toBeGreaterThanOrEqual(4.5);});}});
+describe("contraste de las cuatro paletas", () => {
+  for (const theme of THEMES) {
+    it(`${theme.label}: texto normal y secundario`, () => {
+      for (const surface of [
+        theme.colors.panel,
+        theme.colors.panelAlt,
+        theme.colors.sidebar,
+        theme.colors.container,
+      ]) {
+        expect(contrastRatio(theme.colors.text, surface)).toBeGreaterThanOrEqual(4.5);
+        expect(contrastRatio(theme.colors.muted, surface)).toBeGreaterThanOrEqual(4.5);
+      }
+      const style = themeStyle(theme.id, unusedCustomTheme) as Record<string, string>;
+      expect(contrastRatio(style["--primary-text"], theme.colors.primary)).toBeGreaterThanOrEqual(
+        4.5
+      );
+    });
+  }
+});
 
 describe("tema claro", () => {
   it("declara controles claros y el esquema nativo correcto", () => {

@@ -29,7 +29,7 @@ export function MissionActionMenu({
         aria-controls={menuId}
         onClick={toggle}
       >
-        <Icon name="more"/>
+        <Icon name="more" />
       </IconButton>
       {open && (
         <div id={menuId} role="menu">

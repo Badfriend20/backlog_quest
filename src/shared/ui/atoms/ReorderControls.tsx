@@ -31,10 +31,10 @@ export function ReorderControls({
   return (
     <ReorderGroup aria-label="Controles de orden">
       <IconButton aria-label="Subir" disabled={upDisabled} onClick={onMoveUp}>
-        <Icon name="up"/>
+        <Icon name="up" />
       </IconButton>
       <IconButton aria-label="Bajar" disabled={downDisabled} onClick={onMoveDown}>
-        <Icon name="down"/>
+        <Icon name="down" />
       </IconButton>
     </ReorderGroup>
   );

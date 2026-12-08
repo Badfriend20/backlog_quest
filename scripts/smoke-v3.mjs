@@ -30,7 +30,12 @@ try {
     await page.goto(base);
     await page.locator("main h1").waitFor();
     const nav = page.locator(".sidebar nav");
-    if(profile==="videojuegos"){for(let i=0;i<7;i++){await nav.locator("button").nth(i).click();await page.screenshot({path:`artifacts/v3/desktop-view-${i}.png`});}}
+    if (profile === "videojuegos") {
+      for (let i = 0; i < 7; i++) {
+        await nav.locator("button").nth(i).click();
+        await page.screenshot({ path: `artifacts/v3/desktop-view-${i}.png` });
+      }
+    }
     await nav.locator("button").nth(2).click();
     const activity = data.games.find(game => !game.private);
     if (activity) {
@@ -49,7 +54,18 @@ try {
   const data = JSON.parse(
     await fs.readFile("public/examples/backlog-quest-ejemplo-videojuegos.json", "utf8")
   );
-  for (const theme of ["midnight","graphite","forest","light"]){const themeContext=await browser.newContext({viewport:{width:1024,height:768}});const themePage=await themeContext.newPage();await themePage.addInitScript(value=>localStorage.setItem("backlog-quest:data:v2",JSON.stringify(value)),{...data,preferences:{...data.preferences,theme,activeView:"library"}});await themePage.goto(base);await themePage.locator("main h1").waitFor();await themePage.screenshot({path:`artifacts/v3/theme-${theme}.png`});await themeContext.close();}
+  for (const theme of ["midnight", "graphite", "forest", "light"]) {
+    const themeContext = await browser.newContext({ viewport: { width: 1024, height: 768 } });
+    const themePage = await themeContext.newPage();
+    await themePage.addInitScript(
+      value => localStorage.setItem("backlog-quest:data:v2", JSON.stringify(value)),
+      { ...data, preferences: { ...data.preferences, theme, activeView: "library" } }
+    );
+    await themePage.goto(base);
+    await themePage.locator("main h1").waitFor();
+    await themePage.screenshot({ path: `artifacts/v3/theme-${theme}.png` });
+    await themeContext.close();
+  }
   data.preferences.activeView = "dashboard";
   const context = await browser.newContext({
     viewport: { width: 390, height: 844 },
@@ -65,11 +81,11 @@ try {
   await page.goto(base);
   await page.locator(".mobile-bottom-nav").waitFor();
   await page.locator(".mobile-bottom-nav button").nth(2).click();
-  await page.getByRole("button",{name:"Filtros",exact:true}).click();
-  await page.getByRole("dialog",{name:"Filtros"}).waitFor();
-  await page.screenshot({path:"artifacts/v3/mobile-filters.png"});
-  await page.getByRole("button",{name:"Ver resultados",exact:true}).click();
-  await page.getByRole("dialog",{name:"Filtros"}).waitFor({state:"hidden"});
+  await page.getByRole("button", { name: "Filtros", exact: true }).click();
+  await page.getByRole("dialog", { name: "Filtros" }).waitFor();
+  await page.screenshot({ path: "artifacts/v3/mobile-filters.png" });
+  await page.getByRole("button", { name: "Ver resultados", exact: true }).click();
+  await page.getByRole("dialog", { name: "Filtros" }).waitFor({ state: "hidden" });
   const activity = data.games.find(game => !game.private);
   if (activity) {
     await page.getByRole("button", { name: `Abrir ${activity.title}`, exact: true }).click();

@@ -40,9 +40,9 @@ export const GamesScope = styled.div`
   @media (max-width: 760px) {
     .filter-panel {
       grid-template-columns: 1fr;
-      border:0;
-      padding:0 0 16px;
-      background:transparent;
+      border: 0;
+      padding: 0 0 16px;
+      background: transparent;
     }
     .relation-toolbar {
       flex-direction: column;

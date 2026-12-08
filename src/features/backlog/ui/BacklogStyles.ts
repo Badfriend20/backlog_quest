@@ -41,7 +41,7 @@ export const BacklogScope = styled.div`
     transform: translateY(-160%);
   }
   .skip-link:focus {
-    clip-path:none;
+    clip-path: none;
     transform: translateY(0);
   }
   .brand {

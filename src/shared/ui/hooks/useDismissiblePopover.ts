@@ -8,7 +8,11 @@ export interface DismissiblePopoverController<TRoot extends HTMLElement = HTMLDi
   close(options?: { restoreFocus?: boolean }): void;
 }
 
-function menuIndex(key:string,index:number,length:number){if(key==="End")return length-1;if(key==="ArrowUp")return index<=0?length-1:index-1;return (index+1)%length;}
+function menuIndex(key: string, index: number, length: number) {
+  if (key === "End") return length - 1;
+  if (key === "ArrowUp") return index <= 0 ? length - 1 : index - 1;
+  return (index + 1) % length;
+}
 
 export function useDismissiblePopover<
   TRoot extends HTMLElement = HTMLDivElement,
@@ -30,13 +34,20 @@ export function useDismissiblePopover<
     }
 
     function closeFromKeyboard(event: KeyboardEvent) {
-      if (event.key === "Escape") { close({ restoreFocus: true }); return; }
+      if (event.key === "Escape") {
+        close({ restoreFocus: true });
+        return;
+      }
       if (!rootRef.current?.contains(document.activeElement)) return;
-      const items=[...rootRef.current.querySelectorAll<HTMLElement>('[role="menuitem"],[role="menuitemradio"]')].filter(item=>!item.hasAttribute("disabled"));
-      if(!items.length || !["ArrowDown","ArrowUp","Home","End"].includes(event.key))return;
+      const items = [
+        ...rootRef.current.querySelectorAll<HTMLElement>(
+          '[role="menuitem"],[role="menuitemradio"]'
+        ),
+      ].filter(item => !item.hasAttribute("disabled"));
+      if (!items.length || !["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) return;
       event.preventDefault();
-      const index=items.indexOf(document.activeElement as HTMLElement);
-      const next=event.key==="Home"?0:menuIndex(event.key,index,items.length);
+      const index = items.indexOf(document.activeElement as HTMLElement);
+      const next = event.key === "Home" ? 0 : menuIndex(event.key, index, items.length);
       items[next]?.focus();
     }
 

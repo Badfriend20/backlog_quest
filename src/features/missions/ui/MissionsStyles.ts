@@ -59,8 +59,8 @@ export const MissionsScope = styled.div`
     color: var(--text);
     text-align: left;
     padding: 9px;
-    min-height:44px;
-    border-radius:8px;
+    min-height: 44px;
+    border-radius: 8px;
     cursor: pointer;
   }
   .action-menu > div button:hover,
