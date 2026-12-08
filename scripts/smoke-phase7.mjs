@@ -292,6 +292,11 @@ try {
   const csv = await fs.readFile(await (await csvDownload).path(), "utf8");
   assert.equal(csv.trim().split("\r\n").length, 3001);
   assert.deepEqual(big.errors, []);
+  assert.deepEqual(
+    results.filter(result => result.violations.length || result.bounds.scroll > result.bounds.width + 2),
+    [],
+    "Regresión de accesibilidad o desbordamiento en las vistas auditadas"
+  );
   await big.ctx.close();
   console.log("PHASE7_LARGE " + JSON.stringify(timings));
   await fs.writeFile(out + "/phase7-large.json", JSON.stringify(timings, null, 2));

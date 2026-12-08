@@ -25,6 +25,7 @@ try {
   );
   await page.goto(base);
   await page.evaluate(() => navigator.serviceWorker.ready);
+  await page.reload();
   await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
   const manifest = await page.evaluate(async () => {
     const link = globalThis.document.querySelector('link[rel="manifest"]');

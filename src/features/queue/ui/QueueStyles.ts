@@ -62,6 +62,7 @@ export const QueueScope = styled.div`
     display: grid;
     place-items: center;
     background: var(--purple-2);
+    color: var(--primary-text);
     font:
       800 0.9rem ui-monospace,
       SFMono-Regular,
