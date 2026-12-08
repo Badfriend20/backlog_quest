@@ -33,12 +33,12 @@ export function useLibraryFilters(data: QuestData) {
     () =>
       data.platforms
         .filter(platform =>
-          compatibleResourceIds(data, channel === "Todos" ? undefined : channel).includes(
+          platform.id===device||compatibleResourceIds(data, channel === "Todos" ? undefined : channel).includes(
             platform.id
           )
         )
         .sort((a, b) => a.name.localeCompare(b.name, "es")),
-    [data, channel]
+    [data, channel,device]
   );
   const normalizedQuery = normalize(query);
   const filtered = useMemo(

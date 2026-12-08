@@ -56,6 +56,7 @@ export interface RotationPlanOptions {
   referenceDate?: string | Date;
   weights?:Partial<RotationWeights>;
   eligibleIds?:ReadonlySet<string>;
+  includePrivate?:boolean;
 }
 
 export function explainRotationCandidate(candidate: RotationCandidate): string {
@@ -190,7 +191,7 @@ export function buildRotationPlan(
     .filter(item => (!options.eligibleIds||options.eligibleIds.has(item.gameId)) && isRotationEligible(data, item, generatedAt))
     .map((item): RotationCandidate | null => {
       const game = data.games.find(candidate => candidate.id === item.gameId);
-      if (!game) return null;
+      if (!game || (game.private && !(options.includePrivate??!data.preferences.hidePrivateByDefault))) return null;
       const device = data.platforms.find(candidate => candidate.id === item.preferredDeviceId);
       const deviceId = device?.id;
       const breakdown: RotationScoreBreakdown = {

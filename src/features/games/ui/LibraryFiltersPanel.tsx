@@ -91,7 +91,7 @@ export function LibraryFiltersPanel({
           >
             <option value="Todos">Todos</option>
             {data.catalogs.platforms
-              .filter(item => item.active)
+              .filter(item => item.active||item.id===channel)
               .map(item => (
                 <option key={item.id} value={item.id}>
                   {item.name}

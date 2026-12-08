@@ -60,7 +60,7 @@ export function QueueView({
   const [mode,setMode]=useSessionViewState<"both"|"suggested"|"manual">("queue:mode","both");
   const terms=useVocabulary();
   const items=filteredQueue(data,filters);
-  const rotationPlan=buildRotationPlan(data,{limit:data.preferences.queueDisplayCount,eligibleIds:new Set(items.map(item=>item.gameId))});
+  const rotationPlan=buildRotationPlan(data,{limit:data.preferences.queueDisplayCount,includePrivate:filters.showPrivate,eligibleIds:new Set(items.map(item=>item.gameId))});
   return (
     <QueueScope>
       <Stack>
