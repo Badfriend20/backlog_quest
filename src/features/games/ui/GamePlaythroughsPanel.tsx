@@ -30,7 +30,7 @@ export function GamePlaythroughsPanel({
         </div>
         <Button
           variant="primary"
-          disabled={!canCreate||Boolean(editor.editingPlaythroughId)}
+          disabled={!canCreate || Boolean(editor.editingPlaythroughId)}
           title={
             canCreate
               ? undefined

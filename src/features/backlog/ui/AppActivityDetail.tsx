@@ -4,9 +4,44 @@ import { updateActivityExtras } from "../../../shared/kernel/activityExtras";
 import { ActivityDetail } from "../../games";
 import { appendGame } from "../application/backlogMutations";
 import type { useBacklogCommands } from "../application/useBacklogCommands";
-export function AppActivityDetail({game,commands,onBack,onEdit,onActivate}:{game:Activity;commands:ReturnType<typeof useBacklogCommands>;onBack():void;onEdit():void;onActivate():void}){
-return <ActivityDetail game={game} data={commands.data} onBack={onBack} onEdit={onEdit} onActivate={onActivate}
- onCover={cover=>commands.commit(current=>{const stored=current.games.find(item=>item.id===game.id);return stored?updateActivityExtras(current,{...stored,cover}):current;},"Portada actualizada.")}
- onDuplicate={()=>commands.commit(current=>appendGame(current,duplicateActivity(current,game)),"Actividad duplicada sin historial.")}
- onSave={updated=>commands.commit(current=>updateActivityExtras(current,updated),"Seguimiento actualizado.")}/>;
+export function AppActivityDetail({
+  game,
+  commands,
+  onBack,
+  onEdit,
+  onActivate,
+}: {
+  game: Activity;
+  commands: ReturnType<typeof useBacklogCommands>;
+  onBack(): void;
+  onEdit(): void;
+  onActivate(): void;
+}) {
+  return (
+    <ActivityDetail
+      game={game}
+      data={commands.data}
+      onBack={onBack}
+      onEdit={onEdit}
+      onActivate={onActivate}
+      onCover={cover =>
+        commands.commit(current => {
+          const stored = current.games.find(item => item.id === game.id);
+          return stored ? updateActivityExtras(current, { ...stored, cover }) : current;
+        }, "Portada actualizada.")
+      }
+      onDuplicate={() =>
+        commands.commit(
+          current => appendGame(current, duplicateActivity(current, game)),
+          "Actividad duplicada sin historial."
+        )
+      }
+      onSave={updated =>
+        commands.commit(
+          current => updateActivityExtras(current, updated),
+          "Seguimiento actualizado."
+        )
+      }
+    />
+  );
 }

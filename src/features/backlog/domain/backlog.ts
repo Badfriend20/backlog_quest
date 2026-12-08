@@ -445,7 +445,14 @@ export function activateMission(
   existingMissionId: string | null = null
 ): QuestData {
   let data = original;
-  if(!Number.isInteger(form.durationMin)||!Number.isInteger(form.durationMax)||form.durationMin<10||form.durationMax>600||form.durationMax<form.durationMin)return original;
+  if (
+    !Number.isInteger(form.durationMin) ||
+    !Number.isInteger(form.durationMax) ||
+    form.durationMin < 10 ||
+    form.durationMax > 600 ||
+    form.durationMax < form.durationMin
+  )
+    return original;
   const sessions = normalizeScheduleSessions(form.sessions);
   const conflicts = findScheduleConflicts(data, sessions, existingMissionId ?? undefined);
   if (conflicts.length && !form.replaceOccupied) return data;

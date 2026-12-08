@@ -26,7 +26,7 @@ export function ActivityTemplateTools({
       <FormGrid>
         <label>
           Plantilla
-          <select value={selected} onChange={e => setSelected(e.target.value)}>
+          <select aria-label="Plantilla de actividad" value={selected} onChange={e => setSelected(e.target.value)}>
             <option value="">Elegir</option>
             {templates.map(t => (
               <option key={t.id} value={t.id}>

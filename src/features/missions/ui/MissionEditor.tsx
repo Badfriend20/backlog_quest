@@ -44,7 +44,13 @@ export function MissionEditor({
   const [gameId, setGameId] = useState(initialGame.id);
   const game = data.games.find(item => item.id === gameId) ?? initialGame;
   const [copyId, setCopyId] = useState(
-    game.copies.find(item=>item.id===(mission?.copyId??data.queue.find(entry=>entry.gameId===game.id)?.preferredCopyId))?.id??game.copies[0]?.id??""
+    game.copies.find(
+      item =>
+        item.id ===
+        (mission?.copyId ?? data.queue.find(entry => entry.gameId === game.id)?.preferredCopyId)
+    )?.id ??
+      game.copies[0]?.id ??
+      ""
   );
   const copy = game.copies.find(item => item.id === copyId);
   const availableDeviceIds = selectableCopyDeviceIds(data, copy);
@@ -80,9 +86,20 @@ export function MissionEditor({
   const [replaceOccupied, setReplaceOccupied] = useState(false);
   const conflicts = findScheduleConflicts(data, sessions, mission?.id);
   const blockers = unresolvedDependencies(data, game);
-  const fingerprint=JSON.stringify([gameId,copyId,activeDeviceId,contentId,sessions,durationMin,durationMax,notes]);
-  const [initialFingerprint]=useState(fingerprint);
-  const confirmClose=()=>initialFingerprint===fingerprint||window.confirm("¿Salir sin guardar los cambios de la misión?");
+  const fingerprint = JSON.stringify([
+    gameId,
+    copyId,
+    activeDeviceId,
+    contentId,
+    sessions,
+    durationMin,
+    durationMax,
+    notes,
+  ]);
+  const [initialFingerprint] = useState(fingerprint);
+  const confirmClose = () =>
+    initialFingerprint === fingerprint ||
+    window.confirm("¿Salir sin guardar los cambios de la misión?");
   function selectGame(nextGameId: string) {
     const nextGame = data.games.find(item => item.id === nextGameId);
     if (!nextGame) return;
@@ -170,7 +187,12 @@ export function MissionEditor({
                 </option>
               ))}
             </select>
-            <Button variant="text" onClick={() => {if(confirmClose())onManageContents(game.id);}}>
+            <Button
+              variant="text"
+              onClick={() => {
+                if (confirmClose()) onManageContents(game.id);
+              }}
+            >
               Administrar {terms.contents} de la {terms.activity}
             </Button>
           </label>
@@ -257,15 +279,25 @@ export function MissionEditor({
           </label>
         </FormGrid>
         <ModalActions>
-          <Button onClick={()=>{if(confirmClose())onClose();}}>Cancelar</Button>
+          <Button
+            onClick={() => {
+              if (confirmClose()) onClose();
+            }}
+          >
+            Cancelar
+          </Button>
           <Button
             variant="primary"
             disabled={
               game.archived ||
               !copyId ||
               !availableDeviceIds.includes(activeDeviceId) ||
-              !game.contents.some(item=>item.id===contentId) ||
-              !Number.isInteger(durationMin)||!Number.isInteger(durationMax)||durationMin<10||durationMax>600||durationMax<durationMin||
+              !game.contents.some(item => item.id === contentId) ||
+              !Number.isInteger(durationMin) ||
+              !Number.isInteger(durationMax) ||
+              durationMin < 10 ||
+              durationMax > 600 ||
+              durationMax < durationMin ||
               Boolean(conflicts.length && !replaceOccupied)
             }
             onClick={() =>

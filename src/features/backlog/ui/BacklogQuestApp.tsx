@@ -5,11 +5,7 @@ import { editActivities } from "../../../shared/kernel/activityTools";
 import { findScheduleConflicts } from "../../../shared/kernel/schedule";
 import { getThemeColors, themeStyle } from "../../settings";
 import { VocabularyProvider } from "../../../shared/vocabulary";
-import {
-  GameEditor,
-  type GameEditorMissionIntent,
-  type SavedMissionRelation,
-} from "../../games";
+import { GameEditor, type GameEditorMissionIntent, type SavedMissionRelation } from "../../games";
 import { useAppRoute } from "./useAppRoute";
 import { AppActivityDetail } from "./AppActivityDetail";
 import { AppToolbar } from "./AppToolbar";
@@ -170,7 +166,16 @@ export function BacklogQuestApp({
                 onExport={commands.exportData}
                 onCreateGame={() => setCreatingGame(true)}
               />
-              {detail && <AppActivityDetail key={detail.id} game={detail} commands={commands} onBack={closeDetail} onEdit={()=>setSelectedGameId(detail.id)} onActivate={()=>setMissionEditor({missionId:null,gameId:detail.id})}/>}
+              {detail && (
+                <AppActivityDetail
+                  key={detail.id}
+                  game={detail}
+                  commands={commands}
+                  onBack={closeDetail}
+                  onEdit={() => setSelectedGameId(detail.id)}
+                  onActivate={() => setMissionEditor({ missionId: null, gameId: detail.id })}
+                />
+              )}
               <div hidden={Boolean(detail)}>
                 <BacklogView
                   view={view}

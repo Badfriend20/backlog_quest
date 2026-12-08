@@ -39,7 +39,7 @@ export function ActivityDetail({
   onActivate(): void;
   onSave(game: Activity): void;
   onDuplicate?(): void;
-  onCover?(cover:string|undefined):void;
+  onCover?(cover: string | undefined): void;
 }) {
   const terms = useVocabulary();
   const active = data.missions.some(
@@ -69,7 +69,13 @@ export function ActivityDetail({
           {active ? "Misión activa" : "Activar misión"}
         </Button>
       </CardSurface>
-      <ActivityManagement game={game} active={active} onSave={onSave} onDuplicate={onDuplicate} onCover={onCover} />
+      <ActivityManagement
+        game={game}
+        active={active}
+        onSave={onSave}
+        onDuplicate={onDuplicate}
+        onCover={onCover}
+      />
       <DetailGrid>
         <CardSurface>
           <h3>

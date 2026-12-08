@@ -32,7 +32,7 @@ export function ActivityManagement({
   active: boolean;
   onSave(game: Activity): void;
   onDuplicate?(): void;
-  onCover?(cover:string|undefined):void;
+  onCover?(cover: string | undefined): void;
 }) {
   const [error, setError] = useState("");
   return (
@@ -59,7 +59,8 @@ export function ActivityManagement({
               if (!file) return;
               try {
                 const cover = await readCover(file);
-                if(onCover)onCover(cover);else onSave({ ...game, cover });
+                if (onCover) onCover(cover);
+                else onSave({ ...game, cover });
                 setError("");
               } catch (err) {
                 setError(err instanceof Error ? err.message : "No se pudo cargar la portada.");
@@ -68,7 +69,14 @@ export function ActivityManagement({
           />
         </label>
         {game.cover && (
-          <Button onClick={() => {if(onCover)onCover(undefined);else onSave({ ...game, cover: undefined });}}>Quitar portada</Button>
+          <Button
+            onClick={() => {
+              if (onCover) onCover(undefined);
+              else onSave({ ...game, cover: undefined });
+            }}
+          >
+            Quitar portada
+          </Button>
         )}
       </div>
       {active && <p>Cierra o pausa la misión antes de archivar.</p>}

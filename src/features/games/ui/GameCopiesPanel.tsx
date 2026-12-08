@@ -54,7 +54,7 @@ export function GameCopiesPanel({
                 type="button"
                 className="quick-add-button"
                 key={preset.key}
-                disabled={alreadyAdded||Boolean(editor.editingCopyId)}
+                disabled={alreadyAdded || Boolean(editor.editingCopyId)}
                 onClick={() => addCopyFromPreset(preset)}
               >
                 + {quickCopyLabel(preset, data.preferences.ownershipDisplayRules)}
