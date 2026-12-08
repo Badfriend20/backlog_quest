@@ -34,6 +34,7 @@ interface BacklogViewProps {
   onMove(id: string, direction: -1 | 1): void;
   onMovePosition(id: string, position: number): void;
   onGroupMove(ids:string[],target:"start"|"end"):void;
+  onQueueFiltersChange(filters:QueueFilters):void;
   onCalendarChange(change:CalendarChange):string|undefined;
   onRemoveCalendarChange(id:string):string|undefined;
   onMoveRecommendation(id: string, target: RecommendationMoveTarget): void;
@@ -62,7 +63,7 @@ export function BacklogView(props: BacklogViewProps) {
           onMovePosition={props.onMovePosition}
           onMoveRecommendation={props.onMoveRecommendation}
           onGroupMove={props.onGroupMove}
-          onFiltersChange={(queueFilters:QueueFilters)=>props.onPreferencesChange({queueFilters},"Filtros guardados.")}
+          onFiltersChange={props.onQueueFiltersChange}
           onWeightsChange={(rotationWeights:RotationWeights)=>props.onPreferencesChange({rotationWeights},"Pesos de rotación guardados.")}
           onChangePriority={props.missionActions.onChangePriority}
         />

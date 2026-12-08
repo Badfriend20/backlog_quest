@@ -15,7 +15,7 @@ export function CalendarDayActions({data,date,onChange,onRemove}:{data:QuestData
  const existing=sessions.find(item=>item.mission.id+"|"+item.slotId===source);
  const visibleChanges=data.scheduleOverrides.filter(item=>item.date===date&&active.some(m=>m.id===item.missionId));
  function choose(value:string){setSource(value);const item=sessions.find(entry=>entry.mission.id+"|"+entry.slotId===value);if(item){setMissionId(item.mission.id);setSlotId(item.slotId);setMin(item.durationMin);setMax(item.durationMax);}}
- function submit(action:CalendarChange["action"]){const result=onChange({date,missionId:existing?.mission.id??missionId,action,sourceSlot:existing?.slotId,targetDate:action==="skip"?date:targetDate,slotId:action==="skip"?existing?.slotId??slotId:slotId,durationMin:min,durationMax:max,notes});setError(result??"");if(!result)setSource("");}
+ function submit(action:CalendarChange["action"]){const result=onChange({date,missionId:existing?.mission.id??missionId,action,sourceSlot:existing?.slotId,targetDate:action==="skip"?date:targetDate,slotId:action==="skip"?existing?.slotId??slotId:slotId,durationMin:min,durationMax:max,notes});setError(result??"");if(!result){setSource("");setTargetDate(date);}}
  if(date<localDateKey())return null;
  return <CardSurface><h3>Excepciones del día</h3><p>Carga estimada: {load.min}–{load.max} min. No son minutos registrados.</p>
  <FormGrid><label>Sesión original<select value={source} onChange={e=>choose(e.target.value)}><option value="">Agregar nueva sesión</option>{sessions.map(item=><option key={item.mission.id+"|"+item.slotId} value={item.mission.id+"|"+item.slotId}>{item.game.title} · {item.label}</option>)}</select></label>

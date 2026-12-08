@@ -8,6 +8,7 @@ import type {
   OwnershipDisplayRules,
   QueueItem,
   QuickVariantPreset,
+  ScheduleOverride,
 } from "./quest";
 
 export const ACTIVE_GAME_STATUSES = new Set([
@@ -482,29 +483,7 @@ function durationLabel(min: number, max: number): string {
   return `${min}–${max} min`;
 }
 
-export function generateSchedule(
-  data: QuestData,
-  start = new Date(),
-  dayCount = Math.max(1, data.preferences.scheduleWeeks) * 7
-): GeneratedScheduleItem[] {
-  const days = Math.max(1, Math.min(366, dayCount));
-  const today = new Date(start);
-  today.setHours(12, 0, 0, 0);
-  const formatter = new Intl.DateTimeFormat("es-MX", { weekday: "long" });
-  const overrides = data.scheduleOverrides;
-  const result: GeneratedScheduleItem[] = [];
-
-  for (let index = 0; index < days; index += 1) {
-    const date = new Date(today);
-    date.setDate(today.getDate() + index);
-    const dateKey = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
-    const weekday = date.getDay();
-    const dayOverrides=overrides.filter(override=>override.date===dateKey);
-    const missions:GeneratedScheduleItem["missions"] = [];
-    for(const mission of data.missions){
-      if(mission.status!=="active" || mission.startedAt.slice(0,10)>dateKey)continue;
-      const game=data.games.find(item=>item.id===mission.gameId);
-      if(!game||game.archived)continue;
+function projectMissionSlots(data:QuestData,mission:Mission,game:Activity,weekday:number,dayOverrides:ScheduleOverride[]){
       const rule=data.scheduleRules.find(item=>item.missionId===mission.id&&item.enabled);
       const changes=dayOverrides.filter(override=>override.missionId===mission.id);
       const slots=new Map<string,GeneratedScheduleItem["missions"][number]>();
@@ -518,10 +497,39 @@ export function generateSchedule(
         const durationMax=change.durationMax??rule?.durationMax??60;
         slots.set(slotId,{mission,game,slotId,label:getSlotLabel(data,slotId),durationMin,durationMax,duration:durationLabel(durationMin,durationMax),overrideId:change.id});
       }
-      missions.push(...slots.values());
+
+return [...slots.values()];
+}
+function projectDay(data:QuestData,dateKey:string,weekday:number){
+  const dayOverrides=data.scheduleOverrides.filter(override=>override.date===dateKey);
+  const missions:GeneratedScheduleItem["missions"] = [];
+    for(const mission of data.missions){
+      if(mission.status!=="active" || mission.startedAt.slice(0,10)>dateKey)continue;
+      const game=data.games.find(item=>item.id===mission.gameId);
+      if(!game||game.archived)continue;
+      missions.push(...projectMissionSlots(data,mission,game,weekday,dayOverrides));
     }
     const slotOrder=["first","second","secondary","flexible"];
-    missions.sort((a,b)=>slotOrder.indexOf(a.slotId)-slotOrder.indexOf(b.slotId)||a.game.title.localeCompare(b.game.title,"es"));
+    return missions.sort((a,b)=>slotOrder.indexOf(a.slotId)-slotOrder.indexOf(b.slotId)||a.game.title.localeCompare(b.game.title,"es"));
+
+}
+export function generateSchedule(
+  data: QuestData,
+  start = new Date(),
+  dayCount = Math.max(1, data.preferences.scheduleWeeks) * 7
+): GeneratedScheduleItem[] {
+  const days = Math.max(1, Math.min(366, dayCount));
+  const today = new Date(start);
+  today.setHours(12, 0, 0, 0);
+  const formatter = new Intl.DateTimeFormat("es-MX", { weekday: "long" });
+  const result: GeneratedScheduleItem[] = [];
+
+  for (let index = 0; index < days; index += 1) {
+    const date = new Date(today);
+    date.setDate(today.getDate() + index);
+    const dateKey = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+    const weekday = date.getDay();
+    const missions=projectDay(data,dateKey,weekday);
     result.push({
       id: `CAL-${dateKey}`,
       date: dateKey,

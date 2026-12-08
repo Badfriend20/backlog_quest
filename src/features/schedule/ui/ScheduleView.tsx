@@ -18,16 +18,18 @@ export function ScheduleView(props:Props){
  const [start,setStart]=useState(localDateKey);
  const [selected,setSelected]=useState(localDateKey);
  const date=new Date(start+"T12:00:00");
- const days=generateSchedule(data,date,mode==="agenda"?data.preferences.scheduleWeeks*7:7).map(day=>({...day,missions:day.missions.filter(item=>!item.game.private||!data.preferences.hidePrivateByDefault)}));
+ const weekLength=7-((date.getDay()-data.preferences.weekStartsOn+7)%7);
+ const periodCount=mode==="agenda"?Math.max(1,data.preferences.scheduleWeeks)*7:weekLength;
+ const days=generateSchedule(data,date,periodCount).map(day=>({...day,missions:day.missions.filter(item=>!item.game.private||!data.preferences.hidePrivateByDefault)}));
  const load=scheduleLoad(days);const profile=getActiveSlotProfile(data);
  function move(amount:number){const next=new Date(date);next.setDate(next.getDate()+amount);const key=localDateKey(next);setStart(key<localDateKey()?localDateKey():key);setSelected(key<localDateKey()?localDateKey():key);}
- function download(){const count=mode==="agenda"?data.preferences.scheduleWeeks*7:7;const blob=new Blob([calendarIcs(data,date,count)],{type:"text/calendar;charset=utf-8"});const url=URL.createObjectURL(blob);const link=document.createElement("a");link.href=url;link.download="backlog-quest-plan.ics";link.click();URL.revokeObjectURL(url);}
+ function download(){const count=periodCount;const blob=new Blob([calendarIcs(data,date,count)],{type:"text/calendar;charset=utf-8"});const url=URL.createObjectURL(blob);const link=document.createElement("a");link.href=url;link.download="backlog-quest-plan.ics";link.click();URL.revokeObjectURL(url);}
  return <ScheduleScope><Stack $space="xl">
  <Callout><strong>Franjas activas: {profile.slots[0].label} / {profile.slots[1].label}</strong><p>El plan proyecta reglas de misión activas. Las excepciones cambian una sesión puntual, no la recurrencia. Las fechas pasadas no se reconstruyen.</p></Callout>
  <ActiveMissionList {...props}/>
  <SectionHeading><div><Button aria-pressed={mode==="week"} onClick={()=>setMode("week")}>Vista semanal</Button>{" "}<Button aria-pressed={mode==="month"} onClick={()=>setMode("month")}>Vista mensual</Button>{" "}<Button aria-pressed={mode==="agenda"} onClick={()=>setMode("agenda")}>Agenda</Button></div></SectionHeading>
  {mode==="month"?<MonthlyCalendar data={data} onEditMission={onEditMission} onCalendarChange={onCalendarChange} onRemoveCalendarChange={onRemoveCalendarChange}/>:<>
- <SectionHeading><Button disabled={start<=localDateKey()} onClick={()=>move(-7)}>Anterior</Button><Button onClick={()=>{setStart(localDateKey());setSelected(localDateKey());}}>Hoy</Button><Button onClick={()=>move(7)}>Siguiente</Button><label>Desde<input type="date" min={localDateKey()} value={start} onChange={e=>{if(e.target.value>=localDateKey()){setStart(e.target.value);setSelected(e.target.value);}}}/></label><Button onClick={download}>Exportar calendario ICS</Button></SectionHeading>
+ <SectionHeading><Button disabled={start<=localDateKey()} onClick={()=>move(-7)}>Anterior</Button><Button onClick={()=>{setStart(localDateKey());setSelected(localDateKey());}}>Hoy</Button><Button onClick={()=>move(mode==="agenda"?periodCount:weekLength)}>Siguiente</Button><label>Desde<input type="date" min={localDateKey()} value={start} onChange={e=>{if(e.target.value>=localDateKey()){setStart(e.target.value);setSelected(e.target.value);}}}/></label><Button onClick={download}>Exportar calendario ICS</Button></SectionHeading>
  <h2>{formatDate(days[0].date)} – {formatDate(days.at(-1)!.date)}</h2><p>Carga estimada del periodo: {load.min}–{load.max} min</p>
  <div className="schedule-grid">{days.map(day=><ScheduleDayCard key={day.id} data={data} day={day} selected={selected===day.date} onSelect={()=>setSelected(day.date)} onEditMission={props.onEditMission} onFinish={props.onFinish} onManageContentsForMission={props.onManageContentsForMission} onAddCopyForMission={props.onAddCopyForMission} onAddPlaythroughForMission={props.onAddPlaythroughForMission}/>)}</div>
  {onCalendarChange&&onRemoveCalendarChange&&<CalendarDayActions key={selected} data={data} date={selected} onChange={onCalendarChange} onRemove={onRemoveCalendarChange}/>}

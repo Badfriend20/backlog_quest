@@ -37,10 +37,17 @@ export function applyCalendarChange(data:QuestData,change:CalendarChange,today=l
  const overrides=data.scheduleOverrides.filter(item=>item.id!==source?.overrideId);
  return {data:{...data,scheduleOverrides:[...overrides,...additions],meta:{...data.meta,updatedAt:new Date().toISOString()}}};
 }
+function conflictKeys(data:QuestData,date:string){
+ const sessions=generateSchedule(data,new Date(date+"T12:00:00"),1)[0].missions;
+ return new Set(sessions.flatMap((a,index)=>sessions.slice(index+1).filter(b=>a.slotId===b.slotId).map(b=>[a.mission.id,b.mission.id].sort().join("|")+"|"+a.slotId)));
+}
 export function removeCalendarChange(data:QuestData,id:string):QuestData{
  const item=data.scheduleOverrides.find(entry=>entry.id===id);if(!item)return data;
  const scheduleOverrides=data.scheduleOverrides.filter(entry=>item.changeId?entry.changeId!==item.changeId:entry.id!==id);
- return {...data,scheduleOverrides,meta:{...data.meta,updatedAt:new Date().toISOString()}};
+ const next={...data,scheduleOverrides,meta:{...data.meta,updatedAt:new Date().toISOString()}};
+ const removed=data.scheduleOverrides.filter(entry=>!scheduleOverrides.includes(entry));
+ for(const date of new Set(removed.map(entry=>entry.date))){const before=conflictKeys(data,date);if([...conflictKeys(next,date)].some(key=>!before.has(key)))return data;}
+ return next;
 }
 export function scheduleLoad(days:ReturnType<typeof generateSchedule>){
  return days.flatMap(day=>day.missions).reduce((total,item)=>({min:total.min+item.durationMin,max:total.max+item.durationMax}),{min:0,max:0});

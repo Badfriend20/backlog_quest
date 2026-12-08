@@ -1,15 +1,13 @@
 import { useState } from "react";
 import { ThemeProvider } from "styled-components";
 import type { AppView, QuestData, Activity } from "../../../shared/kernel/quest";
-import { applyCalendarChange,removeCalendarChange } from "../../../shared/kernel/calendarOverrides";
-import { openFilteredCollection } from "../../../shared/ui";
-import { moveQueueGroup } from "../../../shared/kernel/queueGroup";
 import { editActivities } from "../../../shared/kernel/activityTools";
 import { findScheduleConflicts } from "../../../shared/kernel/schedule";
 import { getThemeColors, themeStyle } from "../../settings";
 import { VocabularyProvider } from "../../../shared/vocabulary";
 import { GameEditor, type GameEditorMissionIntent, type SavedMissionRelation } from "../../games";
 import { useAppRoute } from "./useAppRoute";
+import { phase5Actions } from "../application/phase5Actions";
 import { AppActivityDetail } from "./AppActivityDetail";
 import { AppToolbar } from "./AppToolbar";
 import { CompletionModal, MissionEditor } from "../../missions";
@@ -185,7 +183,6 @@ export function BacklogQuestApp({
                   data={data}
                   storage={storage}
                   onOpenView={changeView}
-                  onOpenCollection={filter=>{openFilteredCollection(filter);changeView("library");}}
                   onSelectGame={openDetail}
                   onCreateGame={() => setCreatingGame(true)}
                   onBulkEdit={(ids, patch) =>
@@ -208,9 +205,7 @@ export function BacklogQuestApp({
                       "Posición de lista actualizada."
                     )
                   }
-                  onCalendarChange={change=>{const result=applyCalendarChange(data,change);if(result.error)return result.error;commands.commit(()=>result.data,"Excepción de calendario guardada.");}}
-                  onRemoveCalendarChange={id=>{commands.commit(current=>removeCalendarChange(current,id),"Excepción eliminada.");}}
-                  onGroupMove={(ids,target)=>commands.commit(current=>moveQueueGroup(current,ids,target),"Grupo reorganizado.")}
+                  {...phase5Actions(commands,changeView)}
                   onMoveRecommendation={(id, target) =>
                     commands.commit(
                       current => moveRecommendation(current, id, target),

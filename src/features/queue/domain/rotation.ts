@@ -168,10 +168,10 @@ function applyDiversity(
   const hasAlternative = remaining.some(
     entry => entry.deviceId && entry.deviceId !== candidate.deviceId
   );
-  const diversityAdjustment = repeatsDevice && hasAlternative ? -THIRD_DEVICE_REPEAT_PENALTY*weight : 0;
+  const diversityAdjustment = repeatsDevice && hasAlternative ? Math.round(-THIRD_DEVICE_REPEAT_PENALTY*weight*100)/100 : 0;
   return {
     ...candidate,
-    score: candidate.score + diversityAdjustment,
+    score: Math.round((candidate.score + diversityAdjustment)*100)/100,
     breakdown: { ...candidate.breakdown, diversityAdjustment },
   };
 }
