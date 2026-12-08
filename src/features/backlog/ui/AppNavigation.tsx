@@ -2,7 +2,7 @@ import { useId } from "react";
 import type { AppView } from "../../../shared/kernel/quest";
 import { useDismissiblePopover } from "../../../shared/ui";
 import { useVocabulary } from "../../../shared/vocabulary";
-import { NavigationItems, navigationItems } from "./NavigationItems";
+import { NavigationIcon, NavigationItems, navigationItems } from "./NavigationItems";
 
 interface AppNavigationProps {
   activeView: AppView;
@@ -104,13 +104,14 @@ export function AppNavigation({ activeView, onNavigate }: Readonly<AppNavigation
                 onClick={() => navigate(item.id)}
               >
                 <span aria-hidden="true" className="bottom-icon">
-                  {item.icon}
+                  <NavigationIcon view={item.id}/>
                 </span>
                 <span>{item.label}</span>
               </button>
             ))}
           <button
             type="button"
+            aria-current={["history", "platforms", "settings"].includes(activeView) ? "page" : undefined}
             aria-expanded={mobileMenuOpen}
             aria-controls={navigationId}
             onClick={toggle}

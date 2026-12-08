@@ -13,6 +13,7 @@ import type { BacklogStorage } from "../application/ports";
 import { moveRecommendation } from "../application/recommendationMovement";
 import { useBacklogCommands } from "../application/useBacklogCommands";
 import { createCatalogCommands } from "../application/catalogCommands";
+import { createMissionActions } from "../application/missionActions";
 import {
   appendGame,
   linkMissionRelation,
@@ -20,18 +21,13 @@ import {
   removeGameContent,
   removePlaythrough,
   replaceGame,
-  updateActivityPriority,
 } from "../application/backlogMutations";
 import { BacklogView } from "./BacklogView";
 import {
-  abandonMission,
   activateMission,
-  deferMission,
   finishMission,
   moveQueueOneStep,
   moveQueueToPosition,
-  pauseMission,
-  sendMissionToEnd,
   updatePreferences,
 } from "../domain/backlog";
 import { AppNavigation } from "./AppNavigation";
@@ -133,49 +129,14 @@ export function BacklogQuestApp({
     setSelectedGameId(null);
   }
 
-  function destructiveAllowed(message: string): boolean {
-    return !data.preferences.confirmDestructiveActions || window.confirm(message);
-  }
-
-  const sharedActions = {
-    onEditGame: setSelectedGameId,
+  const sharedActions = createMissionActions(data, commands.commit, {
+    onEditGame: openDetail,
     onFinish: setCompletionMissionId,
-    onDefer: (missionId: string) =>
-      commands.commit(
-        current => deferMission(current, missionId),
-        `Misión aplazada a la posición ${data.preferences.deferPosition}.`
-      ),
-    onPause: (missionId: string) =>
-      commands.commit(
-        current => pauseMission(current, missionId),
-        "Misión pausada; conserva su lugar en la lista."
-      ),
-    onSendEnd: (missionId: string) => {
-      if (!destructiveAllowed("¿Enviar esta misión al final de la lista?")) return;
-      commands.commit(
-        current => sendMissionToEnd(current, missionId),
-        "Misión enviada al final de la lista."
-      );
-    },
-    onAbandon: (missionId: string) => {
-      if (!destructiveAllowed("¿Abandonar este recorrido? El progreso seguirá en el historial."))
-        return;
-      commands.commit(
-        current => abandonMission(current, missionId),
-        "Misión abandonada y archivada."
-      );
-    },
-    onEditMission: (missionId: string) => setMissionEditor({ missionId, gameId: null }),
-    onAddCopyForMission: (missionId: string) => openMissionRelation(missionId, "copy"),
-    onAddPlaythroughForMission: (missionId: string) =>
-      openMissionRelation(missionId, "playthrough"),
+    onEditMission: missionId => setMissionEditor({ missionId, gameId: null }),
+    onAddCopyForMission: missionId => openMissionRelation(missionId, "copy"),
+    onAddPlaythroughForMission: missionId => openMissionRelation(missionId, "playthrough"),
     onManageContentsForMission: manageMissionContents,
-    onChangePriority: (gameId: string, priority: string) =>
-      commands.commit(
-        current => updateActivityPriority(current, gameId, priority),
-        `Prioridad de ${data.games.find(game => game.id === gameId)?.title ?? "la actividad"} cambiada a ${priority}.`
-      ),
-  };
+  });
 
   return (
     <ThemeProvider theme={getThemeColors(data.preferences.theme, data.preferences.customTheme)}>

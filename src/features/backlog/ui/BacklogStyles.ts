@@ -84,6 +84,8 @@ export const BacklogScope = styled.div`
     text-align: left;
     color: var(--muted);
   }
+  .nav-button svg { flex-shrink: 0; }
+  .bottom-icon svg { display: block; }
   .nav-button:hover {
     background: var(--panel);
     color: var(--text);

@@ -50,6 +50,7 @@ function saveBacklog(data: QuestData): void {
 
 function replaceBacklog(data: QuestData): void {
   const previous = localStorage.getItem(STORAGE_KEY);
+  if (previous !== observedRaw && !recoveryRequired) throw new Error("Otra pestaña modificó este espacio. Recarga antes de importar.");
   if (previous !== null) localStorage.setItem(SAFETY_KEY, previous);
   const serialized = JSON.stringify(data);
   localStorage.setItem(STORAGE_KEY, serialized);
@@ -72,6 +73,7 @@ function exportRecovery(): void {
 
 function clearBacklog(): void {
   const previous = localStorage.getItem(STORAGE_KEY);
+  if (previous !== observedRaw && !recoveryRequired) throw new Error("Otra pestaña modificó este espacio. Recarga antes de restaurar.");
   if (previous !== null) localStorage.setItem(SAFETY_KEY, previous);
   localStorage.removeItem(STORAGE_KEY);
   observedRaw = null;

@@ -158,10 +158,10 @@ export function QueueView({
                   mission => mission.gameId === game.id && mission.status === "active"
                 );
                 return (
-                  <article className="queue-row" key={game.id} onDragOver={event => { if (dragging && !item.pinned) event.preventDefault(); }} onDrop={event => { event.preventDefault(); if (dragging && !item.pinned) onMovePosition?.(dragging, item.position); setDragging(null); }}>
+                  <article className="queue-row" key={game.id}>
                     <div className="queue-position">
                       <strong>{item.position}</strong>
-                      {onMovePosition && !item.pinned && <Button size="compact" draggable onDragStart={event => { setDragging(game.id); event.dataTransfer.setData("text/plain", game.id); }} onDragEnd={() => setDragging(null)} onClick={() => { const raw = window.prompt("Nueva posición", String(item.position)); if (raw && Number.isInteger(Number(raw)) && Number(raw) >= 1 && Number(raw) <= data.queue.length) onMovePosition(game.id, Number(raw)); }}>Mover</Button>}
+                      {onMovePosition && !item.pinned && <Button size="compact" aria-label={`Mover ${game.title} a otra posición o soltar aquí`} draggable onDragOver={event => { if (dragging) event.preventDefault(); }} onDrop={event => { event.preventDefault(); if (dragging) onMovePosition(dragging, item.position); setDragging(null); }} onDragStart={event => { setDragging(game.id); event.dataTransfer.setData("text/plain", game.id); }} onDragEnd={() => setDragging(null)} onClick={() => { const raw = window.prompt("Nueva posición", String(item.position)); if (raw && Number.isInteger(Number(raw)) && Number(raw) >= 1 && Number(raw) <= data.queue.length) onMovePosition(game.id, Number(raw)); }}>Mover</Button>}
                       <ReorderControls
                         upDisabled={item.pinned || item.position === 1}
                         downDisabled={item.pinned || item.position === data.queue.length}
