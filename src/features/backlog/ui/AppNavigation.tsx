@@ -2,7 +2,8 @@ import { useId } from "react";
 import type { AppView } from "../../../shared/kernel/quest";
 import { useDismissiblePopover } from "../../../shared/ui";
 import { useVocabulary } from "../../../shared/vocabulary";
-import { NavigationIcon, NavigationItems, navigationItems } from "./NavigationItems";
+import { NavigationItems, navigationItems } from "./NavigationItems";
+import { NavigationIcon } from "./NavigationIcon";
 
 interface AppNavigationProps {
   activeView: AppView;

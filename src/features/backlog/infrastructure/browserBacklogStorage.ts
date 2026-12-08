@@ -13,9 +13,11 @@ function listWorkspaces(): WorkspaceInfo[] {
   return [DEFAULT_WORKSPACE];
 }
 function readActiveWorkspace() {
-  if (typeof localStorage === "undefined") return "default";
-  const requested = sessionStorage.getItem(ACTIVE_KEY) ?? localStorage.getItem(ACTIVE_KEY);
-  return listWorkspaces().find(item => item.id === requested)?.id ?? "default";
+  try {
+    if (typeof localStorage === "undefined") return "default";
+    const requested = sessionStorage.getItem(ACTIVE_KEY) ?? localStorage.getItem(ACTIVE_KEY);
+    return listWorkspaces().find(item => item.id === requested)?.id ?? "default";
+  } catch { return "default"; }
 }
 const activeId = readActiveWorkspace();
 function scopedKey(key: string, id = activeId) { return id === "default" ? key : `${key}:${id}`; }
@@ -29,9 +31,9 @@ let observedRaw: string | null = null;
 function loadBacklog(fallback: QuestData): QuestData {
   recoveryRequired = false;
   try {
-    sessionStorage.setItem(ACTIVE_KEY, activeId);
     const raw = localStorage.getItem(STORAGE_KEY);
     observedRaw = raw;
+    try { sessionStorage.setItem(ACTIVE_KEY, activeId); } catch { /* The data key remains scoped for this page. */ }
     if (raw) return normalizeBacklog(JSON.parse(raw));
     if (activeId !== "default") return emptyWorkspace(fallback, listWorkspaces().find(item => item.id === activeId)?.name ?? "Espacio");
   } catch {

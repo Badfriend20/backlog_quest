@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { ThemeProvider } from "styled-components";
 import type { AppView, QuestData, Activity } from "../../../shared/kernel/quest";
+import { updateActivityExtras } from "../../../shared/kernel/activityExtras";
 import { findScheduleConflicts } from "../../../shared/kernel/schedule";
 import { getThemeColors, themeStyle } from "../../settings";
 import { VocabularyProvider } from "../../../shared/vocabulary";
@@ -161,7 +162,7 @@ export function BacklogQuestApp({
                 onCreateGame={() => setCreatingGame(true)}
               />
               <GlobalSearch data={data} onSelect={openDetail} />
-              {detail && <ActivityDetail key={detail.id} game={detail} data={data} onBack={closeDetail} onEdit={() => setSelectedGameId(detail.id)} onActivate={() => setMissionEditor({ missionId: null, gameId: detail.id })} onSave={game => updateGame(game, false)} />}
+              {detail && <ActivityDetail key={detail.id} game={detail} data={data} onBack={closeDetail} onEdit={() => setSelectedGameId(detail.id)} onActivate={() => setMissionEditor({ missionId: null, gameId: detail.id })} onSave={game => commands.commit(current => updateActivityExtras(current, game), "Seguimiento actualizado.")} />}
               <div hidden={Boolean(detail)}><BacklogView
                 view={view}
                 data={data}
