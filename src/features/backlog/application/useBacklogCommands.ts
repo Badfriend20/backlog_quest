@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { emptyWorkspace } from "../../../shared/kernel/workspaces";
 import type { QuestData } from "../../../shared/kernel/quest";
 import { beginDemoSession, restoreDemoSession } from "./demoSession";
 import type { BacklogStorage } from "./ports";
@@ -76,7 +77,7 @@ export function useBacklogCommands(initialData: QuestData, storage: BacklogStora
 
   function reset() {
     storage.clear();
-    setData(structuredClone(initialData));
+    setData(storage.activeWorkspace?.() && storage.activeWorkspace() !== "default" ? emptyWorkspace(data, data.meta.title) : structuredClone(initialData));
     setUndoSnapshot(null);
     notify("Datos restaurados al respaldo inicial.");
   }

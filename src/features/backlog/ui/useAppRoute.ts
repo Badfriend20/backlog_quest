@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { AppView } from "../../../shared/kernel/quest";
 
 type AppRoute = { view: AppView; gameId: string | null };
@@ -11,15 +11,17 @@ function readRoute(fallback: AppView): AppRoute {
 }
 
 export function useAppRoute(initialView: AppView) {
+  const scroll = useRef(0);
   const [route, setRoute] = useState<AppRoute>(() => ({ view: initialView, gameId: null }));
   useEffect(() => {
     window.history.replaceState({ ...window.history.state, [ROUTE_KEY]: { view: initialView, gameId: null } }, "");
-    function onPop() { setRoute(readRoute(initialView)); }
+    function onPop() { const next = readRoute(initialView); setRoute(next); if (!next.gameId) window.requestAnimationFrame(() => window.scrollTo(0, scroll.current)); }
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
   }, [initialView]);
   function navigate(next: AppRoute) {
     if (next.view === route.view && next.gameId === route.gameId) return;
+    if (next.gameId && !route.gameId) scroll.current = window.scrollY;
     window.history.pushState({ [ROUTE_KEY]: next }, "");
     setRoute(next);
     window.scrollTo(0, 0);

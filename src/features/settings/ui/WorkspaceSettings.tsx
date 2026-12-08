@@ -1,0 +1,22 @@
+import { useState } from "react";
+import type { QuestData } from "../../../shared/kernel/quest";
+import type { BacklogStorage } from "../../backlog";
+import { Button, Eyebrow } from "../../../shared/ui";
+import { SettingsCard } from "./SettingsStyles";
+
+export function WorkspaceSettings({ data, storage, demoActive }: { data: QuestData; storage: BacklogStorage; demoActive: boolean }) {
+  const [name, setName] = useState("");
+  const [error, setError] = useState("");
+  if (!storage.workspaces || !storage.activeWorkspace) return null;
+  function run(action: () => void) {
+    try { action(); setError(""); } catch (reason) { setError(reason instanceof Error ? reason.message : "No se pudo cambiar de espacio."); }
+  }
+  return <SettingsCard><Eyebrow>ESPACIOS LOCALES</Eyebrow><h2>Espacios independientes</h2>
+    <p>Cada espacio tiene sus propias actividades, historial, lista y configuración. Los nuevos espacios copian los catálogos actuales, sin copiar actividades ni historial.</p>
+    {demoActive && <p>Sal de la demostración para cambiar de espacio.</p>}
+    <label>Espacio activo<select disabled={demoActive} value={storage.activeWorkspace()} onChange={event => { const id = event.target.value; run(() => storage.switchWorkspace?.(id, data)); }}>{storage.workspaces().map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
+    <label>Nuevo espacio<input maxLength={60} value={name} onChange={event => setName(event.target.value)} /></label>
+    <Button disabled={demoActive || !name.trim()} onClick={() => run(() => storage.createWorkspace?.(name, data))}>Crear y abrir espacio</Button>
+    {error && <p role="alert">{error}</p>}
+  </SettingsCard>;
+}

@@ -1,10 +1,15 @@
 import type { QuestData } from "../../../shared/kernel/quest";
+import type { WorkspaceInfo } from "../../../shared/kernel/workspaces";
 
 export interface BacklogStorage {
   load(fallback: QuestData): QuestData;
   save(data: QuestData): void;
   replace?(data: QuestData): void;
   exportRecovery?(): void;
+  workspaces?(): WorkspaceInfo[];
+  activeWorkspace?(): string;
+  createWorkspace?(name: string, source: QuestData): void;
+  switchWorkspace?(id: string, current: QuestData): void;
   clear(): void;
   loadDemoSnapshot(): QuestData | null;
   saveDemoSnapshot(data: QuestData): void;

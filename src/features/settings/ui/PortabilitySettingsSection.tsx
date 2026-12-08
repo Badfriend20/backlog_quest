@@ -3,6 +3,7 @@ import type { QuestData } from "../../../shared/kernel/quest";
 import { Button, Eyebrow } from "../../../shared/ui";
 import type { BacklogStorage } from "../../backlog";
 import { SettingsCard } from "./SettingsStyles";
+import { SelectiveImport } from "./SelectiveImport";
 
 export function PortabilitySettingsSection({
   data,
@@ -70,6 +71,7 @@ export function PortabilitySettingsSection({
             {pending.data.missions.length} misiones
           </p>
           <p>Importar reemplaza la colección actual. Exporta un respaldo antes de continuar.</p>
+          <SelectiveImport current={data} incoming={pending.data} onMerge={merged => { onReplaceData(merged); setPending(undefined); }} />
           <div className="button-stack">
             <Button onClick={() => storage.export(data)}>Respaldar datos actuales</Button>
             <Button onClick={() => setPending(undefined)}>Cancelar</Button>
