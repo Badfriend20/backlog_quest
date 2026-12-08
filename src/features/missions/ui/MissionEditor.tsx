@@ -84,6 +84,7 @@ export function MissionEditor({
   const [durationMax, setDurationMax] = useState(existingRule?.durationMax ?? 60);
   const [notes, setNotes] = useState(mission?.notes ?? game.progress.chapter ?? "");
   const [replaceOccupied, setReplaceOccupied] = useState(false);
+  const [scheduleRevision,setScheduleRevision]=useState(0);
   const conflicts = findScheduleConflicts(data, sessions, mission?.id);
   const blockers = unresolvedDependencies(data, game);
   const fingerprint = JSON.stringify([
@@ -145,6 +146,7 @@ export function MissionEditor({
             value={{ sessions, durationMin, durationMax, notes }}
             onApply={template => {
               setSessions(template.sessions);
+              setScheduleRevision(current=>current+1);
               setDurationMin(template.durationMin);
               setDurationMax(template.durationMax);
               setNotes(template.notes);
@@ -225,6 +227,7 @@ export function MissionEditor({
             />
           </label>
           <MissionScheduleField
+            key={scheduleRevision}
             data={data}
             sessions={sessions}
             onChange={nextSessions => {

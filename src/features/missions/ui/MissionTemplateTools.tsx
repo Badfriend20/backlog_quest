@@ -59,7 +59,7 @@ export function MissionTemplateTools({
           <input value={name} onChange={e => setName(e.target.value)} />
         </label>
         <Button
-          disabled={!name.trim() || value.durationMin <= 0 || value.durationMax < value.durationMin}
+          disabled={!name.trim() || !Number.isInteger(value.durationMin) || !Number.isInteger(value.durationMax) || value.durationMin < 10 || value.durationMax > 600 || value.durationMax < value.durationMin}
           onClick={() => {
             onChange(
               {

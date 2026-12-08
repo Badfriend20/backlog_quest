@@ -16,7 +16,8 @@ const context = await browser.newContext({
 const page = await context.newPage();
 const errors = [];
 page.on("pageerror", error => errors.push(error.message));
-page.on("dialog", dialog => dialog.accept());
+let acceptConfirm=true;
+page.on("dialog", dialog => acceptConfirm?dialog.accept():dialog.dismiss());
 await page.addInitScript(value => {
   if (!localStorage.getItem("backlog-quest:data:v2"))
     localStorage.setItem("backlog-quest:data:v2", JSON.stringify(value));
@@ -173,6 +174,46 @@ try {
     (await state()).games.find(g => g.title === "Aplicar plantilla fase 4").copies.length,
     1
   );
+  // Relation editing is exercised on the duplicate, not the original.
+  await open(duplicate.title);
+  await button("Editar juego").click();
+  await dialog().getByRole("button",{name:"Duplicar contenido",exact:true}).first().click();
+  await dialog().getByRole("button",{name:"Guardar y cerrar",exact:true}).click();
+  await waitState(({id,n})=>JSON.parse(localStorage.getItem("backlog-quest:data:v2")).games.find(g=>g.id===id).contents.length===n,{id:duplicate.id,n:duplicate.contents.length+1});
+  await dialog().getByRole("button",{name:"Subir",exact:true}).last().click();
+  await dialog().getByRole("tab").nth(1).click();
+  await dialog().getByRole("button",{name:/^Duplicar /}).first().click();
+  await dialog().getByRole("button",{name:"Guardar y cerrar",exact:true}).click();
+  await waitState(({id,n})=>JSON.parse(localStorage.getItem("backlog-quest:data:v2")).games.find(g=>g.id===id).copies.length===n,{id:duplicate.id,n:duplicate.copies.length+1});
+  await dialog().getByRole("button",{name:"Bajar",exact:true}).first().click();
+  await dialog().getByRole("tab",{name:"General",exact:true}).click();
+  await dialog().getByLabel("Nombre",{exact:true}).fill("No guardar este título");
+  acceptConfirm=false;
+  await dialog().getByRole("button",{name:"Cancelar",exact:true}).click();
+  assert.equal(await dialog().isVisible(),true);
+  acceptConfirm=true;
+  await dialog().getByRole("button",{name:"Cancelar",exact:true}).click();
+  await dialog().waitFor({state:"hidden"});
+  assert.equal((await state()).games.find(g=>g.id===duplicate.id).title,duplicate.title);
+  await back();
+  await open(target.title);
+  await button("Activar misión").click();
+  await dialog().getByText("Plantillas de planificación",{exact:true}).click();
+  await dialog().getByLabel("Duración mínima",{exact:true}).fill("45");
+  await dialog().getByLabel("Duración máxima",{exact:true}).fill("75");
+  await dialog().getByLabel("Guardar como",{exact:true}).fill("Horario de prueba");
+  const groupCount=await dialog().locator(".mission-schedule-row").count();
+  await dialog().getByRole("button",{name:"Guardar plantilla",exact:true}).click();
+  await dialog().getByRole("button",{name:/^Eliminar franja/}).first().click();
+  await dialog().getByLabel("Duración mínima",{exact:true}).fill("20");
+  await dialog().getByRole("combobox",{name:"Plantilla de misión"}).selectOption({label:"Horario de prueba"});
+  await dialog().getByRole("button",{name:"Aplicar horario y objetivo",exact:true}).click();
+  assert.equal(await dialog().getByLabel("Duración mínima",{exact:true}).inputValue(),"45");
+  assert.equal(await dialog().locator(".mission-schedule-row").count(),groupCount);
+  await page.screenshot({path:"artifacts/v3/phase4-mission-template.png",animations:"disabled"});
+  await dialog().getByRole("button",{name:"Cancelar",exact:true}).click();
+  await dialog().waitFor({state:"hidden"});
+  await back();
   await go(0);
   await page.getByText("Personalizar inicio", { exact: true }).click();
   await page.getByLabel("Indicadores", { exact: true }).uncheck();
@@ -186,6 +227,7 @@ try {
   assert.equal(exported.games.find(g => g.id === target.id).favorite, true);
   assert.ok(exported.games.find(g => g.id === target.id).cover);
   assert.equal(exported.preferences.activityTemplates.length, 1);
+  assert.equal(exported.preferences.missionTemplates.length,1);
   assert.ok(!exported.preferences.dashboardModules.includes("metrics"));
   await page.reload();
   await page
@@ -207,6 +249,14 @@ try {
   await open(target.title);
   await button("Quitar favorito").waitFor();
   await button("Quitar portada").waitFor();
+  await back();
+  await button("+ Juego").click();
+  await dialog().getByText("Plantillas reutilizables",{exact:true}).click();
+  await dialog().getByRole("combobox",{name:"Plantilla de actividad"}).selectOption({label:"Plantilla fase cuatro"});
+  await dialog().getByRole("button",{name:"Eliminar plantilla",exact:true}).click();
+  await waitState(()=>JSON.parse(localStorage.getItem("backlog-quest:data:v2")).preferences.activityTemplates.length===0);
+  await dialog().getByRole("button",{name:"Cancelar",exact:true}).click();
+  await dialog().waitFor({state:"hidden"});
   assert.deepEqual(errors, []);
   console.log(
     "Fase 4: catálogo, portada, sesiones, archivo, duplicación, selección, deshacer, creación y respaldo verificados."
