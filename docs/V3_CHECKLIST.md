@@ -16,16 +16,17 @@ Este archivo es la fuente de verdad del alcance y del siguiente paso de la renov
 ## Punto de continuación — 2026-12-08
 
 Rama: `v3-renovacion`. PR borrador: [#1](https://github.com/Badfriend20/backlog_quest/pull/1).
-Último commit de implementación auditado: `bc1715cfab600851757d831c55c9ed3862cc8a2c`.
-Fases 0–4: cerradas en su alcance registrado, con regresión global aún pendiente. Fases 5–8: parciales.
+Último commit de implementación auditado: `428e295aa095d7e2823010937d1af0c0a9095b14`.
+Fases 0–5: cerradas en su alcance registrado. Fases 6–8: parciales, con regresión integral pendiente.
 
-**Siguiente tarea, solo cuando el usuario solicite la fase 5: filtros avanzados de lista**, empezando por prioridad, canal, recurso, etiquetas, estado, dependencias y fecha; conservar preferencias, orden manual y posiciones fijadas. No iniciar la fase 5 antes de esa autorización.
+**Siguiente tarea, solo cuando el usuario solicite la fase 6: colecciones inteligentes mediante filtros guardados**, con nombre, edición, eliminación y reaplicación sin duplicar actividades. Completar todas las tareas de fase 6 y detenerse antes de la siguiente.
 
-- [Validación técnica fase 4](https://github.com/Badfriend20/backlog_quest/actions/runs/48122225490): 163/163 pruebas (38 archivos), compilación, arquitectura, texto, ESLint y Prettier correctos, sin formateo automático previo.
-- [Regresión y aceptación Chromium fase 4](https://github.com/Badfriend20/backlog_quest/actions/runs/48122225515): correctas, con seis ejemplos, móvil emulado, offline y flujos específicos de catálogo.
+- [Validación técnica fase 5](https://github.com/Badfriend20/backlog_quest/actions/runs/48129189952): 181/181 pruebas (41 archivos), compilación, arquitectura, texto, ESLint y Prettier correctos, sin formateo automático.
+- [Regresión y aceptación Chromium fase 5](https://github.com/Badfriend20/backlog_quest/actions/runs/48129190174): seis ejemplos, móvil emulado, offline y flujos específicos de catálogo y planificación/rotación.
+- [Validación técnica fase 4](https://github.com/Badfriend20/backlog_quest/actions/runs/48122225490), [regresión y aceptación Chromium fase 4](https://github.com/Badfriend20/backlog_quest/actions/runs/48122225515).
 - [Validación fase 1](https://github.com/Badfriend20/backlog_quest/actions/runs/48097921575), [regresión fases 2–3](https://github.com/Badfriend20/backlog_quest/actions/runs/48101426317).
 - Reanudar desde el HEAD real de la rama y comprobar CI antes de escribir; no asumir que este SHA sigue siendo HEAD.
-- Después de fase 4: fases 5, 6, 8 y verificación integral de fase 7 (la accesibilidad y las regresiones se comprueban también durante cada fase). Actualizar el orden de continuación según dependencias reales, sin eliminar tareas.
+- Después de fase 5: fases 6, 8 y verificación integral de fase 7 (la accesibilidad y las regresiones se comprueban también durante cada fase). Actualizar el orden de continuación según dependencias reales, sin eliminar tareas.
 
 ## Fase 0 — Preparación (cerrada)
 
@@ -101,24 +102,28 @@ Implementación cerrada en `bc1715c` con CI técnico y navegador satisfactorios.
 
 **Decisiones y alcance de comprobación:** portadas locales comprimidas, paginación de 60 actividades (prueba sintética de 150 registros), filtros de etiquetas/contenidos, selección múltiple acotada a resultados visibles y protección de borradores. La duplicación conserva configuración y campos, pero reinicia progreso, sesiones e historial con identificadores nuevos. Las plantillas se aplican al crear, no sobrescriben actividades existentes. La prueba de 1000 actividades, la auditoría global de accesibilidad/privacidad y Android físico permanecen en fase 7.
 
-## Fase 5 — Rotación, recursos y planificación
+## Fase 5 — Rotación, recursos y planificación (cerrada)
+
+Implementación validada en `428e295`. Evidencia y límites en [V3_FASE_5.md](V3_FASE_5.md).
 
 - [x] Orden manual separado de recomendación dinámica, posiciones fijadas y movimiento por flechas/posición.
 - [x] Arrastre HTML y táctil desde manejador entre posiciones visibles.
 - [x] Filtros básicos de estado y búsqueda; matriz canal–recurso editable.
 - [x] Agenda semanal y calendario mensual navegable más allá del horizonte.
-- [ ] Filtros avanzados de lista: prioridad, canal, recurso, etiquetas, estado, dependencias y fecha; conservar preferencias y limpiar de manera intuitiva.
-- [ ] Mostrar filtros también en sugerencias cuando corresponda, sin mutar orden manual ni perder posiciones fijas.
-- [ ] Pesos configurables del algoritmo: prioridad, orden manual, deuda de rotación, prioridad de recurso, penalización por recurso activo y diversidad. Mantener valores actuales como default, validar límites y ofrecer restablecer.
-- [ ] Desglose de puntuación por factor y explicación comprensible; suma consistente con ranking.
-- [ ] Simulación con fecha/pesos/filtros temporales sin guardar ni reordenar la lista; comparar ranking actual y simulado.
-- [ ] Acciones de organización por grupos/selección cuando sean compatibles con posiciones fijas y dependencias.
-- [ ] Mejorar recursos/canales: estado activo, iconos o color, conteos, último uso y acceso a actividades filtradas.
-- [ ] Excepciones individuales de calendario: omitir/agregar/cambiar sesión puntual, sin alterar regla recurrente; detectar conflictos de día/franja.
-- [ ] Navegación de fechas, hoy, agenda/semana/mes, sesiones con rango de duración y edición directa de excepciones.
-- [ ] Carga diaria/semanal estimada a partir de duración mínima/máxima, distinguir del tiempo real registrado.
-- [ ] Exportar calendario (ICS) con fechas/franjas y duración cuando proceda; respetar zona horaria y no inventar horas exactas para franjas sin horario.
-- [ ] Pruebas de reglas, pesos, orden, diversidad, fechas, excepciones, conflictos, exportación y regresión táctil/teclado. CI verde y documentación.
+- [x] Filtros avanzados de lista: prioridad, canal, recurso, etiquetas, estado, dependencias y fecha; conservar preferencias y limpiar de manera intuitiva.
+- [x] Mostrar filtros también en sugerencias cuando corresponda, sin mutar orden manual ni perder posiciones fijas.
+- [x] Pesos configurables del algoritmo: prioridad, orden manual, deuda de rotación, prioridad de recurso, penalización por recurso activo y diversidad. Mantener valores actuales como default, validar límites y ofrecer restablecer.
+- [x] Desglose de puntuación por factor y explicación comprensible; suma consistente con ranking.
+- [x] Simulación con fecha/pesos/filtros temporales sin guardar ni reordenar la lista; comparar ranking actual y simulado.
+- [x] Acciones de organización por grupos/selección cuando sean compatibles con posiciones fijas y dependencias.
+- [x] Mejorar recursos/canales: estado activo, iconos o color, conteos, último uso y acceso a actividades filtradas.
+- [x] Excepciones individuales de calendario: omitir/agregar/cambiar sesión puntual, sin alterar regla recurrente; detectar conflictos de día/franja.
+- [x] Navegación de fechas, hoy, agenda/semana/mes, sesiones con rango de duración y edición directa de excepciones.
+- [x] Carga diaria/semanal estimada a partir de duración mínima/máxima, distinguir del tiempo real registrado.
+- [x] Exportar calendario (ICS) con fechas/franjas y duración cuando proceda; respetar zona horaria y no inventar horas exactas para franjas sin horario.
+- [x] Pruebas de reglas, pesos, orden, diversidad, fechas, excepciones, conflictos, exportación y regresión táctil/teclado. CI verde y documentación.
+
+**Decisiones y alcance de comprobación:** multiplicadores 0–3 (default 1), simulación con historial real disponible, grupos con protección de posiciones y dependencias, excepciones de día/franja compatibles con reglas anteriores, ICS de día completo sin inventar horarios. Arrastre táctil comprobado con eventos CDP en Chromium móvil emulado, entre manejadores visibles; Android físico y revisión integral permanecen en fase 7.
 
 ## Fase 6 — Personalización e historial
 
@@ -183,4 +188,6 @@ Implementación cerrada en `bc1715c` con CI técnico y navegador satisfactorios.
 | 2026-12-08 | 2–3  | `df01914`, CI 48101426402 y 48101426317    | 152 pruebas, regresión Chromium satisfactoria                                           |
 | 2026-12-08 | 4    | `a801b03`, CI 48102570668 y 48102570648    | 156 pruebas y navegador satisfactorios; arquitectura falla por LibraryView > 350 líneas |
 
-Cierre fase 4: `bc1715c`, CI 48122225490 y 48122225515. 163 pruebas y aceptación Chromium correctas; arquitectura y formato sin modificaciones automáticas. Pendiente la autorización del usuario para iniciar fase 5.
+Cierre fase 4: `bc1715c`, CI 48122225490 y 48122225515. 163 pruebas y aceptación Chromium correctas; arquitectura y formato sin modificaciones automáticas. La fase 5 fue autorizada posteriormente.
+
+Cierre fase 5: `428e295`, CI 48129189952 y 48129190174. 181 pruebas, aceptación Chromium, teclado, arrastre táctil emulado, persistencia, excepciones e ICS satisfactorios; arquitectura y formato sin modificaciones automáticas. No iniciar fase 6 sin autorización.
