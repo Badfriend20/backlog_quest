@@ -1,5 +1,6 @@
+import { useState } from "react";
 import type { QuestData } from "../../../shared/kernel/quest";
-import { deviceName, formatDate, statusClass } from "../../../shared/kernel/questSelectors";
+import { formatDate, normalize, statusClass } from "../../../shared/kernel/questSelectors";
 import { Button, StatusChip } from "../../../shared/ui";
 import { HistoryScope } from "./HistoryStyles";
 import { activityStatusLabel, capitalizeTerm, useVocabulary } from "../../../shared/vocabulary";
@@ -12,8 +13,13 @@ export function HistoryView({
   onSelectGame: (id: string) => void;
 }) {
   const terms = useVocabulary();
+  const [query, setQuery] = useState("");
+  const [status, setStatus] = useState("");
+  const [device, setDevice] = useState("");
   const rows = data.games
+    .filter(game => !data.preferences.hidePrivateByDefault || !game.private)
     .flatMap(game => game.playthroughs.map(play => ({ game, play })))
+    .filter(({ game, play }) => normalize(`${game.title} ${play.contentTitle ?? ""} ${play.notes}`).includes(normalize(query)) && (!status || status === play.status) && (!device || device === play.deviceId))
     .sort(
       (a, b) =>
         (b.play.finishedAt ?? b.play.startedAt ?? "").localeCompare(
@@ -22,7 +28,15 @@ export function HistoryView({
     );
   return (
     <HistoryScope>
-      <p className="mobile-scroll-hint">Desliza horizontalmente para ver todas las columnas.</p>
+      <div className="history-filters">
+        <label>Buscar<input value={query} onChange={event => setQuery(event.target.value)} placeholder="Buscar en el historial" /></label>
+        <label>Estado<select value={status} onChange={event => setStatus(event.target.value)}><option value="">Todos</option>{[...new Set(data.games.flatMap(game => game.playthroughs.map(play => play.status)))].map(value => <option key={value} value={value}>{activityStatusLabel(value, terms)}</option>)}</select></label>
+        <label>{capitalizeTerm(terms.resource)}<select value={device} onChange={event => setDevice(event.target.value)}><option value="">Todos</option>{data.platforms.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
+      </div>
+      <p role="status">{rows.length} {terms.journeys}</p>
+      <section className="history-mobile" aria-label="Historial cronológico">
+        {rows.map(({ game, play }) => <article key={play.id} className="history-entry"><div className="history-entry-top"><small>{formatDate(play.finishedAt ?? play.startedAt)}</small><StatusChip tone={statusClass(play.status)}>{activityStatusLabel(play.status, terms)}</StatusChip></div><h3>{game.title}</h3><p>{capitalizeTerm(terms.journey)} #{play.number} · {play.contentTitle ?? game.contents.find(content => content.id === play.contentId)?.title ?? "Principal"}</p><p>{play.platform || "Por confirmar"} · {play.device || "Por confirmar"}</p>{play.notes && <p>{play.notes}</p>}<Button size="compact" onClick={() => onSelectGame(game.id)}>Ver {terms.activity}</Button></article>)}
+      </section>
       <section className="table-wrap" aria-label="Historial desplazable">
         <table>
           <thead>
@@ -55,12 +69,10 @@ export function HistoryView({
                   <td>#{play.number}</td>
                   <td>
                     {game.contents.find(content => content.id === play.contentId)?.title ??
-                      "Principal"}
+                      play.contentTitle ?? "Principal"}
                   </td>
                   <td>
-                    {copy
-                      ? `${copy.library} · ${copy.ownership}`
-                      : play.platform || "Por confirmar"}
+                    {play.platform || copy?.library || "Por confirmar"}{copy && ` · ${copy.ownership}`}
                   </td>
                   <td>
                     <StatusChip tone={statusClass(play.status)}>
@@ -68,9 +80,7 @@ export function HistoryView({
                     </StatusChip>
                   </td>
                   <td>
-                    {play.deviceId
-                      ? deviceName(data, play.deviceId)
-                      : play.device || "Por confirmar"}
+                    {play.device || "Por confirmar"}
                   </td>
                   <td>{formatDate(play.finishedAt)}</td>
                   <td>{play.notes || "—"}</td>

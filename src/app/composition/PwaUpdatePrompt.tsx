@@ -6,6 +6,7 @@ const UpdateNotice = styled.output`
   position: fixed;
   right: 18px;
   bottom: 18px;
+  @media (max-width: 760px) { bottom: calc(90px + env(safe-area-inset-bottom)); }
   z-index: 80;
   display: flex;
   max-width: min(420px, calc(100vw - 36px));

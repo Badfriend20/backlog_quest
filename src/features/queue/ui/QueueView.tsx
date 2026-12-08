@@ -40,9 +40,11 @@ export function QueueView({
   onChangePriority: (gameId: string, priority: string) => void;
 }) {
   const [stateFilter, setStateFilter] = useState("Todos");
+  const [query, setQuery] = useState("");
+  const [mode, setMode] = useState<"both" | "suggested" | "manual">("both");
   const terms = useVocabulary();
   const items = sortedQueue(data).filter(
-    item => stateFilter === "Todos" || item.state === stateFilter
+    item => (stateFilter === "Todos" || item.state === stateFilter) && (data.games.find(game => game.id === item.gameId)?.title.toLocaleLowerCase().includes(query.toLocaleLowerCase()) ?? false)
   );
   const rotationPlan = buildRotationPlan(data, {
     limit: data.preferences.queueDisplayCount,
@@ -50,6 +52,11 @@ export function QueueView({
   return (
     <QueueScope>
       <Stack>
+        <div className="queue-toolbar" aria-label="Vista de lista">
+          <Button aria-pressed={mode === "both"} variant={mode === "both" ? "primary" : "ghost"} onClick={() => setMode("both")}>Ambas</Button>
+          <Button aria-pressed={mode === "suggested"} variant={mode === "suggested" ? "primary" : "ghost"} onClick={() => setMode("suggested")}>Sugerida</Button>
+          <Button aria-pressed={mode === "manual"} variant={mode === "manual" ? "primary" : "ghost"} onClick={() => setMode("manual")}>Manual</Button>
+        </div>
         <Callout>
           <strong>La lista contiene todo el catálogo</strong>
           <p>
@@ -58,7 +65,7 @@ export function QueueView({
             intención de repetición.
           </p>
         </Callout>
-        <section aria-labelledby="rotation-heading">
+        {mode !== "manual" && <section aria-labelledby="rotation-heading">
           <SectionHeading>
             <div>
               <Eyebrow>RECOMENDACIÓN DINÁMICA</Eyebrow>
@@ -80,7 +87,8 @@ export function QueueView({
           {!rotationPlan.candidates.length && (
             <p className="rotation-empty">No hay actividades elegibles para recomendar ahora.</p>
           )}
-        </section>
+        </section>}
+        {mode !== "suggested" && <>
         <SectionHeading>
           <div>
             <Eyebrow>INTENCIÓN PERSISTIDA</Eyebrow>
@@ -88,6 +96,7 @@ export function QueueView({
           </div>
         </SectionHeading>
         <div className="queue-toolbar">
+          <label>Buscar<input value={query} onChange={event => setQuery(event.target.value)} placeholder="Buscar en la lista" /></label>
           <label>
             <span>Estado</span>
             <select value={stateFilter} onChange={event => setStateFilter(event.target.value)}>
@@ -161,6 +170,7 @@ export function QueueView({
             );
           })}
         </section>
+        </>}
       </Stack>
     </QueueScope>
   );

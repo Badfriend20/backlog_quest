@@ -1,6 +1,10 @@
 import styled from "styled-components";
 
 export const GamesScope = styled.div`
+  .library-tools { display: flex; flex-wrap: wrap; gap: 8px; }
+  .library-list-mode { grid-template-columns: 1fr; }
+  .library-list-mode article { min-height: 0; }
+
   display: contents;
 
   .filter-panel {

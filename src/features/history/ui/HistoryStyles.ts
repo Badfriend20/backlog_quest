@@ -36,9 +36,13 @@ export const HistoryScope = styled.div`
     color: var(--text);
     font-size: 0.85rem;
   }
-  .mobile-scroll-hint {
-    display: none;
-  }
+  .history-mobile { display: none; }
+  .history-filters { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 12px; margin-bottom: 16px; }
+  .history-filters label { display: grid; gap: 6px; }
+  .history-entry { padding: 16px; background: var(--panel); border: 1px solid var(--border); border-radius: 16px; }
+  .history-entry-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .history-entry p { color: var(--muted); overflow-wrap: anywhere; }
+  .table-wrap { border-radius: 16px; }
   .table-link {
     background: none;
     border: 0;
@@ -52,11 +56,8 @@ export const HistoryScope = styled.div`
     color: var(--cyan);
   }
   @media (max-width: 760px) {
-    .mobile-scroll-hint {
-      display: block;
-      margin: -5px 0 8px;
-      color: var(--muted);
-      font-size: 0.78rem;
-    }
+    .table-wrap { display: none; }
+    .history-mobile { display: grid; gap: 12px; }
+    .history-filters { grid-template-columns: 1fr; }
   }
 `;

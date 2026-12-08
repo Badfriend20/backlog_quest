@@ -25,6 +25,7 @@ export function PlatformsView({
   const terms = useVocabulary();
   const [selectedDevice, setSelectedDevice] = useState<Resource>();
   const [isCreating, setIsCreating] = useState(false);
+  const [query, setQuery] = useState("");
 
   function openEditor(device: Resource, creating = false) {
     setSelectedDevice(device);
@@ -43,8 +44,9 @@ export function PlatformsView({
         </Button>
       </div>
 
+      <label>Buscar {terms.resources}<input value={query} onChange={event => setQuery(event.target.value)} /></label>
       <div className="platform-grid">
-        {data.platforms.map(platform => (
+        {data.platforms.filter(platform => platform.name.toLocaleLowerCase().includes(query.toLocaleLowerCase())).map(platform => (
           <DeviceCard
             key={platform.id}
             data={data}

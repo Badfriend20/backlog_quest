@@ -21,6 +21,7 @@ export const BacklogScope = styled.div`
     flex-direction: column;
     z-index: 10;
   }
+  .mobile-navigation-root { display: contents; }
   .mobile-app-header, .mobile-bottom-nav {
     display: none;
   }
@@ -45,13 +46,14 @@ export const BacklogScope = styled.div`
     padding: 8px 8px 24px;
   }
   .brand-icon {
+    border-radius: 12px;
     width: 42px;
     height: 42px;
     display: grid;
     place-items: center;
     background: var(--panel-3);
     border: 2px solid var(--purple);
-    box-shadow: 4px 4px 0 #08060e;
+    box-shadow: none;
     font-size: 1.35rem;
     image-rendering: pixelated;
   }

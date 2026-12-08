@@ -1,6 +1,6 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import type { QuestData } from "../../../shared/kernel/quest";
-import { Callout, SectionHeading, Stack } from "../../../shared/ui";
+import { Button, Callout, SectionHeading, Stack } from "../../../shared/ui";
 import {
   formatDate,
   generateSchedule,
@@ -27,6 +27,8 @@ export function ScheduleView({
   onAddPlaythroughForMission: (missionId: string) => void;
   onFinish: (missionId: string) => void;
 }) {
+  const [weekIndex, setWeekIndex] = useState(0);
+  const [allWeeks, setAllWeeks] = useState(false);
   const generated = useMemo(() => generateSchedule(data), [data]);
   const grouped = useMemo(() => {
     const result = new Map<string, typeof generated>();
@@ -57,7 +59,13 @@ export function ScheduleView({
           onAddPlaythroughForMission={onAddPlaythroughForMission}
           onFinish={onFinish}
         />
-        {grouped.map(([week, items]) => (
+        <SectionHeading>
+          <Button disabled={weekIndex === 0 || allWeeks} onClick={() => setWeekIndex(index => Math.max(0, index - 1))}>Anterior</Button>
+          <Button onClick={() => { setWeekIndex(0); setAllWeeks(false); }}>Esta semana</Button>
+          <Button disabled={weekIndex >= grouped.length - 1 || allWeeks} onClick={() => setWeekIndex(index => index + 1)}>Siguiente</Button>
+          <Button onClick={() => setAllWeeks(value => !value)}>{allWeeks ? "Una semana" : "Todas"}</Button>
+        </SectionHeading>
+        {(allWeeks ? grouped : grouped.slice(Math.min(weekIndex, Math.max(0, grouped.length - 1)), Math.min(weekIndex, Math.max(0, grouped.length - 1)) + 1)).map(([week, items]) => (
           <section key={week}>
             <SectionHeading>
               <h2>{week}</h2>

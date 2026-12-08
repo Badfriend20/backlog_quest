@@ -4,7 +4,6 @@ import {
   compatibleResourceIds,
   copyDeviceIds,
   deviceLabel,
-  deviceName,
   getSlotLabel,
   nextGeneratedId,
   selectExistingQuickCopyKeys,
@@ -141,12 +140,7 @@ export function useGameCopiesController({
           deviceIds.includes(playthrough.deviceId)
         )
           return playthrough;
-        const deviceId = undefined;
-        return {
-          ...playthrough,
-          deviceId,
-          device: deviceId ? deviceName(data, deviceId) : UNKNOWN_GAME_RELATION,
-        };
+        return { ...playthrough, deviceId: undefined, device: UNKNOWN_GAME_RELATION };
       }),
     }));
   }

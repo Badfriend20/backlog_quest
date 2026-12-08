@@ -17,7 +17,8 @@ import {
 } from "../../../shared/ui";
 import {
   copyDeviceIds,
-  deviceName,
+  compatibleResourceIds,
+  resolveCopyPlatform,
   gameSearchText,
   normalize,
   statusClass,
@@ -44,6 +45,8 @@ export function LibraryView({
   const [status, setStatus] = useState("Todos");
   const [priority, setPriority] = useState("Todas");
   const [device, setDevice] = useState("Todos");
+  const [channel, setChannel] = useState("Todos");
+  const [layout, setLayout] = useState<"grid" | "list">("grid");
   const [order, setOrder] = useState<LibrarySort>("unfinished-title");
   const [showPrivate, setShowPrivate] = useState(!data.preferences.hidePrivateByDefault);
   const statuses = useMemo(
@@ -53,10 +56,9 @@ export function LibraryView({
   const devices = useMemo(
     () =>
       data.platforms
-        .filter(platform => platform.active)
-        .map(platform => platform.name)
-        .sort((a, b) => a.localeCompare(b, "es")),
-    [data.platforms]
+        .filter(platform => compatibleResourceIds(data, channel === "Todos" ? undefined : channel).includes(platform.id))
+        .sort((a, b) => a.name.localeCompare(b.name, "es")),
+    [data, channel]
   );
   const normalizedQuery = normalize(query);
   const filtered = useMemo(
@@ -69,14 +71,15 @@ export function LibraryView({
           .filter(game => priority === "Todas" || game.priority === priority)
           .filter(
             game =>
-              device === "Todos" ||
+              (device === "Todos" && channel === "Todos") ||
               game.copies.some(copy =>
-                copyDeviceIds(data, copy).some(id => deviceName(data, id) === device)
+                (channel === "Todos" || resolveCopyPlatform(data.catalogs.platforms, copy.platformId, copy.library)?.id === channel) &&
+                (device === "Todos" || copyDeviceIds(data, copy).includes(device))
               )
           ),
         order
       ),
-    [data, device, normalizedQuery, order, priority, showPrivate, status]
+    [data, channel, device, normalizedQuery, order, priority, showPrivate, status]
   );
   return (
     <GamesScope>
@@ -113,11 +116,18 @@ export function LibraryView({
             </select>
           </label>
           <label>
+            <span>{capitalizeTerm(terms.channel)}</span>
+            <select value={channel} onChange={event => { setChannel(event.target.value); setDevice("Todos"); }}>
+              <option value="Todos">Todos</option>
+              {data.catalogs.platforms.filter(item => item.active).map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
+            </select>
+          </label>
+          <label>
             <span>{capitalizeTerm(terms.resource)}</span>
             <select value={device} onChange={event => setDevice(event.target.value)}>
               <option>Todos</option>
               {devices.map(item => (
-                <option key={item}>{item}</option>
+                <option key={item.id} value={item.id}>{item.name}</option>
               ))}
             </select>
           </label>
@@ -139,6 +149,11 @@ export function LibraryView({
             <span>Mostrar privados</span>
           </CheckRow>
         </section>
+        <div className="library-tools">
+          <Button onClick={() => { setQuery(""); setStatus("Todos"); setPriority("Todas"); setDevice("Todos"); setChannel("Todos"); }}>Limpiar filtros</Button>
+          <Button aria-pressed={layout === "grid"} variant={layout === "grid" ? "primary" : "ghost"} onClick={() => setLayout("grid")}>Cuadrícula</Button>
+          <Button aria-pressed={layout === "list"} variant={layout === "list" ? "primary" : "ghost"} onClick={() => setLayout("list")}>Lista</Button>
+        </div>
         <SectionHeading>
           <div>
             <Eyebrow>CATÁLOGO</Eyebrow>
@@ -148,7 +163,8 @@ export function LibraryView({
             + Agregar {terms.activity}
           </Button>
         </SectionHeading>
-        <LibraryGrid>
+        {!filtered.length && <p role="status">No hay resultados. Prueba otros filtros o agrega una actividad.</p>}
+        <LibraryGrid className={layout === "list" ? "library-list-mode" : undefined}>
           {filtered.map(game => {
             const active = data.missions.some(
               mission => mission.gameId === game.id && mission.status === "active"

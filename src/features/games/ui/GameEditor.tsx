@@ -55,6 +55,8 @@ export function GameEditor({
           <div className="editor-tabs" role="tablist" aria-label={`Secciones de ${terms.activity}`}>
             <button
               type="button"
+              role="tab"
+              aria-selected={tab === "general"}
               className={tab === "general" ? "active" : ""}
               onClick={() => setTab("general")}
             >
@@ -62,6 +64,8 @@ export function GameEditor({
             </button>
             <button
               type="button"
+              role="tab"
+              aria-selected={tab === "copies"}
               className={tab === "copies" ? "active" : ""}
               onClick={() => setTab("copies")}
             >
@@ -69,6 +73,8 @@ export function GameEditor({
             </button>
             <button
               type="button"
+              role="tab"
+              aria-selected={tab === "playthroughs"}
               className={tab === "playthroughs" ? "active" : ""}
               onClick={() => setTab("playthroughs")}
             >

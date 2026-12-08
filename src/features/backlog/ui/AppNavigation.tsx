@@ -17,7 +17,7 @@ export function AppNavigation({ activeView, onNavigate }: Readonly<AppNavigation
     triggerRef,
     toggle,
     close,
-  } = useDismissiblePopover<HTMLElement>();
+  } = useDismissiblePopover<HTMLDivElement>();
   const navigationId = useId();
 
   function navigate(view: AppView) {
@@ -50,7 +50,8 @@ export function AppNavigation({ activeView, onNavigate }: Readonly<AppNavigation
         </div>
       </aside>
 
-      <header className="mobile-app-header" ref={headerRef}>
+      <div className="mobile-navigation-root" ref={headerRef}>
+      <header className="mobile-app-header">
         <div className="mobile-header-bar">
           <div className="mobile-brand">
             <span className="brand-icon" aria-hidden="true">
@@ -99,6 +100,7 @@ export function AppNavigation({ activeView, onNavigate }: Readonly<AppNavigation
           <span aria-hidden="true" className="bottom-icon">•••</span><span>Más</span>
         </button>
       </nav>
+      </div>
     </>
   );
 }
