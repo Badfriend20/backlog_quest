@@ -1,7 +1,13 @@
 import { useState } from "react";
+import styled from "styled-components";
 import type { Activity } from "../../../shared/kernel/quest";
 import { validCover } from "../../../shared/kernel/activityTools";
 import { Button, CardSurface } from "../../../shared/ui";
+const ManagementActions=styled.div`
+ display:flex; flex-wrap:wrap; align-items:center; gap:10px;
+ label {display:grid;gap:6px;flex:1 1 100%;min-width:0;}
+ input {max-width:100%;}
+`;
 async function readCover(file: File): Promise<string> {
   if (!["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size > 10_000_000)
     throw Error("Usa una imagen JPG, PNG o WebP de hasta 10 MB.");
@@ -38,7 +44,7 @@ export function ActivityManagement({
   return (
     <CardSurface>
       <h3>Administrar actividad</h3>
-      <div className="library-tools">
+      <ManagementActions>
         <Button
           aria-pressed={Boolean(game.favorite)}
           onClick={() => onSave({ ...game, favorite: !game.favorite })}
@@ -78,7 +84,7 @@ export function ActivityManagement({
             Quitar portada
           </Button>
         )}
-      </div>
+      </ManagementActions>
       {active && <p>Cierra o pausa la misión antes de archivar.</p>}
       {error && <p role="alert">{error}</p>}
     </CardSurface>
