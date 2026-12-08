@@ -80,6 +80,9 @@ export interface ActivityField {
 }
 
 export interface Activity {
+  favorite?: boolean;
+  archived?: boolean;
+  cover?: string;
   sessions?: ActualSession[];
   goals?: ActivityGoal[];
   customFields?: ActivityField[];
@@ -277,7 +280,24 @@ export interface ThemeColors {
   danger: string;
 }
 
+export type DashboardModule = "metrics" | "missions" | "today" | "rotation" | "resources" | "log";
+export interface ActivityTemplate {
+  id: string;
+  name: string;
+  activity: Pick<Activity, "type" | "priority" | "suggestedSession" | "notes" | "tags" | "contents" | "copies">;
+}
+export interface MissionTemplate {
+  id: string;
+  name: string;
+  sessions: ScheduleSession[];
+  durationMin: number;
+  durationMax: number;
+  notes: string;
+}
 export interface AppPreferences {
+  dashboardModules?: DashboardModule[];
+  activityTemplates?: ActivityTemplate[];
+  missionTemplates?: MissionTemplate[];
   theme: ThemeId;
   customTheme: ThemeColors;
   vocabularyProfile: VocabularyProfileId;

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { ThemeProvider } from "styled-components";
 import type { AppView, QuestData, Activity } from "../../../shared/kernel/quest";
+import { editActivities, duplicateActivity } from "../../../shared/kernel/activityTools";
 import { updateActivityExtras } from "../../../shared/kernel/activityExtras";
 import { findScheduleConflicts } from "../../../shared/kernel/schedule";
 import { getThemeColors, themeStyle } from "../../settings";
@@ -177,6 +178,7 @@ export function BacklogQuestApp({
                   data={data}
                   onBack={closeDetail}
                   onEdit={() => setSelectedGameId(detail.id)}
+                  onDuplicate={()=>commands.commit(current=>appendGame(current,duplicateActivity(current,detail)),"Actividad duplicada sin historial.")}
                   onActivate={() => setMissionEditor({ missionId: null, gameId: detail.id })}
                   onSave={game =>
                     commands.commit(
@@ -194,6 +196,7 @@ export function BacklogQuestApp({
                   onOpenView={changeView}
                   onSelectGame={openDetail}
                   onCreateGame={() => setCreatingGame(true)}
+                  onBulkEdit={(ids,patch)=>commands.commit(current=>editActivities(current,ids,patch),"Selección actualizada.")}
                   onEditMission={missionId => setMissionEditor({ missionId, gameId: null })}
                   onActivate={gameId => setMissionEditor({ missionId: null, gameId })}
                   onMove={(id, direction) =>

@@ -1,0 +1,27 @@
+import { useState } from "react";
+import type { Activity } from "../../../shared/kernel/quest";
+import { validCover } from "../../../shared/kernel/activityTools";
+import { Button, CardSurface } from "../../../shared/ui";
+async function readCover(file:File):Promise<string>{
+ if(!["image/jpeg","image/png","image/webp"].includes(file.type)||file.size>10_000_000)throw Error("Usa una imagen JPG, PNG o WebP de hasta 10 MB.");
+ const bitmap=await createImageBitmap(file);
+ try{
+  const ratio=Math.min(1,600/Math.max(bitmap.width,bitmap.height));
+  const canvas=document.createElement("canvas");canvas.width=Math.max(1,Math.round(bitmap.width*ratio));canvas.height=Math.max(1,Math.round(bitmap.height*ratio));
+  const context=canvas.getContext("2d");if(!context)throw Error("No se pudo procesar la imagen.");
+  context.drawImage(bitmap,0,0,canvas.width,canvas.height);
+  const result=canvas.toDataURL("image/webp",0.65);
+  if(!validCover(result))throw Error("La imagen comprimida sigue siendo demasiado grande.");
+  return result;
+ }finally{bitmap.close();}
+}
+export function ActivityManagement({game,active,onSave,onDuplicate}:{game:Activity;active:boolean;onSave(game:Activity):void;onDuplicate?():void}){
+ const [error,setError]=useState("");
+ return <CardSurface><h3>Administrar actividad</h3><div className="library-tools">
+ <Button aria-pressed={Boolean(game.favorite)} onClick={()=>onSave({...game,favorite:!game.favorite})}>{game.favorite?"Quitar favorito":"Marcar favorito"}</Button>
+ <Button disabled={active} onClick={()=>onSave({...game,archived:!game.archived})}>{game.archived?"Restaurar del archivo":"Archivar"}</Button>
+ {onDuplicate&&<Button onClick={onDuplicate}>Duplicar sin historial</Button>}
+ <label>Portada local<input type="file" accept="image/jpeg,image/png,image/webp" onChange={async e=>{const file=e.target.files?.[0];if(!file)return;try{const cover=await readCover(file);onSave({...game,cover});setError("");}catch(err){setError(err instanceof Error?err.message:"No se pudo cargar la portada.");}}}/></label>
+ {game.cover&&<Button onClick={()=>onSave({...game,cover:undefined})}>Quitar portada</Button>}
+ </div>{active&&<p>Cierra o pausa la misión antes de archivar.</p>}{error&&<p role="alert">{error}</p>}</CardSurface>;
+}

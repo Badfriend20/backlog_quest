@@ -1,5 +1,7 @@
 import { useSessionViewState } from "../../../shared/ui";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
+import type { ActivityBulkPatch } from "../../../shared/kernel/activityTools";
+import { BulkActivityActions } from "./BulkActivityActions";
 import type { QuestData } from "../../../shared/kernel/quest";
 import {
   Button,
@@ -37,14 +39,19 @@ export function LibraryView({
   onCreateGame,
   onActivate,
   onChangePriority,
+  onBulkEdit,
 }: {
   data: QuestData;
   onSelectGame: (id: string) => void;
   onCreateGame: () => void;
   onActivate: (id: string) => void;
   onChangePriority: (id: string, priority: string) => void;
+  onBulkEdit?: (ids:string[],patch:ActivityBulkPatch)=>void;
 }) {
   const terms = useVocabulary();
+  const [favoriteOnly,setFavoriteOnly]=useSessionViewState("library:favorite",false);
+  const [showArchived,setShowArchived]=useSessionViewState("library:archived",false);
+  const [selection,setSelection]=useState<string[]|null>(null);
   const [query, setQuery] = useSessionViewState("library:query", "");
   const [status, setStatus] = useSessionViewState("library:status", "Todos");
   const [priority, setPriority] = useSessionViewState("library:priority", "Todas");
@@ -77,6 +84,8 @@ export function LibraryView({
       sortLibraryGames(
         data.games
           .filter(game => showPrivate || !game.private)
+          .filter(game=>showArchived||!game.archived)
+          .filter(game=>!favoriteOnly||game.favorite)
           .filter(game => !normalizedQuery || gameSearchText(game).includes(normalizedQuery))
           .filter(game => status === "Todos" || game.status === status)
           .filter(game => priority === "Todas" || game.priority === priority)
@@ -93,7 +102,7 @@ export function LibraryView({
           ),
         order
       ),
-    [data, channel, device, normalizedQuery, order, priority, showPrivate, status]
+    [data, channel, device, normalizedQuery, order, priority, showPrivate, status,showArchived,favoriteOnly]
   );
   const activeFilters = [
     status !== "Todos",
@@ -101,6 +110,8 @@ export function LibraryView({
     device !== "Todos",
     channel !== "Todos",
     Boolean(query),
+    favoriteOnly,
+    showArchived,
   ].filter(Boolean).length;
   function clearFilters() {
     setQuery("");
@@ -108,6 +119,8 @@ export function LibraryView({
     setPriority("Todas");
     setDevice("Todos");
     setChannel("Todos");
+    setFavoriteOnly(false);
+    setShowArchived(false);
   }
   return (
     <GamesScope>
@@ -188,6 +201,8 @@ export function LibraryView({
                 <option value="recent">Actividad reciente</option>
               </select>
             </label>
+            <CheckRow><input type="checkbox" checked={favoriteOnly} onChange={e=>setFavoriteOnly(e.target.checked)}/><span>Solo favoritos</span></CheckRow>
+            <CheckRow><input type="checkbox" checked={showArchived} onChange={e=>setShowArchived(e.target.checked)}/><span>Incluir archivados</span></CheckRow>
             <CheckRow>
               <input
                 type="checkbox"
@@ -218,6 +233,7 @@ export function LibraryView({
             + Agregar {terms.activity}
           </Button>
         </SectionHeading>
+        {onBulkEdit&&<BulkActivityActions data={data} visibleIds={filtered.map(g=>g.id)} selection={selection} setSelection={setSelection} onApply={onBulkEdit}/>}
         {!filtered.length && (
           <output>No hay resultados. Prueba otros filtros o agrega una actividad.</output>
         )}
@@ -228,6 +244,8 @@ export function LibraryView({
             );
             return (
               <LibraryCard key={game.id}>
+                {selection!==null&&<CheckRow><input type="checkbox" checked={selection.includes(game.id)} onChange={e=>setSelection(current=>e.target.checked?[...(current??[]),game.id]:(current??[]).filter(id=>id!==game.id))}/><span>Seleccionar {game.title}</span></CheckRow>}
+                {game.cover&&<img src={game.cover} alt="" loading="lazy" style={{width:"100%",height:120,objectFit:"cover",borderRadius:8}}/>}
                 <CardTopline>
                   <StatusChip tone={statusClass(game.status)}>
                     {activityStatusLabel(game.status, terms)}
@@ -244,7 +262,7 @@ export function LibraryView({
                   onClick={() => onSelectGame(game.id)}
                 >
                   <h3>
-                    {game.private && <Icon name="lock" size={16} />} {game.title}
+                    {game.favorite?"★ ":""}{game.archived?"[Archivado] ":""}{game.private && <Icon name="lock" size={16} />} {game.title}
                   </h3>
                   <p>
                     {game.progress.chapter
@@ -264,7 +282,7 @@ export function LibraryView({
                     {game.copies.length > 3 && <span>+{game.copies.length - 3}</span>}
                   </ChipList>
                 </CardOpenButton>
-                {!active && (
+                {!active && !game.archived && (
                   <Button size="compact" fullWidth onClick={() => onActivate(game.id)}>
                     Activar misión
                   </Button>

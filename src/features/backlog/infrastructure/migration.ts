@@ -1,3 +1,4 @@
+import { DASHBOARD_MODULES, normalizedActivityTemplates, normalizedMissionTemplates } from "../../../shared/kernel/activityTools";
 import { normalizeActivityExtras } from "../../../shared/kernel/activityExtras";
 import type {
   QuestData,
@@ -499,6 +500,9 @@ export function normalizeCurrentBacklog(data: QuestData): QuestData {
     schemaVersion: 2,
     meta: normalizeMeta(data.meta),
     preferences: {
+      dashboardModules:Array.isArray(data.preferences.dashboardModules)?data.preferences.dashboardModules.filter((id,index,list)=>DASHBOARD_MODULES.includes(id)&&list.indexOf(id)===index):undefined,
+      activityTemplates:normalizedActivityTemplates(data.preferences.activityTemplates),
+      missionTemplates:normalizedMissionTemplates(data.preferences.missionTemplates),
       theme: ["midnight", "graphite", "forest", "light", "custom"].includes(data.preferences.theme)
         ? data.preferences.theme
         : "midnight",

@@ -1,3 +1,4 @@
+import { wouldCreateDependencyCycle } from "../../../shared/kernel/activityTools";
 import type { QuestData } from "../../../shared/kernel/quest";
 import { CheckRow, FormGrid } from "../../../shared/ui";
 import { getSlotLabel } from "../../../shared/kernel/questSelectors";
@@ -19,7 +20,7 @@ export function GameGeneralPanel({
     .sort((left, right) => left.title.localeCompare(right.title, "es"));
 
   function addDependency(gameId: string) {
-    if (!gameId || draft.dependencies.includes(gameId)) return;
+    if (!gameId || draft.dependencies.includes(gameId) || wouldCreateDependencyCycle(data.games,draft.id,gameId)) return;
     patch("dependencies", [...draft.dependencies, gameId]);
   }
 
@@ -158,13 +159,13 @@ export function GameGeneralPanel({
                 <option
                   key={game.id}
                   value={game.id}
-                  disabled={draft.dependencies.includes(game.id)}
+                  disabled={draft.dependencies.includes(game.id)||wouldCreateDependencyCycle(data.games,draft.id,game.id)}
                 >
                   {game.title}
                 </option>
               ))}
             </select>
-            <small>Las dependencias pendientes bloquean la {terms.activity} en la lista.</small>
+            <small>Las dependencias pendientes bloquean la {terms.activity} en la lista. Las opciones que formarían un ciclo están deshabilitadas.</small>
           </label>
         </FormGrid>
         {draft.dependencies.length > 0 && (

@@ -51,7 +51,8 @@ export function QueueView({
     "both"
   );
   const terms = useVocabulary();
-  const items = sortedQueue(data).filter(
+  const [showArchived,setShowArchived]=useSessionViewState("queue:archived",false);
+  const items = sortedQueue(data).filter(item=>showArchived||!data.games.find(g=>g.id===item.gameId)?.archived).filter(
     item =>
       (stateFilter === "Todos" || item.state === stateFilter) &&
       (data.games
@@ -150,6 +151,7 @@ export function QueueView({
                   ))}
                 </select>
               </label>
+              <label><input type="checkbox" checked={showArchived} onChange={e=>setShowArchived(e.target.checked)}/> Incluir archivados</label>
               <span>
                 {items.length} {terms.activities}
               </span>
@@ -219,6 +221,7 @@ export function QueueView({
                         <Button
                           variant="primary"
                           size="compact"
+                          disabled={game.archived}
                           onClick={() => onActivate(game.id)}
                         >
                           Activar misión

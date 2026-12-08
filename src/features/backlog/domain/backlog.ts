@@ -455,7 +455,7 @@ export function activateMission(
   }
 
   const game = data.games.find(item => item.id === form.gameId);
-  if (!game) return original;
+  if (!game || game.archived) return original;
   const copy = game.copies.find(item => item.id === form.copyId);
   if (!copy || !selectableCopyDeviceIds(data, copy).includes(form.activeDeviceId)) return original;
   const content = game.contents.find(item => item.id === form.contentId);

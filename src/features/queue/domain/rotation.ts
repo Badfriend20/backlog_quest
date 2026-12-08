@@ -82,7 +82,7 @@ export function isRotationEligible(
 ): boolean {
   if (item.state !== "queued" && item.state !== "replay") return false;
   const game = data.games.find(candidate => candidate.id === item.gameId);
-  if (!game) return false;
+  if (!game || game.archived) return false;
   const referenceDay = new Date(referenceDate).toISOString().slice(0, 10);
   const availabilityDates = [item.availableFrom, game.availableFrom].filter(
     (date): date is string => Boolean(date)

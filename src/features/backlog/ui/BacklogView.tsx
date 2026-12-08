@@ -14,6 +14,7 @@ import type { MissionActions } from "../../missions";
 import { QueueView, type RecommendationMoveTarget } from "../../queue";
 import { ScheduleView } from "../../schedule";
 import { SettingsView } from "../../settings";
+import type { ActivityBulkPatch } from "../../../shared/kernel/activityTools";
 import type { BacklogStorage } from "../application/ports";
 
 interface BacklogViewProps {
@@ -23,6 +24,7 @@ interface BacklogViewProps {
   onOpenView(view: AppView): void;
   onSelectGame(id: string): void;
   onCreateGame(): void;
+  onBulkEdit(ids:string[],patch:ActivityBulkPatch):void;
   onEditMission(id: string): void;
   onActivate(gameId: string): void;
   onMove(id: string, direction: -1 | 1): void;
@@ -61,6 +63,7 @@ export function BacklogView(props: BacklogViewProps) {
           data={data}
           onSelectGame={props.onSelectGame}
           onCreateGame={props.onCreateGame}
+          onBulkEdit={props.onBulkEdit}
           onActivate={props.onActivate}
           onChangePriority={props.missionActions.onChangePriority}
         />
