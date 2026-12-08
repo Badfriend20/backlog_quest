@@ -34,3 +34,11 @@ jobs:
         if: ${{ !cancelled() }}
       - run: npm run format:check
         if: ${{ !cancelled() }}
+      - name: Compile local audit package
+        run: |
+          npx tsc --target ES2022 --module commonjs --outDir artifacts/private-audit --rootDir src --skipLibCheck src/features/backlog/infrastructure/migration.ts src/shared/kernel/integrity.ts
+      - uses: actions/upload-artifact@v6
+        with:
+          name: v3-local-audit-code
+          path: artifacts/private-audit
+          retention-days: 3
