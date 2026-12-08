@@ -27,6 +27,7 @@ jobs:
           node scripts/smoke-v3.mjs
           node scripts/smoke-phase4.mjs
           node scripts/smoke-phase5.mjs
+          node scripts/smoke-phase6.mjs
       - uses: actions/upload-artifact@v6
         if: always()
         with:

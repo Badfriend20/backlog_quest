@@ -34,7 +34,7 @@ export function HistoryRows({rows,onSelectGame,onSelectJourney}:{rows:HistoryRow
               <th>{capitalizeTerm(terms.activity)}</th>
               <th>{capitalizeTerm(terms.journey)}</th>
               <th>{capitalizeTerm(terms.content)}</th>
-              <th>{capitalizeTerm(terms.variant)}</th>
+              <th>{capitalizeTerm(terms.channel)} histórico</th>
               <th>Estado</th>
               <th>{capitalizeTerm(terms.resource)}</th>
               <th>Final</th>
@@ -44,9 +44,8 @@ export function HistoryRows({rows,onSelectGame,onSelectJourney}:{rows:HistoryRow
           </thead>
           <tbody>
             {rows.map(({ game, play }) => {
-              const copy = game.copies.find(item => item.id === play.copyId);
               return (
-                <tr key={play.id}>
+                <tr key={game.id+":"+play.id}>
                   <td>
                     <button
                       type="button"
@@ -58,13 +57,12 @@ export function HistoryRows({rows,onSelectGame,onSelectJourney}:{rows:HistoryRow
                   </td>
                   <td>#{play.number}</td>
                   <td>
-                    {game.contents.find(content => content.id === play.contentId)?.title ??
-                      play.contentTitle ??
+                    {play.contentTitle ??
+                      game.contents.find(content => content.id === play.contentId)?.title ??
                       "Principal"}
                   </td>
                   <td>
-                    {play.platform || copy?.library || UNKNOWN_LABEL}
-                    {copy && ` · ${copy.ownership}`}
+                    {play.platform || UNKNOWN_LABEL}
                   </td>
                   <td>
                     <StatusChip tone={statusClass(play.status)}>
