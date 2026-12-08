@@ -5,7 +5,7 @@ import {
   compatibleResourceIds,
 } from "../../../shared/kernel/questSelectors";
 import { Button, CardSurface, CardTopline, Icon, StatusChip } from "../../../shared/ui";
-import {useVocabulary,capitalizeTerm} from "../../../shared/vocabulary";
+import { useVocabulary, capitalizeTerm } from "../../../shared/vocabulary";
 import { lastCatalogUse, visibleCatalogGames } from "../domain/catalogUsage";
 export function ChannelCards({
   data,
@@ -18,7 +18,7 @@ export function ChannelCards({
   activeOnly: boolean;
   onOpenCollection?(filter: { channel?: string; resource?: string }): void;
 }) {
-  const terms=useVocabulary();
+  const terms = useVocabulary();
   const games = visibleCatalogGames(data);
   return (
     <section>
@@ -61,7 +61,8 @@ export function ChannelCards({
                 </CardTopline>
                 <h3>{channel.name}</h3>
                 <p>
-                  {related.length} {related.length===1?terms.activity:terms.activities} · {active} misiones activas · {resources} {terms.resources} compatibles
+                  {related.length} {related.length === 1 ? terms.activity : terms.activities} ·{" "}
+                  {active} misiones activas · {resources} {terms.resources} compatibles
                 </p>
                 <small>
                   Último uso registrado:{" "}

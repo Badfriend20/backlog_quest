@@ -23,9 +23,7 @@ export function GamePlaythroughsPanel({
           <h3>
             {terms.journeys} y {terms.repetitions}
           </h3>
-          <p>
-            Consulta cada {terms.journey} y abre su edición cuando sea necesario.
-          </p>
+          <p>Consulta cada {terms.journey} y abre su edición cuando sea necesario.</p>
         </div>
         <Button
           variant="primary"
@@ -50,9 +48,7 @@ export function GamePlaythroughsPanel({
           Para crear {terms.journey}, primero registra {terms.content}.
         </EmptyState>
       )}
-      {!draft.playthroughs.length && (
-        <EmptyState>Todavía no hay {terms.journeys}.</EmptyState>
-      )}
+      {!draft.playthroughs.length && <EmptyState>Todavía no hay {terms.journeys}.</EmptyState>}
       <div className="relation-card-list">
         {draft.playthroughs.map(play => (
           <GamePlaythroughCard key={play.id} data={data} play={play} editor={editor} />

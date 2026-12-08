@@ -105,7 +105,7 @@ export function ActivityDetail({
                 {copy.library} · {copy.ownership}
               </strong>
               <p>
-                {copy.device} · {activityStatusLabel(copy.status,terms)}
+                {copy.device} · {activityStatusLabel(copy.status, terms)}
               </p>
             </div>
           ))}

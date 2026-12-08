@@ -39,10 +39,16 @@ export const HistoryScope = styled.div`
   .history-mobile {
     display: none;
   }
-  .history-toolbar {display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;}
+  .history-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
   .history-filters {
     display: grid;
-    grid-template-columns: repeat(auto-fit,minmax(min(100%,180px),1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
     gap: 12px;
     margin-bottom: 16px;
   }

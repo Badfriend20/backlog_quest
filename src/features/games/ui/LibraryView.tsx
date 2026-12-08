@@ -1,5 +1,5 @@
 import type { ActivityBulkPatch } from "../../../shared/kernel/activityTools";
-import type { QuestData,SmartCollection } from "../../../shared/kernel/quest";
+import type { QuestData, SmartCollection } from "../../../shared/kernel/quest";
 import { SegmentedControl, Stack } from "../../../shared/ui";
 import { GamesScope } from "./GamesStyles";
 import { SmartCollections } from "./SmartCollections";
@@ -12,14 +12,15 @@ export function LibraryView({
   onCreateGame,
   onActivate,
   onChangePriority,
-  onBulkEdit,onCollectionsChange,
+  onBulkEdit,
+  onCollectionsChange,
 }: {
   data: QuestData;
   onSelectGame: (id: string) => void;
   onCreateGame: () => void;
   onActivate: (id: string) => void;
   onChangePriority: (id: string, priority: string) => void;
-  onCollectionsChange?(items:SmartCollection[]):void;
+  onCollectionsChange?(items: SmartCollection[]): void;
   onBulkEdit?: (ids: string[], patch: ActivityBulkPatch) => void;
 }) {
   const filters = useLibraryFilters(data);
@@ -41,7 +42,14 @@ export function LibraryView({
     <GamesScope>
       <Stack>
         <LibraryFiltersPanel data={data} filters={filters} />
-        {onCollectionsChange&&<SmartCollections items={data.preferences.smartCollections??[]} filters={filters.snapshot} onApply={filters.applyFilters} onChange={onCollectionsChange}/> }
+        {onCollectionsChange && (
+          <SmartCollections
+            items={data.preferences.smartCollections ?? []}
+            filters={filters.snapshot}
+            onApply={filters.applyFilters}
+            onChange={onCollectionsChange}
+          />
+        )}
         <div className="library-tools">
           <SegmentedControl<"grid" | "list">
             label="Distribución de colección"

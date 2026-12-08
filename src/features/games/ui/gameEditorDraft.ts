@@ -4,7 +4,7 @@ import {
   getSlotLabel,
   nextGeneratedId,
 } from "../../../shared/kernel/questSelectors";
-import {resolveVocabulary,capitalizeTerm} from "../../../shared/vocabulary";
+import { resolveVocabulary, capitalizeTerm } from "../../../shared/vocabulary";
 import type { GameEditorProps } from "./gameEditorTypes";
 
 export const UNKNOWN_GAME_RELATION = "Por confirmar";

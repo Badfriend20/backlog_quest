@@ -57,8 +57,10 @@ export function GamePlaythroughCard({
   }
   const selectedDeviceId = play.deviceId ?? inferDeviceIds(data, play.device)[0] ?? "";
   const linkedMission = data.missions.find(mission => mission.playthroughId === play.id);
-  const currentDeviceLabel=selectedDeviceId?deviceName(data,selectedDeviceId):"Por confirmar";
-  const historicalDeviceLabel=historical?play.device||"Por confirmar":currentDeviceLabel;
+  const currentDeviceLabel = selectedDeviceId
+    ? deviceName(data, selectedDeviceId)
+    : "Por confirmar";
+  const historicalDeviceLabel = historical ? play.device || "Por confirmar" : currentDeviceLabel;
   const copyLabel = selectedCopy
     ? `${selectedCopy.library} · ${selectedCopy.ownership}`
     : play.platform || "Por confirmar";
@@ -90,7 +92,11 @@ export function GamePlaythroughCard({
           <RelationSummaryGrid>
             <div>
               <dt>{capitalizeTerm(terms.content)}</dt>
-              <dd>{play.contentTitle ?? selectedContent?.title ?? `${capitalizeTerm(terms.content)} sin identificar`}</dd>
+              <dd>
+                {play.contentTitle ??
+                  selectedContent?.title ??
+                  `${capitalizeTerm(terms.content)} sin identificar`}
+              </dd>
             </div>
             <div>
               <dt>{capitalizeTerm(terms.variant)}</dt>
@@ -236,10 +242,7 @@ export function GamePlaythroughCard({
               {capitalizeTerm(terms.variant)}: <strong>{copyLabel}</strong>
             </span>
             <span>
-              {capitalizeTerm(terms.resource)}:{" "}
-              <strong>
-                {currentDeviceLabel}
-              </strong>
+              {capitalizeTerm(terms.resource)}: <strong>{currentDeviceLabel}</strong>
             </span>
           </div>
         </>

@@ -200,7 +200,8 @@ export function MissionEditor({
           </label>
           {!game.contents.length && (
             <div className="dependency-warning wide-field">
-              No hay {terms.contents}. Registra al menos una opción antes de activar {terms.mission}.
+              No hay {terms.contents}. Registra al menos una opción antes de activar {terms.mission}
+              .
             </div>
           )}
           <label className="wide-field">

@@ -3,27 +3,60 @@ import defaultBacklogJson from "../../../data/backlog.json";
 import { quickCopyKey } from "../../../shared/kernel/questSelectors";
 import { withBacklogFixture } from "../../../shared/testing/backlogFixture";
 import { createActivityTemplate } from "../../../shared/kernel/activityTools";
-import {defaultCollectionFilters} from "../../../shared/kernel/smartCollections";
+import { defaultCollectionFilters } from "../../../shared/kernel/smartCollections";
 import { normalizeBacklog } from "./migration";
 
 describe("normalización del formato actual", () => {
-  it("conserva las preferencias nuevas de fase seis en JSON 2",()=>{
-    const data=withBacklogFixture(normalizeBacklog(defaultBacklogJson));
-    data.preferences.smartCollections=[{id:"collection",name:"Favoritos",filters:{...defaultCollectionFilters(),favoriteOnly:true}}];
-    data.preferences.savedThemes=[{id:"palette",name:"Paleta",colors:{...data.preferences.customTheme}}];
-    data.preferences.activeSavedThemeId="palette";data.preferences.theme="custom";data.preferences.fontScale=1.2;data.preferences.motionPreference="reduced";
-    const restored=normalizeBacklog(JSON.parse(JSON.stringify(data)));
-    expect(restored.preferences).toMatchObject({smartCollections:data.preferences.smartCollections,savedThemes:data.preferences.savedThemes,activeSavedThemeId:"palette",theme:"custom",fontScale:1.2,motionPreference:"reduced"});
-    expect(restored.games.map(g=>g.id)).toEqual(data.games.map(g=>g.id));
-    data.preferences.theme="system";
+  it("conserva las preferencias nuevas de fase seis en JSON 2", () => {
+    const data = withBacklogFixture(normalizeBacklog(defaultBacklogJson));
+    data.preferences.smartCollections = [
+      {
+        id: "collection",
+        name: "Favoritos",
+        filters: { ...defaultCollectionFilters(), favoriteOnly: true },
+      },
+    ];
+    data.preferences.savedThemes = [
+      { id: "palette", name: "Paleta", colors: { ...data.preferences.customTheme } },
+    ];
+    data.preferences.activeSavedThemeId = "palette";
+    data.preferences.theme = "custom";
+    data.preferences.fontScale = 1.2;
+    data.preferences.motionPreference = "reduced";
+    const restored = normalizeBacklog(JSON.parse(JSON.stringify(data)));
+    expect(restored.preferences).toMatchObject({
+      smartCollections: data.preferences.smartCollections,
+      savedThemes: data.preferences.savedThemes,
+      activeSavedThemeId: "palette",
+      theme: "custom",
+      fontScale: 1.2,
+      motionPreference: "reduced",
+    });
+    expect(restored.games.map(g => g.id)).toEqual(data.games.map(g => g.id));
+    data.preferences.theme = "system";
     expect(normalizeBacklog(data).preferences.theme).toBe("system");
   });
-  it("normaliza preferencias inválidas y mantiene compatibilidad con respaldos anteriores",()=>{
-    const data=withBacklogFixture(normalizeBacklog(defaultBacklogJson));
-    delete data.preferences.smartCollections;delete data.preferences.savedThemes;delete data.preferences.fontScale;delete data.preferences.motionPreference;
-    expect(normalizeBacklog(data).preferences).toMatchObject({smartCollections:[],savedThemes:[],fontScale:1,motionPreference:"system"});
-    data.preferences.fontScale=9;data.preferences.savedThemes=[{id:"invalid",name:"Inválido",colors:{...data.preferences.customTheme,text:"url(foo)"}}];
-    expect(normalizeBacklog(data).preferences).toMatchObject({savedThemes:[],fontScale:1});
+  it("normaliza preferencias inválidas y mantiene compatibilidad con respaldos anteriores", () => {
+    const data = withBacklogFixture(normalizeBacklog(defaultBacklogJson));
+    delete data.preferences.smartCollections;
+    delete data.preferences.savedThemes;
+    delete data.preferences.fontScale;
+    delete data.preferences.motionPreference;
+    expect(normalizeBacklog(data).preferences).toMatchObject({
+      smartCollections: [],
+      savedThemes: [],
+      fontScale: 1,
+      motionPreference: "system",
+    });
+    data.preferences.fontScale = 9;
+    data.preferences.savedThemes = [
+      {
+        id: "invalid",
+        name: "Inválido",
+        colors: { ...data.preferences.customTheme, text: "url(foo)" },
+      },
+    ];
+    expect(normalizeBacklog(data).preferences).toMatchObject({ savedThemes: [], fontScale: 1 });
   });
   it("conserva pesos, filtros y excepciones de calendario de fase 5", () => {
     const data = withBacklogFixture(normalizeBacklog(defaultBacklogJson));

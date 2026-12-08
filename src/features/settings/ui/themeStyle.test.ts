@@ -52,10 +52,14 @@ describe("contraste de las cuatro paletas", () => {
 });
 
 describe("tema claro", () => {
- it("resuelve el tema automático según la preferencia del dispositivo",()=>{
- expect(themeStyle("system",unusedCustomTheme,true)).toEqual(themeStyle("light",unusedCustomTheme));
- expect(themeStyle("system",unusedCustomTheme,false)).toEqual(themeStyle("midnight",unusedCustomTheme));
- });
+  it("resuelve el tema automático según la preferencia del dispositivo", () => {
+    expect(themeStyle("system", unusedCustomTheme, true)).toEqual(
+      themeStyle("light", unusedCustomTheme)
+    );
+    expect(themeStyle("system", unusedCustomTheme, false)).toEqual(
+      themeStyle("midnight", unusedCustomTheme)
+    );
+  });
   it("declara controles claros y el esquema nativo correcto", () => {
     const light = THEMES.find(theme => theme.id === "light")!;
     const style = themeStyle("light", unusedCustomTheme) as Record<string, string>;

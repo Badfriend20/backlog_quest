@@ -20,7 +20,7 @@ import {
 import { DeviceMultiSelect } from "../../devices";
 import { EditableRelationCard } from "./EditableRelationCard";
 import type { GameEditorController } from "./useGameEditor";
-import { activityStatusLabel,capitalizeTerm, useVocabulary } from "../../../shared/vocabulary";
+import { activityStatusLabel, capitalizeTerm, useVocabulary } from "../../../shared/vocabulary";
 
 export function GameCopyCard({
   data,
@@ -65,7 +65,7 @@ export function GameCopyCard({
           {usedByMission && <span>EN MISIÓN</span>}
           {linked > 0 && (
             <span>
-              {linked} {(linked===1?terms.journey:terms.journeys).toUpperCase()}
+              {linked} {(linked === 1 ? terms.journey : terms.journeys).toUpperCase()}
             </span>
           )}
         </>
@@ -90,7 +90,7 @@ export function GameCopyCard({
             </div>
             <div>
               <dt>Estado</dt>
-              <dd>{activityStatusLabel(copy.status,terms)}</dd>
+              <dd>{activityStatusLabel(copy.status, terms)}</dd>
             </div>
             <div>
               <dt>Prioridad</dt>
@@ -152,8 +152,8 @@ export function GameCopyCard({
               onChange={ids => updateCopyDevices(copy.id, ids)}
             />
             <small>
-              Las opciones dependen de la compatibilidad configurada. Las relaciones anteriores se conservan
-              hasta que las edites.
+              Las opciones dependen de la compatibilidad configurada. Las relaciones anteriores se
+              conservan hasta que las edites.
             </small>
           </div>
           <label>

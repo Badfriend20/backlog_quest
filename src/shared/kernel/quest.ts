@@ -324,16 +324,34 @@ export interface QueueFilters {
   showPrivate: boolean;
 }
 export interface SmartCollectionFilters {
- query:string;status:string;priority:string;device:string;channel:string;favoriteOnly:boolean;showArchived:boolean;showPrivate:boolean;tag:string;content:string;order:"unfinished-title"|"title"|"priority"|"recent";
+  query: string;
+  status: string;
+  priority: string;
+  device: string;
+  channel: string;
+  favoriteOnly: boolean;
+  showArchived: boolean;
+  showPrivate: boolean;
+  tag: string;
+  content: string;
+  order: "unfinished-title" | "title" | "priority" | "recent";
 }
-export interface SmartCollection {id:string;name:string;filters:SmartCollectionFilters;}
-export interface SavedTheme {id:string;name:string;colors:ThemeColors;}
+export interface SmartCollection {
+  id: string;
+  name: string;
+  filters: SmartCollectionFilters;
+}
+export interface SavedTheme {
+  id: string;
+  name: string;
+  colors: ThemeColors;
+}
 export interface AppPreferences {
- smartCollections?:SmartCollection[];
- savedThemes?:SavedTheme[];
- activeSavedThemeId?:string;
- fontScale?:number;
- motionPreference?:"system"|"reduced";
+  smartCollections?: SmartCollection[];
+  savedThemes?: SavedTheme[];
+  activeSavedThemeId?: string;
+  fontScale?: number;
+  motionPreference?: "system" | "reduced";
   rotationWeights?: RotationWeights;
   queueFilters?: QueueFilters;
   dashboardModules?: DashboardModule[];

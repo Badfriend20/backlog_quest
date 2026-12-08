@@ -29,8 +29,34 @@ export function InterfaceSettingsSection({
             información.
           </small>
         </div>
-        <label>Tamaño de texto<select value={data.preferences.fontScale??1} onChange={event=>onChange({fontScale:Number(event.target.value)},"Tamaño de texto actualizado.")}><option value={1}>Normal (100%)</option><option value={1.1}>Grande (110%)</option><option value={1.2}>Muy grande (120%)</option></select></label>
-        <label>Movimiento<select value={data.preferences.motionPreference??"system"} onChange={event=>onChange({motionPreference:event.target.value==="reduced"?"reduced":"system"},"Preferencia de movimiento actualizada.")}><option value="system">Según el sistema</option><option value="reduced">Reducir animaciones</option></select></label>
+        <label>
+          Tamaño de texto
+          <select
+            value={data.preferences.fontScale ?? 1}
+            onChange={event =>
+              onChange({ fontScale: Number(event.target.value) }, "Tamaño de texto actualizado.")
+            }
+          >
+            <option value={1}>Normal (100%)</option>
+            <option value={1.1}>Grande (110%)</option>
+            <option value={1.2}>Muy grande (120%)</option>
+          </select>
+        </label>
+        <label>
+          Movimiento
+          <select
+            value={data.preferences.motionPreference ?? "system"}
+            onChange={event =>
+              onChange(
+                { motionPreference: event.target.value === "reduced" ? "reduced" : "system" },
+                "Preferencia de movimiento actualizada."
+              )
+            }
+          >
+            <option value="system">Según el sistema</option>
+            <option value="reduced">Reducir animaciones</option>
+          </select>
+        </label>
         <Switch
           checked={data.preferences.showTooltips}
           onChange={event =>

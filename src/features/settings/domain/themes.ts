@@ -1,7 +1,7 @@
 import type { ThemeColors, ThemeId } from "../../../shared/kernel/quest";
 
 export interface ThemeDefinition {
-  id: Exclude<ThemeId, "custom"|"system">;
+  id: Exclude<ThemeId, "custom" | "system">;
   label: string;
   description: string;
   colors: ThemeColors;
@@ -90,8 +90,12 @@ export const THEMES: ThemeDefinition[] = [
   },
 ];
 
-export function getThemeColors(theme: ThemeId, customTheme: ThemeColors,systemLight=false): ThemeColors {
-  if(theme==="system")return getThemeColors(systemLight?"light":"midnight",customTheme);
+export function getThemeColors(
+  theme: ThemeId,
+  customTheme: ThemeColors,
+  systemLight = false
+): ThemeColors {
+  if (theme === "system") return getThemeColors(systemLight ? "light" : "midnight", customTheme);
   return theme === "custom"
     ? { ...THEMES[0].colors, ...customTheme }
     : (THEMES.find(candidate => candidate.id === theme)?.colors ?? THEMES[0].colors);

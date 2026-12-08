@@ -125,10 +125,7 @@ export function CompletionModal({
                 </option>
               ))}
             </select>
-            <small>
-              La selección quedará registrada en {terms.journey} y en el
-              historial.
-            </small>
+            <small>La selección quedará registrada en {terms.journey} y en el historial.</small>
           </label>
           <label htmlFor="completion-device">
             <span>{capitalizeTerm(terms.resource)} final</span>

@@ -3,7 +3,7 @@ import { quickCopyKey, quickCopyLabel } from "../../../shared/kernel/questSelect
 import { Button, EmptyState, Eyebrow, Stack } from "../../../shared/ui";
 import { GameCopyCard } from "./GameCopyCard";
 import type { GameEditorController } from "./useGameEditor";
-import { useVocabulary,capitalizeTerm as capitalizeFirst } from "../../../shared/vocabulary";
+import { useVocabulary, capitalizeTerm as capitalizeFirst } from "../../../shared/vocabulary";
 
 export function GameCopiesPanel({
   data,
@@ -20,7 +20,7 @@ export function GameCopiesPanel({
         <div>
           <Eyebrow>{terms.variants.toUpperCase()} Y VERSIONES</Eyebrow>
           <h3>
-            {capitalizeFirst(terms.variants)} · {draft.title||terms.activity}
+            {capitalizeFirst(terms.variants)} · {draft.title || terms.activity}
           </h3>
           <p>Consulta cada {terms.variant} y abre su edición cuando sea necesario.</p>
         </div>
@@ -36,8 +36,8 @@ export function GameCopiesPanel({
             <Eyebrow>AGREGADO RÁPIDO</Eyebrow>
             <h3>Configuraciones usadas recientemente</h3>
             <p>
-              Se generan desde {terms.channel} y {terms.accessMethod}. Guardar cambios{" "}
-              mueve sus combinaciones al frente.
+              Se generan desde {terms.channel} y {terms.accessMethod}. Guardar cambios mueve sus
+              combinaciones al frente.
             </p>
           </div>
           <Button size="compact" onClick={() => setShowQuickOptions(true)}>

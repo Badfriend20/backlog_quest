@@ -1,7 +1,7 @@
 import type { ContentType, ActivityContent } from "../../../shared/kernel/quest";
 import { Button, FormGrid, ReorderControls } from "../../../shared/ui";
 import { EditableRelationCard } from "./EditableRelationCard";
-import {useVocabulary,capitalizeTerm,activityStatusLabel} from "../../../shared/vocabulary";
+import { useVocabulary, capitalizeTerm, activityStatusLabel } from "../../../shared/vocabulary";
 import type { GameEditorController } from "./useGameEditor";
 
 const CONTENT_TYPES: Array<{ value: ContentType; label: string }> = [
@@ -22,7 +22,7 @@ export function GameContentCard({
   total: number;
   editor: GameEditorController;
 }) {
-  const terms=useVocabulary();
+  const terms = useVocabulary();
   const {
     editingContentId,
     beginContentEdit,
@@ -34,9 +34,18 @@ export function GameContentCard({
     duplicateContent,
   } = editor;
   const editing = editingContentId === content.id;
-  const statuses={"not-started":"Pendiente",active:"En curso",paused:"Pausado",finished:"Terminado",completed:"Completado",abandoned:"Abandonado"};
+  const statuses = {
+    "not-started": "Pendiente",
+    active: "En curso",
+    paused: "Pausado",
+    finished: "Terminado",
+    completed: "Completado",
+    abandoned: "Abandonado",
+  };
   const typeLabel =
-    content.type==="replay"?capitalizeTerm(terms.repetition):CONTENT_TYPES.find(option => option.value === content.type)?.label ?? content.type;
+    content.type === "replay"
+      ? capitalizeTerm(terms.repetition)
+      : (CONTENT_TYPES.find(option => option.value === content.type)?.label ?? content.type);
 
   return (
     <EditableRelationCard
@@ -47,7 +56,7 @@ export function GameContentCard({
       badges={
         <>
           <span>{typeLabel}</span>
-          <span>{activityStatusLabel(statuses[content.status],terms)}</span>
+          <span>{activityStatusLabel(statuses[content.status], terms)}</span>
         </>
       }
       itemLabel={terms.content}
@@ -98,7 +107,7 @@ export function GameContentCard({
             >
               {CONTENT_TYPES.map(option => (
                 <option key={option.value} value={option.value}>
-                  {option.value==="replay"?capitalizeTerm(terms.repetition):option.label}
+                  {option.value === "replay" ? capitalizeTerm(terms.repetition) : option.label}
                 </option>
               ))}
             </select>

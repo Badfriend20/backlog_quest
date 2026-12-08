@@ -161,7 +161,9 @@ export function resolveVocabulary(
     return Object.fromEntries(
       Object.entries(GENERIC_VOCABULARY).map(([key, fallback]) => [
         key,
-        typeof preferences.customVocabulary?.[key as keyof VocabularyTerms]==="string"?preferences.customVocabulary[key as keyof VocabularyTerms]!.trim()||fallback:fallback,
+        typeof preferences.customVocabulary?.[key as keyof VocabularyTerms] === "string"
+          ? preferences.customVocabulary[key as keyof VocabularyTerms]!.trim() || fallback
+          : fallback,
       ])
     ) as unknown as VocabularyTerms;
   }

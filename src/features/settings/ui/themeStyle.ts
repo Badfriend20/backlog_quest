@@ -2,7 +2,7 @@ import type { CSSProperties } from "react";
 import type { ThemeColors, ThemeId } from "../../../shared/kernel/quest";
 import { getThemeColors } from "../domain/themes";
 
-import {contrastRatio,relativeLuminance} from "../../../shared/kernel/themePreferences";
+import { contrastRatio, relativeLuminance } from "../../../shared/kernel/themePreferences";
 
 function primaryTextColor(background: string): string {
   return contrastRatio(background, "#ffffff") >= contrastRatio(background, "#140b22")
@@ -10,8 +10,12 @@ function primaryTextColor(background: string): string {
     : "#140b22";
 }
 
-export function themeStyle(theme: ThemeId, customTheme: ThemeColors,systemLight=false): CSSProperties {
-  const colors = getThemeColors(theme, customTheme,systemLight);
+export function themeStyle(
+  theme: ThemeId,
+  customTheme: ThemeColors,
+  systemLight = false
+): CSSProperties {
+  const colors = getThemeColors(theme, customTheme, systemLight);
   const colorScheme = relativeLuminance(colors.background) > 0.45 ? "light" : "dark";
   return {
     colorScheme,

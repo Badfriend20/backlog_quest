@@ -60,7 +60,11 @@ export function QuickCopyModal({
     );
   }
   return (
-    <Modal title="Opciones de agregado rápido" eyebrow={`${terms.channel.toUpperCase()} + ${terms.accessMethod.toUpperCase()}`} onClose={onClose}>
+    <Modal
+      title="Opciones de agregado rápido"
+      eyebrow={`${terms.channel.toUpperCase()} + ${terms.accessMethod.toUpperCase()}`}
+      onClose={onClose}
+    >
       <div className="quick-option-list">
         {presets.map(preset => {
           const exists = existingKeys.has(preset.key);
@@ -84,8 +88,7 @@ export function QuickCopyModal({
           <Eyebrow>NUEVA COMBINACIÓN</Eyebrow>
           <h3>Configurar y agregar</h3>
           <p>
-            Al guardar cambios, esta combinación aparecerá primero en futuros agregados
-            rápidos.
+            Al guardar cambios, esta combinación aparecerá primero en futuros agregados rápidos.
           </p>
         </div>
         <FormGrid $compact>

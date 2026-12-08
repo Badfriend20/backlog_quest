@@ -182,8 +182,8 @@ export function GameGeneralPanel({
               ))}
             </select>
             <small>
-              Las dependencias pendientes bloquean el acceso en la lista. Las opciones que
-              formarían un ciclo están deshabilitadas.
+              Las dependencias pendientes bloquean el acceso en la lista. Las opciones que formarían
+              un ciclo están deshabilitadas.
             </small>
           </label>
         </FormGrid>
