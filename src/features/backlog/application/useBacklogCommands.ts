@@ -111,7 +111,7 @@ export function useBacklogCommands(initialData: QuestData, storage: BacklogStora
 
   function startDemo(example: QuestData) {
     const session = beginDemoSession(data, example, demoSnapshot);
-    if (!demoSnapshot) storage.saveDemoSnapshot(session.snapshot);
+    try { if (!demoSnapshot) storage.saveDemoSnapshot(session.snapshot); } catch(error){setStorageError(error instanceof Error?error.message:"No se pudo respaldar el espacio.");return data;}
     setDemoSnapshot(session.snapshot);
     setData(session.data);
     setUndoSnapshots([]);
@@ -122,7 +122,7 @@ export function useBacklogCommands(initialData: QuestData, storage: BacklogStora
   function restoreDemo() {
     if (!demoSnapshot) return null;
     const restored = restoreDemoSession(demoSnapshot);
-    storage.clearDemoSnapshot();
+    try { storage.replace ? storage.replace(restored) : storage.save(restored); storage.clearDemoSnapshot(); } catch(error){setStorageError(error instanceof Error?error.message:"No se pudo recuperar la demostración.");return null;}
     setDemoSnapshot(null);
     setData(restored);
     setUndoSnapshots([]);

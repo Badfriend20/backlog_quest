@@ -73,6 +73,7 @@ export function SettingsView(props: SettingsViewProps) {
     { id: "interface", label: "Interfaz" },
     { id: "data", label: "Datos y respaldos" },
   ];
+  const visible=(category:string)=>section==="all"||section===category;
   return (
     <SettingsScope>
       <div className="settings-categories" aria-label="Categorías de configuración">
@@ -90,31 +91,31 @@ export function SettingsView(props: SettingsViewProps) {
         ))}
       </div>
       <SettingsGrid>
-        {(section === "all" || section === "appearance") && (
+        {visible("appearance") && (
           <ThemeSettings preferences={data.preferences} onChange={onChange} />
         )}
-        {(section === "all" || section === "catalogs") && (
+        {visible("catalogs") && (
           <VocabularySettingsSection data={data} onChange={onChange} />
         )}
-        {(section === "all" || section === "plan") && (
+        {visible("plan") && (
           <SlotSettingsSection data={data} onChange={onChange} />
         )}
-        {(section === "all" || section === "catalogs") && (
+        {visible("catalogs") && (
           <OwnershipSettingsSection data={data} onChange={onOwnershipCatalogChange} />
         )}
-        {(section === "all" || section === "catalogs") && (
+        {visible("catalogs") && (
           <PlatformSettingsSection data={data} onChange={onCopyPlatformsChange} />
         )}
-        {(section === "all" || section === "plan") && (
+        {visible("plan") && (
           <QueueSettingsSection data={data} onChange={onChange} />
         )}
-        {(section === "all" || section === "plan") && (
+        {visible("plan") && (
           <CalendarSettingsSection data={data} onChange={onChange} />
         )}
-        {(section === "all" || section === "interface") && (
+        {visible("interface") && (
           <InterfaceSettingsSection data={data} onChange={onChange} />
         )}
-        {(section === "all" || section === "data") && (
+        {visible("data") && (
           <ExampleDataSettingsSection
             storage={storage}
             demoActive={demoActive}
@@ -123,16 +124,18 @@ export function SettingsView(props: SettingsViewProps) {
             onKeepDemo={onKeepDemo}
           />
         )}
-        {(section === "all" || section === "data") && (
+        {visible("data") && (
           <PortabilitySettingsSection data={data} storage={storage} onReplaceData={onReplaceData} />
         )}
-        {(section === "all" || section === "data") && (
+        {visible("data") && (
           <WorkspaceSettings data={data} storage={storage} demoActive={demoActive} />
         )}
-        {(section === "all" || section === "data") && <StorageSettingsSection data={data} />}
-        {(section === "all" || section === "data") && <RecoverySettings data={data} storage={storage} onReplaceData={onReplaceData}/> }
-        {(section === "all" || section === "data") && <DangerSettingsSection onReset={onReset} />}
-        {(section === "all" || section === "interface") && (
+        {visible("data") && <StorageSettingsSection data={data} />}
+        {visible("data") && (
+          <RecoverySettings data={data} storage={storage} onReplaceData={onReplaceData} />
+        )}
+        {visible("data") && <DangerSettingsSection onReset={onReset} />}
+        {visible("interface") && (
           <section className="update-settings">
             <h2>Actualizaciones</h2>
             <Button onClick={() => void checkUpdate()}>Buscar actualizaciones</Button>

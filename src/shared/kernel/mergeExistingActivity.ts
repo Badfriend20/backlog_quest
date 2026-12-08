@@ -1,8 +1,18 @@
 import type { Activity, QuestData } from "./quest";
 import { normalize } from "./questSelectors";
 import { mergeRelationAdditions } from "./mergeRelations";
-export type MergeField = "notes" | "tags" | "goals" | "customFields" | "sessions" | "contents" | "copies" | "playthroughs";
-export const MERGE_FIELDS: MergeField[] = ["notes", "tags", "goals", "customFields", "sessions", "contents", "copies", "playthroughs"];
+export type MergeField =
+  "notes" | "tags" | "goals" | "customFields" | "sessions" | "contents" | "copies" | "playthroughs";
+export const MERGE_FIELDS: MergeField[] = [
+  "notes",
+  "tags",
+  "goals",
+  "customFields",
+  "sessions",
+  "contents",
+  "copies",
+  "playthroughs",
+];
 export type MergeChoice = "keep" | "incoming" | "append";
 export type MergePlan = Partial<Record<MergeField, MergeChoice>>;
 function appendUnique<T extends { id: string }>(current: T[] = [], incoming: T[] = []): T[] {
@@ -20,7 +30,11 @@ export function mergeExistingActivity(
   const source = incoming.games.find(item => item.id === activityId);
   if (!destination || !source || normalize(destination.title) !== normalize(source.title))
     throw new Error("La identidad de la actividad no coincide.");
-  const patch: Partial<Activity> = mergeRelationAdditions(current,destination,source,{contents:plan.contents==="append",copies:plan.copies==="append",playthroughs:plan.playthroughs==="append"});
+  const patch: Partial<Activity> = mergeRelationAdditions(current, destination, source, {
+    contents: plan.contents === "append",
+    copies: plan.copies === "append",
+    playthroughs: plan.playthroughs === "append",
+  });
   if (plan.notes === "incoming") patch.notes = source.notes;
   if (plan.tags === "incoming") patch.tags = structuredClone(source.tags);
   if (plan.tags === "append") patch.tags = [...new Set([...destination.tags, ...source.tags])];

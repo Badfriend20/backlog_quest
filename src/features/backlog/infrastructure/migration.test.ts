@@ -30,6 +30,7 @@ describe("normalización del formato actual", () => {
     expect(normalized.games[0].contents[0].id).toBe("main-campaign");
   });
 
+  it("rechaza identificadores duplicados sin modificar el respaldo",()=>{const backup=withBacklogFixture(normalizeBacklog(defaultBacklogJson));backup.games.push(structuredClone(backup.games[0]));expect(()=>normalizeBacklog(backup)).toThrow("identificadores duplicados");expect(backup.games[0].id).toBe(backup.games.at(-1)?.id);});
   it("rechaza explícitamente schemaVersion 1", () => {
     expect(() => normalizeBacklog({ schemaVersion: 1, games: [] })).toThrow(
       "formato anterior que ya no es compatible"

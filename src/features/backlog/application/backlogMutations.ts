@@ -165,7 +165,11 @@ export function replaceGame(data: QuestData, updated: Activity): QuestData {
         ? {
             ...updated,
             playthroughs: updated.playthroughs.map(playthrough => {
-              if(playthrough.finishedAt || ["Terminado","Completado","Abandonado"].includes(playthrough.status)) return playthrough;
+              if (
+                playthrough.finishedAt ||
+                ["Terminado", "Completado", "Abandonado"].includes(playthrough.status)
+              )
+                return playthrough;
               const content = updated.contents.find(item => item.id === playthrough.contentId);
               return content
                 ? {
@@ -179,7 +183,12 @@ export function replaceGame(data: QuestData, updated: Activity): QuestData {
         : game
     ),
     missions: data.missions.map(mission => {
-      if (mission.gameId !== updated.id || mission.status === "finished" || mission.status === "abandoned") return mission;
+      if (
+        mission.gameId !== updated.id ||
+        mission.status === "finished" ||
+        mission.status === "abandoned"
+      )
+        return mission;
       const content = updated.contents.find(item => item.id === mission.contentId);
       return content
         ? {

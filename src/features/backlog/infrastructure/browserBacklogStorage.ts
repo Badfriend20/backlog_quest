@@ -106,8 +106,8 @@ function replaceBacklog(data: QuestData): void {
 }
 
 function readRecovery(): QuestData {
-  const raw=localStorage.getItem(SAFETY_KEY);
-  if(!raw)throw new Error("No hay un respaldo anterior disponible.");
+  const raw = localStorage.getItem(SAFETY_KEY);
+  if (!raw) throw new Error("No hay un respaldo anterior disponible.");
   return parseBacklogJson(raw);
 }
 

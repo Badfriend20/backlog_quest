@@ -42,7 +42,8 @@ export function ExistingActivityMerge({
     <details>
       <summary>Combinar datos de una actividad existente ({matches.length})</summary>
       <p>
-        Elige por campo. Las relaciones existentes no se reemplazan; puedes agregar modalidades, contenidos y recorridos cerrados sin duplicar sus identificadores.
+        Elige por campo. Las relaciones existentes no se reemplazan; puedes agregar modalidades,
+        contenidos y recorridos cerrados sin duplicar sus identificadores.
       </p>
       <label>
         Actividad
@@ -86,7 +87,9 @@ export function ExistingActivityMerge({
               }
             >
               <option value="keep">Conservar local</option>
-              {!["contents","copies","playthroughs"].includes(field) && <option value="incoming">Usar respaldo</option>}
+              {!["contents", "copies", "playthroughs"].includes(field) && (
+                <option value="incoming">Usar respaldo</option>
+              )}
               {field !== "notes" && (
                 <option value="append">Agregar nuevos, conservar coincidencias</option>
               )}

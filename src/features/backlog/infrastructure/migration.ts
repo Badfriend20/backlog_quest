@@ -234,7 +234,14 @@ export function normalizeBacklog(value: unknown): QuestData {
     throw new Error("Este respaldo utiliza un formato anterior que ya no es compatible.");
   if (!isCurrentBacklog(value))
     throw new Error("El archivo no corresponde a un respaldo compatible de Backlog Quest.");
+  validatePrimaryIds(value);
   return normalizeCurrentBacklog(value);
+}
+
+function validatePrimaryIds(data:QuestData){
+  const groups=[data.games,data.platforms??[],data.missions??[],data.scheduleRules??[],data.games.flatMap(game=>game.copies??[]),data.games.flatMap(game=>game.playthroughs??[])];
+  for(const group of groups){const ids=new Set(group.map(item=>item.id));if(ids.size!==group.length||ids.has(""))throw new Error("El respaldo contiene identificadores duplicados o vacíos. Se conserva el original.");}
+  if(new Set(data.queue.map(item=>item.gameId)).size!==data.queue.length)throw new Error("El respaldo contiene actividades repetidas en la lista.");
 }
 
 function ownershipSuffixCandidates(ownership: string): string[][] {
@@ -398,6 +405,7 @@ export function normalizeCurrentBacklog(data: QuestData): QuestData {
       };
     });
   const missions = (data.missions ?? []).map(mission => {
+    if(mission.status==="finished"||mission.status==="abandoned")return mission;
     const activeDeviceId =
       mission.activeDeviceId && platforms.some(platform => platform.id === mission.activeDeviceId)
         ? mission.activeDeviceId
