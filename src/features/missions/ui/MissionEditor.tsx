@@ -140,6 +140,7 @@ export function MissionEditor({
         }
         onClose={onClose}
         canClose={confirmClose}
+        dirty={initialFingerprint!==fingerprint}
       >
         {onPreferencesChange && (
           <MissionTemplateTools

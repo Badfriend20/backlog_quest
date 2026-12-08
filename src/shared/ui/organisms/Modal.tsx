@@ -7,6 +7,7 @@ const reveal = keyframes`
   to { opacity: 1; transform: translateY(0); }
 `;
 import { Eyebrow } from "../layout";
+import {useUnsavedChanges} from "../hooks/useUnsavedChanges";
 import { useModalFocus } from "./useModalFocus";
 import { Icon } from "../atoms/Icon";
 
@@ -195,6 +196,7 @@ export function Modal({
   eyebrow,
   onClose,
   canClose,
+  dirty=false,
   children,
   size = "default",
 }: Readonly<{
@@ -202,12 +204,14 @@ export function Modal({
   eyebrow: string;
   onClose: () => void;
   canClose?: () => boolean;
+  dirty?: boolean;
   children: React.ReactNode;
   size?: "default" | "large" | "sheet";
 }>) {
   const modalId = useId();
   const dialogRef = useRef<HTMLDialogElement>(null);
   useModalFocus(dialogRef);
+  useUnsavedChanges(dirty);
 
   useEffect(() => {
     registerModalHistory(modalId, onClose, canClose);

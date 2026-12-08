@@ -33,7 +33,7 @@ async function inspect(page,label){
 function seedPrivate(data){
  const game=data.games.find(g=>g.private)??data.games.at(-1);
  const publicGame=data.games.find(g=>g.id!==game.id&&!g.private);
- game.private=true;game.title="PRIVADO-CENTINELA-7129";game.tags=["ETIQUETA-PRIVADA-7129"];game.notes="NOTAS-PRIVADAS-7129";game.status="Disponible";
+ game.private=true;game.archived=false;game.title="PRIVADO-CENTINELA-7129";game.tags=["ETIQUETA-PRIVADA-7129"];game.notes="NOTAS-PRIVADAS-7129";game.status="Disponible";
  publicGame.dependencies=[game.id];
  const active=data.missions.find(m=>m.status==="active");
  if(active){
@@ -52,7 +52,7 @@ try{
  const {ctx,page,errors}=await context(data);
  for(let i=0;i<6;i++){await navigate(page,i);await assertHidden(page);}
  await navigate(page,2);await page.getByRole("button",{name:"Buscar globalmente"}).click();const search=page.getByRole("dialog");await search.locator("input").fill(game.title);await search.getByText("Sin coincidencias.",{exact:true}).waitFor();await page.keyboard.press("Escape");await search.waitFor({state:"hidden"});
- await page.getByLabel("Mostrar privados",{exact:true}).check();await page.getByRole("button",{name:"Abrir "+game.title,exact:true}).waitFor();await page.getByLabel("Mostrar privados",{exact:true}).uncheck();await assertHidden(page);
+ await page.locator(".search-field input").fill(game.title);await page.getByLabel("Mostrar privados",{exact:true}).check();await page.getByRole("button",{name:"Abrir "+game.title,exact:true}).waitFor();await page.getByLabel("Mostrar privados",{exact:true}).uncheck();await page.locator(".search-field input").fill("");await assertHidden(page);
  await navigate(page,4);await page.getByPlaceholder("Buscar en el historial").fill(game.title);assert.equal(await page.getByRole("button",{name:"Exportar historial CSV"}).isDisabled(),true);
  await navigate(page,3);const download=page.waitForEvent("download");await page.getByRole("button",{name:"Exportar calendario ICS"}).click();assert.ok(!(await fs.readFile(await (await download).path(),"utf8")).includes(game.title));
  await navigate(page,2);await page.getByRole("button",{name:"+ Juego",exact:true}).click();const editor=page.getByRole("dialog",{name:"Agregar juego",exact:true});await editor.getByLabel("Nombre",{exact:true}).fill("Borrador protegido");

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import {useUnsavedChanges} from "../../../shared/ui";
 import { emptyWorkspace } from "../../../shared/kernel/workspaces";
 import type { QuestData } from "../../../shared/kernel/quest";
 import { beginDemoSession, restoreDemoSession } from "./demoSession";
@@ -25,6 +26,7 @@ export function useBacklogCommands(initialData: QuestData, storage: BacklogStora
   const undoSnapshot = undoSnapshots.at(-1);
 
   const [storageError, setStorageError] = useState("");
+  useUnsavedChanges(Boolean(storageError));
   useEffect(() => {
     let message = "";
     try {

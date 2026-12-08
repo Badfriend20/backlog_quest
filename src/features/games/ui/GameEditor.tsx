@@ -64,6 +64,7 @@ export function GameEditor({
         eyebrow={isNew ? "NUEVO REGISTRO" : draft.id}
         onClose={onClose}
         canClose={confirmClose}
+        dirty={dirty}
       >
         <form onSubmit={submit}>
           {isNew && !advanced && (
