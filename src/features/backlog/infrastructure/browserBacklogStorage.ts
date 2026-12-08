@@ -105,6 +105,12 @@ function replaceBacklog(data: QuestData): void {
   recoveryRequired = false;
 }
 
+function readRecovery(): QuestData {
+  const raw=localStorage.getItem(SAFETY_KEY);
+  if(!raw)throw new Error("No hay un respaldo anterior disponible.");
+  return parseBacklogJson(raw);
+}
+
 function exportRecovery(): void {
   const raw = recoveryRequired
     ? localStorage.getItem(STORAGE_KEY)
@@ -326,6 +332,7 @@ export const browserBacklogStorage: BacklogStorage = {
   save: saveBacklog,
   replace: replaceBacklog,
   exportRecovery,
+  readRecovery,
   clear: clearBacklog,
   loadDemoSnapshot,
   saveDemoSnapshot,

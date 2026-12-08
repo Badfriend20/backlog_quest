@@ -165,6 +165,7 @@ export function replaceGame(data: QuestData, updated: Activity): QuestData {
         ? {
             ...updated,
             playthroughs: updated.playthroughs.map(playthrough => {
+              if(playthrough.finishedAt || ["Terminado","Completado","Abandonado"].includes(playthrough.status)) return playthrough;
               const content = updated.contents.find(item => item.id === playthrough.contentId);
               return content
                 ? {
@@ -178,7 +179,7 @@ export function replaceGame(data: QuestData, updated: Activity): QuestData {
         : game
     ),
     missions: data.missions.map(mission => {
-      if (mission.gameId !== updated.id) return mission;
+      if (mission.gameId !== updated.id || mission.status === "finished" || mission.status === "abandoned") return mission;
       const content = updated.contents.find(item => item.id === mission.contentId);
       return content
         ? {
@@ -312,9 +313,7 @@ export function replacePlatforms(data: QuestData, platforms: Resource[]): QuestD
       playthroughs: game.playthroughs.map(play => {
         if (play.finishedAt || ["Terminado", "Completado", "Abandonado"].includes(play.status))
           return play;
-        const selectedCopy = copies.find(copy => copy.id === play.copyId);
-        const allowed = selectedCopy?.deviceIds ?? [];
-        const deviceId = play.deviceId && validIds.has(play.deviceId) ? play.deviceId : allowed[0];
+        const deviceId = play.deviceId && validIds.has(play.deviceId) ? play.deviceId : undefined;
         return {
           ...play,
           deviceId,
@@ -325,12 +324,10 @@ export function replacePlatforms(data: QuestData, platforms: Resource[]): QuestD
   });
   const missions = data.missions.map(mission => {
     if (mission.status === "finished" || mission.status === "abandoned") return mission;
-    const game = games.find(item => item.id === mission.gameId);
-    const copy = game?.copies.find(item => item.id === mission.copyId);
     const deviceId =
       mission.activeDeviceId && validIds.has(mission.activeDeviceId)
         ? mission.activeDeviceId
-        : copy?.deviceIds?.[0];
+        : undefined;
     return {
       ...mission,
       activeDeviceId: deviceId,

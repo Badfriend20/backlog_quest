@@ -6,6 +6,7 @@ export interface BacklogStorage {
   save(data: QuestData): void;
   replace?(data: QuestData): void;
   exportRecovery?(): void;
+  readRecovery?(): QuestData;
   workspaces?(): WorkspaceInfo[];
   activeWorkspace?(): string;
   createWorkspace?(name: string, source: QuestData): void;

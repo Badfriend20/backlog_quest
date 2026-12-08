@@ -5,6 +5,8 @@ import type { BacklogStorage } from "../../backlog";
 import { SettingsCard } from "./SettingsStyles";
 import { SelectiveImport } from "./SelectiveImport";
 import { ExistingActivityMerge } from "./ExistingActivityMerge";
+import { IntegrityReport } from "./IntegrityReport";
+import { inspectIntegrity } from "../../../shared/kernel/integrity";
 
 export function PortabilitySettingsSection({
   data,
@@ -21,7 +23,8 @@ export function PortabilitySettingsSection({
   async function importFile(file: File | undefined) {
     if (!file) return;
     try {
-      setPending({ name: file.name, data: storage.parse(await file.text()) });
+      const imported=storage.parse(await file.text());
+      setPending({ name: file.name, data: imported });
       setError("");
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "No se pudo importar el archivo.");
@@ -71,6 +74,7 @@ export function PortabilitySettingsSection({
             {pending.data.games.length} actividades · {pending.data.platforms.length} recursos ·{" "}
             {pending.data.missions.length} misiones
           </p>
+          <IntegrityReport data={pending.data}/>
           <p>Importar reemplaza la colección actual. Exporta un respaldo antes de continuar.</p>
           <SelectiveImport
             current={data}
@@ -95,6 +99,7 @@ export function PortabilitySettingsSection({
             <Button onClick={() => setPending(undefined)}>Cancelar</Button>
             <Button
               variant="danger"
+              disabled={inspectIntegrity(pending.data).some(issue=>issue.severity==="error")}
               onClick={() => {
                 if (onReplaceData(pending.data) !== false) setPending(undefined);
               }}

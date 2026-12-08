@@ -72,7 +72,9 @@ try {
   }
   await page.screenshot({ path: "artifacts/v3/mobile-library.png", fullPage: true });
   assert.ok(
-    await page.evaluate(() => globalThis.document.documentElement.scrollWidth <= globalThis.window.innerWidth + 2),
+    await page.evaluate(
+      () => globalThis.document.documentElement.scrollWidth <= globalThis.window.innerWidth + 2
+    ),
     "Desbordamiento horizontal móvil"
   );
   await page.evaluate(() => navigator.serviceWorker.ready);

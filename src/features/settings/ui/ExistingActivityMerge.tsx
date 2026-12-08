@@ -14,6 +14,9 @@ const labels = {
   goals: "Objetivos",
   customFields: "Campos personalizados",
   sessions: "Sesiones realizadas",
+  contents: "Contenidos",
+  copies: "Modalidades",
+  playthroughs: "Recorridos cerrados",
 };
 export function ExistingActivityMerge({
   current,
@@ -39,7 +42,7 @@ export function ExistingActivityMerge({
     <details>
       <summary>Combinar datos de una actividad existente ({matches.length})</summary>
       <p>
-        Elige por campo. La lista, misiones, modalidades y recorridos del destino no se reemplazan.
+        Elige por campo. Las relaciones existentes no se reemplazan; puedes agregar modalidades, contenidos y recorridos cerrados sin duplicar sus identificadores.
       </p>
       <label>
         Actividad
@@ -83,7 +86,7 @@ export function ExistingActivityMerge({
               }
             >
               <option value="keep">Conservar local</option>
-              <option value="incoming">Usar respaldo</option>
+              {!["contents","copies","playthroughs"].includes(field) && <option value="incoming">Usar respaldo</option>}
               {field !== "notes" && (
                 <option value="append">Agregar nuevos, conservar coincidencias</option>
               )}

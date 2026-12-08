@@ -4,6 +4,7 @@ import type { QuestData, Channel, OwnershipDisplayRules } from "../../../shared/
 import type { BacklogStorage } from "../../backlog";
 import { ThemeSettings } from "./ThemeSettings";
 import { WorkspaceSettings } from "./WorkspaceSettings";
+import { RecoverySettings } from "./RecoverySettings";
 import { SlotSettingsSection } from "./SlotSettingsSection";
 import { QueueSettingsSection } from "./QueueSettingsSection";
 import { CalendarSettingsSection } from "./CalendarSettingsSection";
@@ -129,6 +130,7 @@ export function SettingsView(props: SettingsViewProps) {
           <WorkspaceSettings data={data} storage={storage} demoActive={demoActive} />
         )}
         {(section === "all" || section === "data") && <StorageSettingsSection data={data} />}
+        {(section === "all" || section === "data") && <RecoverySettings data={data} storage={storage} onReplaceData={onReplaceData}/> }
         {(section === "all" || section === "data") && <DangerSettingsSection onReset={onReset} />}
         {(section === "all" || section === "interface") && (
           <section className="update-settings">
