@@ -6,6 +6,14 @@ import { createActivityTemplate } from "../../../shared/kernel/activityTools";
 import { normalizeBacklog } from "./migration";
 
 describe("normalización del formato actual", () => {
+  it("conserva pesos, filtros y excepciones de calendario de fase 5",()=>{
+    const data=withBacklogFixture(normalizeBacklog(defaultBacklogJson));
+    data.preferences.rotationWeights={priority:2,manualOrder:1,rotationDebt:1,devicePriority:1,activeDevicePenalty:1,diversityAdjustment:0.5};
+    data.preferences.queueFilters={query:"prueba",state:"queued",priority:"",channel:"",resource:"",tag:"",dependency:"all",availability:"future",showArchived:false,showPrivate:false};
+    data.scheduleOverrides=[{id:"one",missionId:data.missions[0].id,date:"2030-02-04",action:"add",slotId:"first",durationMin:45,durationMax:75,notes:"",changeId:"group"}];
+    const restored=normalizeBacklog(JSON.parse(JSON.stringify(data)));
+    expect(restored.preferences.rotationWeights).toEqual(data.preferences.rotationWeights);expect(restored.preferences.queueFilters).toEqual(data.preferences.queueFilters);expect(restored.scheduleOverrides).toEqual(data.scheduleOverrides);
+  });
   it("conserva las extensiones de catálogo de fase cuatro al serializar e importar", () => {
     const data = withBacklogFixture(normalizeBacklog(defaultBacklogJson));
     const game = data.games[1];
