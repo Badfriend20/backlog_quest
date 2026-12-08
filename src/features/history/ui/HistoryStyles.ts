@@ -36,10 +36,12 @@ export const HistoryScope = styled.div`
     color: var(--text);
     font-size: 0.85rem;
   }
-  td:nth-child(5), td:nth-child(9) {
+  td:nth-child(5),
+  td:nth-child(9) {
     white-space: nowrap;
   }
-  td:nth-child(5) > *, td:nth-child(9) button {
+  td:nth-child(5) > *,
+  td:nth-child(9) button {
     white-space: nowrap;
     overflow-wrap: normal;
     word-break: normal;

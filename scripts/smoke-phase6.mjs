@@ -135,13 +135,11 @@ try {
   const downloadTheme = page.waitForEvent("download");
   await button("Exportar tema JSON").click();
   const theme = await fs.readFile(await (await downloadTheme).path(), "utf8");
-  await page
-    .getByLabel("Importar tema JSON")
-    .setInputFiles({
-      name: "palette.json",
-      mimeType: "application/json",
-      buffer: Buffer.from(theme),
-    });
+  await page.getByLabel("Importar tema JSON").setInputFiles({
+    name: "palette.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(theme),
+  });
   await page
     .getByRole("heading", { name: "Vista previa: Paleta alternativa", exact: true })
     .waitFor();
