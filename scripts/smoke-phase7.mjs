@@ -137,7 +137,7 @@ try {
   const data = await read("videojuegos");
   data.preferences.activeView = "dashboard";
   const { game } = seedPrivate(data);
-  const { ctx, page, errors } = await context(data);
+  const { ctx, page, errors } = await context(data, { reducedMotion: "reduce" });
   assert.equal(
     await page.locator(".storage-alert").count(),
     0,

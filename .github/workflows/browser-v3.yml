@@ -30,8 +30,10 @@ jobs:
           node scripts/smoke-phase4.mjs
           node scripts/smoke-phase5.mjs
           node scripts/smoke-phase6.mjs
-          node scripts/smoke-phase7.mjs
-          node scripts/smoke-phase7-pwa.mjs
+          status=0
+          node scripts/smoke-phase7.mjs || status=$?
+          node scripts/smoke-phase7-pwa.mjs || status=$?
+          exit "$status"
       - uses: actions/upload-artifact@v6
         if: always()
         with:
