@@ -60,7 +60,7 @@ function requestModalClose(id: string) {
 }
 
 function closeTopModalWithEscape(event: KeyboardEvent) {
-  if (event.key !== "Escape") return;
+  if (event.key !== "Escape" || event.defaultPrevented) return;
   const entry = modalHistoryStack.at(-1);
   if (entry) requestModalClose(entry.id);
 }

@@ -1,3 +1,4 @@
+import { useSessionViewState } from "../../../shared/ui";
 import { useState } from "react";
 import { QueueMoveButton } from "./QueueMoveButton";
 import type { QuestData } from "../../../shared/kernel/quest";
@@ -42,10 +43,10 @@ export function QueueView({
   onMoveRecommendation: (gameId: string, target: RecommendationMoveTarget) => void;
   onChangePriority: (gameId: string, priority: string) => void;
 }) {
-  const [stateFilter, setStateFilter] = useState("Todos");
-  const [query, setQuery] = useState("");
+  const [stateFilter, setStateFilter] = useSessionViewState("queue:stateFilter", "Todos");
+  const [query, setQuery] = useSessionViewState("queue:query", "");
   const [dragging, setDragging] = useState<string | null>(null);
-  const [mode, setMode] = useState<"both" | "suggested" | "manual">("both");
+  const [mode, setMode] = useSessionViewState<"both" | "suggested" | "manual">("queue:mode", "both");
   const terms = useVocabulary();
   const items = sortedQueue(data).filter(
     item =>

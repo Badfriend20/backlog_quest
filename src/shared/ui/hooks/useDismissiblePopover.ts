@@ -35,6 +35,7 @@ export function useDismissiblePopover<
 
     function closeFromKeyboard(event: KeyboardEvent) {
       if (event.key === "Escape") {
+        event.preventDefault();
         close({ restoreFocus: true });
         return;
       }

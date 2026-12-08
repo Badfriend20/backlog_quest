@@ -1,17 +1,19 @@
 import type { AppView } from "../../../shared/kernel/quest";
-import { Button, Eyebrow } from "../../../shared/ui";
+import { Button, Eyebrow, Icon } from "../../../shared/ui";
 import { capitalizeTerm, useVocabulary } from "../../../shared/vocabulary";
 import { navigationItems } from "./NavigationItems";
 
 export function AppTopbar({
   view,
   workspaceName,
-  onExport,
+  onSearch,
+  onQuick,
   onCreateGame,
 }: {
   view: AppView;
   workspaceName?: string;
-  onExport(): void;
+  onSearch(): void;
+  onQuick(): void;
   onCreateGame(): void;
 }) {
   const terms = useVocabulary();
@@ -22,7 +24,8 @@ export function AppTopbar({
         <h1>{navigationItems(terms).find(item => item.id === view)?.label}</h1>
       </div>
       <div className="topbar-actions">
-        <Button onClick={onExport}>Exportar JSON</Button>
+        <Button aria-label="Buscar globalmente" onClick={onSearch}><Icon name="search" size={20}/></Button>
+        <Button aria-label="Acciones rápidas" onClick={onQuick}><Icon name="more" size={20}/></Button>
         <Button variant="primary" onClick={onCreateGame}>
           + {capitalizeTerm(terms.activity)}
         </Button>

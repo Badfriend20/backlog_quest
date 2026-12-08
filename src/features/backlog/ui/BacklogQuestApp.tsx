@@ -12,7 +12,7 @@ import {
   type SavedMissionRelation,
 } from "../../games";
 import { useAppRoute } from "./useAppRoute";
-import { GlobalSearch } from "./GlobalSearch";
+import { AppToolbar } from "./AppToolbar";
 import { CompletionModal, MissionEditor } from "../../missions";
 import { recommendationMoveMessage } from "../../queue";
 import type { BacklogStorage } from "../application/ports";
@@ -37,7 +37,6 @@ import {
   updatePreferences,
 } from "../domain/backlog";
 import { AppNavigation } from "./AppNavigation";
-import { AppTopbar } from "./AppTopbar";
 import { BacklogScope } from "./BacklogStyles";
 import { UndoToast } from "./UndoToast";
 
@@ -160,7 +159,10 @@ export function BacklogQuestApp({
                   {commands.storageError} Los cambios actuales no están guardados.
                 </p>
               )}
-              <AppTopbar
+              <AppToolbar
+                data={data}
+                onSelect={openDetail}
+                onNavigate={changeView}
                 view={view}
                 workspaceName={
                   storage.workspaces?.().find(item => item.id === storage.activeWorkspace?.())?.name
@@ -168,7 +170,6 @@ export function BacklogQuestApp({
                 onExport={commands.exportData}
                 onCreateGame={() => setCreatingGame(true)}
               />
-              <GlobalSearch data={data} onSelect={openDetail} />
               {detail && (
                 <ActivityDetail
                   key={detail.id}

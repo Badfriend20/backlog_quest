@@ -1,3 +1,4 @@
+import { useSessionViewState } from "../../../shared/ui";
 import { useState } from "react";
 import type { Channel, QuestData, Resource } from "../../../shared/kernel/quest";
 import { Button, Eyebrow } from "../../../shared/ui";
@@ -26,7 +27,7 @@ export function PlatformsView({
   const terms = useVocabulary();
   const [selectedDevice, setSelectedDevice] = useState<Resource>();
   const [isCreating, setIsCreating] = useState(false);
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useSessionViewState("devices:query", "");
 
   function openEditor(device: Resource, creating = false) {
     setSelectedDevice(device);

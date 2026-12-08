@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useSessionViewState } from "../../../shared/ui";
 import type { QuestData } from "../../../shared/kernel/quest";
 import { formatDate, normalize, statusClass } from "../../../shared/kernel/questSelectors";
 import { Button, StatusChip } from "../../../shared/ui";
@@ -16,9 +16,9 @@ export function HistoryView({
   onSelectGame: (id: string) => void;
 }) {
   const terms = useVocabulary();
-  const [query, setQuery] = useState("");
-  const [status, setStatus] = useState("");
-  const [device, setDevice] = useState("");
+  const [query, setQuery] = useSessionViewState("history:query", "");
+  const [status, setStatus] = useSessionViewState("history:status", "");
+  const [device, setDevice] = useSessionViewState("history:device", "");
   const rows = data.games
     .filter(game => !data.preferences.hidePrivateByDefault || !game.private)
     .flatMap(game => game.playthroughs.map(play => ({ game, play })))

@@ -1,4 +1,5 @@
-import { useMemo, useState } from "react";
+import { useSessionViewState } from "../../../shared/ui";
+import { useMemo } from "react";
 import type { QuestData } from "../../../shared/kernel/quest";
 import {
   Button,
@@ -44,14 +45,14 @@ export function LibraryView({
   onChangePriority: (id: string, priority: string) => void;
 }) {
   const terms = useVocabulary();
-  const [query, setQuery] = useState("");
-  const [status, setStatus] = useState("Todos");
-  const [priority, setPriority] = useState("Todas");
-  const [device, setDevice] = useState("Todos");
-  const [channel, setChannel] = useState("Todos");
-  const [layout, setLayout] = useState<"grid" | "list">("grid");
-  const [order, setOrder] = useState<LibrarySort>("unfinished-title");
-  const [showPrivate, setShowPrivate] = useState(!data.preferences.hidePrivateByDefault);
+  const [query, setQuery] = useSessionViewState("library:query", "");
+  const [status, setStatus] = useSessionViewState("library:status", "Todos");
+  const [priority, setPriority] = useSessionViewState("library:priority", "Todas");
+  const [device, setDevice] = useSessionViewState("library:device", "Todos");
+  const [channel, setChannel] = useSessionViewState("library:channel", "Todos");
+  const [layout, setLayout] = useSessionViewState<"grid" | "list">("library:layout", "grid");
+  const [order, setOrder] = useSessionViewState<LibrarySort>("library:order", "unfinished-title");
+  const [showPrivate, setShowPrivate] = useSessionViewState("library:showPrivate", !data.preferences.hidePrivateByDefault);
   const statuses = useMemo(
     () => [...new Set(data.games.map(game => game.status))].sort(),
     [data.games]

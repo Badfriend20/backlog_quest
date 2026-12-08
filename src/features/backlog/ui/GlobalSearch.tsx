@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { QuestData } from "../../../shared/kernel/quest";
 import { gameSearchText, normalize } from "../../../shared/kernel/questSelectors";
 import { Button, CardSurface } from "../../../shared/ui";
@@ -6,6 +6,8 @@ import { useVocabulary } from "../../../shared/vocabulary";
 
 export function GlobalSearch({ data, onSelect }: { data: QuestData; onSelect(id: string): void }) {
   const [query, setQuery] = useState("");
+  const input = useRef<HTMLInputElement>(null);
+  useEffect(()=>{input.current?.focus();},[]);
   const terms = useVocabulary();
   const term = normalize(query.trim());
   const matches = term
@@ -22,6 +24,7 @@ export function GlobalSearch({ data, onSelect }: { data: QuestData; onSelect(id:
       <label>
         Buscar en {terms.collection}
         <input
+          ref={input}
           value={query}
           onChange={event => setQuery(event.target.value)}
           placeholder="Título, contenido o modalidad"

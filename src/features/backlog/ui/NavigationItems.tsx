@@ -21,14 +21,17 @@ export function navigationItems(
 interface NavigationItemsProps {
   activeView: AppView;
   onNavigate: (view: AppView) => void;
+  secondaryOnly?: boolean;
 }
 
-export function NavigationItems({ activeView, onNavigate }: Readonly<NavigationItemsProps>) {
+export function NavigationItems({ activeView, onNavigate, secondaryOnly=false }: Readonly<NavigationItemsProps>) {
   const terms = useVocabulary();
-  return navigationItems(terms).map(item => (
+  return navigationItems(terms).slice(secondaryOnly?4:0).map(item => (
     <button
       type="button"
       key={item.id}
+      aria-label={item.label}
+      title={item.label}
       className={activeView === item.id ? "nav-button active" : "nav-button"}
       aria-current={activeView === item.id ? "page" : undefined}
       onClick={() => onNavigate(item.id)}

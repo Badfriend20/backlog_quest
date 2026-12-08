@@ -1,4 +1,5 @@
-import { useMemo, useState } from "react";
+import { useSessionViewState } from "../../../shared/ui";
+import { useMemo } from "react";
 import type { QuestData } from "../../../shared/kernel/quest";
 import { Button, Callout, SectionHeading, Stack } from "../../../shared/ui";
 import {
@@ -28,9 +29,9 @@ export function ScheduleView({
   onAddPlaythroughForMission: (missionId: string) => void;
   onFinish: (missionId: string) => void;
 }) {
-  const [weekIndex, setWeekIndex] = useState(0);
-  const [allWeeks, setAllWeeks] = useState(false);
-  const [monthly, setMonthly] = useState(false);
+  const [weekIndex, setWeekIndex] = useSessionViewState("schedule:weekIndex", 0);
+  const [allWeeks, setAllWeeks] = useSessionViewState("schedule:allWeeks", false);
+  const [monthly, setMonthly] = useSessionViewState("schedule:monthly", false);
   const generated = useMemo(() => generateSchedule(data), [data]);
   const grouped = useMemo(() => {
     const result = new Map<string, typeof generated>();

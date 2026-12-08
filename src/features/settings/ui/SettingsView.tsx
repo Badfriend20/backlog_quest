@@ -1,3 +1,4 @@
+import { useSessionViewState } from "../../../shared/ui";
 import { useState } from "react";
 import { Button } from "../../../shared/ui";
 import type { QuestData, Channel, OwnershipDisplayRules } from "../../../shared/kernel/quest";
@@ -47,7 +48,7 @@ export function SettingsView(props: SettingsViewProps) {
     onReset,
     storage,
   } = props;
-  const [section, setSection] = useState("all");
+  const [section, setSection] = useSessionViewState("settings:section", "all");
   const [updateStatus, setUpdateStatus] = useState("");
   async function checkUpdate() {
     try {
