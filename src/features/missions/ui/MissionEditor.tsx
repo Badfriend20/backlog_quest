@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { QuestData, Mission, MissionFormValue } from "../../../shared/kernel/quest";
+import type { QuestData, Mission, MissionFormValue, AppPreferences } from "../../../shared/kernel/quest";
 import {
   selectableCopyDeviceIds,
   copyDeviceLabel,
@@ -11,6 +11,7 @@ import {
 import { findScheduleConflicts } from "../../../shared/kernel/schedule";
 import { DeviceSelect } from "../../devices";
 import { Button, CheckRow, FormGrid, Modal, ModalActions } from "../../../shared/ui";
+import { MissionTemplateTools } from "./MissionTemplateTools";
 import { MissionScheduleField } from "./MissionScheduleField";
 import { MissionsScope } from "./MissionsStyles";
 import { capitalizeTerm, useVocabulary } from "../../../shared/vocabulary";
@@ -22,6 +23,7 @@ export function MissionEditor({
   onClose,
   onSave,
   onManageContents,
+  onPreferencesChange,
 }: {
   data: QuestData;
   mission: Mission | null;
@@ -29,6 +31,7 @@ export function MissionEditor({
   onClose: () => void;
   onSave: (form: MissionFormValue) => void;
   onManageContents: (gameId: string) => void;
+  onPreferencesChange?: (patch:Partial<AppPreferences>,message:string)=>void;
 }) {
   const terms = useVocabulary();
   const initialGame =
@@ -113,6 +116,7 @@ export function MissionEditor({
         }
         onClose={onClose}
       >
+        {onPreferencesChange&&<MissionTemplateTools data={data} value={{sessions,durationMin,durationMax,notes}} onApply={template=>{setSessions(template.sessions);setDurationMin(template.durationMin);setDurationMax(template.durationMax);setNotes(template.notes);setReplaceOccupied(false);}} onChange={onPreferencesChange}/>}
         <FormGrid>
           <label className="wide-field">
             <span>{capitalizeTerm(terms.activity)}</span>
@@ -123,7 +127,7 @@ export function MissionEditor({
             >
               {sortedQueue(data).map(item => {
                 const candidate = data.games.find(current => current.id === item.gameId);
-                return candidate ? (
+                return candidate && (!candidate.archived || candidate.id===gameId) ? (
                   <option key={candidate.id} value={candidate.id}>
                     {item.position}. {candidate.title}
                   </option>
@@ -238,7 +242,7 @@ export function MissionEditor({
           <Button
             variant="primary"
             disabled={
-              !copyId ||
+              game.archived || !copyId ||
               !availableDeviceIds.includes(activeDeviceId) ||
               !contentId ||
               Boolean(conflicts.length && !replaceOccupied)

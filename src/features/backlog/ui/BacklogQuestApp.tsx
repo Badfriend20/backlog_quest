@@ -251,6 +251,7 @@ export function BacklogQuestApp({
                 game={selectedGame}
                 data={data}
                 missionIntent={gameEditorIntent}
+                onPreferencesChange={(patch,message)=>commands.commit(current=>updatePreferences(current,patch),message,false)}
                 onClose={() => {
                   setSelectedGameId(null);
                   setCreatingGame(false);
@@ -301,6 +302,7 @@ export function BacklogQuestApp({
                 initialGameId={missionEditor.gameId}
                 onClose={() => setMissionEditor(null)}
                 onManageContents={openContentManager}
+                onPreferencesChange={(patch,message)=>commands.commit(current=>updatePreferences(current,patch),message,false)}
                 onSave={form => {
                   const conflicts = findScheduleConflicts(data, form.sessions, editingMission?.id);
                   if (conflicts.length && !form.replaceOccupied) return;

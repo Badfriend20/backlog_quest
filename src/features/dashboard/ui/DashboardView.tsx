@@ -1,4 +1,6 @@
-import type { AppView, QuestData } from "../../../shared/kernel/quest";
+import type { AppView, QuestData, AppPreferences, DashboardModule } from "../../../shared/kernel/quest";
+import { DashboardModulePicker } from "./DashboardModulePicker";
+import { DASHBOARD_MODULES } from "../../../shared/kernel/activityTools";
 import { Button, Eyebrow, SectionHeading, Stack } from "../../../shared/ui";
 import {
   activeMissions,
@@ -22,14 +24,18 @@ export function DashboardView({
   onOpenView,
   onActivate,
   onMoveRecommendation,
+  onPreferencesChange,
   ...actions
 }: {
   data: QuestData;
   onOpenView: (view: AppView) => void;
+  onPreferencesChange?: (patch:Partial<AppPreferences>,message:string)=>void;
   onActivate: (gameId: string) => void;
   onMoveRecommendation: (gameId: string, target: RecommendationMoveTarget) => void;
 } & MissionActions) {
   const terms = useVocabulary();
+  const modules=data.preferences.dashboardModules??DASHBOARD_MODULES;
+  const visible=(module:DashboardModule)=>modules.includes(module);
   const missions = activeMissions(data);
   const today = new Date();
   const todayKey = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
@@ -45,7 +51,8 @@ export function DashboardView({
   return (
     <DashboardScope>
       <Stack $space="xl">
-        <section className="metric-grid" aria-label="Resumen">
+        {onPreferencesChange&&<DashboardModulePicker modules={modules} onChange={next=>onPreferencesChange({dashboardModules:next},"Inicio personalizado.")}/>}
+        {visible("metrics")&&<section className="metric-grid" aria-label="Resumen">
           <Metric
             label={capitalizeTerm(terms.activities)}
             value={data.games.length}
@@ -62,9 +69,9 @@ export function DashboardView({
             value={data.games.reduce((sum, game) => sum + game.progress.replays, 0)}
             note="Total registrado"
           />
-        </section>
+        </section>}
 
-        <section>
+        {visible("missions")&&<section>
           <SectionHeading>
             <div>
               <Eyebrow>ROTACIÓN ACTUAL</Eyebrow>
@@ -87,9 +94,9 @@ export function DashboardView({
               />
             )}
           </div>
-        </section>
+        </section>}
 
-        <section>
+        {visible("today")&&<section>
           <SectionHeading>
             <div>
               <Eyebrow>AGENDA</Eyebrow>
@@ -115,9 +122,9 @@ export function DashboardView({
             ))}
             {!todayPlan?.missions.length && <p>Sin sesiones programadas para hoy.</p>}
           </div>
-        </section>
+        </section>}
         <section className="two-column">
-          <div>
+          {visible("rotation")&&<div>
             <SectionHeading>
               <div>
                 <Eyebrow>CAMINO SUGERIDO</Eyebrow>
@@ -139,9 +146,9 @@ export function DashboardView({
                 />
               ))}
             </ol>
-          </div>
+          </div>}
           <Stack>
-            <div>
+            {visible("resources")&&<div>
               <SectionHeading>
                 <div>
                   <Eyebrow>BALANCE</Eyebrow>
@@ -179,8 +186,8 @@ export function DashboardView({
                   );
                 })}
               </div>
-            </div>
-            <div>
+            </div>}
+            {visible("log")&&<div>
               <SectionHeading>
                 <div>
                   <Eyebrow>BITÁCORA</Eyebrow>
@@ -195,7 +202,7 @@ export function DashboardView({
                   </article>
                 ))}
               </div>
-            </div>
+            </div>}
           </Stack>
         </section>
       </Stack>

@@ -45,7 +45,7 @@ export function applyActivityTemplate(data:QuestData,draft:Activity,template:Act
     const deviceIds=(copy.deviceIds??[]).filter(id=>allowed.includes(id));
     return {...copy,id,platformId:channel?.id,library:channel?.name??copy.library,deviceIds,device:deviceLabel(data,deviceIds),status:"Disponible"};
   });
-  return {...draft,...structuredClone(source),copies,contents:source.contents.filter(c=>c.title.trim()).map(c=>({...c,status:"not-started"})),playthroughs:[],progress:{chapter:"",completions:0,replays:0,lastPlayedAt:null},dependencies:[],archived:false};
+  return {...draft,type:source.type,priority:source.priority,suggestedSession:source.suggestedSession,notes:source.notes,tags:[...source.tags],copies,contents:source.contents.filter(c=>c.title.trim()).map(c=>({...c,status:"not-started"})),playthroughs:[],progress:{chapter:"",completions:0,replays:0,lastPlayedAt:null},dependencies:[],archived:false};
 }
 export function duplicateActivity(data:QuestData,source:Activity):Activity{
   const id=nextGeneratedId("G",data.games.map(g=>g.id));

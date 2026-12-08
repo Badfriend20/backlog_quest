@@ -1,3 +1,5 @@
+import { useState } from "react";
+import { ActivityTemplateTools } from "./ActivityTemplateTools";
 import type { GameEditorProps } from "./gameEditorTypes";
 import { Button, Modal, ModalActions } from "../../../shared/ui";
 import { QuickCopyModal } from "./QuickCopyModal";
@@ -19,8 +21,10 @@ export function GameEditor({
   onRemoveContent,
   onRemoveCopy,
   onRemovePlaythrough,
+  onPreferencesChange,
 }: GameEditorProps) {
   const terms = useVocabulary();
+  const [advanced,setAdvanced]=useState(Boolean(game||missionIntent));
   const editor = useGameEditor({
     game,
     data,
@@ -59,6 +63,14 @@ export function GameEditor({
         canClose={confirmClose}
       >
         <form onSubmit={submit}>
+          {isNew&&!advanced&&<div className="editor-panel">
+            <label>Nombre<input required value={draft.title} onChange={e=>editor.patch("title",e.target.value)} placeholder={`Nombre de ${terms.activity}`}/></label>
+            <label>Notas<textarea value={draft.notes} onChange={e=>editor.patch("notes",e.target.value)}/></label>
+            <Button onClick={()=>setAdvanced(true)}>Edición avanzada</Button>
+            <ModalActions><Button onClick={onClose}>Cancelar</Button><Button type="submit" variant="primary">Crear</Button></ModalActions>
+          </div>}
+          {isNew&&onPreferencesChange&&<ActivityTemplateTools data={data} draft={draft} onApply={editor.setDraft} onPreferencesChange={onPreferencesChange}/>}
+          {advanced&&<>
           <div className="editor-tabs" role="tablist" aria-label={`Secciones de ${terms.activity}`}>
             <button
               type="button"
@@ -93,6 +105,7 @@ export function GameEditor({
           {tab === "playthroughs" && <GamePlaythroughsPanel data={data} editor={editor} />}
           {tab === "general" && (
             <ModalActions>
+              {isNew&&<Button onClick={()=>setAdvanced(false)}>Creación rápida</Button>}
               <Button
                 onClick={() => {
                   if (confirmClose()) onClose();
@@ -101,10 +114,11 @@ export function GameEditor({
                 Cancelar
               </Button>
               <Button type="submit" variant="primary">
-                Guardar cambios generales
+                {isNew?"Crear actividad":"Guardar cambios generales"}
               </Button>
             </ModalActions>
           )}
+          </>}
         </form>
       </Modal>
       {showQuickOptions && (

@@ -112,6 +112,7 @@ export function BacklogView(props: BacklogViewProps) {
         <DashboardView
           data={data}
           onOpenView={props.onOpenView}
+          onPreferencesChange={props.onPreferencesChange}
           onActivate={props.onActivate}
           onMoveRecommendation={props.onMoveRecommendation}
           {...props.missionActions}
