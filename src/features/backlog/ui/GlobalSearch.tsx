@@ -25,6 +25,7 @@ export function GlobalSearch({ data, onSelect }: { data: QuestData; onSelect(id:
         Buscar en {terms.collection}
         <input
           ref={input}
+          data-initial-focus
           value={query}
           onChange={event => setQuery(event.target.value)}
           placeholder="Título, contenido o modalidad"

@@ -210,7 +210,8 @@ export function Modal({
     const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const dialog = dialogRef.current;
     if (!dialog) return;
-    dialog.focus();
+    const firstInput = dialog.querySelector<HTMLElement>("[data-initial-focus]");
+    (firstInput ?? dialog).focus();
     function trap(event: KeyboardEvent) {
       if (
         event.key !== "Tab" ||
