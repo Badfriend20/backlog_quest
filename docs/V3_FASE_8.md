@@ -18,12 +18,14 @@ El corte `c13ad5d2b971c69c42beb15f1a241589741d29ca` aprobó [CI técnico](https:
 
 Ejecutada localmente con el paquete compilado de ese corte, sin subir respaldos, títulos, notas, identificadores ni capturas. Los cambios posteriores de almacenamiento y pruebas no modifican el migrador.
 
-| Respaldo | Actividades | Modalidades | Contenidos | Recorridos | Misiones | Errores | Advertencias |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 2026-10-23 | 122 | 157 | 125 | 45 | 9 | 0 | 4 |
-| 2026-12-08 | 124 | 159 | 127 | 47 | 10 | 0 | 6 |
+| Respaldo   | Actividades | Modalidades | Contenidos | Recorridos | Misiones | Errores | Advertencias |
+| ---------- | ----------: | ----------: | ---------: | ---------: | -------: | ------: | -----------: |
+| 2026-10-23 |         122 |         157 |        125 |         45 |        9 |       0 |            4 |
+| 2026-12-08 |         124 |         159 |        127 |         47 |       10 |       0 |            6 |
 
 En los dos casos se conservan los identificadores y su orden (también los anidados), las entradas de la lista, los registros de bitácora y todos los campos del historial cerrado. El round-trip JSON es idempotente. Las advertencias son exactamente las que existían antes de migrar. No se audita aquí un tercer archivo adaptado no localizado.
+
+La regresión Chromium de fases 0–7 volvió a aprobarse en [ejecución 48190096766](https://github.com/Badfriend20/backlog_quest/actions/runs/48190096766): 29 escaneos axe sin infracciones detectadas, 28 vistas sin desbordamiento, escenario de 1000 actividades y PWA/offline aprobados. El nuevo escenario de fase 8 se detuvo por el nombre accesible de un selector; se añadieron nombres explícitos y corresponde repetirlo.
 
 ## Pendientes de cierre
 

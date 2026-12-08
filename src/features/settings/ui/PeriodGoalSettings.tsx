@@ -79,6 +79,7 @@ export function PeriodGoalSettings({
         <label>
           Métrica
           <select
+            aria-label="Métrica"
             value={metric}
             onChange={event => setMetric(event.target.value as PeriodGoalMetric)}
           >

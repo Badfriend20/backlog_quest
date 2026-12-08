@@ -35,6 +35,7 @@ export function PartialExportSettings({ data }: { data: QuestData }) {
       <label>
         Tipo de exportación parcial
         <select
+          aria-label="Tipo de exportación parcial"
           value={kind}
           onChange={event => {
             setKind(event.target.value as PartialKind);
@@ -63,6 +64,7 @@ export function PartialExportSettings({ data }: { data: QuestData }) {
           <label>
             Actividad a exportar
             <select
+              aria-label="Actividad a exportar"
               value={id}
               onChange={event => {
                 setId(event.target.value);

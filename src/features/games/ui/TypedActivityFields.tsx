@@ -88,6 +88,7 @@ export function TypedActivityFields({
         <label>
           Tipo de campo
           <select
+            aria-label="Tipo de campo"
             value={type}
             onChange={event => {
               setType(event.target.value as ActivityFieldType);
@@ -110,7 +111,11 @@ export function TypedActivityFields({
         <label>
           Valor
           {type === "boolean" || type === "select" ? (
-            <select value={value} onChange={event => setValue(event.target.value)}>
+            <select
+              aria-label="Valor"
+              value={value}
+              onChange={event => setValue(event.target.value)}
+            >
               <option value="">Seleccionar</option>
               {type === "boolean" ? (
                 <>

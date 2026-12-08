@@ -32,6 +32,7 @@ export function WorkspaceManagement({
         <label>
           Espacio a administrar
           <select
+            aria-label="Espacio a administrar"
             disabled={demoActive}
             value={item.id}
             onChange={event => setSelected(event.target.value)}
