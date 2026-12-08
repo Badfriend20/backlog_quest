@@ -256,7 +256,8 @@ function prepareSpaces(spaces: BundleSpace[], existing: WorkspaceInfo[]): Import
       [item.previous, item.demoSnapshot].some(raw => raw != null && typeof raw !== "string")
     )
       throw new Error("Espacio inválido.");
-    const data = item.data === null ? null : JSON.stringify(normalizeBacklog(JSON.parse(item.data)));
+    const data =
+      item.data === null ? null : JSON.stringify(normalizeBacklog(JSON.parse(item.data)));
     const baseName = item.name.trim().slice(0, 50);
     let name = baseName;
     let suffix = 2;

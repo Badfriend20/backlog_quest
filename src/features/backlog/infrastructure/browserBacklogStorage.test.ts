@@ -10,6 +10,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   vi.restoreAllMocks();
+  vi.unstubAllGlobals();
   localStorage.clear();
   sessionStorage.clear();
 });
@@ -86,15 +87,15 @@ describe("protección de respaldo local", () => {
     storage.save(initial);
     const raw = localStorage.getItem(dataKey);
     const keysBefore = Object.keys(localStorage).sort();
-    const original = Storage.prototype.setItem;
-    vi.spyOn(Storage.prototype, "setItem").mockImplementation(function (
-      this: Storage,
-      key: string,
-      value: string
-    ) {
-      if (key === "backlog-quest:workspaces:v1")
-        throw new DOMException("Sin espacio", "QuotaExceededError");
-      original.call(this, key, value);
+    const original = localStorage;
+    vi.stubGlobal("localStorage", {
+      getItem: original.getItem.bind(original),
+      removeItem: original.removeItem.bind(original),
+      setItem(key: string, value: string) {
+        if (key === "backlog-quest:workspaces:v1")
+          throw new DOMException("Sin espacio", "QuotaExceededError");
+        original.setItem(key, value);
+      },
     });
     expect(() =>
       storage.importWorkspaces?.(
@@ -106,7 +107,7 @@ describe("protección de respaldo local", () => {
       )
     ).toThrow();
     expect(localStorage.getItem(dataKey)).toBe(raw);
-    expect(Object.keys(localStorage).sort()).toEqual(keysBefore);
+    expect(Object.keys(original).sort()).toEqual(keysBefore);
   });
   it("guarda el espacio secundario en una clave diferente", async () => {
     const initial = createBacklogFixture();

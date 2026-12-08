@@ -11,7 +11,9 @@ const data = JSON.parse(
   await fs.readFile("public/examples/backlog-quest-ejemplo-videojuegos.json", "utf8")
 );
 data.preferences.activeView = "library";
-const target = data.games.find(game => !game.private && !game.archived && !game.dependencies.length);
+const target = data.games.find(
+  game => !game.private && !game.archived && !game.dependencies.length
+);
 target.customFields = [{ id: "legacy", label: "Anterior", value: "Texto antiguo" }];
 const ctx = await browser.newContext({
   viewport: { width: 1280, height: 900 },
@@ -49,7 +51,9 @@ try {
   await page.goto(base);
   await page.locator(".search-field input").fill(target.title);
   await button("Abrir " + target.title).click();
-  const fields = page.getByRole("heading", { name: "Campos personalizados", exact: true }).locator("..");
+  const fields = page
+    .getByRole("heading", { name: "Campos personalizados", exact: true })
+    .locator("..");
   const field = name => fields.getByLabel(name, { exact: true });
   const fieldButton = name => fields.getByRole("button", { name, exact: true });
   for (const [type, value] of [
@@ -78,14 +82,18 @@ try {
   await button("Registrar sesión").click();
   await page.waitForFunction(
     ({ key, id }) =>
-      JSON.parse(localStorage.getItem(key)).games.find(game => game.id === id).sessions?.some(
-        session => session.minutes === 45 && session.date === "2026-04-10"
-      ),
+      JSON.parse(localStorage.getItem(key))
+        .games.find(game => game.id === id)
+        .sessions?.some(session => session.minutes === 45 && session.date === "2026-04-10"),
     { key, id: target.id }
   );
   assert.equal((await activity()).customFields.length, 6);
   assert.equal((await activity()).customFields[0].value, "Texto conservado");
-  assert.deepEqual((await activity()).measuredProgress, { unit: "Páginas", current: 0, target: 200 });
+  assert.deepEqual((await activity()).measuredProgress, {
+    unit: "Páginas",
+    current: 0,
+    target: 200,
+  });
   await page.reload();
   await page.getByRole("heading", { name: "Campos personalizados", exact: true }).waitFor();
   assert.equal((await activity()).customFields.length, 6);
@@ -97,7 +105,10 @@ try {
   await label("Periodo (AAAA o AAAA-MM)").fill("2026");
   await label("Métrica").selectOption("sessions");
   await button("Crear objetivo de periodo").click();
-  await page.waitForFunction(key => JSON.parse(localStorage.getItem(key)).preferences.periodGoals?.length === 2, key);
+  await page.waitForFunction(
+    key => JSON.parse(localStorage.getItem(key)).preferences.periodGoals?.length === 2,
+    key
+  );
   const count = (await state()).games.length;
   await label("Nombre del duplicado").fill("Copia fase 8");
   await button("Duplicar espacio").click();
@@ -110,7 +121,10 @@ try {
   assert.ok(bundle.spaces.some(item => item.name === copy.name && item.archived));
   await button("Restaurar espacio").click();
   await button("Vaciar espacio").click();
-  const emptied = await page.evaluate(({ key, id }) => JSON.parse(localStorage.getItem(key + ":" + id)), { key, id: copy.id });
+  const emptied = await page.evaluate(
+    ({ key, id }) => JSON.parse(localStorage.getItem(key + ":" + id)),
+    { key, id: copy.id }
+  );
   assert.equal(emptied.games.length, 0);
   await button("Archivar espacio").click();
   await button("Eliminar espacio").click();
@@ -139,7 +153,9 @@ try {
     assert.ok(!("games" in partial));
     await partialImport(partial);
     await button("Aplicar exportación parcial").click();
-    await page.getByRole("region", { name: "Vista previa de importación parcial" }).waitFor({ state: "hidden" });
+    await page
+      .getByRole("region", { name: "Vista previa de importación parcial" })
+      .waitFor({ state: "hidden" });
     assert.equal((await state()).games.length, count);
   }
   await page.setViewportSize({ width: 390, height: 844 });
@@ -148,14 +164,19 @@ try {
     const result = await globalThis.axe.run(globalThis.document, {
       runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21aa"] },
     });
-    return result.violations.map(item => ({ id: item.id, nodes: item.nodes.map(node => node.target) }));
+    return result.violations.map(item => ({
+      id: item.id,
+      nodes: item.nodes.map(node => node.target),
+    }));
   });
   assert.deepEqual(issues, []);
-  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
+  assert.ok(await page.evaluate(() => globalThis.document.documentElement.scrollWidth <= globalThis.innerWidth + 1));
   await fs.mkdir("artifacts/v3", { recursive: true });
   await page.screenshot({ path: "artifacts/v3/phase8-mobile.png", animations: "disabled" });
   assert.deepEqual(errors, []);
-  console.log("PHASE8_OK typed fields, measured progress, period goals, workspace lifecycle, partial exports, mobile accessibility");
+  console.log(
+    "PHASE8_OK typed fields, measured progress, period goals, workspace lifecycle, partial exports, mobile accessibility"
+  );
 } finally {
   await browser.close();
 }
