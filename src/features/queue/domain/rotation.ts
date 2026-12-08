@@ -96,6 +96,7 @@ export function isRotationEligible(
   const preferredDevice = data.platforms.find(device => device.id === item.preferredDeviceId);
   const copy = game.copies.find(candidate => candidate.id === item.preferredCopyId);
   const channel = data.catalogs.platforms.find(candidate => candidate.id === copy?.platformId);
+  if(channel?.active===false)return false;
   if (
     preferredDevice &&
     channel?.compatibleResourceIds !== undefined &&

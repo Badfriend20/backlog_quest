@@ -1,6 +1,6 @@
 import type { QuestData } from "./quest";
 import { generateSchedule } from "./questSelectors";
-const escape=(value:string)=>value.replaceAll("\\","\\\\").replace(/\r?\n/g,"\\n").replaceAll(";","\\;").replaceAll(",","\\,");
+const escape=(value:string)=>value.replaceAll("\\","\\\\").replace(/\r\n|\r|\n/g,"\\n").replaceAll(";","\\;").replaceAll(",","\\,");
 function fold(line:string){const encoder=new TextEncoder();let result="",length=0;for(const character of line){const size=encoder.encode(character).length;if(length+size>75){result+="\r\n ";length=1;}result+=character;length+=size;}return result;}
 export function calendarIcs(data:QuestData,start:Date,count:number,stamp=new Date()){
  const lines=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Backlog Quest//Plan local//ES","CALSCALE:GREGORIAN"];

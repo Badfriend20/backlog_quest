@@ -45,6 +45,7 @@ export function DashboardView({
   const today = new Date();
   const todayKey = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
   const todayPlan = generateSchedule(data).find(item => item.date === todayKey);
+  const todaySessions=todayPlan?.missions.filter(item=>!item.game.private||!data.preferences.hidePrivateByDefault)??[];
   const finished = data.games.filter(game =>
     ["Terminado", "Completado"].includes(game.status)
   ).length;
@@ -124,7 +125,7 @@ export function DashboardView({
               </Button>
             </SectionHeading>
             <div className="platform-stack">
-              {todayPlan?.missions.map(({ mission, game, slotId, label, duration }) => (
+              {todaySessions.map(({ mission, game, slotId, label, duration }) => (
                 <article className="platform-row" key={`${mission.id}-${slotId}`}>
                   <div>
                     <strong>{game.title}</strong>
@@ -137,7 +138,7 @@ export function DashboardView({
                   </Button>
                 </article>
               ))}
-              {!todayPlan?.missions.length && <p>Sin sesiones programadas para hoy.</p>}
+              {!todaySessions.length && <p>Sin sesiones programadas para hoy.</p>}
             </div>
           </section>
         )}

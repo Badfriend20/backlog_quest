@@ -3,7 +3,8 @@ import type { QuestData,QueueItem } from "../../../shared/kernel/quest";
 import { Button,CardSurface,CheckRow } from "../../../shared/ui";
 export function QueueGroupActions({data,items,onMove}:{data:QuestData;items:QueueItem[];onMove(ids:string[],target:"start"|"end"):void}){
  const [selected,setSelected]=useState<string[]>([]);const [open,setOpen]=useState(false);
- const eligible=items.filter(item=>!item.pinned&&item.state!=="active");
+ const active=new Set(data.missions.filter(m=>m.status==="active").map(m=>m.gameId));
+ const eligible=items.filter(item=>!item.pinned&&item.state!=="active"&&!active.has(item.gameId));
  const ids=eligible.filter(item=>selected.includes(item.gameId)).map(item=>item.gameId);
  return <CardSurface><Button aria-expanded={open} onClick={()=>setOpen(!open)}>Organizar selección</Button>{open&&<>
  <p>Solo elementos visibles no fijados ni activos. El movimiento conserva el orden relativo, posiciones fijas y dependencias.</p>

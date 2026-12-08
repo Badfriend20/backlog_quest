@@ -41,6 +41,13 @@ describe("excepciones y exportación de calendario",()=>{
   result.data.missions=result.data.missions.map(m=>m.id===mission.id?{...m,status:"paused"}:m);
   expect(day(result.data).missions).toHaveLength(0);
  });
+ it("omite una adición heredada que superpone la regla sin reactivar la recurrencia ese día",()=>{
+  const {data,mission}=fixture();
+  data.scheduleOverrides=[{id:"legacy",missionId:mission.id,date:DATE,action:"add",slotId:"first",durationMin:45,durationMax:75,notes:""}];
+  const result=applyCalendarChange(data,change(mission.id,{action:"skip",targetDate:DATE}),DATE);
+  expect(result.error).toBeUndefined();expect(day(result.data).missions.map(item=>item.slotId)).toEqual(["second"]);
+  expect(day(result.data,"2030-02-11").missions).toHaveLength(2);
+ });
  it("conserva skip heredado de todo el día y añade con franja preferida",()=>{
   const {data,mission}=fixture();data.scheduleOverrides=normalizeCalendarOverrides([{id:"skip",missionId:mission.id,date:DATE,action:"skip",notes:"anterior"},{id:"add",missionId:mission.id,date:NEXT_DATE,action:"add",notes:"anterior"}]);
   expect(day(data).missions).toHaveLength(0);expect(day(data,NEXT_DATE).missions[0].slotId).toBe(mission.slotId);
