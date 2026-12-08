@@ -210,18 +210,29 @@ function exportWorkspaces(current: QuestData) {
   const anchor = document.createElement("a");anchor.href=url;anchor.download="backlog-quest-espacios.json";anchor.click();URL.revokeObjectURL(url);
 }
 
-function importWorkspaces(text: string): number {
-  const bundle = JSON.parse(text) as {format?:string;version?:number;spaces?:Array<{name:string;data:string|null;previous?:string|null;demoSnapshot?:string|null}>};
-  if(bundle.format!=="backlog-quest-workspaces"||bundle.version!==1||!Array.isArray(bundle.spaces))throw new Error("Formato de espacios no compatible.");
-  const existing=listWorkspaces();const names=new Set(existing.map(item=>item.name.toLocaleLowerCase()));
-  const entries=bundle.spaces.filter(item=>item.data!==null).map(item=>{
+type BundleSpace = {name:string;data:string|null;previous?:string|null;demoSnapshot?:string|null};
+type ImportedSpace = {id:string;name:string;data:QuestData;previous?:string|null;demoSnapshot?:string|null};
+function prepareSpaces(spaces:BundleSpace[],existing:WorkspaceInfo[]):ImportedSpace[]{
+  const names=new Set(existing.map(item=>item.name.toLocaleLowerCase()));
+  return spaces.filter(item=>item.data!==null).map(item=>{
     if(typeof item.name!=="string"||!item.name.trim()||typeof item.data!=="string")throw new Error("Espacio inválido.");
     const data=normalizeBacklog(JSON.parse(item.data));let name=item.name.trim();let suffix=2;
-    while(names.has(name.toLocaleLowerCase())){name=`${item.name} (${suffix++})`;}
+    while(names.has(name.toLocaleLowerCase()))name=`${item.name} (${suffix++})`;
     names.add(name.toLocaleLowerCase());return {id:crypto.randomUUID(),name,data,previous:item.previous,demoSnapshot:item.demoSnapshot};
   });
+}
+function writeImportedSpace(entry:ImportedSpace,written:string[]){
+  const records=[ [DATA_KEY,JSON.stringify(entry.data)],["backlog-quest:previous-data:v2",entry.previous],["backlog-quest:demo-snapshot:v2",entry.demoSnapshot] ] as const;
+  for(const [kind,raw] of records){if(typeof raw!=="string")continue;const key=scopedKey(kind,entry.id);localStorage.setItem(key,raw);written.push(key);}
+}
+function importWorkspaces(text: string): number {
+  const bundle=JSON.parse(text) as {format?:string;version?:number;spaces?:BundleSpace[]};
+  if(bundle.format!=="backlog-quest-workspaces"||bundle.version!==1||!Array.isArray(bundle.spaces))throw new Error("Formato de espacios no compatible.");
+  const existing=listWorkspaces();
+  const entries=prepareSpaces(bundle.spaces,existing);
   const written:string[]=[];
-  try {for(const entry of entries){const key=scopedKey(DATA_KEY,entry.id);localStorage.setItem(key,JSON.stringify(entry.data));written.push(key);for(const [kind,raw] of [["backlog-quest:previous-data:v2",entry.previous],["backlog-quest:demo-snapshot:v2",entry.demoSnapshot]] as const){if(typeof raw==="string"){const backupKey=scopedKey(kind,entry.id);localStorage.setItem(backupKey,raw);written.push(backupKey);}}}localStorage.setItem(WORKSPACES_KEY,JSON.stringify([...existing.filter(item=>item.id!=="default"),...entries.map(({id,name})=>({id,name}))]));}catch(error){for(const key of written)localStorage.removeItem(key);throw error;}
+  try{for(const entry of entries)writeImportedSpace(entry,written);localStorage.setItem(WORKSPACES_KEY,JSON.stringify([...existing.filter(item=>item.id!=="default"),...entries.map(({id,name})=>({id,name}))]));}
+  catch(error){for(const key of written)localStorage.removeItem(key);throw error;}
   return entries.length;
 }
 

@@ -14,6 +14,7 @@ interface ModalHistoryEntry {
   id: string;
   marker: string;
   close(): void;
+  canClose?: () => boolean;
   cleanupTimer?: number;
 }
 
@@ -35,6 +36,7 @@ function stopModalHistoryListeners() {
 function closeTopModalFromHistory() {
   const entry = modalHistoryStack.at(-1);
   if (!entry || currentModalMarker() === entry.marker) return;
+  if (entry.canClose && !entry.canClose()) { window.history.pushState({ ...window.history.state, [MODAL_HISTORY_KEY]: entry.marker }, ""); return; }
   modalHistoryStack.pop();
   entry.close();
   stopModalHistoryListeners();
@@ -47,6 +49,7 @@ function requestModalClose(id: string) {
     window.history.back();
     return;
   }
+  if (entry.canClose && !entry.canClose()) return;
   modalHistoryStack.splice(modalHistoryStack.indexOf(entry), 1);
   entry.close();
   stopModalHistoryListeners();
@@ -58,12 +61,13 @@ function closeTopModalWithEscape(event: KeyboardEvent) {
   if (entry) requestModalClose(entry.id);
 }
 
-function registerModalHistory(id: string, close: () => void) {
+function registerModalHistory(id: string, close: () => void, canClose?: () => boolean) {
   const existing = modalHistoryStack.find(entry => entry.id === id);
   if (existing) {
     if (existing.cleanupTimer) window.clearTimeout(existing.cleanupTimer);
     existing.cleanupTimer = undefined;
     existing.close = close;
+    existing.canClose = canClose;
     return;
   }
 
@@ -74,7 +78,7 @@ function registerModalHistory(id: string, close: () => void) {
       ? (previousState as Record<string, unknown>)
       : {};
   window.history.pushState({ ...safeState, [MODAL_HISTORY_KEY]: marker }, "");
-  modalHistoryStack.push({ id, marker, close });
+  modalHistoryStack.push({ id, marker, close, canClose });
 
   if (!modalHistoryListening) {
     window.addEventListener("popstate", closeTopModalFromHistory);
@@ -182,12 +186,14 @@ export function Modal({
   title,
   eyebrow,
   onClose,
+  canClose,
   children,
   size = "default",
 }: Readonly<{
   title: string;
   eyebrow: string;
   onClose: () => void;
+  canClose?: () => boolean;
   children: React.ReactNode;
   size?: "default" | "large";
 }>) {
@@ -235,9 +241,9 @@ export function Modal({
   }, []);
 
   useEffect(() => {
-    registerModalHistory(modalId, onClose);
+    registerModalHistory(modalId, onClose, canClose);
     return () => unregisterModalHistory(modalId);
-  }, [modalId, onClose]);
+  }, [modalId, onClose, canClose]);
 
   return (
     <Backdrop>

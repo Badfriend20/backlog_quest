@@ -35,7 +35,7 @@ export function AppNavigation({ activeView, onNavigate }: Readonly<AppNavigation
       <aside className="sidebar">
         <div className="brand">
           <span className="brand-icon" aria-hidden="true">
-            👾
+            <NavigationIcon view="library" />
           </span>
           <div>
             <strong>Backlog Quest</strong>
@@ -56,7 +56,7 @@ export function AppNavigation({ activeView, onNavigate }: Readonly<AppNavigation
           <div className="mobile-header-bar">
             <div className="mobile-brand">
               <span className="brand-icon" aria-hidden="true">
-                👾
+                <NavigationIcon view="library" />
               </span>
               <div>
                 <strong>Backlog Quest</strong>

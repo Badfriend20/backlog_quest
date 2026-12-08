@@ -38,6 +38,7 @@ describe("protección de respaldo local", () => {
     storage.replace?.(initial);
     expect(JSON.parse(localStorage.getItem(dataKey) ?? "{}").schemaVersion).toBe(2);
   });
+  it("importa un conjunto como espacios nuevos y conserva el principal",async()=>{const {browserBacklogStorage:storage}=await import("./browserBacklogStorage");const initial=createBacklogFixture();storage.load(initial);storage.save(initial);const raw=localStorage.getItem(dataKey);expect(storage.importWorkspaces?.(JSON.stringify({format:"backlog-quest-workspaces",version:1,spaces:[{name:"Principal",data:raw}]}))).toBe(1);const imported=storage.workspaces?.().find(item=>item.id!=="default");expect(imported?.name).toBe("Principal (2)");expect(JSON.parse(localStorage.getItem(dataKey+":"+imported?.id)??"{}").games).toHaveLength(initial.games.length);expect(localStorage.getItem(dataKey)).toBe(raw);});
   it("guarda el espacio secundario en una clave diferente", async () => {
     const initial = createBacklogFixture();
     localStorage.setItem(dataKey, JSON.stringify(initial));

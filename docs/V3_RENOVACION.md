@@ -1,23 +1,25 @@
 # Backlog Quest 3.0 — renovación incremental
 
-Rama de desarrollo sin despliegue a producción. El esquema JSON sigue en 2 con extensiones opcionales. Los respaldos existentes mantienen su estructura, IDs y relaciones. No se publica información personal.
+Rama de desarrollo, sin publicar a producción. El esquema JSON sigue en 2 con extensiones opcionales. Los datos personales no se incorporan al repositorio.
 
-## Segundo corte
+## Tercer corte: implementación
 
-- Fase 0: rama separada y CI.
-- Fase 1: compatibilidad canal/recurso, recuperación, previsualización de importación y bloqueo de escrituras si otra pestaña modifica el respaldo. Pendiente auditoría exhaustiva y resolución de conflictos por registro.
-- Fase 2: componentes, tokens, tamaños táctiles, transiciones, movimiento reducido y paletas editables. Pendiente auditoría visual integral e iconografía consistente.
-- Fase 3: navegación inferior, búsqueda global, historial de vistas y detalle, restauración básica de scroll. Pendiente validación de Back en Android y overlays anidados.
-- Fase 4: detalle independiente, edición existente y acciones de misión, plan diario, filtros y layouts.
-- Fase 5: matriz editable, movimiento directo de posición y arrastre HTML, vistas semanal y mensual dentro del horizonte configurado. Pendiente arrastre táctil y agenda mensual completa fuera del horizonte.
-- Fase 6: estadísticas de historial, configuración por categoría y base para personalizar paletas. Pendiente gráficos y auditoría de todos los perfiles de vocabulario.
-- Fase 7: comprobación manual de actualizaciones, manejo de foco y teclado en modales. Pendiente pruebas visuales, Android y modo offline real.
-- Fase 8: objetivos por actividad, campos de texto personalizados, registro manual de sesiones reales y espacios independientes locales. Importación selectiva de actividades nuevas sin misiones ni bitácora, rechazando conflictos de IDs y catálogos. Pendiente fusión granular de registros existentes, temporizador, edición avanzada, renombrado y exportación conjunta de espacios.
+- Fase 0: rama separada, CI, documentación y pruebas de regresión.
+- Fase 1: compatibilidad canal/recurso, recuperación, importación con revisión, protección contra pestañas obsoletas, deshacer hasta diez acciones y fusión explícita de campos.
+- Fase 2: componentes, tokens, tamaños táctiles, iconos SVG de navegación, transiciones, movimiento reducido y paletas editables.
+- Fase 3: navegación inferior, búsqueda global, Back de vistas y detalle, restauración de scroll y protección básica de borradores.
+- Fase 4: detalle independiente, edición, acciones de misión, plan diario, filtros, lista y cuadrícula.
+- Fase 5: matriz editable, movimiento directo, arrastre HTML y táctil mediante manejador, calendario mensual navegable fuera del horizonte, proyección de reglas activas.
+- Fase 6: estadísticas y gráficas de doce meses, configuración por categorías y personalización de paletas.
+- Fase 7: actualizaciones manuales, foco y teclado en modales, pruebas de navegador en CI con seis ejemplos y viewport móvil, modo offline y capturas.
+- Fase 8: objetivos, campos, sesiones registradas con temporizador y edición, espacios independientes con renombrado y exportación/importación conjunta, importación selectiva y fusión de campos seguros.
 
-## Decisiones
+## Decisiones y límites
 
-- Un espacio nuevo copia los catálogos y preferencias actuales; no copia actividades, historial o misiones. Los datos del espacio principal conservan la clave de almacenamiento anterior.
-- Los campos de compatibilidad ausentes son sin restricciones y una lista vacía significa ningún recurso compatible.
-- Los minutos registrados son reales y manuales, no se infieren de una planificación.
-- La fusión selectiva conserva el destino y no reinterpreta relaciones conflictivas.
-- Las pruebas automatizadas usan fixtures sintéticas. Validación del nuevo corte y revisión visual pendientes.
+- Espacios nuevos copian catálogos/preferencias; el principal conserva su clave histórica. Los conjuntos se importan como espacios nuevos, nunca sobrescriben los actuales.
+- Compatibilidad ausente: sin restricciones; lista vacía: ningún recurso.
+- El calendario futuro proyecta reglas activas; no reconstruye historial pasado. Las horas registradas son reales, no estimadas.
+- La fusión granular permite notas, etiquetas, objetivos, campos y sesiones. No fusiona automáticamente modalidades, recorridos, agenda o misiones existentes, para evitar romper relaciones.
+- Arrastre táctil desde el botón Mover y entre posiciones visibles; el movimiento directo y flechas siguen disponibles. Temporizador por actividad y espacio en la sesión del navegador, sin servicio de fondo.
+- Queda pendiente verificar la ejecución del nuevo CI, revisar las capturas y probar manualmente Android/PWA instalada y el respaldo privado. Los ejemplos públicos son sintéticos.
+- Las ampliaciones opcionales de la propuesta (plantillas, portadas, campos tipados, objetivos por periodo, ajustes avanzados de rotación, edición masiva y exportación por catálogo, entre otras) requieren definición y validación adicional; no se consideran implementadas por el hecho de abordar todas las fases.
