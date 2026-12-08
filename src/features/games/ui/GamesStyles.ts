@@ -9,7 +9,8 @@ export const GamesScope = styled.div`
 
   .filter-panel {
     display: grid;
-    grid-template-columns: minmax(220px, 1.5fr) repeat(4, minmax(140px, 0.75fr)) auto;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    border-radius: 16px;
     gap: 12px;
     padding: 15px;
     border: 1px solid var(--border);
@@ -81,6 +82,7 @@ export const GamesScope = styled.div`
     border-bottom: 1px solid var(--border);
   }
   .editor-tabs button {
+    transition: color 180ms ease, border-color 180ms ease, background 180ms ease;
     border: 1px solid var(--border);
     background: var(--panel-2);
     color: var(--muted);
@@ -91,7 +93,7 @@ export const GamesScope = styled.div`
   }
   .editor-tabs button.active {
     border-color: var(--cyan);
-    background: rgba(97, 231, 255, 0.08);
+    background: color-mix(in srgb, var(--purple) 14%, var(--panel));
     color: var(--cyan);
   }
   .editor-panel {

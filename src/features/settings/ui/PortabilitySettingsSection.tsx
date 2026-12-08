@@ -40,6 +40,7 @@ export function PortabilitySettingsSection({
           Exportar JSON
         </Button>
         <Button onClick={() => inputRef.current?.click()}>Importar JSON</Button>
+        {storage.exportRecovery && <Button onClick={() => { try { storage.exportRecovery?.(); setError(""); } catch (reason) { setError(reason instanceof Error ? reason.message : "No hay respaldo disponible."); } }}>Descargar respaldo anterior</Button>}
         <input
           ref={inputRef}
           hidden

@@ -92,9 +92,12 @@ export function BacklogQuestApp({
     setSelectedGameId(closeEditor ? null : game.id);
   }
 
-  function updatePlatforms(platforms: Resource[]) {
+  function updatePlatforms(platforms: Resource[], channels?: Channel[]) {
     commands.commit(
-      current => replacePlatforms(current, platforms),
+      current => {
+        const next = replacePlatforms(current, platforms);
+        return channels ? replaceCopyPlatforms(next, channels) : next;
+      },
       "Recursos guardados y referencias actualizadas."
     );
   }

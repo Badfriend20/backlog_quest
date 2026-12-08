@@ -33,7 +33,10 @@ export function PwaUpdatePrompt() {
   return (
     <UpdateNotice aria-live="polite">
       <span>Hay una actualización disponible.</span>
-      <Button size="compact" variant="primary" onClick={() => void updateServiceWorker(true)}>
+      <Button size="compact" variant="primary" onClick={() => {
+        if (document.querySelector("dialog[open]")) { window.alert("Cierra los formularios antes de actualizar."); return; }
+        void updateServiceWorker(true);
+      }}>
         Actualizar
       </Button>
     </UpdateNotice>

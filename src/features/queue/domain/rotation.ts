@@ -90,6 +90,9 @@ export function isRotationEligible(
   if (availabilityDates.some(date => date > referenceDay)) return false;
   if (unresolvedDependencies(data, game).length > 0) return false;
   const preferredDevice = data.platforms.find(device => device.id === item.preferredDeviceId);
+  const copy = game.copies.find(candidate => candidate.id === item.preferredCopyId);
+  const channel = data.catalogs.platforms.find(candidate => candidate.id === copy?.platformId);
+  if (preferredDevice && channel?.compatibleResourceIds !== undefined && !channel.compatibleResourceIds.includes(preferredDevice.id)) return false;
   return preferredDevice?.active !== false;
 }
 

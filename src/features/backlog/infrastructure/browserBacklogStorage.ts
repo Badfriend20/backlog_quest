@@ -27,6 +27,24 @@ function saveBacklog(data: QuestData): void {
   localStorage.setItem(STORAGE_KEY, serialized);
 }
 
+function replaceBacklog(data: QuestData): void {
+  const previous = localStorage.getItem(STORAGE_KEY);
+  if (previous !== null) localStorage.setItem(SAFETY_KEY, previous);
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  recoveryRequired = false;
+}
+
+function exportRecovery(): void {
+  const raw = recoveryRequired ? localStorage.getItem(STORAGE_KEY) : localStorage.getItem(SAFETY_KEY);
+  if (!raw) throw new Error("No hay respaldo de recuperación disponible.");
+  const url = URL.createObjectURL(new Blob([raw], { type: "application/json" }));
+  const anchor = document.createElement("a");
+  anchor.href = url;
+  anchor.download = "backlog-quest-recuperacion.json";
+  anchor.click();
+  URL.revokeObjectURL(url);
+}
+
 function clearBacklog(): void {
   const previous = localStorage.getItem(STORAGE_KEY);
   if (previous !== null) localStorage.setItem(SAFETY_KEY, previous);
@@ -75,6 +93,8 @@ function exportBacklog(data: QuestData): void {
 export const browserBacklogStorage: BacklogStorage = {
   load: loadBacklog,
   save: saveBacklog,
+  replace: replaceBacklog,
+  exportRecovery,
   clear: clearBacklog,
   loadDemoSnapshot,
   saveDemoSnapshot,

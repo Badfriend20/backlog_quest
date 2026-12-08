@@ -46,6 +46,15 @@ export function SettingsView(props: SettingsViewProps) {
     storage,
   } = props;
   const [section, setSection] = useState("all");
+  const [updateStatus, setUpdateStatus] = useState("");
+  async function checkUpdate() {
+    try {
+      const registration = await navigator.serviceWorker?.getRegistration();
+      if (!registration) { setUpdateStatus("No hay un servicio de actualización registrado."); return; }
+      await registration.update();
+      setUpdateStatus(registration.waiting ? "Actualización lista. Utiliza el aviso de actualización." : "Comprobación realizada. Si hay una nueva versión aparecerá el aviso.");
+    } catch { setUpdateStatus("No se pudo comprobar la actualización. Revisa tu conexión."); }
+  }
   const categories = [{ id: "appearance", label: "Apariencia" }, { id: "catalogs", label: "Catálogos y vocabulario" }, { id: "plan", label: "Planificación y lista" }, { id: "interface", label: "Interfaz" }, { id: "data", label: "Datos y respaldos" }];
   return (
     <SettingsScope>
@@ -72,6 +81,7 @@ export function SettingsView(props: SettingsViewProps) {
         {(section === "all" || section === "data") && <PortabilitySettingsSection data={data} storage={storage} onReplaceData={onReplaceData} />}
         {(section === "all" || section === "data") && <StorageSettingsSection data={data} />}
         {(section === "all" || section === "data") && <DangerSettingsSection onReset={onReset} />}
+        {(section === "all" || section === "interface") && <section className="update-settings"><h2>Actualizaciones</h2><Button onClick={() => void checkUpdate()}>Buscar actualizaciones</Button><p role="status">{updateStatus}</p></section>}
       </SettingsGrid>
     </SettingsScope>
   );

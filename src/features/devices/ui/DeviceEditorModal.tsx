@@ -17,7 +17,7 @@ interface DeviceEditorModalProps {
   data: QuestData;
   device: Resource;
   isNew: boolean;
-  onChange(platforms: Resource[]): void;
+  onChange(platforms: Resource[], channels?: Channel[]): void;
   onCopyPlatformsChange(platforms: Channel[]): void;
   onClose(): void;
 }
@@ -32,6 +32,7 @@ export function DeviceEditorModal({
 }: DeviceEditorModalProps) {
   const [draft, setDraft] = useState<Resource>(() => structuredClone(device));
   const [confirmingRemoval, setConfirmingRemoval] = useState(false);
+  const [compatibility, setCompatibility] = useState<Record<string, boolean>>({});
   const usageCount = isNew ? 0 : deviceUsageCount(data, device.id);
   const priorityOptions = data.catalogs.priorities.map(priority => priority.label);
   const visiblePriorities = priorityOptions.includes(draft.priority)
@@ -44,7 +45,13 @@ export function DeviceEditorModal({
 
   function submit(event: React.FormEvent) {
     event.preventDefault();
-    onChange(saveDevice(data.platforms, draft));
+    const resources = saveDevice(data.platforms, draft);
+    const channels = data.catalogs.platforms.map(channel => {
+      if (!(channel.id in compatibility)) return channel;
+      const ids = channel.compatibleResourceIds ?? resources.map(resource => resource.id);
+      return { ...channel, compatibleResourceIds: compatibility[channel.id] ? [...new Set([...ids, draft.id])] : ids.filter(id => id !== draft.id) };
+    });
+    onChange(resources, Object.keys(compatibility).length ? channels : undefined);
     onClose();
   }
 
@@ -115,6 +122,16 @@ export function DeviceEditorModal({
               <strong>Plataformas o canales</strong>
               <p>Agrégalos aquí para usarlos después en las modalidades de cualquier actividad.</p>
             </div>
+            <fieldset>
+              <legend>Compatibilidad con este recurso</legend>
+              {data.catalogs.platforms.map(channel => (
+                <CheckRow key={channel.id}>
+                  <input type="checkbox" checked={compatibility[channel.id] ?? (channel.compatibleResourceIds === undefined || channel.compatibleResourceIds.includes(draft.id))} onChange={event => setCompatibility(current => ({ ...current, [channel.id]: event.target.checked }))} />
+                  <span>{channel.name}</span>
+                </CheckRow>
+              ))}
+              <small>Desmarcar una relación limita nuevas selecciones. No elimina el historial.</small>
+            </fieldset>
             <InlineCreateField
               buttonLabel="+ Crear plataforma"
               inputLabel="Nombre de la plataforma"

@@ -59,6 +59,10 @@ export function useBacklogCommands(initialData: QuestData, storage: BacklogStora
   }
 
   function replace(imported: QuestData) {
+    try { storage.replace?.(imported); } catch (error) {
+      setStorageError(error instanceof Error ? error.message : "No se pudo importar el respaldo.");
+      return;
+    }
     setData(imported);
     setUndoSnapshot(null);
     notify("Respaldo importado y migrado correctamente.");

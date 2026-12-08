@@ -323,6 +323,7 @@ export function replacePlatforms(data: QuestData, platforms: Resource[]): QuestD
     };
   });
   const missions = data.missions.map(mission => {
+    if (mission.status === "finished" || mission.status === "abandoned") return mission;
     const game = games.find(item => item.id === mission.gameId);
     const copy = game?.copies.find(item => item.id === mission.copyId);
     const deviceId =

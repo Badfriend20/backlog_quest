@@ -11,7 +11,7 @@ interface PlatformsViewProps {
   data: QuestData;
   onSelectGame(id: string): void;
   onEditMission(id: string): void;
-  onPlatformsChange(platforms: Resource[]): void;
+  onPlatformsChange(platforms: Resource[], channels?: Channel[]): void;
   onCopyPlatformsChange(platforms: Channel[]): void;
 }
 

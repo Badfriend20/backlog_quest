@@ -28,7 +28,7 @@ interface BacklogViewProps {
   onMove(id: string, direction: -1 | 1): void;
   onMoveRecommendation(id: string, target: RecommendationMoveTarget): void;
   onPreferencesChange(patch: Partial<AppPreferences>, message: string): void;
-  onPlatformsChange(platforms: Resource[]): void;
+  onPlatformsChange(platforms: Resource[], channels?: Channel[]): void;
   onCopyPlatformsChange(platforms: Channel[]): void;
   onOwnershipCatalogChange(ownership: string[], rules: OwnershipDisplayRules): void;
   onReplaceData(data: QuestData): void;
