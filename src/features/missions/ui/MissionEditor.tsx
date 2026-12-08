@@ -13,6 +13,7 @@ import {
   sortedQueue,
   unresolvedDependencies,
 } from "../../../shared/kernel/questSelectors";
+import { dependencyLabel,visibleActivity } from "../../../shared/kernel/privacy";
 import { findScheduleConflicts } from "../../../shared/kernel/schedule";
 import { DeviceSelect } from "../../devices";
 import { Button, CheckRow, FormGrid, Modal, ModalActions } from "../../../shared/ui";
@@ -165,7 +166,7 @@ export function MissionEditor({
             >
               {sortedQueue(data).map(item => {
                 const candidate = data.games.find(current => current.id === item.gameId);
-                return candidate && (!candidate.archived || candidate.id === gameId) ? (
+                return candidate && (candidate.id===gameId||(!candidate.archived&&visibleActivity(candidate,!data.preferences.hidePrivateByDefault))) ? (
                   <option key={candidate.id} value={candidate.id}>
                     {item.position}. {candidate.title}
                   </option>
@@ -175,7 +176,7 @@ export function MissionEditor({
           </label>
           {blockers.length > 0 && (
             <div className="dependency-warning wide-field">
-              Orden recomendado: termina antes {blockers.map(item => item.title).join(", ")}. Puedes
+              Orden recomendado: termina antes {blockers.map(item => dependencyLabel(item,!data.preferences.hidePrivateByDefault||game.private)).join(", ")}. Puedes
               continuar si deseas, el software no llamará a la policía narrativa.
             </div>
           )}

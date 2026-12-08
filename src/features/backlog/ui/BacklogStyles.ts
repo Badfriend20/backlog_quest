@@ -225,7 +225,7 @@ export const BacklogScope = styled.div`
       display: grid;
       grid-template-columns: repeat(5, minmax(0, 1fr));
       gap: 2px;
-      padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+      padding: 6px max(4px, env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(4px, env(safe-area-inset-left));
       background: var(--sidebar);
       border-top: 1px solid var(--border);
     }
@@ -285,7 +285,7 @@ export const BacklogScope = styled.div`
     }
     .mobile-header-bar {
       min-height: 64px;
-      padding: 8px 12px;
+      padding: calc(8px + env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 8px max(12px, env(safe-area-inset-left));
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -365,7 +365,7 @@ export const BacklogScope = styled.div`
       padding: 10px;
     }
     .main-content {
-      padding: 0 14px calc(92px + env(safe-area-inset-bottom));
+      padding: 0 max(14px, env(safe-area-inset-right)) calc(92px + env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
     }
     .toast {
       bottom: calc(84px + env(safe-area-inset-bottom));

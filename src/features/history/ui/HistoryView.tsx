@@ -30,6 +30,10 @@ export function HistoryView({
   const [selected, setSelected] = useState<HistoryRow | null>(null);
   const rows = filterHistory(data, filters);
   const stats = historyStats(data, filters, rows);
+  const [page,setPage]=useState(1);
+  const pages=Math.max(1,Math.ceil(rows.length/60));
+  const currentPage=Math.min(page,pages);
+  const pageRows=rows.slice((currentPage-1)*60,currentPage*60);
   function download() {
     const url = URL.createObjectURL(
       new Blob([historyCsv(rows)], { type: "text/csv;charset=utf-8" })
@@ -43,7 +47,7 @@ export function HistoryView({
   return (
     <HistoryScope>
       <Stack>
-        <HistoryFiltersPanel data={data} filters={filters} onChange={setFilters} />
+        <HistoryFiltersPanel data={data} filters={filters} onChange={next=>{setPage(1);setFilters(next);}} />
         <HistoryStatistics stats={stats} rows={rows} filters={filters} />
         <div className="history-toolbar">
           <output>
@@ -53,7 +57,7 @@ export function HistoryView({
             Exportar historial CSV
           </Button>
         </div>
-        {groupHistory(rows, filters.group).map(([period, entries]) => (
+        {groupHistory(pageRows, filters.group).map(([period, entries]) => (
           <section key={period}>
             <h2>{period}</h2>
             <HistoryRows
@@ -67,6 +71,7 @@ export function HistoryView({
             />
           </section>
         ))}
+        {pages>1&&<nav aria-label="Páginas de historial" className="history-toolbar"><Button disabled={currentPage===1} onClick={()=>setPage(currentPage-1)}>Anterior</Button><span>Página {currentPage} de {pages}</span><Button disabled={currentPage===pages} onClick={()=>setPage(currentPage+1)}>Siguiente</Button></nav>}
         {!rows.length && <p>No hay resultados con estos filtros.</p>}
         {selected && (
           <HistoryJourneyModal

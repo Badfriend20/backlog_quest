@@ -68,6 +68,12 @@ export function QueueView({
   );
   const terms = useVocabulary();
   const items = filteredQueue(data, filters);
+  const [page,setPage]=useState(1);
+  const pages=Math.max(1,Math.ceil(items.length/60));
+  const currentPage=Math.min(page,pages);
+  const pageItems=items.slice((currentPage-1)*60,currentPage*60);
+  const games=new Map(data.games.map(game=>[game.id,game]));
+  const activeIds=new Set(data.missions.filter(m=>m.status==="active").map(m=>m.gameId));
   const rotationPlan = buildRotationPlan(data, {
     limit: data.preferences.queueDisplayCount,
     includePrivate: filters.showPrivate,
@@ -107,7 +113,7 @@ export function QueueView({
             intención de repetición.
           </p>
         </Callout>
-        <QueueFiltersPanel data={data} filters={filters} onChange={changeFilters} />
+        <QueueFiltersPanel data={data} filters={filters} onChange={next=>{setPage(1);changeFilters(next);}} />
         <p>
           {items.length} {terms.activities}
         </p>
@@ -156,13 +162,11 @@ export function QueueView({
               />
             )}
             <section className="full-queue">
-              {items.map(item => {
-                const game = data.games.find(candidate => candidate.id === item.gameId);
+              {pageItems.map(item => {
+                const game = games.get(item.gameId);
                 if (!game) return null;
                 const blockers = unresolvedDependencies(data, game);
-                const active = data.missions.some(
-                  mission => mission.gameId === game.id && mission.status === "active"
-                );
+                const active=activeIds.has(game.id);
                 return (
                   <article className="queue-row" key={game.id}>
                     <div className="queue-position">
@@ -231,6 +235,7 @@ export function QueueView({
                 );
               })}
             </section>
+            {pages>1&&<nav aria-label="Páginas de lista" className="queue-toolbar"><Button disabled={currentPage===1} onClick={()=>setPage(currentPage-1)}>Anterior</Button><span>Página {currentPage} de {pages}</span><Button disabled={currentPage===pages} onClick={()=>setPage(currentPage+1)}>Siguiente</Button></nav>}
           </>
         )}
       </Stack>

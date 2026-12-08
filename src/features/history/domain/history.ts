@@ -73,7 +73,8 @@ export function groupHistory(rows: HistoryRow[], group: HistoryFilters["group"])
   const groups = new Map<string, HistoryRow[]>();
   for (const row of rows) {
     const key = journeyDate(row.play).slice(0, group === "year" ? 4 : 7) || "Sin fecha";
-    groups.set(key, [...(groups.get(key) ?? []), row]);
+    const entries=groups.get(key);
+    if(entries)entries.push(row);else groups.set(key,[row]);
   }
   return [...groups];
 }

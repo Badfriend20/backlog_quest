@@ -79,7 +79,7 @@ export function AppNavigation({ activeView, onNavigate }: Readonly<AppNavigation
               type="button"
               className="mobile-menu-button"
               aria-expanded={mobileMenuOpen}
-              aria-controls={navigationId}
+              aria-controls={mobileMenuOpen?navigationId:undefined}
               aria-label={mobileMenuOpen ? "Cerrar navegación" : "Abrir navegación"}
               onClick={() => setMobileMenuOpen(true)}
             >
@@ -111,7 +111,7 @@ export function AppNavigation({ activeView, onNavigate }: Readonly<AppNavigation
               ["history", "platforms", "settings"].includes(activeView) ? "page" : undefined
             }
             aria-expanded={mobileMenuOpen}
-            aria-controls={navigationId}
+            aria-controls={mobileMenuOpen?navigationId:undefined}
             onClick={() => setMobileMenuOpen(true)}
           >
             <span aria-hidden="true" className="bottom-icon">

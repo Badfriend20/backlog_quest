@@ -189,6 +189,8 @@ export function buildRotationPlan(
   const referenceDate = new Date(generatedAt);
   const deviceActivity = collectRecentDeviceActivity(data);
   const weights = normalizeRotationWeights(options.weights ?? data.preferences.rotationWeights);
+  const games=new Map(data.games.map(game=>[game.id,game]));
+  const debt=new Map(data.platforms.map(device=>[device.id,calculateDeviceRotationDebt(deviceActivity,device.id,referenceDate)]));
   const baseCandidates = data.queue
     .filter(
       item =>
@@ -196,7 +198,7 @@ export function buildRotationPlan(
         isRotationEligible(data, item, generatedAt)
     )
     .map((item): RotationCandidate | null => {
-      const game = data.games.find(candidate => candidate.id === item.gameId);
+      const game = games.get(item.gameId);
       if (
         !game ||
         (game.private && !(options.includePrivate ?? !data.preferences.hidePrivateByDefault))
@@ -210,7 +212,7 @@ export function buildRotationPlan(
           Math.max(0, 26 - item.position * 2) +
           (item.pinned && item.pinnedPosition ? PINNED_MANUAL_ORDER_BONUS : 0),
         rotationDebt: deviceId
-          ? calculateDeviceRotationDebt(deviceActivity, deviceId, referenceDate)
+          ? (debt.get(deviceId)??0)
           : 0,
         devicePriority: device ? (DEVICE_PRIORITY_SCORE[device.priority] ?? 0) : 0,
         activeDevicePenalty:
