@@ -228,7 +228,7 @@ export interface SlotProfile {
   slots: [SlotDefinition, SlotDefinition];
 }
 
-export type ThemeId = "midnight" | "graphite" | "forest" | "light" | "custom";
+export type ThemeId = "midnight" | "graphite" | "forest" | "light" | "custom" | "system";
 export type VocabularyProfileId =
   "generic" | "gaming" | "reading" | "learning" | "projects" | "custom";
 
@@ -323,7 +323,17 @@ export interface QueueFilters {
   showArchived: boolean;
   showPrivate: boolean;
 }
+export interface SmartCollectionFilters {
+ query:string;status:string;priority:string;device:string;channel:string;favoriteOnly:boolean;showArchived:boolean;showPrivate:boolean;tag:string;content:string;order:"unfinished-title"|"title"|"priority"|"recent";
+}
+export interface SmartCollection {id:string;name:string;filters:SmartCollectionFilters;}
+export interface SavedTheme {id:string;name:string;colors:ThemeColors;}
 export interface AppPreferences {
+ smartCollections?:SmartCollection[];
+ savedThemes?:SavedTheme[];
+ activeSavedThemeId?:string;
+ fontScale?:number;
+ motionPreference?:"system"|"reduced";
   rotationWeights?: RotationWeights;
   queueFilters?: QueueFilters;
   dashboardModules?: DashboardModule[];

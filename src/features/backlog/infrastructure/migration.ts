@@ -8,6 +8,7 @@ import {
   normalizeQueueFilters,
 } from "../../../shared/kernel/rotationPreferences";
 import { normalizeCalendarOverrides } from "../../../shared/kernel/calendarOverrides";
+import { normalizeSmartCollections } from "../../../shared/kernel/smartCollections";
 import { normalizeActivityExtras } from "../../../shared/kernel/activityExtras";
 import type {
   QuestData,
@@ -509,6 +510,7 @@ export function normalizeCurrentBacklog(data: QuestData): QuestData {
     schemaVersion: 2,
     meta: normalizeMeta(data.meta),
     preferences: {
+      smartCollections:normalizeSmartCollections(data.preferences.smartCollections),
       rotationWeights: data.preferences.rotationWeights
         ? normalizeRotationWeights(data.preferences.rotationWeights)
         : undefined,
@@ -525,7 +527,7 @@ export function normalizeCurrentBacklog(data: QuestData): QuestData {
         : undefined,
       activityTemplates: normalizedActivityTemplates(data.preferences.activityTemplates),
       missionTemplates: normalizedMissionTemplates(data.preferences.missionTemplates),
-      theme: ["midnight", "graphite", "forest", "light", "custom"].includes(data.preferences.theme)
+      theme: ["midnight", "graphite", "forest", "light", "custom", "system"].includes(data.preferences.theme)
         ? data.preferences.theme
         : "midnight",
       customTheme: { ...DEFAULT_CUSTOM_THEME, ...data.preferences.customTheme },

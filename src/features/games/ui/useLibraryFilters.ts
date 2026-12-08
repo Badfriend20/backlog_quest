@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { useSessionViewState } from "../../../shared/ui";
-import type { QuestData } from "../../../shared/kernel/quest";
+import type { QuestData,SmartCollectionFilters } from "../../../shared/kernel/quest";
 import {
   copyDeviceIds,
   compatibleResourceIds,
@@ -99,6 +99,10 @@ export function useLibraryFilters(data: QuestData) {
     Boolean(content),
     showPrivate === data.preferences.hidePrivateByDefault,
   ].filter(Boolean).length;
+  const snapshot:SmartCollectionFilters={query,status,priority,device,channel,favoriteOnly,showArchived,showPrivate,tag,content,order};
+  function applyFilters(value:SmartCollectionFilters){
+   setQuery(value.query);setStatus(value.status);setPriority(value.priority);setDevice(value.device);setChannel(value.channel);setFavoriteOnly(value.favoriteOnly);setShowArchived(value.showArchived);setShowPrivate(value.showPrivate);setTag(value.tag);setContent(value.content);setOrder(value.order);
+  }
   function clearFilters() {
     setQuery("");
     setStatus("Todos");
@@ -113,6 +117,7 @@ export function useLibraryFilters(data: QuestData) {
   }
 
   return {
+    snapshot,applyFilters,
     favoriteOnly,
     setFavoriteOnly,
     showArchived,

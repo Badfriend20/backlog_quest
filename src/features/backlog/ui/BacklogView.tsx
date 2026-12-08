@@ -77,6 +77,7 @@ export function BacklogView(props: BacklogViewProps) {
           onSelectGame={props.onSelectGame}
           onCreateGame={props.onCreateGame}
           onBulkEdit={props.onBulkEdit}
+          onCollectionsChange={smartCollections=>props.onPreferencesChange({smartCollections},"Colecciones inteligentes actualizadas.")}
           onActivate={props.onActivate}
           onChangePriority={props.missionActions.onChangePriority}
         />
