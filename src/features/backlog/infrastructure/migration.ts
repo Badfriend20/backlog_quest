@@ -295,9 +295,7 @@ export function normalizeCurrentBacklog(data: QuestData): QuestData {
     const copies = (game.copies ?? []).map(copy => {
       const platformName = platformNameWithoutOwnership(copy.library, copy.ownership);
       const copyPlatform = resolveCopyPlatform(copyPlatforms, copy.platformId, platformName);
-      const deviceIds = (
-        copy.deviceIds ?? inferDeviceIds(platformData, copy.device)
-      ).filter(
+      const deviceIds = (copy.deviceIds ?? inferDeviceIds(platformData, copy.device)).filter(
         (id, index, all) =>
           platforms.some(platform => platform.id === id) && all.indexOf(id) === index
       );
@@ -323,7 +321,8 @@ export function normalizeCurrentBacklog(data: QuestData): QuestData {
       const selectedCopy = copies.find(copy => copy.id === play.copyId);
       const selectedContent = contents.find(content => content.id === play.contentId);
       const allowed = selectedCopy?.deviceIds ?? [];
-      const historical = play.finishedAt || ["Terminado", "Completado", "Abandonado"].includes(play.status);
+      const historical =
+        play.finishedAt || ["Terminado", "Completado", "Abandonado"].includes(play.status);
       const fallbackDevice = historical ? undefined : allowed[0];
       const inferred =
         play.deviceId && platforms.some(platform => platform.id === play.deviceId)
@@ -528,7 +527,9 @@ export function normalizeCurrentBacklog(data: QuestData): QuestData {
       platforms: copyPlatforms.map(channel => ({
         ...channel,
         compatibleResourceIds: Array.isArray(channel.compatibleResourceIds)
-          ? [...new Set(channel.compatibleResourceIds)].filter(id => platforms.some(resource => resource.id === id))
+          ? [...new Set(channel.compatibleResourceIds)].filter(id =>
+              platforms.some(resource => resource.id === id)
+            )
           : undefined,
       })),
       ownership: data.catalogs.ownership ?? [],

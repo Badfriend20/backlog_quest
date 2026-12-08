@@ -1,6 +1,10 @@
 import { useState } from "react";
 import type { Journey } from "../../../shared/kernel/quest";
-import { selectableCopyDeviceIds, deviceName, nextGeneratedId } from "../../../shared/kernel/questSelectors";
+import {
+  selectableCopyDeviceIds,
+  deviceName,
+  nextGeneratedId,
+} from "../../../shared/kernel/questSelectors";
 import { createPlaythroughDraft } from "../domain/playthroughDraft";
 import type { GameDraftController } from "./gameEditorControllerTypes";
 import { UNKNOWN_GAME_RELATION } from "./gameEditorDraft";

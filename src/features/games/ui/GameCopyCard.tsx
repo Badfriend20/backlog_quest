@@ -126,7 +126,10 @@ export function GameCopyCard({
               allowedIds={compatibleResourceIds(data, copy.platformId)}
               onChange={ids => updateCopyDevices(copy.id, ids)}
             />
-            <small>Las opciones dependen del {terms.channel}. Las relaciones anteriores se conservan hasta que las edites.</small>
+            <small>
+              Las opciones dependen del {terms.channel}. Las relaciones anteriores se conservan
+              hasta que las edites.
+            </small>
           </div>
           <label>
             <span>{capitalizeTerm(terms.accessMethod)}</span>

@@ -22,7 +22,8 @@ export function useBacklogCommands(initialData: QuestData, storage: BacklogStora
     try {
       storage.save(data);
     } catch (error) {
-      message = error instanceof Error ? error.message : "No se pudieron guardar los datos locales.";
+      message =
+        error instanceof Error ? error.message : "No se pudieron guardar los datos locales.";
     }
     const timeout = window.setTimeout(() => setStorageError(message), 0);
     return () => window.clearTimeout(timeout);
@@ -61,7 +62,9 @@ export function useBacklogCommands(initialData: QuestData, storage: BacklogStora
   }
 
   function replace(imported: QuestData) {
-    try { storage.replace?.(imported); } catch (error) {
+    try {
+      storage.replace?.(imported);
+    } catch (error) {
       setStorageError(error instanceof Error ? error.message : "No se pudo importar el respaldo.");
       return false;
     }

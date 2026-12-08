@@ -1,8 +1,5 @@
 import type { QuestData, Channel } from "../../../shared/kernel/quest";
-import {
-  normalize,
-  resolveCopyPlatform,
-} from "../../../shared/kernel/questSelectors";
+import { normalize, resolveCopyPlatform } from "../../../shared/kernel/questSelectors";
 import { Callout, CheckRow, FormGrid } from "../../../shared/ui";
 import { EditableCatalogSection } from "./EditableCatalogSection";
 import { DeviceMultiSelect } from "../../devices";
@@ -87,12 +84,21 @@ export function PlatformSettingsSection({
               <input
                 type="checkbox"
                 checked={platform.compatibleResourceIds === undefined}
-                onChange={event => replace({ ...platform, compatibleResourceIds: event.target.checked ? undefined : [] })}
+                onChange={event =>
+                  replace({
+                    ...platform,
+                    compatibleResourceIds: event.target.checked ? undefined : [],
+                  })
+                }
               />
               <span>Permitir todos los recursos</span>
             </CheckRow>
             {platform.compatibleResourceIds !== undefined && (
-              <DeviceMultiSelect data={data} selectedIds={platform.compatibleResourceIds} onChange={ids => replace({ ...platform, compatibleResourceIds: ids })} />
+              <DeviceMultiSelect
+                data={data}
+                selectedIds={platform.compatibleResourceIds}
+                onChange={ids => replace({ ...platform, compatibleResourceIds: ids })}
+              />
             )}
             <small>Los cambios limitan nuevas selecciones sin borrar recorridos anteriores.</small>
           </div>

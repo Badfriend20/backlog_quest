@@ -1,6 +1,11 @@
 import type { AppView, QuestData } from "../../../shared/kernel/quest";
 import { Button, Eyebrow, SectionHeading, Stack } from "../../../shared/ui";
-import { activeMissions, formatDateTime, generateSchedule, normalize } from "../../../shared/kernel/questSelectors";
+import {
+  activeMissions,
+  formatDateTime,
+  generateSchedule,
+  normalize,
+} from "../../../shared/kernel/questSelectors";
 import { MissionCard, type MissionActions } from "../../missions";
 import {
   buildRotationPlan,
@@ -85,8 +90,31 @@ export function DashboardView({
         </section>
 
         <section>
-          <SectionHeading><div><Eyebrow>AGENDA</Eyebrow><h2>Plan de hoy</h2></div><Button variant="text" onClick={() => onOpenView("schedule")}>Ver plan</Button></SectionHeading>
-          <div className="platform-stack">{todayPlan?.missions.map(({ mission, game, slotId, label, duration }) => <article className="platform-row" key={`${mission.id}-${slotId}`}><div><strong>{game.title}</strong><small>{label} · {duration}</small></div><Button size="compact" onClick={() => actions.onEditMission(mission.id)}>Ver misión</Button></article>)}{!todayPlan?.missions.length && <p>Sin sesiones programadas para hoy.</p>}</div>
+          <SectionHeading>
+            <div>
+              <Eyebrow>AGENDA</Eyebrow>
+              <h2>Plan de hoy</h2>
+            </div>
+            <Button variant="text" onClick={() => onOpenView("schedule")}>
+              Ver plan
+            </Button>
+          </SectionHeading>
+          <div className="platform-stack">
+            {todayPlan?.missions.map(({ mission, game, slotId, label, duration }) => (
+              <article className="platform-row" key={`${mission.id}-${slotId}`}>
+                <div>
+                  <strong>{game.title}</strong>
+                  <small>
+                    {label} · {duration}
+                  </small>
+                </div>
+                <Button size="compact" onClick={() => actions.onEditMission(mission.id)}>
+                  Ver misión
+                </Button>
+              </article>
+            ))}
+            {!todayPlan?.missions.length && <p>Sin sesiones programadas para hoy.</p>}
+          </div>
         </section>
         <section className="two-column">
           <div>

@@ -6,7 +6,9 @@ const UpdateNotice = styled.output`
   position: fixed;
   right: 18px;
   bottom: 18px;
-  @media (max-width: 760px) { bottom: calc(90px + env(safe-area-inset-bottom)); }
+  @media (max-width: 760px) {
+    bottom: calc(90px + env(safe-area-inset-bottom));
+  }
   z-index: 80;
   display: flex;
   max-width: min(420px, calc(100vw - 36px));
@@ -33,10 +35,17 @@ export function PwaUpdatePrompt() {
   return (
     <UpdateNotice aria-live="polite">
       <span>Hay una actualización disponible.</span>
-      <Button size="compact" variant="primary" onClick={() => {
-        if (document.querySelector("dialog[open]")) { window.alert("Cierra los formularios antes de actualizar."); return; }
-        void updateServiceWorker(true);
-      }}>
+      <Button
+        size="compact"
+        variant="primary"
+        onClick={() => {
+          if (document.querySelector("dialog[open]")) {
+            window.alert("Cierra los formularios antes de actualizar.");
+            return;
+          }
+          void updateServiceWorker(true);
+        }}
+      >
         Actualizar
       </Button>
     </UpdateNotice>

@@ -44,18 +44,23 @@ export function PlatformsView({
         </Button>
       </div>
 
-      <label>Buscar {terms.resources}<input value={query} onChange={event => setQuery(event.target.value)} /></label>
+      <label>
+        Buscar {terms.resources}
+        <input value={query} onChange={event => setQuery(event.target.value)} />
+      </label>
       <div className="platform-grid">
-        {data.platforms.filter(platform => platform.name.toLocaleLowerCase().includes(query.toLocaleLowerCase())).map(platform => (
-          <DeviceCard
-            key={platform.id}
-            data={data}
-            device={platform}
-            onEdit={() => openEditor(platform)}
-            onSelectGame={onSelectGame}
-            onEditMission={onEditMission}
-          />
-        ))}
+        {data.platforms
+          .filter(platform => platform.name.toLocaleLowerCase().includes(query.toLocaleLowerCase()))
+          .map(platform => (
+            <DeviceCard
+              key={platform.id}
+              data={data}
+              device={platform}
+              onEdit={() => openEditor(platform)}
+              onSelectGame={onSelectGame}
+              onEditMission={onEditMission}
+            />
+          ))}
       </div>
 
       {selectedDevice && (

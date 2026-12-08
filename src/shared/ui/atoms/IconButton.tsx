@@ -8,8 +8,13 @@ export const IconButton = styled.button.attrs(props => ({
   width: 44px;
   height: 44px;
   border-radius: 10px;
-  transition: color 160ms ease, border-color 160ms ease, transform 100ms ease;
-  &:active:not(:disabled) { transform: scale(0.96); }
+  transition:
+    color 160ms ease,
+    border-color 160ms ease,
+    transform 100ms ease;
+  &:active:not(:disabled) {
+    transform: scale(0.96);
+  }
   padding: 0;
   border: 1px solid var(--border);
   background: var(--panel-2);

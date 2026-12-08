@@ -51,55 +51,76 @@ export function AppNavigation({ activeView, onNavigate }: Readonly<AppNavigation
       </aside>
 
       <div className="mobile-navigation-root" ref={headerRef}>
-      <header className="mobile-app-header">
-        <div className="mobile-header-bar">
-          <div className="mobile-brand">
-            <span className="brand-icon" aria-hidden="true">
-              👾
-            </span>
-            <div>
-              <strong>Backlog Quest</strong>
-              <small>{navigationItems(terms).find(item => item.id === activeView)?.label}</small>
+        <header className="mobile-app-header">
+          <div className="mobile-header-bar">
+            <div className="mobile-brand">
+              <span className="brand-icon" aria-hidden="true">
+                👾
+              </span>
+              <div>
+                <strong>Backlog Quest</strong>
+                <small>{navigationItems(terms).find(item => item.id === activeView)?.label}</small>
+              </div>
             </div>
+            <button
+              ref={triggerRef}
+              type="button"
+              className="mobile-menu-button"
+              aria-expanded={mobileMenuOpen}
+              aria-controls={navigationId}
+              aria-label={mobileMenuOpen ? "Cerrar navegación" : "Abrir navegación"}
+              onClick={toggle}
+            >
+              <span aria-hidden="true">{mobileMenuOpen ? "×" : "☰"}</span>
+            </button>
           </div>
+          {mobileMenuOpen && (
+            <>
+              <button
+                type="button"
+                className="mobile-navigation-overlay"
+                data-navigation-overlay
+                aria-label="Cerrar navegación"
+                onClick={() => close()}
+              />
+              <nav
+                id={navigationId}
+                className="mobile-navigation"
+                aria-label="Navegación principal"
+              >
+                <NavigationItems activeView={activeView} onNavigate={navigate} />
+              </nav>
+            </>
+          )}
+        </header>
+        <nav className="mobile-bottom-nav" aria-label="Accesos principales">
+          {navigationItems(terms)
+            .slice(0, 4)
+            .map(item => (
+              <button
+                type="button"
+                key={item.id}
+                aria-current={activeView === item.id ? "page" : undefined}
+                onClick={() => navigate(item.id)}
+              >
+                <span aria-hidden="true" className="bottom-icon">
+                  {item.icon}
+                </span>
+                <span>{item.label}</span>
+              </button>
+            ))}
           <button
-            ref={triggerRef}
             type="button"
-            className="mobile-menu-button"
             aria-expanded={mobileMenuOpen}
             aria-controls={navigationId}
-            aria-label={mobileMenuOpen ? "Cerrar navegación" : "Abrir navegación"}
             onClick={toggle}
           >
-            <span aria-hidden="true">{mobileMenuOpen ? "×" : "☰"}</span>
+            <span aria-hidden="true" className="bottom-icon">
+              •••
+            </span>
+            <span>Más</span>
           </button>
-        </div>
-        {mobileMenuOpen && (
-          <>
-            <button
-              type="button"
-              className="mobile-navigation-overlay"
-              data-navigation-overlay
-              aria-label="Cerrar navegación"
-              onClick={() => close()}
-            />
-            <nav id={navigationId} className="mobile-navigation" aria-label="Navegación principal">
-              <NavigationItems activeView={activeView} onNavigate={navigate} />
-            </nav>
-          </>
-        )}
-      </header>
-      <nav className="mobile-bottom-nav" aria-label="Accesos principales">
-        {navigationItems(terms).slice(0, 4).map(item => (
-          <button type="button" key={item.id} aria-current={activeView === item.id ? "page" : undefined} onClick={() => navigate(item.id)}>
-            <span aria-hidden="true" className="bottom-icon">{item.icon}</span>
-            <span>{item.label}</span>
-          </button>
-        ))}
-        <button type="button" aria-expanded={mobileMenuOpen} aria-controls={navigationId} onClick={toggle}>
-          <span aria-hidden="true" className="bottom-icon">•••</span><span>Más</span>
-        </button>
-      </nav>
+        </nav>
       </div>
     </>
   );

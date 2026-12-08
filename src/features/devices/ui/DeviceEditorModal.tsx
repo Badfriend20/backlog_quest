@@ -49,7 +49,12 @@ export function DeviceEditorModal({
     const channels = data.catalogs.platforms.map(channel => {
       if (!(channel.id in compatibility)) return channel;
       const ids = channel.compatibleResourceIds ?? resources.map(resource => resource.id);
-      return { ...channel, compatibleResourceIds: compatibility[channel.id] ? [...new Set([...ids, draft.id])] : ids.filter(id => id !== draft.id) };
+      return {
+        ...channel,
+        compatibleResourceIds: compatibility[channel.id]
+          ? [...new Set([...ids, draft.id])]
+          : ids.filter(id => id !== draft.id),
+      };
     });
     onChange(resources, Object.keys(compatibility).length ? channels : undefined);
     onClose();
@@ -126,11 +131,26 @@ export function DeviceEditorModal({
               <legend>Compatibilidad con este recurso</legend>
               {data.catalogs.platforms.map(channel => (
                 <CheckRow key={channel.id}>
-                  <input type="checkbox" checked={compatibility[channel.id] ?? (channel.compatibleResourceIds === undefined || channel.compatibleResourceIds.includes(draft.id))} onChange={event => setCompatibility(current => ({ ...current, [channel.id]: event.target.checked }))} />
+                  <input
+                    type="checkbox"
+                    checked={
+                      compatibility[channel.id] ??
+                      (channel.compatibleResourceIds === undefined ||
+                        channel.compatibleResourceIds.includes(draft.id))
+                    }
+                    onChange={event =>
+                      setCompatibility(current => ({
+                        ...current,
+                        [channel.id]: event.target.checked,
+                      }))
+                    }
+                  />
                   <span>{channel.name}</span>
                 </CheckRow>
               ))}
-              <small>Desmarcar una relación limita nuevas selecciones. No elimina el historial.</small>
+              <small>
+                Desmarcar una relación limita nuevas selecciones. No elimina el historial.
+              </small>
             </fieldset>
             <InlineCreateField
               buttonLabel="+ Crear plataforma"

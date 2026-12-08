@@ -255,7 +255,8 @@ export function finishMission(
   const copy =
     game.copies.find(item => item.id === form.copyId) ??
     game.copies.find(item => item.id === mission.copyId);
-  if (form.deviceId && copy && !selectableCopyDeviceIds(data, copy).includes(form.deviceId)) return data;
+  if (form.deviceId && copy && !selectableCopyDeviceIds(data, copy).includes(form.deviceId))
+    return data;
   const resolvedCopyId = copy?.id;
   const shouldCountCompletion =
     form.scope === "game" || mission.contentType === "campaign" || mission.contentType === "replay";

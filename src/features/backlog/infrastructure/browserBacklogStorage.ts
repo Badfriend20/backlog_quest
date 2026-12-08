@@ -19,7 +19,10 @@ function loadBacklog(fallback: QuestData): QuestData {
 }
 
 function saveBacklog(data: QuestData): void {
-  if (recoveryRequired) throw new Error("El respaldo local no se pudo leer. Se conserva sin cambios; exporta o recupera los datos antes de continuar.");
+  if (recoveryRequired)
+    throw new Error(
+      "El respaldo local no se pudo leer. Se conserva sin cambios; exporta o recupera los datos antes de continuar."
+    );
   const serialized = JSON.stringify(data);
   const previous = localStorage.getItem(STORAGE_KEY);
   if (previous === serialized) return;
@@ -35,7 +38,9 @@ function replaceBacklog(data: QuestData): void {
 }
 
 function exportRecovery(): void {
-  const raw = recoveryRequired ? localStorage.getItem(STORAGE_KEY) : localStorage.getItem(SAFETY_KEY);
+  const raw = recoveryRequired
+    ? localStorage.getItem(STORAGE_KEY)
+    : localStorage.getItem(SAFETY_KEY);
   if (!raw) throw new Error("No hay respaldo de recuperación disponible.");
   const url = URL.createObjectURL(new Blob([raw], { type: "application/json" }));
   const anchor = document.createElement("a");

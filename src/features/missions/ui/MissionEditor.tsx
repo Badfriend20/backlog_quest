@@ -45,9 +45,13 @@ export function MissionEditor({
   const availableDeviceIds = selectableCopyDeviceIds(data, copy);
   const preferredQueueItem = data.queue.find(item => item.gameId === game.id);
   const [activeDeviceId, setActiveDeviceId] = useState(() => {
-    const preferred = mission?.activeDeviceId ?? preferredQueueItem?.preferredDeviceId ??
+    const preferred =
+      mission?.activeDeviceId ??
+      preferredQueueItem?.preferredDeviceId ??
       inferDeviceIds(data, mission?.activeDevice ?? preferredQueueItem?.preferredDevice ?? "")[0];
-    return preferred && availableDeviceIds.includes(preferred) ? preferred : (availableDeviceIds[0] ?? "");
+    return preferred && availableDeviceIds.includes(preferred)
+      ? preferred
+      : (availableDeviceIds[0] ?? "");
   });
   const activeDevice = activeDeviceId ? deviceName(data, activeDeviceId) : "Por confirmar";
   const [contentId, setContentId] = useState(
@@ -80,8 +84,11 @@ export function MissionEditor({
       nextGame.copies.find(item => item.id === preferred?.preferredCopyId) ?? nextGame.copies[0];
     setCopyId(nextCopy?.id ?? "");
     const allowed = selectableCopyDeviceIds(data, nextCopy);
-    const preferredId = preferred?.preferredDeviceId ?? inferDeviceIds(data, preferred?.preferredDevice ?? "")[0];
-    setActiveDeviceId(preferredId && allowed.includes(preferredId) ? preferredId : (allowed[0] ?? ""));
+    const preferredId =
+      preferred?.preferredDeviceId ?? inferDeviceIds(data, preferred?.preferredDevice ?? "")[0];
+    setActiveDeviceId(
+      preferredId && allowed.includes(preferredId) ? preferredId : (allowed[0] ?? "")
+    );
     setContentId(nextGame.contents[0]?.id ?? "");
     setNotes(nextGame.progress.chapter || nextGame.notes || "");
   }

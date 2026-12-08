@@ -136,8 +136,18 @@ export const ExampleDatasetCard = styled(CardSurface)`
 `;
 
 export const SettingsScope = styled.div`
-  .settings-categories { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 20px; }
-  .import-review { padding: 16px; border: 1px solid var(--border); border-radius: 12px; margin-top: 12px; }
+  .settings-categories {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+  }
+  .import-review {
+    padding: 16px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-top: 12px;
+  }
   display: contents;
 
   .button-stack {

@@ -40,7 +40,20 @@ export function PortabilitySettingsSection({
           Exportar JSON
         </Button>
         <Button onClick={() => inputRef.current?.click()}>Importar JSON</Button>
-        {storage.exportRecovery && <Button onClick={() => { try { storage.exportRecovery?.(); setError(""); } catch (reason) { setError(reason instanceof Error ? reason.message : "No hay respaldo disponible."); } }}>Descargar respaldo anterior</Button>}
+        {storage.exportRecovery && (
+          <Button
+            onClick={() => {
+              try {
+                storage.exportRecovery?.();
+                setError("");
+              } catch (reason) {
+                setError(reason instanceof Error ? reason.message : "No hay respaldo disponible.");
+              }
+            }}
+          >
+            Descargar respaldo anterior
+          </Button>
+        )}
         <input
           ref={inputRef}
           hidden
@@ -52,12 +65,23 @@ export function PortabilitySettingsSection({
       {pending && (
         <section className="import-review" aria-label="Revisar respaldo">
           <h3>{pending.name}</h3>
-          <p>{pending.data.games.length} actividades · {pending.data.platforms.length} recursos · {pending.data.missions.length} misiones</p>
+          <p>
+            {pending.data.games.length} actividades · {pending.data.platforms.length} recursos ·{" "}
+            {pending.data.missions.length} misiones
+          </p>
           <p>Importar reemplaza la colección actual. Exporta un respaldo antes de continuar.</p>
           <div className="button-stack">
             <Button onClick={() => storage.export(data)}>Respaldar datos actuales</Button>
             <Button onClick={() => setPending(undefined)}>Cancelar</Button>
-            <Button variant="danger" onClick={() => { onReplaceData(pending.data); setPending(undefined); }}>Reemplazar datos</Button>
+            <Button
+              variant="danger"
+              onClick={() => {
+                onReplaceData(pending.data);
+                setPending(undefined);
+              }}
+            >
+              Reemplazar datos
+            </Button>
           </div>
         </section>
       )}

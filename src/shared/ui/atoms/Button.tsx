@@ -14,8 +14,14 @@ const StyledButton = styled.button<{
   border: 0;
   border-radius: 11px;
   min-height: ${({ $size }) => ($size === "compact" ? "38px" : "44px")};
-  transition: background 160ms ease, border-color 160ms ease, transform 100ms ease, box-shadow 160ms ease;
-  &:active:not(:disabled) { transform: scale(0.98); }
+  transition:
+    background 160ms ease,
+    border-color 160ms ease,
+    transform 100ms ease,
+    box-shadow 160ms ease;
+  &:active:not(:disabled) {
+    transform: scale(0.98);
+  }
   color: inherit;
   font: inherit;
   font-size: ${({ $size }) => ($size === "compact" ? "0.85rem" : "inherit")};

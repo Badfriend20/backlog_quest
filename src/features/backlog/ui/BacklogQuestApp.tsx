@@ -1,10 +1,6 @@
 import { useState } from "react";
 import { ThemeProvider } from "styled-components";
-import type {
-  AppView,
-  QuestData,
-  Activity,
-} from "../../../shared/kernel/quest";
+import type { AppView, QuestData, Activity } from "../../../shared/kernel/quest";
 import { findScheduleConflicts } from "../../../shared/kernel/schedule";
 import { getThemeColors, themeStyle } from "../../settings";
 import { VocabularyProvider } from "../../../shared/vocabulary";
@@ -87,7 +83,9 @@ export function BacklogQuestApp({
     setSelectedGameId(closeEditor ? null : game.id);
   }
 
-  const { updatePlatforms, updateCopyPlatforms, updateOwnershipCatalog } = createCatalogCommands(commands.commit);
+  const { updatePlatforms, updateCopyPlatforms, updateOwnershipCatalog } = createCatalogCommands(
+    commands.commit
+  );
 
   function openMissionRelation(missionId: string, kind: GameEditorMissionIntent["kind"]) {
     const mission = data.missions.find(item => item.id === missionId);
@@ -184,7 +182,11 @@ export function BacklogQuestApp({
             <AppNavigation activeView={view} onNavigate={changeView} />
 
             <main className="main-content" id="main-content">
-              {commands.storageError && <p role="alert" className="storage-alert">{commands.storageError} Los cambios actuales no están guardados.</p>}
+              {commands.storageError && (
+                <p role="alert" className="storage-alert">
+                  {commands.storageError} Los cambios actuales no están guardados.
+                </p>
+              )}
               <AppTopbar
                 view={view}
                 onExport={commands.exportData}
@@ -218,7 +220,8 @@ export function BacklogQuestApp({
                 onCopyPlatformsChange={updateCopyPlatforms}
                 onOwnershipCatalogChange={updateOwnershipCatalog}
                 onReplaceData={imported => {
-                  if (commands.replace(imported)) setView(imported.preferences.activeView || "dashboard");
+                  if (commands.replace(imported))
+                    setView(imported.preferences.activeView || "dashboard");
                 }}
                 demoActive={commands.demoActive}
                 onStartDemo={example => {

@@ -19,10 +19,6 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - name: Format renovation for review
-        run: |
-          npm run format
-          node --input-type=module -e 'import fs from "node:fs"; import {execSync} from "node:child_process"; for (const path of execSync("git diff --name-only -z").toString().split("\0").filter(Boolean)) console.log("BQ_FORMAT "+path+" "+fs.readFileSync(path).toString("base64"))'
       - run: npm run build
       - run: npm test
         if: ${{ !cancelled() }}

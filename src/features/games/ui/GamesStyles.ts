@@ -1,9 +1,17 @@
 import styled from "styled-components";
 
 export const GamesScope = styled.div`
-  .library-tools { display: flex; flex-wrap: wrap; gap: 8px; }
-  .library-list-mode { grid-template-columns: 1fr; }
-  .library-list-mode article { min-height: 0; }
+  .library-tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .library-list-mode {
+    grid-template-columns: 1fr;
+  }
+  .library-list-mode article {
+    min-height: 0;
+  }
 
   display: contents;
 
@@ -82,7 +90,10 @@ export const GamesScope = styled.div`
     border-bottom: 1px solid var(--border);
   }
   .editor-tabs button {
-    transition: color 180ms ease, border-color 180ms ease, background 180ms ease;
+    transition:
+      color 180ms ease,
+      border-color 180ms ease,
+      background 180ms ease;
     border: 1px solid var(--border);
     background: var(--panel-2);
     color: var(--muted);

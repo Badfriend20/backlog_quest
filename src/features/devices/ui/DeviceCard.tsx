@@ -52,8 +52,21 @@ export function DeviceCard({
           {device.name}
         </button>
         <p className="platform-card-notes">{device.notes}</p>
-        <small>{device.active ? "Disponible" : "No disponible"} · {capitalizeTerm(terms.channels)} compatibles</small>
-        <p>{data.catalogs.platforms.filter(channel => channel.active && (channel.compatibleResourceIds === undefined || channel.compatibleResourceIds.includes(device.id))).map(channel => channel.name).join(" · ") || "Ninguno configurado"}</p>
+        <small>
+          {device.active ? "Disponible" : "No disponible"} · {capitalizeTerm(terms.channels)}{" "}
+          compatibles
+        </small>
+        <p>
+          {data.catalogs.platforms
+            .filter(
+              channel =>
+                channel.active &&
+                (channel.compatibleResourceIds === undefined ||
+                  channel.compatibleResourceIds.includes(device.id))
+            )
+            .map(channel => channel.name)
+            .join(" · ") || "Ninguno configurado"}
+        </p>
 
         <div className="platform-metrics">
           <button type="button" aria-haspopup="dialog" onClick={() => setRelationView("games")}>

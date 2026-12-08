@@ -21,8 +21,11 @@ export const BacklogScope = styled.div`
     flex-direction: column;
     z-index: 10;
   }
-  .mobile-navigation-root { display: contents; }
-  .mobile-app-header, .mobile-bottom-nav {
+  .mobile-navigation-root {
+    display: contents;
+  }
+  .mobile-app-header,
+  .mobile-bottom-nav {
     display: none;
   }
   .skip-link {
@@ -135,7 +138,12 @@ export const BacklogScope = styled.div`
     box-shadow: 5px 5px 0 #050308;
     padding: 13px 16px;
   }
-  .storage-alert { padding: 14px; border: 1px solid var(--red); border-radius: 12px; background: var(--panel); }
+  .storage-alert {
+    padding: 14px;
+    border: 1px solid var(--red);
+    border-radius: 12px;
+    background: var(--panel);
+  }
   @media (max-width: 760px) {
     .mobile-bottom-nav {
       position: fixed;
@@ -162,9 +170,19 @@ export const BacklogScope = styled.div`
       overflow-wrap: anywhere;
       cursor: pointer;
     }
-    .bottom-icon { padding: 4px 15px; border-radius: 20px; font-size: 1rem; transition: background 180ms ease; }
-    .mobile-bottom-nav button[aria-current="page"] { color: var(--text); font-weight: 700; }
-    .mobile-bottom-nav button[aria-current="page"] .bottom-icon { background: color-mix(in srgb, var(--purple) 25%, var(--panel)); }
+    .bottom-icon {
+      padding: 4px 15px;
+      border-radius: 20px;
+      font-size: 1rem;
+      transition: background 180ms ease;
+    }
+    .mobile-bottom-nav button[aria-current="page"] {
+      color: var(--text);
+      font-weight: 700;
+    }
+    .mobile-bottom-nav button[aria-current="page"] .bottom-icon {
+      background: color-mix(in srgb, var(--purple) 25%, var(--panel));
+    }
     .topbar-actions button[data-variant="ghost"] {
       display: none;
     }
@@ -268,7 +286,9 @@ export const BacklogScope = styled.div`
     .main-content {
       padding: 0 14px calc(92px + env(safe-area-inset-bottom));
     }
-    .toast { bottom: calc(84px + env(safe-area-inset-bottom)); }
+    .toast {
+      bottom: calc(84px + env(safe-area-inset-bottom));
+    }
     .topbar {
       min-height: 88px;
       margin-bottom: 20px;

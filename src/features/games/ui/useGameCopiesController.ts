@@ -92,7 +92,11 @@ export function useGameCopiesController({
   function addCopyFromPreset(preset: QuickVariantPreset) {
     const allowed = new Set(compatibleResourceIds(data, preset.platformId));
     const deviceIds = preset.deviceIds.filter(id => allowed.has(id));
-    const copy = createGameCopyFromPreset({ ...preset, deviceIds }, nextCopyId(), getSlotLabel(data, "flexible"));
+    const copy = createGameCopyFromPreset(
+      { ...preset, deviceIds },
+      nextCopyId(),
+      getSlotLabel(data, "flexible")
+    );
     beginCopy({ ...copy, device: deviceLabel(data, deviceIds) });
     setSessionPresets(current => [preset, ...current.filter(item => item.key !== preset.key)]);
     setShowQuickOptions(false);
@@ -103,7 +107,12 @@ export function useGameCopiesController({
       ...current,
       copies: current.copies.map(copy => (copy.id === copyId ? { ...copy, ...patch } : copy)),
       playthroughs: current.playthroughs.map(playthrough => {
-        if (playthrough.copyId !== copyId || playthrough.finishedAt || ["Terminado", "Completado", "Abandonado"].includes(playthrough.status)) return playthrough;
+        if (
+          playthrough.copyId !== copyId ||
+          playthrough.finishedAt ||
+          ["Terminado", "Completado", "Abandonado"].includes(playthrough.status)
+        )
+          return playthrough;
         const updatedCopy = current.copies.find(copy => copy.id === copyId);
         return {
           ...playthrough,

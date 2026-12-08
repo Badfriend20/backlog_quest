@@ -60,12 +60,37 @@ export function ScheduleView({
           onFinish={onFinish}
         />
         <SectionHeading>
-          <Button disabled={weekIndex === 0 || allWeeks} onClick={() => setWeekIndex(index => Math.max(0, index - 1))}>Anterior</Button>
-          <Button onClick={() => { setWeekIndex(0); setAllWeeks(false); }}>Esta semana</Button>
-          <Button disabled={weekIndex >= grouped.length - 1 || allWeeks} onClick={() => setWeekIndex(index => index + 1)}>Siguiente</Button>
-          <Button onClick={() => setAllWeeks(value => !value)}>{allWeeks ? "Una semana" : "Todas"}</Button>
+          <Button
+            disabled={weekIndex === 0 || allWeeks}
+            onClick={() => setWeekIndex(index => Math.max(0, index - 1))}
+          >
+            Anterior
+          </Button>
+          <Button
+            onClick={() => {
+              setWeekIndex(0);
+              setAllWeeks(false);
+            }}
+          >
+            Esta semana
+          </Button>
+          <Button
+            disabled={weekIndex >= grouped.length - 1 || allWeeks}
+            onClick={() => setWeekIndex(index => index + 1)}
+          >
+            Siguiente
+          </Button>
+          <Button onClick={() => setAllWeeks(value => !value)}>
+            {allWeeks ? "Una semana" : "Todas"}
+          </Button>
         </SectionHeading>
-        {(allWeeks ? grouped : grouped.slice(Math.min(weekIndex, Math.max(0, grouped.length - 1)), Math.min(weekIndex, Math.max(0, grouped.length - 1)) + 1)).map(([week, items]) => (
+        {(allWeeks
+          ? grouped
+          : grouped.slice(
+              Math.min(weekIndex, Math.max(0, grouped.length - 1)),
+              Math.min(weekIndex, Math.max(0, grouped.length - 1)) + 1
+            )
+        ).map(([week, items]) => (
           <section key={week}>
             <SectionHeading>
               <h2>{week}</h2>

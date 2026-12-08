@@ -56,7 +56,11 @@ export function LibraryView({
   const devices = useMemo(
     () =>
       data.platforms
-        .filter(platform => compatibleResourceIds(data, channel === "Todos" ? undefined : channel).includes(platform.id))
+        .filter(platform =>
+          compatibleResourceIds(data, channel === "Todos" ? undefined : channel).includes(
+            platform.id
+          )
+        )
         .sort((a, b) => a.name.localeCompare(b.name, "es")),
     [data, channel]
   );
@@ -72,9 +76,12 @@ export function LibraryView({
           .filter(
             game =>
               (device === "Todos" && channel === "Todos") ||
-              game.copies.some(copy =>
-                (channel === "Todos" || resolveCopyPlatform(data.catalogs.platforms, copy.platformId, copy.library)?.id === channel) &&
-                (device === "Todos" || copyDeviceIds(data, copy).includes(device))
+              game.copies.some(
+                copy =>
+                  (channel === "Todos" ||
+                    resolveCopyPlatform(data.catalogs.platforms, copy.platformId, copy.library)
+                      ?.id === channel) &&
+                  (device === "Todos" || copyDeviceIds(data, copy).includes(device))
               )
           ),
         order
@@ -117,9 +124,21 @@ export function LibraryView({
           </label>
           <label>
             <span>{capitalizeTerm(terms.channel)}</span>
-            <select value={channel} onChange={event => { setChannel(event.target.value); setDevice("Todos"); }}>
+            <select
+              value={channel}
+              onChange={event => {
+                setChannel(event.target.value);
+                setDevice("Todos");
+              }}
+            >
               <option value="Todos">Todos</option>
-              {data.catalogs.platforms.filter(item => item.active).map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
+              {data.catalogs.platforms
+                .filter(item => item.active)
+                .map(item => (
+                  <option key={item.id} value={item.id}>
+                    {item.name}
+                  </option>
+                ))}
             </select>
           </label>
           <label>
@@ -127,7 +146,9 @@ export function LibraryView({
             <select value={device} onChange={event => setDevice(event.target.value)}>
               <option>Todos</option>
               {devices.map(item => (
-                <option key={item.id} value={item.id}>{item.name}</option>
+                <option key={item.id} value={item.id}>
+                  {item.name}
+                </option>
               ))}
             </select>
           </label>
@@ -150,9 +171,31 @@ export function LibraryView({
           </CheckRow>
         </section>
         <div className="library-tools">
-          <Button onClick={() => { setQuery(""); setStatus("Todos"); setPriority("Todas"); setDevice("Todos"); setChannel("Todos"); }}>Limpiar filtros</Button>
-          <Button aria-pressed={layout === "grid"} variant={layout === "grid" ? "primary" : "ghost"} onClick={() => setLayout("grid")}>Cuadrícula</Button>
-          <Button aria-pressed={layout === "list"} variant={layout === "list" ? "primary" : "ghost"} onClick={() => setLayout("list")}>Lista</Button>
+          <Button
+            onClick={() => {
+              setQuery("");
+              setStatus("Todos");
+              setPriority("Todas");
+              setDevice("Todos");
+              setChannel("Todos");
+            }}
+          >
+            Limpiar filtros
+          </Button>
+          <Button
+            aria-pressed={layout === "grid"}
+            variant={layout === "grid" ? "primary" : "ghost"}
+            onClick={() => setLayout("grid")}
+          >
+            Cuadrícula
+          </Button>
+          <Button
+            aria-pressed={layout === "list"}
+            variant={layout === "list" ? "primary" : "ghost"}
+            onClick={() => setLayout("list")}
+          >
+            Lista
+          </Button>
         </div>
         <SectionHeading>
           <div>
@@ -163,7 +206,9 @@ export function LibraryView({
             + Agregar {terms.activity}
           </Button>
         </SectionHeading>
-        {!filtered.length && <output>No hay resultados. Prueba otros filtros o agrega una actividad.</output>}
+        {!filtered.length && (
+          <output>No hay resultados. Prueba otros filtros o agrega una actividad.</output>
+        )}
         <LibraryGrid className={layout === "list" ? "library-list-mode" : undefined}>
           {filtered.map(game => {
             const active = data.missions.some(

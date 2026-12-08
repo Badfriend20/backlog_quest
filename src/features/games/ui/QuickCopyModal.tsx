@@ -126,7 +126,10 @@ export function QuickCopyModal({
             </select>
           </label>
           <label>
-            <HelpTooltip label={`Progreso entre ${terms.variants}`} tooltip={CROSS_COPY_PROGRESS_HELP} />
+            <HelpTooltip
+              label={`Progreso entre ${terms.variants}`}
+              tooltip={CROSS_COPY_PROGRESS_HELP}
+            />
             <select
               value={crossCopyProgress}
               onChange={event =>

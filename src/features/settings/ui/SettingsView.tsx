@@ -50,38 +50,89 @@ export function SettingsView(props: SettingsViewProps) {
   async function checkUpdate() {
     try {
       const registration = await navigator.serviceWorker?.getRegistration();
-      if (!registration) { setUpdateStatus("No hay un servicio de actualización registrado."); return; }
+      if (!registration) {
+        setUpdateStatus("No hay un servicio de actualización registrado.");
+        return;
+      }
       await registration.update();
-      setUpdateStatus(registration.waiting ? "Actualización lista. Utiliza el aviso de actualización." : "Comprobación realizada. Si hay una nueva versión aparecerá el aviso.");
-    } catch { setUpdateStatus("No se pudo comprobar la actualización. Revisa tu conexión."); }
+      setUpdateStatus(
+        registration.waiting
+          ? "Actualización lista. Utiliza el aviso de actualización."
+          : "Comprobación realizada. Si hay una nueva versión aparecerá el aviso."
+      );
+    } catch {
+      setUpdateStatus("No se pudo comprobar la actualización. Revisa tu conexión.");
+    }
   }
-  const categories = [{ id: "appearance", label: "Apariencia" }, { id: "catalogs", label: "Catálogos y vocabulario" }, { id: "plan", label: "Planificación y lista" }, { id: "interface", label: "Interfaz" }, { id: "data", label: "Datos y respaldos" }];
+  const categories = [
+    { id: "appearance", label: "Apariencia" },
+    { id: "catalogs", label: "Catálogos y vocabulario" },
+    { id: "plan", label: "Planificación y lista" },
+    { id: "interface", label: "Interfaz" },
+    { id: "data", label: "Datos y respaldos" },
+  ];
   return (
     <SettingsScope>
       <div className="settings-categories" aria-label="Categorías de configuración">
-        <Button variant={section === "all" ? "primary" : "ghost"} onClick={() => setSection("all")}>Todas</Button>
-        {categories.map(category => <Button key={category.id} variant={section === category.id ? "primary" : "ghost"} onClick={() => setSection(category.id)}>{category.label}</Button>)}
+        <Button variant={section === "all" ? "primary" : "ghost"} onClick={() => setSection("all")}>
+          Todas
+        </Button>
+        {categories.map(category => (
+          <Button
+            key={category.id}
+            variant={section === category.id ? "primary" : "ghost"}
+            onClick={() => setSection(category.id)}
+          >
+            {category.label}
+          </Button>
+        ))}
       </div>
       <SettingsGrid>
-        {(section === "all" || section === "appearance") && <ThemeSettings preferences={data.preferences} onChange={onChange} />}
-        {(section === "all" || section === "catalogs") && <VocabularySettingsSection data={data} onChange={onChange} />}
-        {(section === "all" || section === "plan") && <SlotSettingsSection data={data} onChange={onChange} />}
-        {(section === "all" || section === "catalogs") && <OwnershipSettingsSection data={data} onChange={onOwnershipCatalogChange} />}
-        {(section === "all" || section === "catalogs") && <PlatformSettingsSection data={data} onChange={onCopyPlatformsChange} />}
-        {(section === "all" || section === "plan") && <QueueSettingsSection data={data} onChange={onChange} />}
-        {(section === "all" || section === "plan") && <CalendarSettingsSection data={data} onChange={onChange} />}
-        {(section === "all" || section === "interface") && <InterfaceSettingsSection data={data} onChange={onChange} />}
-        {(section === "all" || section === "data") && <ExampleDataSettingsSection
-          storage={storage}
-          demoActive={demoActive}
-          onStartDemo={onStartDemo}
-          onRestoreDemo={onRestoreDemo}
-          onKeepDemo={onKeepDemo}
-        />}
-        {(section === "all" || section === "data") && <PortabilitySettingsSection data={data} storage={storage} onReplaceData={onReplaceData} />}
+        {(section === "all" || section === "appearance") && (
+          <ThemeSettings preferences={data.preferences} onChange={onChange} />
+        )}
+        {(section === "all" || section === "catalogs") && (
+          <VocabularySettingsSection data={data} onChange={onChange} />
+        )}
+        {(section === "all" || section === "plan") && (
+          <SlotSettingsSection data={data} onChange={onChange} />
+        )}
+        {(section === "all" || section === "catalogs") && (
+          <OwnershipSettingsSection data={data} onChange={onOwnershipCatalogChange} />
+        )}
+        {(section === "all" || section === "catalogs") && (
+          <PlatformSettingsSection data={data} onChange={onCopyPlatformsChange} />
+        )}
+        {(section === "all" || section === "plan") && (
+          <QueueSettingsSection data={data} onChange={onChange} />
+        )}
+        {(section === "all" || section === "plan") && (
+          <CalendarSettingsSection data={data} onChange={onChange} />
+        )}
+        {(section === "all" || section === "interface") && (
+          <InterfaceSettingsSection data={data} onChange={onChange} />
+        )}
+        {(section === "all" || section === "data") && (
+          <ExampleDataSettingsSection
+            storage={storage}
+            demoActive={demoActive}
+            onStartDemo={onStartDemo}
+            onRestoreDemo={onRestoreDemo}
+            onKeepDemo={onKeepDemo}
+          />
+        )}
+        {(section === "all" || section === "data") && (
+          <PortabilitySettingsSection data={data} storage={storage} onReplaceData={onReplaceData} />
+        )}
         {(section === "all" || section === "data") && <StorageSettingsSection data={data} />}
         {(section === "all" || section === "data") && <DangerSettingsSection onReset={onReset} />}
-        {(section === "all" || section === "interface") && <section className="update-settings"><h2>Actualizaciones</h2><Button onClick={() => void checkUpdate()}>Buscar actualizaciones</Button><output>{updateStatus}</output></section>}
+        {(section === "all" || section === "interface") && (
+          <section className="update-settings">
+            <h2>Actualizaciones</h2>
+            <Button onClick={() => void checkUpdate()}>Buscar actualizaciones</Button>
+            <output>{updateStatus}</output>
+          </section>
+        )}
       </SettingsGrid>
     </SettingsScope>
   );
