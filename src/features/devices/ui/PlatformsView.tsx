@@ -3,6 +3,7 @@ import type { Channel, QuestData, Resource } from "../../../shared/kernel/quest"
 import { Button, Eyebrow } from "../../../shared/ui";
 import { createDevice } from "../domain/deviceCatalog";
 import { DeviceCard } from "./DeviceCard";
+import { CompatibilityMatrix } from "./CompatibilityMatrix";
 import { DeviceEditorModal } from "./DeviceEditorModal";
 import { DevicesScope } from "./DevicesStyles";
 import { capitalizeTerm, useVocabulary } from "../../../shared/vocabulary";
@@ -48,6 +49,7 @@ export function PlatformsView({
         Buscar {terms.resources}
         <input value={query} onChange={event => setQuery(event.target.value)} />
       </label>
+      <CompatibilityMatrix data={data} onChange={onCopyPlatformsChange}/>
       <div className="platform-grid">
         {data.platforms
           .filter(platform => platform.name.toLocaleLowerCase().includes(query.toLocaleLowerCase()))

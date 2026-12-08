@@ -1,3 +1,4 @@
+import { normalizeActivityExtras } from "../../../shared/kernel/activityExtras";
 import type {
   QuestData,
   Activity,
@@ -338,6 +339,7 @@ export function normalizeCurrentBacklog(data: QuestData): QuestData {
     });
     return {
       ...game,
+      ...normalizeActivityExtras(game),
       progress: {
         chapter: game.progress?.chapter ?? "",
         completions: game.progress?.completions ?? 0,

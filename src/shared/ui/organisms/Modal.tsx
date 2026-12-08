@@ -1,5 +1,5 @@
 import type React from "react";
-import { useEffect, useId } from "react";
+import { useEffect, useId, useRef } from "react";
 import styled, { keyframes } from "styled-components";
 
 const reveal = keyframes`
@@ -192,6 +192,23 @@ export function Modal({
   size?: "default" | "large";
 }>) {
   const modalId = useId();
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    dialog.focus();
+    function trap(event: KeyboardEvent) {
+      if (event.key !== "Tab" || !dialog || Array.from(document.querySelectorAll("dialog[open]")).at(-1) !== dialog) return;
+      const nodes = [...dialog.querySelectorAll<HTMLElement>("button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), a[href], [tabindex=\"0\"]")].filter(node => node.getClientRects().length > 0);
+      const first = nodes[0]; const last = nodes.at(-1);
+      if (!first || !last) { event.preventDefault(); return; }
+      if (event.shiftKey && (document.activeElement === first || document.activeElement === dialog)) { event.preventDefault(); last.focus(); }
+      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+    }
+    document.addEventListener("keydown", trap);
+    return () => { document.removeEventListener("keydown", trap); previous?.focus(); };
+  }, []);
 
   useEffect(() => {
     registerModalHistory(modalId, onClose);
@@ -205,7 +222,7 @@ export function Modal({
         aria-label="Cerrar modal"
         onClick={() => requestModalClose(modalId)}
       />
-      <Dialog open $large={size === "large"} aria-modal="true" aria-label={title}>
+      <Dialog ref={dialogRef} tabIndex={-1} open $large={size === "large"} aria-modal="true" aria-label={title}>
         <Header>
           <div>
             <Eyebrow>{eyebrow}</Eyebrow>

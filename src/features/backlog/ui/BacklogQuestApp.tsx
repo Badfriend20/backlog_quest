@@ -4,7 +4,9 @@ import type { AppView, QuestData, Activity } from "../../../shared/kernel/quest"
 import { findScheduleConflicts } from "../../../shared/kernel/schedule";
 import { getThemeColors, themeStyle } from "../../settings";
 import { VocabularyProvider } from "../../../shared/vocabulary";
-import { GameEditor, type GameEditorMissionIntent, type SavedMissionRelation } from "../../games";
+import { ActivityDetail, GameEditor, type GameEditorMissionIntent, type SavedMissionRelation } from "../../games";
+import { useAppRoute } from "./useAppRoute";
+import { GlobalSearch } from "./GlobalSearch";
 import { CompletionModal, MissionEditor } from "../../missions";
 import { recommendationMoveMessage } from "../../queue";
 import type { BacklogStorage } from "../application/ports";
@@ -27,6 +29,7 @@ import {
   deferMission,
   finishMission,
   moveQueueOneStep,
+  moveQueueToPosition,
   pauseMission,
   sendMissionToEnd,
   updatePreferences,
@@ -47,7 +50,10 @@ export function BacklogQuestApp({
 }) {
   const commands = useBacklogCommands(initialData, storage);
   const { data } = commands;
-  const [view, setView] = useState<AppView>(data.preferences.activeView || "dashboard");
+  const [initialView] = useState<AppView>(data.preferences.activeView || "dashboard");
+  const { route, setView, openDetail, closeDetail } = useAppRoute(initialView);
+  const view = route.view;
+  const detail = data.games.find(game => game.id === route.gameId);
   const [selectedGameId, setSelectedGameId] = useState<string | null>(null);
   const [gameEditorIntent, setGameEditorIntent] = useState<GameEditorMissionIntent>();
   const [creatingGame, setCreatingGame] = useState(false);
@@ -192,12 +198,14 @@ export function BacklogQuestApp({
                 onExport={commands.exportData}
                 onCreateGame={() => setCreatingGame(true)}
               />
-              <BacklogView
+              <GlobalSearch data={data} onSelect={openDetail} />
+              {detail && <ActivityDetail key={detail.id} game={detail} data={data} onBack={closeDetail} onEdit={() => setSelectedGameId(detail.id)} onActivate={() => setMissionEditor({ missionId: null, gameId: detail.id })} onSave={game => updateGame(game, false)} />}
+              <div hidden={Boolean(detail)}><BacklogView
                 view={view}
                 data={data}
                 storage={storage}
                 onOpenView={changeView}
-                onSelectGame={setSelectedGameId}
+                onSelectGame={openDetail}
                 onCreateGame={() => setCreatingGame(true)}
                 onEditMission={missionId => setMissionEditor({ missionId, gameId: null })}
                 onActivate={gameId => setMissionEditor({ missionId: null, gameId })}
@@ -207,6 +215,7 @@ export function BacklogQuestApp({
                     "Posición de lista actualizada."
                   )
                 }
+                onMovePosition={(id, position) => commands.commit(current => moveQueueToPosition(current, id, position), "Posición de lista actualizada.")}
                 onMoveRecommendation={(id, target) =>
                   commands.commit(
                     current => moveRecommendation(current, id, target),
@@ -238,7 +247,7 @@ export function BacklogQuestApp({
                   setView("dashboard");
                 }}
                 missionActions={sharedActions}
-              />
+              /></div>
             </main>
 
             {(selectedGame || creatingGame) && (

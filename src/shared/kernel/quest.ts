@@ -61,7 +61,20 @@ export interface ActivityContent {
   notes: string;
 }
 
+export interface ActualSession {
+  id: string;
+  date: string;
+  minutes: number;
+  notes: string;
+}
+
+export interface ActivityGoal { id: string; title: string; done: boolean; }
+export interface ActivityField { id: string; label: string; value: string; }
+
 export interface Activity {
+  sessions?: ActualSession[];
+  goals?: ActivityGoal[];
+  customFields?: ActivityField[];
   id: string;
   title: string;
   type: string;

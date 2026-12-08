@@ -3,6 +3,7 @@ import type { QuestData } from "../../../shared/kernel/quest";
 import { formatDate, normalize, statusClass } from "../../../shared/kernel/questSelectors";
 import { Button, StatusChip } from "../../../shared/ui";
 import { HistoryScope } from "./HistoryStyles";
+import { HistoryStatistics } from "./HistoryStatistics";
 import { activityStatusLabel, capitalizeTerm, useVocabulary } from "../../../shared/vocabulary";
 
 const UNKNOWN_LABEL = "Por confirmar";
@@ -37,6 +38,7 @@ export function HistoryView({
     );
   return (
     <HistoryScope>
+      <HistoryStatistics games={data.games.filter(game => !data.preferences.hidePrivateByDefault || !game.private)} />
       <div className="history-filters">
         <label>
           Buscar

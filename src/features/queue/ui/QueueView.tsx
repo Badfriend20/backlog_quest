@@ -30,17 +30,20 @@ export function QueueView({
   data,
   onActivate,
   onMove,
+  onMovePosition,
   onMoveRecommendation,
   onChangePriority,
 }: {
   data: QuestData;
   onActivate: (gameId: string) => void;
   onMove: (gameId: string, direction: -1 | 1) => void;
+  onMovePosition?: (gameId: string, position: number) => void;
   onMoveRecommendation: (gameId: string, target: RecommendationMoveTarget) => void;
   onChangePriority: (gameId: string, priority: string) => void;
 }) {
   const [stateFilter, setStateFilter] = useState("Todos");
   const [query, setQuery] = useState("");
+  const [dragging, setDragging] = useState<string | null>(null);
   const [mode, setMode] = useState<"both" | "suggested" | "manual">("both");
   const terms = useVocabulary();
   const items = sortedQueue(data).filter(
@@ -155,9 +158,10 @@ export function QueueView({
                   mission => mission.gameId === game.id && mission.status === "active"
                 );
                 return (
-                  <article className="queue-row" key={game.id}>
+                  <article className="queue-row" key={game.id} onDragOver={event => { if (dragging && !item.pinned) event.preventDefault(); }} onDrop={event => { event.preventDefault(); if (dragging && !item.pinned) onMovePosition?.(dragging, item.position); setDragging(null); }}>
                     <div className="queue-position">
                       <strong>{item.position}</strong>
+                      {onMovePosition && !item.pinned && <Button size="compact" draggable onDragStart={event => { setDragging(game.id); event.dataTransfer.setData("text/plain", game.id); }} onDragEnd={() => setDragging(null)} onClick={() => { const raw = window.prompt("Nueva posición", String(item.position)); if (raw && Number.isInteger(Number(raw)) && Number(raw) >= 1 && Number(raw) <= data.queue.length) onMovePosition(game.id, Number(raw)); }}>Mover</Button>}
                       <ReorderControls
                         upDisabled={item.pinned || item.position === 1}
                         downDisabled={item.pinned || item.position === data.queue.length}

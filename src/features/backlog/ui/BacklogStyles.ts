@@ -109,6 +109,9 @@ export const BacklogScope = styled.div`
     background: var(--green);
     box-shadow: 0 0 12px var(--green);
   }
+  .global-search { margin-bottom: 16px; }
+  .global-search label { display: grid; gap: 6px; color: var(--muted); }
+  .global-search article { display: grid; gap: 6px; margin-top: 6px; }
   .main-content {
     min-width: 0;
     padding: 0 28px 56px;

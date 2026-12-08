@@ -26,6 +26,7 @@ interface BacklogViewProps {
   onEditMission(id: string): void;
   onActivate(gameId: string): void;
   onMove(id: string, direction: -1 | 1): void;
+  onMovePosition(id: string, position: number): void;
   onMoveRecommendation(id: string, target: RecommendationMoveTarget): void;
   onPreferencesChange(patch: Partial<AppPreferences>, message: string): void;
   onPlatformsChange(platforms: Resource[], channels?: Channel[]): void;
@@ -49,6 +50,7 @@ export function BacklogView(props: BacklogViewProps) {
           data={data}
           onActivate={props.onActivate}
           onMove={props.onMove}
+          onMovePosition={props.onMovePosition}
           onMoveRecommendation={props.onMoveRecommendation}
           onChangePriority={props.missionActions.onChangePriority}
         />
