@@ -134,7 +134,7 @@ export function GameGeneralPanel({
           checked={draft.private}
           onChange={event => patch("private", event.target.checked)}
         />
-        <span>Privacidad de {terms.activity}</span>
+        <span>Ocultar {terms.activity} en vistas públicas</span>
       </CheckRow>
       <label className="wide-field">
         <span>Etiquetas (separadas por coma)</span>

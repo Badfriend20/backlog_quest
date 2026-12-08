@@ -1,6 +1,7 @@
 import type { ContentType, ActivityContent } from "../../../shared/kernel/quest";
 import { Button, FormGrid, ReorderControls } from "../../../shared/ui";
 import { EditableRelationCard } from "./EditableRelationCard";
+import {useVocabulary,capitalizeTerm,activityStatusLabel} from "../../../shared/vocabulary";
 import type { GameEditorController } from "./useGameEditor";
 
 const CONTENT_TYPES: Array<{ value: ContentType; label: string }> = [
@@ -21,6 +22,7 @@ export function GameContentCard({
   total: number;
   editor: GameEditorController;
 }) {
+  const terms=useVocabulary();
   const {
     editingContentId,
     beginContentEdit,
@@ -32,23 +34,24 @@ export function GameContentCard({
     duplicateContent,
   } = editor;
   const editing = editingContentId === content.id;
+  const statuses={"not-started":"Pendiente",active:"En curso",paused:"Pausado",finished:"Terminado",completed:"Completado",abandoned:"Abandonado"};
   const typeLabel =
-    CONTENT_TYPES.find(option => option.value === content.type)?.label ?? content.type;
+    content.type==="replay"?capitalizeTerm(terms.repetition):CONTENT_TYPES.find(option => option.value === content.type)?.label ?? content.type;
 
   return (
     <EditableRelationCard
       editing={editing}
       editDisabled={Boolean(editingContentId) && !editing}
       identifier={content.id}
-      title={content.title || "Contenido sin nombre"}
+      title={content.title || `${capitalizeTerm(terms.content)} sin nombre`}
       badges={
         <>
           <span>{typeLabel}</span>
-          <span>{content.status}</span>
+          <span>{activityStatusLabel(statuses[content.status],terms)}</span>
         </>
       }
-      itemLabel="contenido"
-      deleteMessage={`Se eliminará ${content.title || content.id} del catálogo. Las misiones y recorridos conservarán su descripción histórica sin quedar bloqueados.`}
+      itemLabel={terms.content}
+      deleteMessage={`Se eliminará ${content.title || content.id} del catálogo. Las ${terms.missions} y ${terms.journeys} conservarán su descripción histórica sin quedar bloqueados.`}
       onEdit={() => beginContentEdit(content.id)}
       onRemove={() => removeContent(content.id)}
       onSave={saveContentEdit}
@@ -62,7 +65,7 @@ export function GameContentCard({
             disabled={Boolean(editingContentId)}
             onClick={() => duplicateContent(content.id)}
           >
-            Duplicar contenido
+            Duplicar {terms.content}
           </Button>
           <ReorderControls
             upDisabled={index === 0 || Boolean(editingContentId)}
@@ -75,11 +78,11 @@ export function GameContentCard({
       editor={
         <FormGrid $compact>
           <label className="wide-field">
-            <span>Nombre del contenido</span>
+            <span>Nombre · {terms.content}</span>
             <input
               required
               value={content.title}
-              placeholder="Etapa, módulo, complemento u objetivo"
+              placeholder={`Título · ${terms.content}`}
               onChange={event => updateContent(content.id, { title: event.target.value })}
             />
           </label>
@@ -95,7 +98,7 @@ export function GameContentCard({
             >
               {CONTENT_TYPES.map(option => (
                 <option key={option.value} value={option.value}>
-                  {option.label}
+                  {option.value==="replay"?capitalizeTerm(terms.repetition):option.label}
                 </option>
               ))}
             </select>

@@ -119,7 +119,7 @@ try {
   assert.equal((await state()).queue.find(i => i.pinned).position, 1);
   await go(5);
   const channel = seed.catalogs.platforms[0];
-  await button("Ver actividades de " + channel.name).click();
+  await button("Ver juegos de " + channel.name).click();
   await page.locator(".filter-panel select").nth(2).waitFor();
   assert.equal(await page.locator(".filter-panel select").nth(2).inputValue(), channel.id);
   await go(3);

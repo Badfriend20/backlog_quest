@@ -143,7 +143,7 @@ try {
   await dialog().getByText("Plantillas reutilizables", { exact: true }).click();
   await dialog().getByLabel("Nombre de plantilla").fill("Plantilla fase cuatro");
   await dialog().getByRole("button", { name: "Guardar borrador como plantilla" }).click();
-  await dialog().getByRole("button", { name: "Crear actividad", exact: true }).click();
+  await dialog().getByRole("button", { name: "Crear juego", exact: true }).click();
   await dialog().waitFor({ state: "hidden" });
   await waitState(
     title =>

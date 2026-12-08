@@ -57,6 +57,8 @@ export function GamePlaythroughCard({
   }
   const selectedDeviceId = play.deviceId ?? inferDeviceIds(data, play.device)[0] ?? "";
   const linkedMission = data.missions.find(mission => mission.playthroughId === play.id);
+  const currentDeviceLabel=selectedDeviceId?deviceName(data,selectedDeviceId):"Por confirmar";
+  const historicalDeviceLabel=historical?play.device||"Por confirmar":currentDeviceLabel;
   const copyLabel = selectedCopy
     ? `${selectedCopy.library} · ${selectedCopy.ownership}`
     : play.platform || "Por confirmar";
@@ -76,8 +78,8 @@ export function GamePlaythroughCard({
       itemLabel={terms.journey}
       deleteMessage={
         linkedMission
-          ? `Se eliminará el ${terms.journey} #${play.number} y su historial editable. La ${terms.mission} ${linkedMission.id} permanecerá sin ${terms.journey} hasta que la edites y guardes nuevamente.`
-          : `Se eliminará el ${terms.journey} #${play.number} y su historial editable.`
+          ? `Se eliminará: ${terms.journey} #${play.number} y su historial editable. La ${terms.mission} ${linkedMission.id} permanecerá sin ${terms.journey} hasta que la edites y guardes nuevamente.`
+          : `Se eliminará: ${terms.journey} #${play.number} y su historial editable.`
       }
       onEdit={() => beginPlaythroughEdit(play.id)}
       onRemove={() => removePlaythrough(play.id)}
@@ -88,15 +90,15 @@ export function GamePlaythroughCard({
           <RelationSummaryGrid>
             <div>
               <dt>{capitalizeTerm(terms.content)}</dt>
-              <dd>{selectedContent?.title ?? play.contentTitle ?? "Contenido no disponible"}</dd>
+              <dd>{play.contentTitle ?? selectedContent?.title ?? `${capitalizeTerm(terms.content)} sin identificar`}</dd>
             </div>
             <div>
-              <dt>{capitalizeTerm(terms.variant)} utilizada</dt>
+              <dt>{capitalizeTerm(terms.variant)}</dt>
               <dd>{copyLabel}</dd>
             </div>
             <div>
               <dt>{capitalizeTerm(terms.resource)}</dt>
-              <dd>{selectedDeviceId ? deviceName(data, selectedDeviceId) : "Por confirmar"}</dd>
+              <dd>{historicalDeviceLabel}</dd>
             </div>
             <div>
               <dt>Fecha de inicio</dt>
@@ -138,7 +140,7 @@ export function GamePlaythroughCard({
                 }}
               >
                 <option value="" disabled>
-                  {play.contentTitle ?? "Selecciona un contenido"}
+                  {play.contentTitle ?? `Selecciona ${terms.content}`}
                 </option>
                 {draft.contents.map(content => (
                   <option key={content.id} value={content.id}>
@@ -148,7 +150,7 @@ export function GamePlaythroughCard({
               </select>
             </label>
             <label className="wide-field">
-              <span>{capitalizeTerm(terms.variant)} utilizada</span>
+              <span>{capitalizeTerm(terms.variant)}</span>
               <select
                 value={play.copyId ?? ""}
                 onChange={event =>
@@ -158,7 +160,7 @@ export function GamePlaythroughCard({
                 }
               >
                 <option value="" disabled>
-                  Selecciona una {terms.variant}
+                  Selecciona {terms.variant}
                 </option>
                 {draft.copies.map(copy => (
                   <option key={copy.id} value={copy.id}>
@@ -170,11 +172,11 @@ export function GamePlaythroughCard({
               <small>
                 {selectedCopy
                   ? `Se guardará como ${selectedCopy.library}.`
-                  : `Selecciona una ${terms.variant} para vincular este ${terms.journey}.`}
+                  : `Selecciona ${terms.variant} para establecer la relación.`}
               </small>
             </label>
             <label htmlFor={`playthrough-device-${play.id}`}>
-              <span>{capitalizeTerm(terms.resource)} usado</span>
+              <span>{capitalizeTerm(terms.resource)}</span>
               <DeviceSelect
                 id={`playthrough-device-${play.id}`}
                 data={data}
@@ -231,12 +233,12 @@ export function GamePlaythroughCard({
           </FormGrid>
           <div className="playthrough-link-summary">
             <span>
-              {capitalizeTerm(terms.variant)} registrada: <strong>{copyLabel}</strong>
+              {capitalizeTerm(terms.variant)}: <strong>{copyLabel}</strong>
             </span>
             <span>
               {capitalizeTerm(terms.resource)}:{" "}
               <strong>
-                {selectedDeviceId ? deviceName(data, selectedDeviceId) : "Por confirmar"}
+                {currentDeviceLabel}
               </strong>
             </span>
           </div>

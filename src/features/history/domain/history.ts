@@ -28,7 +28,7 @@ export function historyStats(data:QuestData,filters:HistoryFilters,rows=filterHi
  for(const {play} of closed){const key=historyResourceKey(play);const entry=byResource.get(key)??{label:play.device||"Sin recurso",closed:0,completed:0,repeated:0};entry.closed++;if(["Terminado","Completado"].includes(canonicalActivityStatus(play.status))){entry.completed++;if(play.number>1)entry.repeated++;}byResource.set(key,entry);}
  return {closed:closed.length,completed:successful.length,repeated:repeated.length,sessions,minutes:sessions.reduce((sum,item)=>sum+item.minutes,0),resources:[...byResource.values()].sort((a,b)=>b.closed-a.closed)};
 }
-function csvField(value:unknown){let text=String(value??"");if(/^[\s]*[=+\-@\t\r]/.test(text))text="'"+text;return '"'+text.replaceAll('"','""')+'"';}
+function csvField(value:unknown){let text=String(value??"");if(/^\s*[=+\-@\t\r]/.test(text))text="'"+text;return '"'+text.replaceAll('"','""')+'"';}
 export function historyCsv(rows:HistoryRow[]){
  const header=["Actividad","ID actividad","Recorrido","ID recorrido","Contenido","Canal histórico","Recurso histórico","Resultado","Inicio","Final","Notas"];
  return "\uFEFF"+[header,...rows.map(({game,play})=>[game.title,game.id,play.number,play.id,play.contentTitle??game.contents.find(c=>c.id===play.contentId)?.title??"",play.platform,play.device,play.status,play.startedAt,play.finishedAt,play.notes])].map(line=>line.map(csvField).join(",")).join("\r\n")+"\r\n";

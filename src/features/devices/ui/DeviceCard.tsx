@@ -104,7 +104,7 @@ export function DeviceCard({
         <div className="platform-card-actions">
           <Button onClick={onEdit}>Editar</Button>
           {onOpenCollection && (
-            <Button onClick={onOpenCollection}>Ver actividades de {device.name}</Button>
+            <Button onClick={onOpenCollection}>Ver {terms.activities} de {device.name}</Button>
           )}
         </div>
       </CardSurface>

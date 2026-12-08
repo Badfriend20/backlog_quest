@@ -11,7 +11,7 @@ export function GameContentsSection({ editor }: { editor: GameEditorController }
     <section className="wide-field game-contents-section">
       <div className="relation-toolbar">
         <div>
-          <Eyebrow>CATÁLOGO DE LA {terms.activity.toUpperCase()}</Eyebrow>
+          <Eyebrow>CATÁLOGO · {terms.activity.toUpperCase()}</Eyebrow>
           <h3>{terms.contents}</h3>
           <p>
             Registra etapas, módulos, complementos u objetivos antes de usarlos en {terms.journeys}.
@@ -23,8 +23,7 @@ export function GameContentsSection({ editor }: { editor: GameEditorController }
       </div>
       {!draft.contents.length && (
         <EmptyState>
-          Agrega al menos un {terms.content} antes de crear una {terms.mission} o un {terms.journey}
-          .
+          Registra {terms.content} antes de crear {terms.mission} o {terms.journey}.
         </EmptyState>
       )}
       <div className="relation-card-list">

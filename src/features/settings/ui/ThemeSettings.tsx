@@ -91,7 +91,7 @@ export function ThemeSettings({ preferences, onChange }: ThemeSettingsProps) {
         </div>
       )}
       <SavedThemes preferences={preferences} onChange={onChange}/>
-      {preferences.theme === "custom" && themeContrastIssues(preferences.customTheme).length>0&&<p role="status">Algunos colores no alcanzan contraste AA de 4.5:1. Revisa el texto y los acentos antes de guardar una paleta.</p>}
+      {preferences.theme === "custom" && themeContrastIssues(preferences.customTheme).length>0&&<output>Algunos colores no alcanzan contraste AA de 4.5:1. Revisa el texto y los acentos antes de guardar una paleta.</output>}
       {preferences.theme === "custom" && (
         <div className="color-grid">
           {COLOR_FIELDS.map(field => (

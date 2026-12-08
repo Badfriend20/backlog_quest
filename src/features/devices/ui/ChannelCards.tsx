@@ -61,8 +61,7 @@ export function ChannelCards({
                 </CardTopline>
                 <h3>{channel.name}</h3>
                 <p>
-                  {related.length} {related.length===1?terms.activity:terms.activities} · {active} misiones activas · {resources} recursos
-                  compatibles
+                  {related.length} {related.length===1?terms.activity:terms.activities} · {active} misiones activas · {resources} {terms.resources} compatibles
                 </p>
                 <small>
                   Último uso registrado:{" "}

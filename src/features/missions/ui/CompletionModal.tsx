@@ -55,7 +55,7 @@ export function CompletionModal({
       >
         <RelationSummary>
           <div>
-            <span>{capitalizeTerm(terms.journey)} vinculado</span>
+            <span>{capitalizeTerm(terms.journey)}</span>
             <strong>
               {linkedPlaythrough
                 ? `#${linkedPlaythrough.number} · ${activityStatusLabel(linkedPlaythrough.status, terms)}`
@@ -99,11 +99,11 @@ export function CompletionModal({
               onChange={event => setScope(event.target.value as CompletionFormValue["scope"])}
             >
               <option value="content">Solo {mission.contentTitle}</option>
-              <option value="game">Toda la {terms.activity}</option>
+              <option value="game">Registro completo · {terms.activity}</option>
             </select>
           </label>
           <label>
-            <span>¿Quieres repetir esta {terms.activity}?</span>
+            <span>¿Quieres repetir {terms.activity}?</span>
             <select
               value={replayIntent}
               onChange={event =>
@@ -116,9 +116,9 @@ export function CompletionModal({
             </select>
           </label>
           <label>
-            <span>{capitalizeTerm(terms.variant)} utilizada</span>
+            <span>{capitalizeTerm(terms.variant)}</span>
             <select value={copyId} onChange={event => selectCopy(event.target.value)}>
-              <option value="">Sin {terms.variant} vinculada</option>
+              <option value="">Sin vínculo de {terms.variant}</option>
               {game.copies.map(copy => (
                 <option key={copy.id} value={copy.id}>
                   {copy.library} · {copyDeviceLabel(data, copy)} · {copy.ownership}
@@ -126,7 +126,7 @@ export function CompletionModal({
               ))}
             </select>
             <small>
-              Si eliges una {terms.variant}, quedará registrada en el {terms.journey} y en el
+              La selección quedará registrada en {terms.journey} y en el
               historial.
             </small>
           </label>
