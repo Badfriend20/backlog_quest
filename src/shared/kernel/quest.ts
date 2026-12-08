@@ -73,10 +73,20 @@ export interface ActivityGoal {
   title: string;
   done: boolean;
 }
+export type ActivityFieldType = "text" | "number" | "date" | "boolean" | "select";
+
 export interface ActivityField {
   id: string;
   label: string;
   value: string;
+  type?: ActivityFieldType;
+  options?: string[];
+}
+
+export interface MeasuredProgress {
+  unit: string;
+  current?: number;
+  target?: number;
 }
 
 export interface Activity {
@@ -86,6 +96,7 @@ export interface Activity {
   sessions?: ActualSession[];
   goals?: ActivityGoal[];
   customFields?: ActivityField[];
+  measuredProgress?: MeasuredProgress;
   id: string;
   title: string;
   type: string;

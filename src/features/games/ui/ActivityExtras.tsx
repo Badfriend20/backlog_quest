@@ -2,6 +2,8 @@ import { useState } from "react";
 import type { Activity } from "../../../shared/kernel/quest";
 import { Button, CardSurface, CheckRow, FormGrid, Stack } from "../../../shared/ui";
 import { SessionTimer } from "./SessionTimer";
+import { TypedActivityFields } from "./TypedActivityFields";
+import { ActivityMeasuredProgress } from "./ActivityMeasuredProgress";
 
 function localDay() {
   const now = new Date();
@@ -9,15 +11,12 @@ function localDay() {
 }
 export function ActivityExtras({ game, onSave }: { game: Activity; onSave(game: Activity): void }) {
   const [goal, setGoal] = useState("");
-  const [label, setLabel] = useState("");
-  const [value, setValue] = useState("");
   const [date, setDate] = useState(localDay);
   const [minutes, setMinutes] = useState("30");
   const [notes, setNotes] = useState("");
   const [editingSession, setEditingSession] = useState<string | null>(null);
   const sessions = game.sessions ?? [];
   const goals = game.goals ?? [];
-  const fields = game.customFields ?? [];
   return (
     <Stack>
       <CardSurface>
@@ -68,48 +67,8 @@ export function ActivityExtras({ game, onSave }: { game: Activity; onSave(game: 
           </Button>
         </FormGrid>
       </CardSurface>
-      <CardSurface>
-        <h3>Campos personalizados</h3>
-        {fields.map(item => (
-          <div key={item.id}>
-            <strong>{item.label}:</strong> {item.value}{" "}
-            <Button
-              size="compact"
-              onClick={() =>
-                onSave({ ...game, customFields: fields.filter(entry => entry.id !== item.id) })
-              }
-            >
-              Quitar
-            </Button>
-          </div>
-        ))}
-        <FormGrid>
-          <label>
-            Nombre
-            <input value={label} onChange={event => setLabel(event.target.value)} />
-          </label>
-          <label>
-            Valor
-            <input value={value} onChange={event => setValue(event.target.value)} />
-          </label>
-          <Button
-            disabled={!label.trim() || !value.trim()}
-            onClick={() => {
-              onSave({
-                ...game,
-                customFields: [
-                  ...fields,
-                  { id: crypto.randomUUID(), label: label.trim(), value: value.trim() },
-                ],
-              });
-              setLabel("");
-              setValue("");
-            }}
-          >
-            Agregar campo
-          </Button>
-        </FormGrid>
-      </CardSurface>
+      <TypedActivityFields game={game} onSave={onSave} />
+      <ActivityMeasuredProgress game={game} onSave={onSave} />
       <CardSurface>
         <h3>Sesiones realizadas</h3>
         <SessionTimer

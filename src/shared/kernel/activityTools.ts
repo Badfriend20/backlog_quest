@@ -133,6 +133,9 @@ export function duplicateActivity(data: QuestData, source: Activity): Activity {
     favorite: false,
     goals: source.goals?.map(goal => ({ ...goal, id: crypto.randomUUID(), done: false })),
     sessions: undefined,
+    measuredProgress: source.measuredProgress
+      ? { unit: source.measuredProgress.unit, target: source.measuredProgress.target }
+      : undefined,
     customFields: source.customFields?.map(field => ({ ...field, id: crypto.randomUUID() })),
     status: "Disponible",
   };

@@ -1,9 +1,18 @@
 import type { Activity, QuestData } from "./quest";
 import { validCover } from "./activityTools";
+import { normalizeMeasuredProgress, validActivityField } from "./measuredActivity";
 
 export function normalizeActivityExtras(
   game: Activity
-): Pick<Activity, "sessions" | "goals" | "customFields" | "favorite" | "archived" | "cover"> {
+): Pick<
+  Activity,  | "sessions"
+  | "goals"
+  | "customFields"
+  | "favorite"
+  | "archived"
+  | "cover"
+  | "measuredProgress"
+> {
   return {
     favorite: typeof game.favorite === "boolean" ? game.favorite : undefined,
     archived: typeof game.archived === "boolean" ? game.archived : undefined,
@@ -30,14 +39,9 @@ export function normalizeActivityExtras(
         )
       : undefined,
     customFields: Array.isArray(game.customFields)
-      ? game.customFields.filter(
-          item =>
-            item &&
-            typeof item.id === "string" &&
-            typeof item.label === "string" &&
-            typeof item.value === "string"
-        )
+      ? game.customFields.filter(validActivityField)
       : undefined,
+    measuredProgress: normalizeMeasuredProgress(game.measuredProgress),
   };
 }
 
