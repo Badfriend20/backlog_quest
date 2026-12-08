@@ -1,6 +1,11 @@
 import type React from "react";
 import { useEffect, useId } from "react";
-import styled from "styled-components";
+import styled, { keyframes } from "styled-components";
+
+const reveal = keyframes`
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+`;
 import { Eyebrow } from "../layout";
 
 const MODAL_HISTORY_KEY = "backlogQuestModal";
@@ -100,7 +105,7 @@ const Backdrop = styled.div`
   background: rgba(4, 2, 8, 0.78);
 
   @media (max-width: 760px) {
-    padding: 8px;
+    padding: 0;
   }
 `;
 
@@ -123,15 +128,20 @@ const Dialog = styled.dialog<{ $large: boolean }>`
   margin: 0;
   padding: 22px;
   overflow-y: auto;
-  border: 2px solid var(--purple);
-  background: #100b1b;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background: var(--panel);
   color: var(--text);
-  box-shadow: 8px 8px 0 #050308;
+  box-shadow: var(--shadow);
+  animation: ${reveal} 220ms ease-out;
 
   @media (max-width: 760px) {
     width: 100%;
-    max-height: calc(100dvh - 16px);
-    padding: 16px;
+    height: 100dvh;
+    max-height: 100dvh;
+    border: 0;
+    border-radius: 0;
+    padding: 16px 16px calc(16px + env(safe-area-inset-bottom));
   }
 `;
 
@@ -156,8 +166,8 @@ const Header = styled.div`
 `;
 
 const CloseButton = styled.button`
-  width: 38px;
-  height: 38px;
+  width: 44px;
+  height: 44px;
   flex: 0 0 auto;
   border: 0;
   border-radius: 8px;

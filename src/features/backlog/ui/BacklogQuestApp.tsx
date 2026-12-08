@@ -210,6 +210,7 @@ export function BacklogQuestApp({
             <AppNavigation activeView={view} onNavigate={changeView} />
 
             <main className="main-content" id="main-content">
+              {commands.storageError && <p role="alert" className="storage-alert">{commands.storageError} Los cambios actuales no están guardados.</p>}
               <AppTopbar
                 view={view}
                 onExport={commands.exportData}

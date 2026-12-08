@@ -15,10 +15,11 @@ export function PortabilitySettingsSection({
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [error, setError] = useState("");
+  const [pending, setPending] = useState<{ name: string; data: QuestData }>();
   async function importFile(file: File | undefined) {
     if (!file) return;
     try {
-      onReplaceData(storage.parse(await file.text()));
+      setPending({ name: file.name, data: storage.parse(await file.text()) });
       setError("");
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "No se pudo importar el archivo.");
@@ -47,6 +48,18 @@ export function PortabilitySettingsSection({
           onChange={event => importFile(event.target.files?.[0])}
         />
       </div>
+      {pending && (
+        <section className="import-review" aria-label="Revisar respaldo">
+          <h3>{pending.name}</h3>
+          <p>{pending.data.games.length} actividades · {pending.data.platforms.length} recursos · {pending.data.missions.length} misiones</p>
+          <p>Importar reemplaza la colección actual. Exporta un respaldo antes de continuar.</p>
+          <div className="button-stack">
+            <Button onClick={() => storage.export(data)}>Respaldar datos actuales</Button>
+            <Button onClick={() => setPending(undefined)}>Cancelar</Button>
+            <Button variant="danger" onClick={() => { onReplaceData(pending.data); setPending(undefined); }}>Reemplazar datos</Button>
+          </div>
+        </section>
+      )}
       {error && (
         <p className="error-message" role="alert">
           {error}

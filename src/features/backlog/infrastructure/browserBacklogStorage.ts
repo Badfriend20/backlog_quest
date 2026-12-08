@@ -4,23 +4,34 @@ import { isCurrentBacklog, normalizeBacklog } from "./migration";
 
 const STORAGE_KEY = "backlog-quest:data:v2";
 const DEMO_SNAPSHOT_KEY = "backlog-quest:demo-snapshot:v2";
+const SAFETY_KEY = "backlog-quest:previous-data:v2";
+let recoveryRequired = false;
 
 function loadBacklog(fallback: QuestData): QuestData {
+  recoveryRequired = false;
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) return normalizeBacklog(JSON.parse(raw));
   } catch {
-    // Usa el estado inicial si el respaldo local no es compatible.
+    recoveryRequired = true;
   }
   return fallback;
 }
 
 function saveBacklog(data: QuestData): void {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  if (recoveryRequired) throw new Error("El respaldo local no se pudo leer. Se conserva sin cambios; exporta o recupera los datos antes de continuar.");
+  const serialized = JSON.stringify(data);
+  const previous = localStorage.getItem(STORAGE_KEY);
+  if (previous === serialized) return;
+  if (previous !== null) localStorage.setItem(SAFETY_KEY, previous);
+  localStorage.setItem(STORAGE_KEY, serialized);
 }
 
 function clearBacklog(): void {
+  const previous = localStorage.getItem(STORAGE_KEY);
+  if (previous !== null) localStorage.setItem(SAFETY_KEY, previous);
   localStorage.removeItem(STORAGE_KEY);
+  recoveryRequired = false;
 }
 
 function loadDemoSnapshot(): QuestData | null {
@@ -28,7 +39,6 @@ function loadDemoSnapshot(): QuestData | null {
     const raw = localStorage.getItem(DEMO_SNAPSHOT_KEY);
     return raw ? normalizeBacklog(JSON.parse(raw)) : null;
   } catch {
-    localStorage.removeItem(DEMO_SNAPSHOT_KEY);
     return null;
   }
 }

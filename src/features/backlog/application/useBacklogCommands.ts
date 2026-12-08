@@ -16,7 +16,15 @@ export function useBacklogCommands(initialData: QuestData, storage: BacklogStora
   const [notification, setNotification] = useState<BacklogNotification | null>(null);
   const [undoSnapshot, setUndoSnapshot] = useState<QuestData | null>(null);
 
-  useEffect(() => storage.save(data), [data, storage]);
+  const [storageError, setStorageError] = useState("");
+  useEffect(() => {
+    try {
+      storage.save(data);
+      setStorageError("");
+    } catch (error) {
+      setStorageError(error instanceof Error ? error.message : "No se pudieron guardar los datos locales.");
+    }
+  }, [data, storage]);
   useEffect(() => {
     if (!notification) return;
     const timeout = window.setTimeout(() => setNotification(null), 4200);
@@ -93,6 +101,7 @@ export function useBacklogCommands(initialData: QuestData, storage: BacklogStora
 
   return {
     data,
+    storageError,
     notification,
     canUndo: Boolean(undoSnapshot),
     demoActive: Boolean(demoSnapshot),

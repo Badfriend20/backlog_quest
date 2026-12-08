@@ -34,12 +34,10 @@ export function CompletionModal({
   const [copyId, setCopyId] = useState(mission.copyId);
   const selectedCopy = game.copies.find(copy => copy.id === copyId) ?? game.copies[0];
   const allowedDeviceIds = selectableCopyDeviceIds(data, selectedCopy);
-  const [deviceId, setDeviceId] = useState(
-    mission.activeDeviceId ??
-      inferDeviceIds(data, mission.activeDevice)[0] ??
-      allowedDeviceIds[0] ??
-      ""
-  );
+  const [deviceId, setDeviceId] = useState(() => {
+    const previous = mission.activeDeviceId ?? inferDeviceIds(data, mission.activeDevice)[0];
+    return previous && allowedDeviceIds.includes(previous) ? previous : "";
+  });
   const device = deviceId ? deviceName(data, deviceId) : "Por confirmar";
   const [notes, setNotes] = useState("");
   function selectCopy(nextCopyId: string) {
@@ -156,6 +154,7 @@ export function CompletionModal({
           <Button onClick={onClose}>Cancelar</Button>
           <Button
             variant="primary"
+            disabled={Boolean(deviceId && !allowedDeviceIds.includes(deviceId))}
             onClick={() =>
               onComplete({ result, scope, replayIntent, copyId, device, deviceId, notes })
             }

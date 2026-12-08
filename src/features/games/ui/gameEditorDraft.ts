@@ -32,7 +32,7 @@ export function createGameDraft(data: GameEditorProps["data"], game?: Activity |
       data.games.map(item => item.id)
     ),
     title: "",
-    type: "Juego",
+    type: "Actividad",
     status: "Disponible",
     priority: "Media",
     suggestedSession: getSlotLabel(data, "flexible"),

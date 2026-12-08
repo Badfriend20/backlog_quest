@@ -12,7 +12,10 @@ const StyledButton = styled.button<{
   width: ${({ $fullWidth }) => ($fullWidth ? "100%" : "auto")};
   padding: ${({ $size }) => ($size === "compact" ? "7px 10px" : "10px 14px")};
   border: 0;
-  border-radius: 7px;
+  border-radius: 11px;
+  min-height: ${({ $size }) => ($size === "compact" ? "38px" : "44px")};
+  transition: background 160ms ease, border-color 160ms ease, transform 100ms ease, box-shadow 160ms ease;
+  &:active:not(:disabled) { transform: scale(0.98); }
   color: inherit;
   font: inherit;
   font-size: ${({ $size }) => ($size === "compact" ? "0.85rem" : "inherit")};
@@ -24,11 +27,11 @@ const StyledButton = styled.button<{
       return css`
         background: var(--purple);
         color: var(--primary-text, #140b22);
-        box-shadow: 3px 3px 0 #3d236d;
+        box-shadow: 0 3px 10px color-mix(in srgb, var(--purple) 22%, transparent);
 
         &:hover:not(:disabled) {
           transform: translate(-1px, -1px);
-          box-shadow: 5px 5px 0 #3d236d;
+          box-shadow: 0 5px 14px color-mix(in srgb, var(--purple) 30%, transparent);
         }
       `;
     }

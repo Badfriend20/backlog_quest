@@ -1,3 +1,5 @@
+import { useState } from "react";
+import { Button } from "../../../shared/ui";
 import type { QuestData, Channel, OwnershipDisplayRules } from "../../../shared/kernel/quest";
 import type { BacklogStorage } from "../../backlog";
 import { ThemeSettings } from "./ThemeSettings";
@@ -43,27 +45,33 @@ export function SettingsView(props: SettingsViewProps) {
     onReset,
     storage,
   } = props;
+  const [section, setSection] = useState("all");
+  const categories = [{ id: "appearance", label: "Apariencia" }, { id: "catalogs", label: "Catálogos y vocabulario" }, { id: "plan", label: "Planificación y lista" }, { id: "interface", label: "Interfaz" }, { id: "data", label: "Datos y respaldos" }];
   return (
     <SettingsScope>
+      <div className="settings-categories" aria-label="Categorías de configuración">
+        <Button variant={section === "all" ? "primary" : "ghost"} onClick={() => setSection("all")}>Todas</Button>
+        {categories.map(category => <Button key={category.id} variant={section === category.id ? "primary" : "ghost"} onClick={() => setSection(category.id)}>{category.label}</Button>)}
+      </div>
       <SettingsGrid>
-        <ThemeSettings preferences={data.preferences} onChange={onChange} />
-        <VocabularySettingsSection data={data} onChange={onChange} />
-        <SlotSettingsSection data={data} onChange={onChange} />
-        <OwnershipSettingsSection data={data} onChange={onOwnershipCatalogChange} />
-        <PlatformSettingsSection data={data} onChange={onCopyPlatformsChange} />
-        <QueueSettingsSection data={data} onChange={onChange} />
-        <CalendarSettingsSection data={data} onChange={onChange} />
-        <InterfaceSettingsSection data={data} onChange={onChange} />
-        <ExampleDataSettingsSection
+        {(section === "all" || section === "appearance") && <ThemeSettings preferences={data.preferences} onChange={onChange} />}
+        {(section === "all" || section === "catalogs") && <VocabularySettingsSection data={data} onChange={onChange} />}
+        {(section === "all" || section === "plan") && <SlotSettingsSection data={data} onChange={onChange} />}
+        {(section === "all" || section === "catalogs") && <OwnershipSettingsSection data={data} onChange={onOwnershipCatalogChange} />}
+        {(section === "all" || section === "catalogs") && <PlatformSettingsSection data={data} onChange={onCopyPlatformsChange} />}
+        {(section === "all" || section === "plan") && <QueueSettingsSection data={data} onChange={onChange} />}
+        {(section === "all" || section === "plan") && <CalendarSettingsSection data={data} onChange={onChange} />}
+        {(section === "all" || section === "interface") && <InterfaceSettingsSection data={data} onChange={onChange} />}
+        {(section === "all" || section === "data") && <ExampleDataSettingsSection
           storage={storage}
           demoActive={demoActive}
           onStartDemo={onStartDemo}
           onRestoreDemo={onRestoreDemo}
           onKeepDemo={onKeepDemo}
-        />
-        <PortabilitySettingsSection data={data} storage={storage} onReplaceData={onReplaceData} />
-        <StorageSettingsSection data={data} />
-        <DangerSettingsSection onReset={onReset} />
+        />}
+        {(section === "all" || section === "data") && <PortabilitySettingsSection data={data} storage={storage} onReplaceData={onReplaceData} />}
+        {(section === "all" || section === "data") && <StorageSettingsSection data={data} />}
+        {(section === "all" || section === "data") && <DangerSettingsSection onReset={onReset} />}
       </SettingsGrid>
     </SettingsScope>
   );

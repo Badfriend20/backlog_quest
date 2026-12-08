@@ -88,6 +88,17 @@ export function AppNavigation({ activeView, onNavigate }: Readonly<AppNavigation
           </>
         )}
       </header>
+      <nav className="mobile-bottom-nav" aria-label="Accesos principales">
+        {navigationItems(terms).slice(0, 4).map(item => (
+          <button type="button" key={item.id} aria-current={activeView === item.id ? "page" : undefined} onClick={() => navigate(item.id)}>
+            <span aria-hidden="true" className="bottom-icon">{item.icon}</span>
+            <span>{item.label}</span>
+          </button>
+        ))}
+        <button type="button" aria-expanded={mobileMenuOpen} aria-controls={navigationId} onClick={toggle}>
+          <span aria-hidden="true" className="bottom-icon">•••</span><span>Más</span>
+        </button>
+      </nav>
     </>
   );
 }

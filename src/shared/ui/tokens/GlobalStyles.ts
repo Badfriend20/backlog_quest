@@ -110,9 +110,15 @@ export const GlobalStyles = createGlobalStyle`
     width: 100%;
     padding: 10px 11px;
     border: 1px solid var(--border);
-    border-radius: 6px;
+    border-radius: 10px;
+    min-height: 44px;
     background: var(--input);
     color: var(--input-text);
+  }
+
+  input[type="checkbox"], input[type="radio"] { min-height: auto; accent-color: var(--purple); }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
   }
 
   input::placeholder,
