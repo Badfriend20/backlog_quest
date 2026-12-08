@@ -52,7 +52,10 @@ export function BacklogQuestApp({
   const systemLight = useSystemTheme();
   useFontScale(data.preferences.fontScale);
   const [initialView] = useState<AppView>(data.preferences.activeView || "dashboard");
-  const { route, setView, openDetail, closeDetail } = useAppRoute(initialView);
+  const { route, setView, openDetail, closeDetail } = useAppRoute(
+    initialView,
+    storage.activeWorkspace?.() ?? "default"
+  );
   const view = route.view;
   const detail = data.games.find(game => game.id === route.gameId);
   const [selectedGameId, setSelectedGameId] = useState<string | null>(null);

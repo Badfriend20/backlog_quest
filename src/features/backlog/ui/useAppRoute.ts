@@ -11,26 +11,29 @@ const views: AppView[] = [
   "platforms",
   "settings",
 ];
-function readRoute(fallback: AppView): AppRoute {
+function readRoute(fallback: AppView, workspaceId: string): AppRoute {
   const route =
     typeof window !== "undefined"
-      ? (window.history.state?.[ROUTE_KEY] as AppRoute | undefined)
+      ? (window.history.state?.[ROUTE_KEY] as (AppRoute & { workspaceId?: string }) | undefined)
       : undefined;
-  return route && views.includes(route.view)
+  return route && (route.workspaceId ?? "default") === workspaceId && views.includes(route.view)
     ? { view: route.view, gameId: typeof route.gameId === "string" ? route.gameId : null }
     : { view: fallback, gameId: null };
 }
 function key(route: AppRoute) {
   return `${route.view}:${route.gameId ?? ""}`;
 }
-export function useAppRoute(initialView: AppView) {
-  const [route, setRoute] = useState<AppRoute>(() => readRoute(initialView));
+export function useAppRoute(initialView: AppView, workspaceId = "default") {
+  const [route, setRoute] = useState<AppRoute>(() => readRoute(initialView, workspaceId));
   const currentRoute = useRef(route);
   const scroll = useRef(new Map<string, number>());
   useEffect(() => {
     const old = window.history.scrollRestoration;
     window.history.scrollRestoration = "manual";
-    window.history.replaceState({ ...window.history.state, [ROUTE_KEY]: currentRoute.current }, "");
+    window.history.replaceState(
+      { ...window.history.state, [ROUTE_KEY]: { ...currentRoute.current, workspaceId } },
+      ""
+    );
     function remember() {
       scroll.current.set(key(currentRoute.current), window.scrollY);
     }
@@ -49,11 +52,11 @@ export function useAppRoute(initialView: AppView) {
       window.removeEventListener("popstate", onPop);
       window.history.scrollRestoration = old;
     };
-  }, [initialView]);
+  }, [initialView, workspaceId]);
   function navigate(next: AppRoute) {
     if (key(next) === key(currentRoute.current)) return;
     scroll.current.set(key(currentRoute.current), window.scrollY);
-    window.history.pushState({ [ROUTE_KEY]: next }, "");
+    window.history.pushState({ [ROUTE_KEY]: { ...next, workspaceId } }, "");
     currentRoute.current = next;
     setRoute(next);
     window.requestAnimationFrame(() => window.scrollTo(0, scroll.current.get(key(next)) ?? 0));

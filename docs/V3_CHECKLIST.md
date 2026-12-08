@@ -176,6 +176,7 @@ Las estadísticas de tiempo real se calculan a nivel de actividad; no se atribuy
 - [ ] Campos personalizados tipados: texto, número, fecha, booleano y selección; editar/validar, conservar campos anteriores como texto y exportar/importar.
 - [ ] Unidades de progreso configurables por actividad (páginas, capítulos, módulos, porcentaje, etc.), valor actual/objetivo opcionales; no inventar progreso a partir del historial.
 - [ ] Objetivos mensuales/anuales con periodo, métrica y objetivo; progreso calculado desde registros reales y resultados conservados.
+- [ ] Administración avanzada: implementación inicial con principal y espacio activo protegidos, archivo reversible y borrado solo de archivados, pendiente de CI y navegador.
 - [ ] Administración avanzada de espacios: duplicar/vaciar/archivar/restaurar/eliminar con confirmación, impedir pérdida accidental del principal, conservar separación y selección activa.
 - [ ] Exportaciones individuales de actividades, catálogos y configuraciones con formatos identificados, vista previa, compatibilidad y tratamiento de dependencias; no incluir datos ajenos innecesariamente.
 - [ ] Verificar recuperación/exportación de todos los espacios, almacenamiento lleno y migración de datos anteriores.

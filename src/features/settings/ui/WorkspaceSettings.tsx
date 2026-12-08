@@ -3,6 +3,7 @@ import type { QuestData } from "../../../shared/kernel/quest";
 import type { BacklogStorage } from "../../backlog";
 import { Button, Eyebrow } from "../../../shared/ui";
 import { SettingsCard } from "./SettingsStyles";
+import { WorkspaceManagement } from "./WorkspaceManagement";
 
 export function WorkspaceSettings({
   data,
@@ -17,10 +18,12 @@ export function WorkspaceSettings({
   const [error, setError] = useState("");
   const [rename, setRename] = useState("");
   const [message, setMessage] = useState("");
+  const [, refresh] = useState(0);
   if (!storage.workspaces || !storage.activeWorkspace) return null;
   function run(action: () => void) {
     try {
       action();
+      refresh(value => value + 1);
       setError("");
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "No se pudo cambiar de espacio.");
@@ -45,11 +48,14 @@ export function WorkspaceSettings({
             run(() => storage.switchWorkspace?.(id, data));
           }}
         >
-          {storage.workspaces().map(item => (
-            <option key={item.id} value={item.id}>
-              {item.name}
-            </option>
-          ))}
+          {storage
+            .workspaces()
+            .filter(item => !item.archived)
+            .map(item => (
+              <option key={item.id} value={item.id}>
+                {item.name}
+              </option>
+            ))}
         </select>
       </label>
       <label>
@@ -77,6 +83,7 @@ export function WorkspaceSettings({
       >
         Guardar nombre
       </Button>
+      <WorkspaceManagement data={data} storage={storage} demoActive={demoActive} onChange={run} />
       <Button disabled={demoActive} onClick={() => run(() => storage.exportWorkspaces?.(data))}>
         Exportar todos los espacios
       </Button>
@@ -91,6 +98,7 @@ export function WorkspaceSettings({
             if (!file) return;
             try {
               const count = storage.importWorkspaces?.(await file.text()) ?? 0;
+              refresh(value => value + 1);
               setMessage(`${count} espacios importados sin reemplazar los actuales.`);
               setError("");
             } catch (reason) {

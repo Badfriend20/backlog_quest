@@ -1,54 +1,44 @@
 import type { QuestData } from "../../../shared/kernel/quest";
 import type { BacklogStorage } from "../application/ports";
 import { isCurrentBacklog, normalizeBacklog } from "./migration";
+import { emptyWorkspace, type WorkspaceInfo } from "../../../shared/kernel/workspaces";
 import {
-  DEFAULT_WORKSPACE,
-  emptyWorkspace,
-  type WorkspaceInfo,
-} from "../../../shared/kernel/workspaces";
+  ACTIVE_KEY,
+  DATA_KEY,
+  DEFAULT_NAME_KEY,
+  DEMO_KEY,
+  PREVIOUS_KEY,
+  assertUniqueWorkspaceName,
+  assertWorkspaceWritable,
+  listWorkspaces,
+  readWorkspaceRegistry,
+  workspaceKey,
+  writeWorkspaceRegistry,
+} from "./workspaceRegistry";
+import {
+  addWorkspace,
+  changeWorkspaceArchive,
+  deleteStoredWorkspace,
+  duplicateStoredWorkspace,
+  emptyStoredWorkspace,
+} from "./workspaceManagement";
 
-const WORKSPACES_KEY = "backlog-quest:workspaces:v1";
-const ACTIVE_KEY = "backlog-quest:active-workspace:v1";
-const DEFAULT_NAME_KEY = "backlog-quest:default-workspace-name:v1";
-function listWorkspaces(): WorkspaceInfo[] {
-  try {
-    const parsed: unknown = JSON.parse(localStorage.getItem(WORKSPACES_KEY) ?? "[]");
-    if (Array.isArray(parsed))
-      return [
-        {
-          ...DEFAULT_WORKSPACE,
-          name: localStorage.getItem(DEFAULT_NAME_KEY) || DEFAULT_WORKSPACE.name,
-        },
-        ...parsed.filter(
-          (item): item is WorkspaceInfo =>
-            item &&
-            typeof item.id === "string" &&
-            item.id !== "default" &&
-            typeof item.name === "string"
-        ),
-      ];
-  } catch {
-    /* The original workspace remains accessible. */
-  }
-  return [DEFAULT_WORKSPACE];
-}
 function readActiveWorkspace() {
   try {
     if (typeof localStorage === "undefined") return "default";
     const requested = sessionStorage.getItem(ACTIVE_KEY) ?? localStorage.getItem(ACTIVE_KEY);
-    return listWorkspaces().find(item => item.id === requested)?.id ?? "default";
+    return listWorkspaces().find(item => item.id === requested && !item.archived)?.id ?? "default";
   } catch {
     return "default";
   }
 }
 const activeId = readActiveWorkspace();
 function scopedKey(key: string, id = activeId) {
-  return id === "default" ? key : `${key}:${id}`;
+  return workspaceKey(key, id);
 }
-const DATA_KEY = "backlog-quest:data:v2";
 const STORAGE_KEY = scopedKey(DATA_KEY);
-const DEMO_SNAPSHOT_KEY = scopedKey("backlog-quest:demo-snapshot:v2");
-const SAFETY_KEY = scopedKey("backlog-quest:previous-data:v2");
+const DEMO_SNAPSHOT_KEY = scopedKey(DEMO_KEY);
+const SAFETY_KEY = scopedKey(PREVIOUS_KEY);
 let recoveryRequired = false;
 let observedRaw: string | null = null;
 
@@ -75,6 +65,7 @@ function loadBacklog(fallback: QuestData): QuestData {
 }
 
 function saveBacklog(data: QuestData): void {
+  assertWorkspaceWritable(activeId);
   if (recoveryRequired)
     throw new Error(
       "El respaldo local no se pudo leer. Se conserva sin cambios; exporta o recupera los datos antes de continuar."
@@ -95,6 +86,7 @@ function saveBacklog(data: QuestData): void {
 }
 
 function replaceBacklog(data: QuestData): void {
+  assertWorkspaceWritable(activeId);
   const previous = localStorage.getItem(STORAGE_KEY);
   if (previous !== observedRaw && !recoveryRequired)
     throw new Error("Otra pestaña modificó este espacio. Recarga antes de importar.");
@@ -125,6 +117,7 @@ function exportRecovery(): void {
 }
 
 function clearBacklog(): void {
+  assertWorkspaceWritable(activeId);
   const previous = localStorage.getItem(STORAGE_KEY);
   if (previous !== observedRaw && !recoveryRequired)
     throw new Error("Otra pestaña modificó este espacio. Recarga antes de restaurar.");
@@ -144,10 +137,12 @@ function loadDemoSnapshot(): QuestData | null {
 }
 
 function saveDemoSnapshot(data: QuestData): void {
+  assertWorkspaceWritable(activeId);
   localStorage.setItem(DEMO_SNAPSHOT_KEY, JSON.stringify(data));
 }
 
 function clearDemoSnapshot(): void {
+  assertWorkspaceWritable(activeId);
   localStorage.removeItem(DEMO_SNAPSHOT_KEY);
 }
 
@@ -172,66 +167,50 @@ function exportBacklog(data: QuestData): void {
   URL.revokeObjectURL(url);
 }
 
-function createWorkspace(name: string, source: QuestData) {
-  const title = name.trim();
-  if (
-    !title ||
-    listWorkspaces().some(item => item.name.toLocaleLowerCase() === title.toLocaleLowerCase())
-  )
-    throw new Error("El nombre debe ser único y no estar vacío.");
-  saveBacklog(source);
-  const item = { id: crypto.randomUUID(), name: title };
-  const key = scopedKey(DATA_KEY, item.id);
-  localStorage.setItem(key, JSON.stringify(emptyWorkspace(source, title)));
-  try {
-    localStorage.setItem(
-      WORKSPACES_KEY,
-      JSON.stringify([...listWorkspaces().filter(entry => entry.id !== "default"), item])
-    );
-  } catch (error) {
-    localStorage.removeItem(key);
-    throw error;
-  }
-  localStorage.setItem(ACTIVE_KEY, item.id);
-  sessionStorage.setItem(ACTIVE_KEY, item.id);
-  window.location.reload();
-}
-function switchWorkspace(id: string, current: QuestData) {
-  if (!listWorkspaces().some(item => item.id === id)) throw new Error("Espacio no encontrado.");
-  if (id === activeId) return;
-  saveBacklog(current);
+function selectWorkspace(id: string) {
   localStorage.setItem(ACTIVE_KEY, id);
-  sessionStorage.setItem(ACTIVE_KEY, id);
+  try {
+    sessionStorage.setItem(ACTIVE_KEY, id);
+  } catch {
+    /* The persistent selection remains available. */
+  }
   window.location.reload();
 }
 
-function renameWorkspace(id: string, name: string) {
-  const title = name.trim();
-  const list = listWorkspaces();
-  if (
-    !title ||
-    !list.some(item => item.id === id) ||
-    list.some(item => item.id !== id && item.name.toLocaleLowerCase() === title.toLocaleLowerCase())
-  )
-    throw new Error("El nombre debe ser único y no estar vacío.");
-  if (id === "default") localStorage.setItem(DEFAULT_NAME_KEY, title);
-  else
-    localStorage.setItem(
-      WORKSPACES_KEY,
-      JSON.stringify(
-        list
-          .filter(item => item.id !== "default")
-          .map(item => (item.id === id ? { ...item, name: title } : item))
-      )
-    );
+function createWorkspace(name: string, source: QuestData) {
+  saveBacklog(source);
+  const item = addWorkspace(name, emptyWorkspace(source, name.trim()));
+  selectWorkspace(item.id);
 }
+
+function switchWorkspace(id: string, current: QuestData) {
+  if (!readWorkspaceRegistry().some(item => item.id === id && !item.archived))
+    throw new Error("Espacio no disponible.");
+  if (id === activeId) return;
+  saveBacklog(current);
+  selectWorkspace(id);
+}
+
+function renameWorkspace(id: string, name: string) {
+  const list = readWorkspaceRegistry();
+  if (!list.some(item => item.id === id)) throw new Error("Espacio no encontrado.");
+  const title = assertUniqueWorkspaceName(name, list, id);
+  if (id === "default") localStorage.setItem(DEFAULT_NAME_KEY, title);
+  else writeWorkspaceRegistry(list.map(item => (item.id === id ? { ...item, name: title } : item)));
+}
+
+function duplicateWorkspace(id: string, name: string, current: QuestData) {
+  if (id === activeId) saveBacklog(current);
+  duplicateStoredWorkspace(id, name);
+}
+
 function exportWorkspaces(current: QuestData) {
   saveBacklog(current);
-  const spaces = listWorkspaces().map(item => ({
+  const spaces = readWorkspaceRegistry().map(item => ({
     ...item,
     data: localStorage.getItem(scopedKey(DATA_KEY, item.id)),
-    previous: localStorage.getItem(scopedKey("backlog-quest:previous-data:v2", item.id)),
-    demoSnapshot: localStorage.getItem(scopedKey("backlog-quest:demo-snapshot:v2", item.id)),
+    previous: localStorage.getItem(scopedKey(PREVIOUS_KEY, item.id)),
+    demoSnapshot: localStorage.getItem(scopedKey(DEMO_KEY, item.id)),
   }));
   const url = URL.createObjectURL(
     new Blob(
@@ -248,6 +227,7 @@ function exportWorkspaces(current: QuestData) {
 
 type BundleSpace = {
   name: string;
+  archived?: boolean;
   data: string | null;
   previous?: string | null;
   demoSnapshot?: string | null;
@@ -255,6 +235,7 @@ type BundleSpace = {
 type ImportedSpace = {
   id: string;
   name: string;
+  archived?: boolean;
   data: QuestData;
   previous?: string | null;
   demoSnapshot?: string | null;
@@ -274,6 +255,7 @@ function prepareSpaces(spaces: BundleSpace[], existing: WorkspaceInfo[]): Import
       return {
         id: crypto.randomUUID(),
         name,
+        archived: item.archived === true,
         data,
         previous: item.previous,
         demoSnapshot: item.demoSnapshot,
@@ -283,8 +265,8 @@ function prepareSpaces(spaces: BundleSpace[], existing: WorkspaceInfo[]): Import
 function writeImportedSpace(entry: ImportedSpace, written: string[]) {
   const records = [
     [DATA_KEY, JSON.stringify(entry.data)],
-    ["backlog-quest:previous-data:v2", entry.previous],
-    ["backlog-quest:demo-snapshot:v2", entry.demoSnapshot],
+    [PREVIOUS_KEY, entry.previous],
+    [DEMO_KEY, entry.demoSnapshot],
   ] as const;
   for (const [kind, raw] of records) {
     if (typeof raw !== "string") continue;
@@ -301,18 +283,15 @@ function importWorkspaces(text: string): number {
     !Array.isArray(bundle.spaces)
   )
     throw new Error("Formato de espacios no compatible.");
-  const existing = listWorkspaces();
+  const existing = readWorkspaceRegistry();
   const entries = prepareSpaces(bundle.spaces, existing);
   const written: string[] = [];
   try {
     for (const entry of entries) writeImportedSpace(entry, written);
-    localStorage.setItem(
-      WORKSPACES_KEY,
-      JSON.stringify([
-        ...existing.filter(item => item.id !== "default"),
-        ...entries.map(({ id, name }) => ({ id, name })),
-      ])
-    );
+    writeWorkspaceRegistry([
+      ...existing,
+      ...entries.map(({ id, name, archived }) => ({ id, name, archived })),
+    ]);
   } catch (error) {
     for (const key of written) localStorage.removeItem(key);
     throw error;
@@ -323,6 +302,10 @@ function importWorkspaces(text: string): number {
 export const browserBacklogStorage: BacklogStorage = {
   importWorkspaces,
   renameWorkspace,
+  duplicateWorkspace,
+  setWorkspaceArchived: (id, archived) => changeWorkspaceArchive(id, archived, activeId),
+  emptyWorkspace: id => emptyStoredWorkspace(id, activeId),
+  deleteWorkspace: id => deleteStoredWorkspace(id, activeId),
   exportWorkspaces,
   workspaces: listWorkspaces,
   activeWorkspace: () => activeId,

@@ -2,6 +2,7 @@ import type { QuestData } from "./quest";
 export interface WorkspaceInfo {
   id: string;
   name: string;
+  archived?: boolean;
 }
 export const DEFAULT_WORKSPACE: WorkspaceInfo = { id: "default", name: "Principal" };
 export function emptyWorkspace(data: QuestData, name: string): QuestData {

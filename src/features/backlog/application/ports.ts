@@ -12,6 +12,10 @@ export interface BacklogStorage {
   createWorkspace?(name: string, source: QuestData): void;
   switchWorkspace?(id: string, current: QuestData): void;
   renameWorkspace?(id: string, name: string): void;
+  duplicateWorkspace?(id: string, name: string, current: QuestData): void;
+  setWorkspaceArchived?(id: string, archived: boolean): void;
+  emptyWorkspace?(id: string): void;
+  deleteWorkspace?(id: string): void;
   exportWorkspaces?(current: QuestData): void;
   importWorkspaces?(text: string): number;
   clear(): void;
