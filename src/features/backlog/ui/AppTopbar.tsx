@@ -5,10 +5,12 @@ import { navigationItems } from "./NavigationItems";
 
 export function AppTopbar({
   view,
+  workspaceName,
   onExport,
   onCreateGame,
 }: {
   view: AppView;
+  workspaceName?: string;
   onExport(): void;
   onCreateGame(): void;
 }) {
@@ -16,7 +18,7 @@ export function AppTopbar({
   return (
     <header className="topbar">
       <div>
-        <Eyebrow>PROGRESO LOCAL</Eyebrow>
+        <Eyebrow>{workspaceName ? `ESPACIO · ${workspaceName}` : "PROGRESO LOCAL"}</Eyebrow>
         <h1>{navigationItems(terms).find(item => item.id === view)?.label}</h1>
       </div>
       <div className="topbar-actions">

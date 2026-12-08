@@ -12,7 +12,7 @@ export function PortabilitySettingsSection({
 }: {
   data: QuestData;
   storage: BacklogStorage;
-  onReplaceData: (data: QuestData) => void;
+  onReplaceData: (data: QuestData) => boolean | void;
 }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const [error, setError] = useState("");
@@ -71,15 +71,14 @@ export function PortabilitySettingsSection({
             {pending.data.missions.length} misiones
           </p>
           <p>Importar reemplaza la colección actual. Exporta un respaldo antes de continuar.</p>
-          <SelectiveImport current={data} incoming={pending.data} onMerge={merged => { onReplaceData(merged); setPending(undefined); }} />
+          <SelectiveImport current={data} incoming={pending.data} onMerge={merged => { const saved = onReplaceData(merged); if (saved !== false) setPending(undefined); return saved; }} />
           <div className="button-stack">
             <Button onClick={() => storage.export(data)}>Respaldar datos actuales</Button>
             <Button onClick={() => setPending(undefined)}>Cancelar</Button>
             <Button
               variant="danger"
               onClick={() => {
-                onReplaceData(pending.data);
-                setPending(undefined);
+                if (onReplaceData(pending.data) !== false) setPending(undefined);
               }}
             >
               Reemplazar datos

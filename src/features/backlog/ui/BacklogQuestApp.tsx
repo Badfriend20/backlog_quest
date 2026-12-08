@@ -156,6 +156,7 @@ export function BacklogQuestApp({
               )}
               <AppTopbar
                 view={view}
+                workspaceName={storage.workspaces?.().find(item => item.id === storage.activeWorkspace?.())?.name}
                 onExport={commands.exportData}
                 onCreateGame={() => setCreatingGame(true)}
               />
@@ -190,8 +191,9 @@ export function BacklogQuestApp({
                 onCopyPlatformsChange={updateCopyPlatforms}
                 onOwnershipCatalogChange={updateOwnershipCatalog}
                 onReplaceData={imported => {
-                  if (commands.replace(imported))
-                    setView(imported.preferences.activeView || "dashboard");
+                  const saved = commands.replace(imported);
+                  if (saved) setView(imported.preferences.activeView || "dashboard");
+                  return saved;
                 }}
                 demoActive={commands.demoActive}
                 onStartDemo={example => {
@@ -204,8 +206,7 @@ export function BacklogQuestApp({
                 }}
                 onKeepDemo={commands.keepDemo}
                 onReset={() => {
-                  commands.reset();
-                  setView("dashboard");
+                  if (commands.reset()) setView("dashboard");
                 }}
                 missionActions={sharedActions}
               /></div>

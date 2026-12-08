@@ -12,7 +12,12 @@ function listWorkspaces(): WorkspaceInfo[] {
   } catch { /* The original workspace remains accessible. */ }
   return [DEFAULT_WORKSPACE];
 }
-const activeId = typeof localStorage === "undefined" ? "default" : (listWorkspaces().find(item => item.id === localStorage.getItem(ACTIVE_KEY))?.id ?? "default");
+function readActiveWorkspace() {
+  if (typeof localStorage === "undefined") return "default";
+  const requested = sessionStorage.getItem(ACTIVE_KEY) ?? localStorage.getItem(ACTIVE_KEY);
+  return listWorkspaces().find(item => item.id === requested)?.id ?? "default";
+}
+const activeId = readActiveWorkspace();
 function scopedKey(key: string, id = activeId) { return id === "default" ? key : `${key}:${id}`; }
 const DATA_KEY = "backlog-quest:data:v2";
 const STORAGE_KEY = scopedKey(DATA_KEY);
@@ -24,6 +29,7 @@ let observedRaw: string | null = null;
 function loadBacklog(fallback: QuestData): QuestData {
   recoveryRequired = false;
   try {
+    sessionStorage.setItem(ACTIVE_KEY, activeId);
     const raw = localStorage.getItem(STORAGE_KEY);
     observedRaw = raw;
     if (raw) return normalizeBacklog(JSON.parse(raw));
@@ -127,6 +133,7 @@ function createWorkspace(name: string, source: QuestData) {
   localStorage.setItem(key, JSON.stringify(emptyWorkspace(source, title)));
   try { localStorage.setItem(WORKSPACES_KEY, JSON.stringify([...listWorkspaces().filter(entry => entry.id !== "default"), item])); } catch (error) { localStorage.removeItem(key); throw error; }
   localStorage.setItem(ACTIVE_KEY, item.id);
+  sessionStorage.setItem(ACTIVE_KEY, item.id);
   window.location.reload();
 }
 function switchWorkspace(id: string, current: QuestData) {
@@ -134,6 +141,7 @@ function switchWorkspace(id: string, current: QuestData) {
   if (id === activeId) return;
   saveBacklog(current);
   localStorage.setItem(ACTIVE_KEY, id);
+  sessionStorage.setItem(ACTIVE_KEY, id);
   window.location.reload();
 }
 

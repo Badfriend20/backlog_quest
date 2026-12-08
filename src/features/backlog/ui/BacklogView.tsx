@@ -32,7 +32,7 @@ interface BacklogViewProps {
   onPlatformsChange(platforms: Resource[], channels?: Channel[]): void;
   onCopyPlatformsChange(platforms: Channel[]): void;
   onOwnershipCatalogChange(ownership: string[], rules: OwnershipDisplayRules): void;
-  onReplaceData(data: QuestData): void;
+  onReplaceData(data: QuestData): boolean | void;
   demoActive: boolean;
   onStartDemo(data: QuestData): void;
   onRestoreDemo(): void;
