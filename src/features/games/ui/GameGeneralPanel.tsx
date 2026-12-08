@@ -130,7 +130,7 @@ export function GameGeneralPanel({
         />
         <span>{capitalizeTerm(terms.activity)} privada</span>
       </CheckRow>
-      <label className="wide-field"><span>Etiquetas (separadas por coma)</span><input value={draft.tags.join(", ")} onChange={e=>patch("tags",e.target.value.split(",").map(t=>t.trim()).filter(Boolean))}/></label>
+      <label className="wide-field"><span>Etiquetas (separadas por coma)</span><input value={draft.tags.join(",")} onChange={e=>patch("tags",e.target.value.split(","))}/></label>
       <label className="wide-field">
         <span>Notas</span>
         <textarea

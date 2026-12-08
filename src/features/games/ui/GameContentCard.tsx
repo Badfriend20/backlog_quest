@@ -1,5 +1,5 @@
 import type { ContentType, ActivityContent } from "../../../shared/kernel/quest";
-import { FormGrid, ReorderControls } from "../../../shared/ui";
+import { Button, FormGrid, ReorderControls } from "../../../shared/ui";
 import { EditableRelationCard } from "./EditableRelationCard";
 import type { GameEditorController } from "./useGameEditor";
 
@@ -29,6 +29,7 @@ export function GameContentCard({
     updateContent,
     removeContent,
     moveContent,
+    duplicateContent,
   } = editor;
   const editing = editingContentId === content.id;
   const typeLabel =
@@ -50,13 +51,15 @@ export function GameContentCard({
       onEdit={() => beginContentEdit(content.id)}
       onRemove={() => removeContent(content.id)}
       onSave={saveContentEdit}
+      saveDisabled={!content.title.trim()}
       onDiscard={discardContentEdit}
       summary={
         <>
           {content.notes && <p className="copy-summary-notes">{content.notes}</p>}
+          <Button size="compact" disabled={Boolean(editingContentId)} onClick={()=>duplicateContent(content.id)}>Duplicar contenido</Button>
           <ReorderControls
-            upDisabled={index === 0}
-            downDisabled={index === total - 1}
+            upDisabled={index === 0 || Boolean(editingContentId)}
+            downDisabled={index === total - 1 || Boolean(editingContentId)}
             onMoveUp={() => moveContent(content.id, -1)}
             onMoveDown={() => moveContent(content.id, 1)}
           />

@@ -52,6 +52,7 @@ export function GameEditor({
   const dirty = game
     ? JSON.stringify(draft) !== JSON.stringify(game)
     : JSON.stringify(draft)!==initialDraft;
+  const relationEditing=Boolean(editor.editingContentId||editor.editingCopyId||editor.editingPlaythroughId);
   const confirmClose = () => !dirty || window.confirm("¿Salir sin guardar los cambios pendientes?");
   return (
     <GamesScope>
@@ -66,7 +67,7 @@ export function GameEditor({
             <label>Nombre<input required value={draft.title} onChange={e=>editor.patch("title",e.target.value)} placeholder={`Nombre de ${terms.activity}`}/></label>
             <label>Notas<textarea value={draft.notes} onChange={e=>editor.patch("notes",e.target.value)}/></label>
             <Button onClick={()=>setAdvanced(true)}>Edición avanzada</Button>
-            <ModalActions><Button onClick={()=>{if(confirmClose())onClose();}}>Cancelar</Button><Button type="submit" variant="primary">Crear</Button></ModalActions>
+            <ModalActions><Button onClick={()=>{if(confirmClose())onClose();}}>Cancelar</Button><Button type="submit" variant="primary" disabled={relationEditing||!draft.title.trim()}>Crear</Button></ModalActions>
           </div>}
           {isNew&&onPreferencesChange&&<ActivityTemplateTools data={data} draft={draft} onApply={editor.setDraft} onPreferencesChange={onPreferencesChange}/>}
           {advanced&&<>
@@ -76,7 +77,7 @@ export function GameEditor({
               role="tab"
               aria-selected={tab === "general"}
               className={tab === "general" ? "active" : ""}
-              onClick={() => setTab("general")}
+              disabled={relationEditing&&tab!=="general"} onClick={() => setTab("general")}
             >
               General
             </button>
@@ -85,7 +86,7 @@ export function GameEditor({
               role="tab"
               aria-selected={tab === "copies"}
               className={tab === "copies" ? "active" : ""}
-              onClick={() => setTab("copies")}
+              disabled={relationEditing&&tab!=="copies"} onClick={() => setTab("copies")}
             >
               {capitalizeTerm(terms.variants)} ({draft.copies.length})
             </button>
@@ -94,7 +95,7 @@ export function GameEditor({
               role="tab"
               aria-selected={tab === "playthroughs"}
               className={tab === "playthroughs" ? "active" : ""}
-              onClick={() => setTab("playthroughs")}
+              disabled={relationEditing&&tab!=="playthroughs"} onClick={() => setTab("playthroughs")}
             >
               {capitalizeTerm(terms.journeys)} ({draft.playthroughs.length})
             </button>
@@ -104,7 +105,8 @@ export function GameEditor({
           {tab === "playthroughs" && <GamePlaythroughsPanel data={data} editor={editor} />}
           {(tab === "general" || isNew) && (
             <ModalActions>
-              {isNew&&<Button onClick={()=>setAdvanced(false)}>Creación rápida</Button>}
+              {relationEditing&&<p role="status">Guarda o descarta primero la edición de la relación.</p>}
+              {isNew&&<Button disabled={relationEditing} onClick={()=>setAdvanced(false)}>Creación rápida</Button>}
               <Button
                 onClick={() => {
                   if (confirmClose()) onClose();
@@ -112,7 +114,7 @@ export function GameEditor({
               >
                 Cancelar
               </Button>
-              <Button type="submit" variant="primary">
+              <Button type="submit" variant="primary" disabled={relationEditing||!draft.title.trim()}>
                 {isNew?"Crear actividad":"Guardar cambios generales"}
               </Button>
             </ModalActions>

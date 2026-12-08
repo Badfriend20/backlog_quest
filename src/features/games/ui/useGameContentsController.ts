@@ -31,6 +31,14 @@ export function useGameContentsController({
     setEditingContentId(content.id);
   }
 
+  function duplicateContent(contentId:string){
+    const source=draft.contents.find(item=>item.id===contentId);
+    if(!source)return;
+    setContentEditSnapshot(structuredClone(draft.contents));
+    const id=nextGeneratedId("CT",[...data.games.flatMap(game=>game.contents.map(item=>item.id)),...draft.contents.map(item=>item.id)]);
+    setDraft(current=>({...current,contents:[...current.contents,{...source,id,title:source.title+" (copia)",status:"not-started"}]}));
+    setEditingContentId(id);
+  }
   function updateContent(contentId: string, patch: Partial<ActivityContent>) {
     setDraft(current => ({
       ...current,
@@ -104,6 +112,7 @@ export function useGameContentsController({
   return {
     editingContentId,
     addContent,
+    duplicateContent,
     updateContent,
     beginContentEdit,
     saveContentEdit,

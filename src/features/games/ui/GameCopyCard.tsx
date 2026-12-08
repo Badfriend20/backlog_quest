@@ -9,7 +9,7 @@ import {
   crossCopyProgressLabel,
   getSlotLabel,
 } from "../../../shared/kernel/questSelectors";
-import { FormGrid, HelpTooltip, InlineCreateField, RelationSummaryGrid } from "../../../shared/ui";
+import { Button, FormGrid, HelpTooltip, InlineCreateField, RelationSummaryGrid, ReorderControls } from "../../../shared/ui";
 import { DeviceMultiSelect } from "../../devices";
 import { EditableRelationCard } from "./EditableRelationCard";
 import type { GameEditorController } from "./useGameEditor";
@@ -38,8 +38,11 @@ export function GameCopyCard({
     addCopyPlatform,
     updateCopyDevices,
     removeCopy,
+    duplicateCopy,
+    moveCopy,
   } = editor;
   const editing = editingCopyId === copy.id;
+  const index=draft.copies.findIndex(item=>item.id===copy.id);
   const usedByMission = missionCopyIds.has(copy.id);
   const linked = draft.playthroughs.filter(play => play.copyId === copy.id).length;
   const selectedDeviceIds = copyDeviceIds(data, copy);
@@ -64,6 +67,7 @@ export function GameCopyCard({
       onEdit={() => beginCopyEdit(copy.id)}
       onRemove={() => removeCopy(copy.id)}
       onSave={saveCopyEdit}
+      saveDisabled={!copy.platformId||!copy.library.trim()}
       onDiscard={discardCopyEdit}
       summary={
         <>
@@ -94,6 +98,8 @@ export function GameCopyCard({
             </div>
           </RelationSummaryGrid>
           {copy.notes && <p className="copy-summary-notes">{copy.notes}</p>}
+          <ReorderControls upDisabled={index===0||Boolean(editingCopyId)} downDisabled={index===draft.copies.length-1||Boolean(editingCopyId)} onMoveUp={()=>moveCopy(copy.id,-1)} onMoveDown={()=>moveCopy(copy.id,1)}/>
+          <Button size="compact" disabled={Boolean(editingCopyId)} onClick={()=>duplicateCopy(copy.id)}>Duplicar {terms.variant}</Button>
         </>
       }
       editor={
