@@ -37,6 +37,7 @@ export function createActivityTemplate(name:string,game:Activity):ActivityTempla
 export function applyActivityTemplate(data:QuestData,draft:Activity,template:ActivityTemplate):Activity{
   const source=template.activity;
   const copyIds=data.games.flatMap(g=>g.copies.map(c=>c.id));
+  const contentIds=data.games.flatMap(g=>g.contents.map(c=>c.id));
   const copies=source.copies.map(copy=>{
     const id=nextGeneratedId("C",copyIds);
     copyIds.push(id);
@@ -45,11 +46,11 @@ export function applyActivityTemplate(data:QuestData,draft:Activity,template:Act
     const deviceIds=(copy.deviceIds??[]).filter(id=>allowed.includes(id));
     return {...copy,id,platformId:channel?.id,library:channel?.name??copy.library,deviceIds,device:deviceLabel(data,deviceIds),status:"Disponible"};
   });
-  return {...draft,type:source.type,priority:source.priority,suggestedSession:source.suggestedSession,notes:source.notes,tags:[...source.tags],copies,contents:source.contents.filter(c=>c.title.trim()).map(c=>({...c,status:"not-started"})),playthroughs:[],progress:{chapter:"",completions:0,replays:0,lastPlayedAt:null},dependencies:[],archived:false};
+  return {...draft,type:source.type,priority:source.priority,suggestedSession:source.suggestedSession,notes:source.notes,tags:[...source.tags],copies,contents:source.contents.filter(c=>typeof c.title==="string"&&c.title.trim()).map(c=>{const id=nextGeneratedId("CT",contentIds);contentIds.push(id);return {...c,id,status:"not-started"};}),playthroughs:[],progress:{chapter:"",completions:0,replays:0,lastPlayedAt:null},dependencies:[],archived:false};
 }
 export function duplicateActivity(data:QuestData,source:Activity):Activity{
   const id=nextGeneratedId("G",data.games.map(g=>g.id));
-  const draft={...source,id,title:`${source.title} (copia)`,favorite:false,goals:undefined,sessions:undefined,customFields:undefined,status:"Disponible"};
+  const draft={...source,id,title:`${source.title} (copia)`,favorite:false,goals:source.goals?.map(goal=>({...goal,id:crypto.randomUUID(),done:false})),sessions:undefined,customFields:source.customFields?.map(field=>({...field,id:crypto.randomUUID()})),status:"Disponible"};
   return applyActivityTemplate(data,draft,{id:"duplicate",name:"duplicate",activity:source});
 }
 export function normalizedActivityTemplates(value:ActivityTemplate[]|undefined){

@@ -10,7 +10,7 @@ export function BulkActivityActions({data,visibleIds,selection,setSelection,onAp
  const active=data.missions.some(m=>m.status==="active"&&selection.includes(m.gameId));
  function apply(patch:ActivityBulkPatch){onApply(selection!,patch);setSelection(null);}
  return <CardSurface><p>{selection.length} seleccionados</p><div className="library-tools">
- <Button onClick={()=>setSelection(visibleIds)}>Seleccionar visibles</Button><Button onClick={()=>setSelection(null)}>Cancelar selección</Button>
+ <Button onClick={()=>setSelection(visibleIds)}>Seleccionar página</Button><Button onClick={()=>setSelection(null)}>Cancelar selección</Button>
  <Button disabled={!selection.length} onClick={()=>apply({favorite:true})}>Marcar favoritos</Button>
  <Button disabled={!selection.length} onClick={()=>apply({favorite:false})}>Quitar favoritos</Button>
  <Button disabled={!selection.length||active} onClick={()=>apply({archived:true})}>Archivar</Button>

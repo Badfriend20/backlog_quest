@@ -172,7 +172,7 @@ export function useGameCopiesController({
         kind: "copy",
         id: editingCopyId,
       });
-    } else {
+    } else if(stored) {
       onSave(saved, false);
     }
     setCopyEditSnapshot(undefined);

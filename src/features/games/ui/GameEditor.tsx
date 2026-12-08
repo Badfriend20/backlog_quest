@@ -48,11 +48,10 @@ export function GameEditor({
     existingQuickKeys,
     addCopyFromPreset,
   } = editor;
+  const [initialDraft] = useState(()=>JSON.stringify(editor.draft));
   const dirty = game
     ? JSON.stringify(draft) !== JSON.stringify(game)
-    : Boolean(
-        draft.title.trim() || draft.notes.trim() || draft.copies.length || draft.contents.length
-      );
+    : JSON.stringify(draft)!==initialDraft;
   const confirmClose = () => !dirty || window.confirm("¿Salir sin guardar los cambios pendientes?");
   return (
     <GamesScope>
@@ -67,7 +66,7 @@ export function GameEditor({
             <label>Nombre<input required value={draft.title} onChange={e=>editor.patch("title",e.target.value)} placeholder={`Nombre de ${terms.activity}`}/></label>
             <label>Notas<textarea value={draft.notes} onChange={e=>editor.patch("notes",e.target.value)}/></label>
             <Button onClick={()=>setAdvanced(true)}>Edición avanzada</Button>
-            <ModalActions><Button onClick={onClose}>Cancelar</Button><Button type="submit" variant="primary">Crear</Button></ModalActions>
+            <ModalActions><Button onClick={()=>{if(confirmClose())onClose();}}>Cancelar</Button><Button type="submit" variant="primary">Crear</Button></ModalActions>
           </div>}
           {isNew&&onPreferencesChange&&<ActivityTemplateTools data={data} draft={draft} onApply={editor.setDraft} onPreferencesChange={onPreferencesChange}/>}
           {advanced&&<>
@@ -103,7 +102,7 @@ export function GameEditor({
           {tab === "general" && <GameGeneralPanel data={data} editor={editor} />}
           {tab === "copies" && <GameCopiesPanel data={data} editor={editor} />}
           {tab === "playthroughs" && <GamePlaythroughsPanel data={data} editor={editor} />}
-          {tab === "general" && (
+          {(tab === "general" || isNew) && (
             <ModalActions>
               {isNew&&<Button onClick={()=>setAdvanced(false)}>Creación rápida</Button>}
               <Button
