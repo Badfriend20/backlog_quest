@@ -1,15 +1,11 @@
-// @vitest-environment node
 import { describe,expect,it } from "vitest";
-import { readFileSync } from "node:fs";
-import process from "node:process";
-import { normalizeBacklog } from "./migration";
-import type { QuestData } from "../../../shared/kernel/quest";
-import { inspectIntegrity } from "../../../shared/kernel/integrity";
+import {createBacklogFixture} from "../../../shared/testing/backlogFixture";
+import {normalizeBacklog} from "./migration";
+import {inspectIntegrity} from "../../../shared/kernel/integrity";
 
-const privatePath=process.env.BQ_PRIVATE_BACKUP;
-describe.skipIf(!privatePath)("migración de respaldo privado (solo local)",()=>{
-  it("conserva identificadores, relaciones históricas y posiciones",()=>{
-    const raw=JSON.parse(readFileSync(privatePath!,"utf8")) as QuestData;
+describe("migración de ida y vuelta",()=>{
+  it("conserva identificadores y relaciones de un respaldo completo",()=>{
+    const raw=createBacklogFixture();
     const migrated=normalizeBacklog(raw);
     expect(migrated.games.map(game=>game.id)).toEqual(raw.games.map(game=>game.id));
     expect(migrated.games.flatMap(game=>game.copies.map(copy=>copy.id))).toEqual(raw.games.flatMap(game=>game.copies.map(copy=>copy.id)));

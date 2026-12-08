@@ -12,7 +12,7 @@
 El respaldo no se sube al repositorio. Ejecutar localmente con Node y dependencias instaladas:
 
 ```sh
-BQ_PRIVATE_BACKUP=/ruta/respaldo.json npm test -- src/features/backlog/infrastructure/privateMigration.test.ts
+node scripts/audit-private-backup.mjs /ruta/respaldo.json
 ```
 
-Verifica conservación de identificadores, orden, relaciones y estabilidad de ida y vuelta. El test se omite en CI si no se proporciona la variable. No registrar el contenido del respaldo en servicios externos. La comprobación estructural local no equivale a ejecutar este test.
+Verifica conservación de identificadores, orden, relaciones y estabilidad de ida y vuelta. El script se ejecuta exclusivamente de forma local. No registrar el contenido del respaldo en servicios externos. La comprobación estructural local no equivale a ejecutar este test.
