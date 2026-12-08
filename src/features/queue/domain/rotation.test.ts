@@ -69,6 +69,13 @@ describe("buildRotationPlan", () => {
     expect(buildRotationPlan(data,{referenceDate:"2026-06-17T12:00:00",eligibleIds:new Set(["future"]),weights:{priority:3}}).candidates[0].game.id).toBe("future");
     expect(data).toEqual(before);
   });
+  it("desactiva diversidad con multiplicador cero sin cambiar orden manual",()=>{
+    const data=withCandidates(candidate("one","Uno","Media",1,PRIMARY_DEVICE_ID),candidate("two","Dos","Media",2,PRIMARY_DEVICE_ID),candidate("three","Tres","Media",3,PRIMARY_DEVICE_ID),candidate("four","Cuatro","Media",4,SECONDARY_DEVICE_ID));
+    const plan=buildRotationPlan(data,{referenceDate:REFERENCE_DATE,weights:{diversityAdjustment:0}});
+    expect(plan.candidates.slice(0,3).map(item=>item.deviceId)).toEqual([PRIMARY_DEVICE_ID,PRIMARY_DEVICE_ID,PRIMARY_DEVICE_ID]);
+    expect(plan.candidates.every(item=>item.breakdown.diversityAdjustment===0)).toBe(true);
+    expect(data.queue.map(item=>item.position)).toEqual([1,2,3,4]);
+  });
   it("normaliza los límites de pesos",()=>{
     expect(normalizeRotationWeights({priority:99,manualOrder:-1,rotationDebt:NaN})).toMatchObject({priority:3,manualOrder:0,rotationDebt:1});
   });

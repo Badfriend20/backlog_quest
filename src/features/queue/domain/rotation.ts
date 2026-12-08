@@ -61,22 +61,12 @@ export interface RotationPlanOptions {
 
 export function explainRotationCandidate(candidate: RotationCandidate): string {
   const device = candidate.item.preferredDevice || "Este recurso";
-  if (candidate.item.pinned && candidate.item.pinnedPosition) {
-    return `Posición fija #${candidate.item.pinnedPosition} ya disponible.`;
-  }
-  if (candidate.game.priority === "S" && candidate.breakdown.manualOrder >= 16) {
-    return "Prioridad S y posición manual alta.";
-  }
-  if (candidate.breakdown.activeDevicePenalty > 0) {
-    return `${device} ya tiene una misión activa; se favorece diversidad.`;
-  }
-  if (candidate.deviceId && candidate.breakdown.rotationDebt >= NEW_DEVICE_DEBT) {
-    return `${device} tiene poca actividad reciente.`;
-  }
-  if (candidate.deviceId && candidate.breakdown.rotationDebt > 0) {
-    return `${device} lleva varias terminaciones fuera de rotación.`;
-  }
-  return "Buena combinación de prioridad y posición manual.";
+  const b=candidate.breakdown;
+  if(b.diversityAdjustment<0)return "La repetición del recurso reduce la puntuación para diversificar.";
+  if(b.activeDevicePenalty>0)return `${device} ya tiene una misión activa; se aplica una penalización.`;
+  if(candidate.item.pinned&&candidate.item.pinnedPosition&&b.manualOrder>0)return `Posición fija #${candidate.item.pinnedPosition} disponible; se suma su influencia manual.`;
+  const factors=[{value:b.priority,label:"La prioridad de la actividad aporta la mayor puntuación."},{value:b.manualOrder,label:"La posición manual aporta la mayor puntuación."},{value:b.rotationDebt,label:`${device} acumula deuda por rotación.`},{value:b.devicePriority,label:"La prioridad del recurso aporta la mayor puntuación."}].sort((a,b)=>b.value-a.value);
+  return factors[0].value>0?factors[0].label:"Sin aportes positivos con estos pesos.";
 }
 
 export function isRotationEligible(

@@ -1,4 +1,5 @@
 import type { QuestData, Mission, ScheduleRule, ScheduleSession } from "./quest";
+import { localDateKey } from "./rotationPreferences";
 import { getSlotLabel } from "./questSelectors";
 
 export const WEEKDAY_OPTIONS = [
@@ -93,7 +94,8 @@ export function scheduleSessionsForRule(
 export function findScheduleConflicts(
   data: QuestData,
   sessions: ScheduleSession[],
-  excludedMissionId?: string
+  excludedMissionId?: string,
+  referenceDay=localDateKey()
 ): Mission[] {
   const keys = new Set(
     normalizeScheduleSessions(sessions).map(session => `${session.weekday}:${session.slotId}`)
@@ -102,7 +104,8 @@ export function findScheduleConflicts(
   return data.missions.filter(mission => {
     if (mission.id === excludedMissionId || mission.status !== "active") return false;
     const rule = data.scheduleRules.find(item => item.missionId === mission.id && item.enabled);
-    return Boolean(
+    const oneOffConflict=data.scheduleOverrides.some(item=>item.missionId===mission.id&&item.action==="add"&&item.date>=referenceDay&&keys.has(new Date(item.date+"T12:00:00").getDay()+":"+(item.slotId??mission.slotId)));
+    return oneOffConflict||Boolean(
       rule &&
       scheduleSessionsForRule(rule, mission).some(session =>
         keys.has(`${session.weekday}:${session.slotId}`)
