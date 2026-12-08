@@ -42,10 +42,3 @@ jobs:
           name: v3-local-audit-code
           path: artifacts/private-audit
           retention-days: 3
-      - name: Compile local migration audit
-        run: |
-          ./node_modules/.bin/tsc --target ES2022 --module commonjs --outDir /tmp/bq-audit --rootDir src --skipLibCheck src/features/backlog/infrastructure/migration.ts src/shared/kernel/integrity.ts
-      - uses: actions/upload-artifact@v6
-        with:
-          name: v3-local-audit-code
-          path: /tmp/bq-audit

@@ -7,6 +7,7 @@ const reveal = keyframes`
   to { opacity: 1; transform: translateY(0); }
 `;
 import { Eyebrow } from "../layout";
+import { useModalFocus } from "./useModalFocus";
 import { Icon } from "../atoms/Icon";
 
 const MODAL_HISTORY_KEY = "backlogQuestModal";
@@ -150,7 +151,7 @@ const Dialog = styled.dialog<{ $large: boolean; $sheet: boolean }>`
     max-height: ${({ $sheet }) => ($sheet ? "85dvh" : "100dvh")};
     border: 0;
     border-radius: ${({ $sheet }) => ($sheet ? "24px 24px 0 0" : "0")};
-    padding: 16px 16px calc(16px + env(safe-area-inset-bottom));
+    padding: 16px max(16px, env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
   }
 `;
 
@@ -170,7 +171,7 @@ const Header = styled.div`
   @media (max-width: 760px) {
     top: -16px;
     margin: -16px -16px 18px;
-    padding: 16px;
+    padding: calc(16px + env(safe-area-inset-top)) 16px 16px;
   }
 `;
 
@@ -206,47 +207,7 @@ export function Modal({
 }>) {
   const modalId = useId();
   const dialogRef = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
-    const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    const dialog = dialogRef.current;
-    if (!dialog) return;
-    const firstInput = dialog.querySelector<HTMLElement>("[data-initial-focus]");
-    (firstInput ?? dialog).focus();
-    function trap(event: KeyboardEvent) {
-      if (
-        event.key !== "Tab" ||
-        !dialog ||
-        Array.from(document.querySelectorAll("dialog[open]")).at(-1) !== dialog
-      )
-        return;
-      const nodes = [
-        ...dialog.querySelectorAll<HTMLElement>(
-          'button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), a[href], [tabindex="0"]'
-        ),
-      ].filter(node => node.getClientRects().length > 0);
-      const first = nodes[0];
-      const last = nodes.at(-1);
-      if (!first || !last) {
-        event.preventDefault();
-        return;
-      }
-      if (
-        event.shiftKey &&
-        (document.activeElement === first || document.activeElement === dialog)
-      ) {
-        event.preventDefault();
-        last.focus();
-      } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault();
-        first.focus();
-      }
-    }
-    document.addEventListener("keydown", trap);
-    return () => {
-      document.removeEventListener("keydown", trap);
-      previous?.focus();
-    };
-  }, []);
+  useModalFocus(dialogRef);
 
   useEffect(() => {
     registerModalHistory(modalId, onClose, canClose);
@@ -258,6 +219,9 @@ export function Modal({
       <DismissLayer
         type="button"
         aria-label="Cerrar modal"
+        data-modal-dismiss
+        tabIndex={-1}
+        aria-hidden="true"
         onClick={() => requestModalClose(modalId)}
       />
       <Dialog
