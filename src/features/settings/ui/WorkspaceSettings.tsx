@@ -15,6 +15,7 @@ export function WorkspaceSettings({
 }) {
   const [name, setName] = useState("");
   const [error, setError] = useState("");
+  const [rename, setRename] = useState("");
   if (!storage.workspaces || !storage.activeWorkspace) return null;
   function run(action: () => void) {
     try {
@@ -60,6 +61,9 @@ export function WorkspaceSettings({
       >
         Crear y abrir espacio
       </Button>
+      <label>Renombrar espacio activo<input maxLength={60} value={rename} onChange={event=>setRename(event.target.value)}/></label>
+      <Button disabled={demoActive || !rename.trim()} onClick={()=>run(()=>{storage.renameWorkspace?.(storage.activeWorkspace?.() ?? "default",rename);setRename("");})}>Guardar nombre</Button>
+      <Button disabled={demoActive} onClick={()=>run(()=>storage.exportWorkspaces?.(data))}>Exportar todos los espacios</Button>
       {error && <p role="alert">{error}</p>}
     </SettingsCard>
   );

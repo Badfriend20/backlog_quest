@@ -479,9 +479,9 @@ function durationLabel(min: number, max: number): string {
   return `${min}–${max} min`;
 }
 
-export function generateSchedule(data: QuestData): GeneratedScheduleItem[] {
-  const days = Math.max(1, data.preferences.scheduleWeeks) * 7;
-  const today = new Date();
+export function generateSchedule(data: QuestData, start = new Date(), dayCount = Math.max(1, data.preferences.scheduleWeeks) * 7): GeneratedScheduleItem[] {
+  const days = Math.max(1, Math.min(366, dayCount));
+  const today = new Date(start);
   today.setHours(12, 0, 0, 0);
   const formatter = new Intl.DateTimeFormat("es-MX", { weekday: "long" });
   const overrides = data.scheduleOverrides;
@@ -490,7 +490,7 @@ export function generateSchedule(data: QuestData): GeneratedScheduleItem[] {
   for (let index = 0; index < days; index += 1) {
     const date = new Date(today);
     date.setDate(today.getDate() + index);
-    const dateKey = date.toISOString().slice(0, 10);
+    const dateKey = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
     const weekday = date.getDay();
     const missions = data.scheduleRules.flatMap(rule => {
       if (!rule.enabled) return [];

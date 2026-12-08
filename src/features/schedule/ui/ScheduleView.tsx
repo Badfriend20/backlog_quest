@@ -11,6 +11,7 @@ import {
 import { MissionLinkActions } from "../../missions";
 import { ActiveMissionList } from "./ActiveMissionList";
 import { ScheduleScope } from "./ScheduleStyles";
+import { MonthlyCalendar } from "./MonthlyCalendar";
 
 export function ScheduleView({
   data,
@@ -40,7 +41,7 @@ export function ScheduleView({
     return [...result.entries()];
   }, [data.preferences.weekStartsOn, generated]);
   const profile = getActiveSlotProfile(data);
-  const months = [...new Set(generated.map(item => item.date.slice(0, 7)))];
+
   return (
     <ScheduleScope>
       <Stack $space="xl">
@@ -64,38 +65,7 @@ export function ScheduleView({
         <Button aria-pressed={monthly} onClick={() => setMonthly(value => !value)}>
           {monthly ? "Vista semanal" : "Vista mensual"}
         </Button>
-        {monthly && (
-          <div>
-            {months.map(month => (
-              <section key={month}>
-                <h2>
-                  {new Date(`${month}-01T12:00:00`).toLocaleDateString("es", {
-                    month: "long",
-                    year: "numeric",
-                  })}
-                </h2>
-                <div className="schedule-grid">
-                  {generated
-                    .filter(item => item.date.startsWith(month))
-                    .map(item => (
-                      <article className="schedule-card" key={item.id}>
-                        <strong>{formatDate(item.date)}</strong>
-                        {item.missions.map(({ mission, game, slotId }) => (
-                          <Button
-                            key={`${mission.id}-${slotId}`}
-                            onClick={() => onEditMission(mission.id)}
-                          >
-                            {game.title}
-                          </Button>
-                        ))}
-                        {!item.missions.length && <small>Sin sesiones</small>}
-                      </article>
-                    ))}
-                </div>
-              </section>
-            ))}
-          </div>
-        )}
+        {monthly && <MonthlyCalendar data={data} onEditMission={onEditMission} />}
         {!monthly && (
           <>
             <SectionHeading>

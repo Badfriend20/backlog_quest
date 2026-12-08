@@ -1,6 +1,7 @@
 import type { Activity } from "../../../shared/kernel/quest";
 import { CardSurface } from "../../../shared/ui";
 import styled from "styled-components";
+import { HistoryCharts } from "./HistoryCharts";
 
 const Stats = styled.div`
   display: grid;
@@ -40,6 +41,7 @@ export function HistoryStatistics({ games }: { games: Activity[] }) {
           </CardSurface>
         ))}
       </Stats>
+      <HistoryCharts games={games} />
       <CardSurface>
         <h3>Recorridos cerrados por recurso</h3>
         {[...devices.entries()]

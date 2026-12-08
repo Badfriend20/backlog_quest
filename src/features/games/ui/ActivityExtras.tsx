@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { Activity } from "../../../shared/kernel/quest";
 import { Button, CardSurface, CheckRow, FormGrid, Stack } from "../../../shared/ui";
+import { SessionTimer } from "./SessionTimer";
 
 function localDay() {
   const now = new Date();
@@ -13,6 +14,7 @@ export function ActivityExtras({ game, onSave }: { game: Activity; onSave(game: 
   const [date, setDate] = useState(localDay);
   const [minutes, setMinutes] = useState("30");
   const [notes, setNotes] = useState("");
+  const [editingSession, setEditingSession] = useState<string | null>(null);
   const sessions = game.sessions ?? [];
   const goals = game.goals ?? [];
   const fields = game.customFields ?? [];
@@ -110,6 +112,7 @@ export function ActivityExtras({ game, onSave }: { game: Activity; onSave(game: 
       </CardSurface>
       <CardSurface>
         <h3>Sesiones realizadas</h3>
+        <SessionTimer activityId={game.id} onUse={value => { setMinutes(String(value)); setDate(localDay()); setEditingSession(null); }} />
         <p>
           {sessions.reduce((total, item) => total + item.minutes, 0)} minutos registrados ·{" "}
           {sessions.length} sesiones
@@ -120,6 +123,7 @@ export function ActivityExtras({ game, onSave }: { game: Activity; onSave(game: 
               {item.date} · {item.minutes} min
             </strong>
             <p>{item.notes}</p>
+            <Button size="compact" onClick={() => { setEditingSession(item.id); setDate(item.date); setMinutes(String(item.minutes)); setNotes(item.notes); }}>Editar</Button>
             <Button
               size="compact"
               onClick={() => {
@@ -131,6 +135,7 @@ export function ActivityExtras({ game, onSave }: { game: Activity; onSave(game: 
             </Button>
           </div>
         ))}
+        {editingSession && <Button onClick={() => { setEditingSession(null); setNotes(""); setDate(localDay()); setMinutes("30"); }}>Cancelar edición</Button>}
         <FormGrid>
           <label>
             Fecha
@@ -160,15 +165,13 @@ export function ActivityExtras({ game, onSave }: { game: Activity; onSave(game: 
             onClick={() => {
               onSave({
                 ...game,
-                sessions: [
-                  ...sessions,
-                  { id: crypto.randomUUID(), date, minutes: Number(minutes), notes },
-                ],
+                sessions: editingSession ? sessions.map(item => item.id === editingSession ? { ...item, date, minutes: Number(minutes), notes } : item) : [...sessions, { id: crypto.randomUUID(), date, minutes: Number(minutes), notes }],
               });
               setNotes("");
+              setEditingSession(null);
             }}
           >
-            Registrar sesión
+            {editingSession ? "Guardar sesión" : "Registrar sesión"}
           </Button>
         </FormGrid>
       </CardSurface>

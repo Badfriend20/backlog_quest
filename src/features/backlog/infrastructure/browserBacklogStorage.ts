@@ -9,12 +9,13 @@ import {
 
 const WORKSPACES_KEY = "backlog-quest:workspaces:v1";
 const ACTIVE_KEY = "backlog-quest:active-workspace:v1";
+const DEFAULT_NAME_KEY = "backlog-quest:default-workspace-name:v1";
 function listWorkspaces(): WorkspaceInfo[] {
   try {
     const parsed: unknown = JSON.parse(localStorage.getItem(WORKSPACES_KEY) ?? "[]");
     if (Array.isArray(parsed))
       return [
-        DEFAULT_WORKSPACE,
+        { ...DEFAULT_WORKSPACE, name: localStorage.getItem(DEFAULT_NAME_KEY) || DEFAULT_WORKSPACE.name },
         ...parsed.filter(
           (item): item is WorkspaceInfo =>
             item &&
@@ -195,7 +196,23 @@ function switchWorkspace(id: string, current: QuestData) {
   window.location.reload();
 }
 
+function renameWorkspace(id: string, name: string) {
+  const title = name.trim();
+  const list = listWorkspaces();
+  if (!title || !list.some(item => item.id === id) || list.some(item => item.id !== id && item.name.toLocaleLowerCase() === title.toLocaleLowerCase())) throw new Error("El nombre debe ser único y no estar vacío.");
+  if (id === "default") localStorage.setItem(DEFAULT_NAME_KEY,title);
+  else localStorage.setItem(WORKSPACES_KEY, JSON.stringify(list.filter(item => item.id !== "default").map(item => item.id === id ? { ...item, name: title } : item)));
+}
+function exportWorkspaces(current: QuestData) {
+  saveBacklog(current);
+  const spaces = listWorkspaces().map(item => ({ ...item, data: localStorage.getItem(scopedKey(DATA_KEY,item.id)), previous: localStorage.getItem(scopedKey("backlog-quest:previous-data:v2",item.id)), demoSnapshot: localStorage.getItem(scopedKey("backlog-quest:demo-snapshot:v2",item.id)) }));
+  const url = URL.createObjectURL(new Blob([JSON.stringify({ format: "backlog-quest-workspaces", version: 1, spaces }, null, 2)], {type:"application/json"}));
+  const anchor = document.createElement("a");anchor.href=url;anchor.download="backlog-quest-espacios.json";anchor.click();URL.revokeObjectURL(url);
+}
+
 export const browserBacklogStorage: BacklogStorage = {
+  renameWorkspace,
+  exportWorkspaces,
   workspaces: listWorkspaces,
   activeWorkspace: () => activeId,
   createWorkspace,
