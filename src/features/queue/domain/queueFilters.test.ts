@@ -39,7 +39,9 @@ describe("filtros de lista", () => {
         REFERENCE_DAY
       )
     ).toHaveLength(1);
-    expect(filteredQueue(data, { ...filters, dateTo: REFERENCE_DAY }, REFERENCE_DAY)).toHaveLength(0);
+    expect(filteredQueue(data, { ...filters, dateTo: REFERENCE_DAY }, REFERENCE_DAY)).toHaveLength(
+      0
+    );
     game.private = true;
     expect(filteredQueue(data, filters, REFERENCE_DAY)).toEqual([]);
     expect(filteredQueue(data, { ...filters, showPrivate: true }, REFERENCE_DAY)).toHaveLength(1);

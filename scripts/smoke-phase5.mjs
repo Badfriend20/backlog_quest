@@ -148,7 +148,8 @@ try {
   );
   await button("Quitar excepción").click();
   await page.waitForFunction(
-    count => JSON.parse(localStorage.getItem("backlog-quest:data:v2")).scheduleOverrides.length === count,
+    count =>
+      JSON.parse(localStorage.getItem("backlog-quest:data:v2")).scheduleOverrides.length === count,
     overridesBefore.length
   );
   assert.deepEqual((await state()).scheduleOverrides, overridesBefore);
@@ -165,8 +166,9 @@ try {
   await page.getByLabel("Minutos máximos").fill("75");
   await button("Cambiar solo esta sesión").click();
   await page.waitForFunction(
-    count => JSON.parse(localStorage.getItem("backlog-quest:data:v2")).scheduleOverrides.length === count,
-    overridesBefore.length+2
+    count =>
+      JSON.parse(localStorage.getItem("backlog-quest:data:v2")).scheduleOverrides.length === count,
+    overridesBefore.length + 2
   );
   assert.deepEqual((await state()).scheduleRules, ruleBefore);
   const downloadPromise = page.waitForEvent("download");
