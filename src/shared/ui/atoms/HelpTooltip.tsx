@@ -11,8 +11,8 @@ const Label = styled.span`
 const HelpButton = styled.button`
   ${tooltipAnchorStyles}
 
-  width: 32px;
-  height: 32px;
+  width: 44px;
+  height: 44px;
   display: inline-grid;
   place-items: center;
   padding: 0;

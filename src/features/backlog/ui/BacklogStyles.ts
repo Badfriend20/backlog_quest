@@ -143,7 +143,7 @@ export const BacklogScope = styled.div`
     align-items: center;
     justify-content: space-between;
     gap: 16px;
-    border-bottom: 1px solid rgba(68, 55, 98, 0.65);
+    border-bottom: 1px solid var(--border);
     margin-bottom: 28px;
   }
   .topbar-actions {
@@ -159,7 +159,8 @@ export const BacklogScope = styled.div`
     max-width: min(420px, calc(100vw - 36px));
     background: var(--panel-2);
     border: 1px solid var(--cyan);
-    box-shadow: 5px 5px 0 #050308;
+    box-shadow: var(--shadow);
+    border-radius: var(--radius-card);
     padding: 13px 16px;
   }
   .storage-alert {
