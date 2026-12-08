@@ -75,9 +75,23 @@ describe("acciones coherentes de misión", () => {
     expect(copy.goals?.[0].done).toBe(false);
     expect(copy.playthroughs).toEqual([]);
   });
-  it("rechaza una duración inválida sin aplazar misiones ni modificar el catálogo",()=>{
-    const data=referenceData();const game=data.games[1];const copy=game.copies[0];
-    const result=activateMission(data,{gameId:game.id,contentId:game.contents[0].id,copyId:copy.id,activeDevice:copy.device,activeDeviceId:copy.deviceIds![0],slotId:"first",sessions:[{weekday:1,slotId:"first"}],durationMin:80,durationMax:10,notes:"",replaceOccupied:true});
+  it("rechaza una duración inválida sin aplazar misiones ni modificar el catálogo", () => {
+    const data = referenceData();
+    const game = data.games[1];
+    const copy = game.copies[0];
+    const result = activateMission(data, {
+      gameId: game.id,
+      contentId: game.contents[0].id,
+      copyId: copy.id,
+      activeDevice: copy.device,
+      activeDeviceId: copy.deviceIds![0],
+      slotId: "first",
+      sessions: [{ weekday: 1, slotId: "first" }],
+      durationMin: 80,
+      durationMax: 10,
+      notes: "",
+      replaceOccupied: true,
+    });
     expect(result).toBe(data);
   });
   it("abandona el recorrido y retira su regla sin borrar el historial", () => {

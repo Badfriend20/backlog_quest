@@ -23,7 +23,11 @@ export function MissionTemplateTools({
       <FormGrid>
         <label>
           Plantilla
-          <select aria-label="Plantilla de misión" value={selected} onChange={e => setSelected(e.target.value)}>
+          <select
+            aria-label="Plantilla de misión"
+            value={selected}
+            onChange={e => setSelected(e.target.value)}
+          >
             <option value="">Elegir</option>
             {templates.map(t => (
               <option key={t.id} value={t.id}>
@@ -59,7 +63,14 @@ export function MissionTemplateTools({
           <input value={name} onChange={e => setName(e.target.value)} />
         </label>
         <Button
-          disabled={!name.trim() || !Number.isInteger(value.durationMin) || !Number.isInteger(value.durationMax) || value.durationMin < 10 || value.durationMax > 600 || value.durationMax < value.durationMin}
+          disabled={
+            !name.trim() ||
+            !Number.isInteger(value.durationMin) ||
+            !Number.isInteger(value.durationMax) ||
+            value.durationMin < 10 ||
+            value.durationMax > 600 ||
+            value.durationMax < value.durationMin
+          }
           onClick={() => {
             onChange(
               {

@@ -24,7 +24,7 @@ export function EditableRelationCard({
   onSave,
   onDiscard,
   saveDisabled = false,
-  editDisabled=false,
+  editDisabled = false,
 }: {
   editing: boolean;
   identifier: string;
@@ -39,7 +39,7 @@ export function EditableRelationCard({
   onSave(): void;
   onDiscard(): void;
   saveDisabled?: boolean;
-  editDisabled?:boolean;
+  editDisabled?: boolean;
 }) {
   const [confirmingRemoval, setConfirmingRemoval] = useState(false);
 

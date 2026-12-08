@@ -3,10 +3,20 @@ import styled from "styled-components";
 import type { Activity } from "../../../shared/kernel/quest";
 import { validCover } from "../../../shared/kernel/activityTools";
 import { Button, CardSurface } from "../../../shared/ui";
-const ManagementActions=styled.div`
- display:flex; flex-wrap:wrap; align-items:center; gap:10px;
- label {display:grid;gap:6px;flex:1 1 100%;min-width:0;}
- input {max-width:100%;}
+const ManagementActions = styled.div`
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  label {
+    display: grid;
+    gap: 6px;
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+  input {
+    max-width: 100%;
+  }
 `;
 async function readCover(file: File): Promise<string> {
   if (!["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size > 10_000_000)

@@ -64,7 +64,7 @@ export function GamePlaythroughCard({
   return (
     <EditableRelationCard
       editing={editing}
-      editDisabled={Boolean(editingPlaythroughId)&&!editing}
+      editDisabled={Boolean(editingPlaythroughId) && !editing}
       identifier={play.id}
       title={`${capitalizeTerm(terms.journey)} #${play.number}`}
       badges={

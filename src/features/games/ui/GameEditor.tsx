@@ -106,7 +106,7 @@ export function GameEditor({
             <ActivityTemplateTools
               data={data}
               draft={draft}
-              onApply={isNew?editor.setDraft:undefined}
+              onApply={isNew ? editor.setDraft : undefined}
               onPreferencesChange={onPreferencesChange}
             />
           )}

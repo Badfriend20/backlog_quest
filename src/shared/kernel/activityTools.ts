@@ -184,10 +184,19 @@ export function normalizedMissionTemplates(value: MissionTemplate[] | undefined)
           typeof t.id === "string" &&
           typeof t.name === "string" &&
           t.name.trim() &&
-          Array.isArray(t.sessions) && t.sessions.every(session=>session&&Number.isInteger(session.weekday)&&session.weekday>=0&&session.weekday<=6&&["first","second","secondary","flexible"].includes(session.slotId)) &&
+          Array.isArray(t.sessions) &&
+          t.sessions.every(
+            session =>
+              session &&
+              Number.isInteger(session.weekday) &&
+              session.weekday >= 0 &&
+              session.weekday <= 6 &&
+              ["first", "second", "secondary", "flexible"].includes(session.slotId)
+          ) &&
           Number.isInteger(t.durationMin) &&
           Number.isInteger(t.durationMax) &&
-          t.durationMin >= 10 && t.durationMax<=600 &&
+          t.durationMin >= 10 &&
+          t.durationMax <= 600 &&
           t.durationMax >= t.durationMin &&
           typeof t.notes === "string"
       )

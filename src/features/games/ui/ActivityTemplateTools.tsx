@@ -23,11 +23,20 @@ export function ActivityTemplateTools({
   return (
     <details>
       <summary>Plantillas reutilizables</summary>
-      {!onApply&&<p>Guarda esta configuración para usarla en una actividad nueva. No se aplica sobre actividades existentes.</p>}
+      {!onApply && (
+        <p>
+          Guarda esta configuración para usarla en una actividad nueva. No se aplica sobre
+          actividades existentes.
+        </p>
+      )}
       <FormGrid>
         <label>
           Plantilla
-          <select aria-label="Plantilla de actividad" value={selected} onChange={e => setSelected(e.target.value)}>
+          <select
+            aria-label="Plantilla de actividad"
+            value={selected}
+            onChange={e => setSelected(e.target.value)}
+          >
             <option value="">Elegir</option>
             {templates.map(t => (
               <option key={t.id} value={t.id}>

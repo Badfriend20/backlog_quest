@@ -33,10 +33,14 @@ const data = {
   meta: {},
 } as unknown as QuestData;
 describe("gestión del catálogo", () => {
-  it("descarta plantillas importadas con relaciones de estructura inválida",()=>{
-    const good=createActivityTemplate("Plantilla",data.games[0]);
-    const bad={...good,id:"bad",activity:{...good.activity,copies:[null]}} as unknown as typeof good;
-    expect(normalizedActivityTemplates([good,bad])).toEqual([good]);
+  it("descarta plantillas importadas con relaciones de estructura inválida", () => {
+    const good = createActivityTemplate("Plantilla", data.games[0]);
+    const bad = {
+      ...good,
+      id: "bad",
+      activity: { ...good.activity, copies: [null] },
+    } as unknown as typeof good;
+    expect(normalizedActivityTemplates([good, bad])).toEqual([good]);
   });
   it("detecta ciclos transitivos sin bloquear dependencias normales", () => {
     expect(wouldCreateDependencyCycle(data.games, "G003", "G001")).toBe(true);

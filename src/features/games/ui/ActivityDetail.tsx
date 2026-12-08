@@ -6,7 +6,14 @@ import { ActivityManagement } from "./ActivityManagement";
 import { ActivityExtras } from "./ActivityExtras";
 import styled from "styled-components";
 
-const contentStatuses={ "not-started":"Pendiente",active:"En curso",paused:"Pausado",finished:"Terminado",completed:"Completado",abandoned:"Abandonado" };
+const contentStatuses = {
+  "not-started": "Pendiente",
+  active: "En curso",
+  paused: "Pausado",
+  finished: "Terminado",
+  completed: "Completado",
+  abandoned: "Abandonado",
+};
 const DetailGrid = styled.div`
   display: grid;
   gap: 16px;
@@ -61,7 +68,15 @@ export function ActivityDetail({
           {activityStatusLabel(game.status, terms)}
         </StatusChip>
         <h2>{game.title}</h2>
-        {(game.favorite||game.archived||game.tags.length>0)&&<ChipList>{game.favorite&&<span>Favorito</span>}{game.archived&&<span>Archivado</span>}{game.tags.map(tag=><span key={tag}>{tag}</span>)}</ChipList>}
+        {(game.favorite || game.archived || game.tags.length > 0) && (
+          <ChipList>
+            {game.favorite && <span>Favorito</span>}
+            {game.archived && <span>Archivado</span>}
+            {game.tags.map(tag => (
+              <span key={tag}>{tag}</span>
+            ))}
+          </ChipList>
+        )}
         <p>{game.notes}</p>
         <p>
           {game.progress.chapter || "Sin punto actual"} · {game.progress.completions} terminaciones
@@ -83,7 +98,7 @@ export function ActivityDetail({
           <h3>
             {capitalizeTerm(terms.variants)} ({game.copies.length})
           </h3>
-          {!game.copies.length&&<p>No hay {terms.variants} registradas.</p>}
+          {!game.copies.length && <p>No hay {terms.variants} registradas.</p>}
           {game.copies.map(copy => (
             <div key={copy.id}>
               <strong>
@@ -99,12 +114,12 @@ export function ActivityDetail({
           <h3>
             {capitalizeTerm(terms.contents)} ({game.contents.length})
           </h3>
-          {!game.contents.length&&<p>No hay {terms.contents} registrados.</p>}
+          {!game.contents.length && <p>No hay {terms.contents} registrados.</p>}
           {game.contents.map(content => (
             <div key={content.id}>
               <strong>{content.title}</strong>
               <p>
-                {activityStatusLabel(contentStatuses[content.status],terms)} · {content.notes}
+                {activityStatusLabel(contentStatuses[content.status], terms)} · {content.notes}
               </p>
             </div>
           ))}
@@ -113,7 +128,7 @@ export function ActivityDetail({
           <h3>
             {capitalizeTerm(terms.journeys)} ({game.playthroughs.length})
           </h3>
-          {!game.playthroughs.length&&<p>No hay {terms.journeys} registrados.</p>}
+          {!game.playthroughs.length && <p>No hay {terms.journeys} registrados.</p>}
           {game.playthroughs.map(play => (
             <div key={play.id}>
               <strong>

@@ -57,7 +57,7 @@ export function GameCopyCard({
   return (
     <EditableRelationCard
       editing={editing}
-      editDisabled={Boolean(editingCopyId)&&!editing}
+      editDisabled={Boolean(editingCopyId) && !editing}
       identifier={copy.id}
       title={copy.library || `${capitalizeTerm(terms.variant)} sin ${terms.channel}`}
       badges={
