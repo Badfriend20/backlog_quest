@@ -16,17 +16,18 @@ Este archivo es la fuente de verdad del alcance y del siguiente paso de la renov
 ## Punto de continuación — 2026-12-08
 
 Rama: `v3-renovacion`. PR borrador: [#1](https://github.com/Badfriend20/backlog_quest/pull/1).
-Último commit de implementación auditado: `428e295aa095d7e2823010937d1af0c0a9095b14`.
-Fases 0–5: cerradas en su alcance registrado. Fases 6–8: parciales, con regresión integral pendiente.
+Último commit de implementación auditado: `d3828e1525392aa47be63385df7234dd70d46c35`.
+Fases 0–6: cerradas en su alcance registrado. Fases 7–8: parciales.
 
-**Siguiente tarea, solo cuando el usuario solicite la fase 6: colecciones inteligentes mediante filtros guardados**, con nombre, edición, eliminación y reaplicación sin duplicar actividades. Completar todas las tareas de fase 6 y detenerse antes de la siguiente.
+**Detenerse hasta autorización del usuario para la siguiente fase.** La fase 7 incluye la validación integral de la aplicación; su regresión definitiva requiere completar también la fase 8. Se pueden adelantar las comprobaciones independientes de fase 7 cuando se autoricen, sin declarar cerrado el conjunto antes de verificar todas sus tareas y dependencias.
 
-- [Validación técnica fase 5](https://github.com/Badfriend20/backlog_quest/actions/runs/48129189952): 181/181 pruebas (41 archivos), compilación, arquitectura, texto, ESLint y Prettier correctos, sin formateo automático.
-- [Regresión y aceptación Chromium fase 5](https://github.com/Badfriend20/backlog_quest/actions/runs/48129190174): seis ejemplos, móvil emulado, offline y flujos específicos de catálogo y planificación/rotación.
-- [Validación técnica fase 4](https://github.com/Badfriend20/backlog_quest/actions/runs/48122225490), [regresión y aceptación Chromium fase 4](https://github.com/Badfriend20/backlog_quest/actions/runs/48122225515).
+- [Validación técnica fase 6](https://github.com/Badfriend20/backlog_quest/actions/runs/48133813591): 193/193 pruebas (45 archivos), compilación, arquitectura, texto, ESLint y Prettier correctos, sin formateo automático.
+- [Regresión y aceptación Chromium fase 6](https://github.com/Badfriend20/backlog_quest/actions/runs/48133813490): seis perfiles, regresión general y fases 4–6 aprobadas.
+- [Validación técnica fase 5](https://github.com/Badfriend20/backlog_quest/actions/runs/48129189952), [regresión Chromium fase 5](https://github.com/Badfriend20/backlog_quest/actions/runs/48129190174).
+- [Validación técnica fase 4](https://github.com/Badfriend20/backlog_quest/actions/runs/48122225490), [regresión Chromium fase 4](https://github.com/Badfriend20/backlog_quest/actions/runs/48122225515).
 - [Validación fase 1](https://github.com/Badfriend20/backlog_quest/actions/runs/48097921575), [regresión fases 2–3](https://github.com/Badfriend20/backlog_quest/actions/runs/48101426317).
 - Reanudar desde el HEAD real de la rama y comprobar CI antes de escribir; no asumir que este SHA sigue siendo HEAD.
-- Después de fase 5: fases 6, 8 y verificación integral de fase 7 (la accesibilidad y las regresiones se comprueban también durante cada fase). Actualizar el orden de continuación según dependencias reales, sin eliminar tareas.
+- No fusionar ni publicar sin autorización. Mantener las tareas pendientes de fases 7 y 8 y la auditoría local final de respaldos privados.
 
 ## Fase 0 — Preparación (cerrada)
 
@@ -125,22 +126,26 @@ Implementación validada en `428e295`. Evidencia y límites en [V3_FASE_5.md](V3
 
 **Decisiones y alcance de comprobación:** multiplicadores 0–3 (default 1), simulación con historial real disponible, grupos con protección de posiciones y dependencias, excepciones de día/franja compatibles con reglas anteriores, ICS de día completo sin inventar horarios. Arrastre táctil comprobado con eventos CDP en Chromium móvil emulado, entre manejadores visibles; Android físico y revisión integral permanecen en fase 7.
 
-## Fase 6 — Personalización e historial
+## Fase 6 — Personalización e historial (cerrada)
+
+Implementación validada en `d3828e1`. Ver [V3_FASE_6.md](V3_FASE_6.md).
 
 - [x] Historial en tarjetas móviles/tabla escritorio, búsqueda, estado y recurso.
 - [x] Estadísticas y gráficas de doce meses de recorridos cerrados y minutos reales registrados.
 - [x] Configuración por categorías, paletas editables y copiar tema predefinido.
-- [ ] Colecciones inteligentes mediante filtros guardados, nombrar/editar/eliminar y volver a aplicar sin duplicar actividades.
-- [ ] Filtros de historial por actividad, fecha inicial/final, resultado, canal y recurso; agrupación mes/año y acceso a detalle/recorrido.
-- [ ] Estadísticas por periodos elegibles, terminaciones/repeticiones y comparativa de recursos; diferenciar tiempo real de planificación.
-- [ ] Exportar historial CSV de los filtros activos, escapado correcto, UTF-8 y privacidad.
-- [ ] Buscador de configuración que localice opciones y navegue a su categoría.
-- [ ] Tema automático siguiendo preferencia del sistema, sin romper custom ni los cuatro presets.
-- [ ] Guardar, aplicar, renombrar, duplicar y eliminar varios temas personalizados.
-- [ ] Importar/exportar temas con validación de formato, colores y contraste; no sobrescribir sin decisión explícita.
-- [ ] Revisar densidad de tarjetas, tamaños y movimiento reducido; conservar elección en JSON.
-- [ ] Auditoría de los seis perfiles de vocabulario (gaming, genérico, lectura, aprendizaje, proyectos y personalizado); títulos, formularios, estados, mensajes, placeholders, singular/plural y creación rápida, sin modificar identificadores.
-- [ ] Pruebas de persistencia, compatibilidad de JSON antiguo, filtros, estadísticas, CSV, temas y ejemplos genéricos. CI verde y documentación.
+- [x] Colecciones inteligentes mediante filtros guardados, nombrar/editar/eliminar y volver a aplicar sin duplicar actividades.
+- [x] Filtros de historial por actividad, fecha inicial/final, resultado, canal y recurso; agrupación mes/año y acceso a detalle/recorrido.
+- [x] Estadísticas por periodos elegibles, terminaciones/repeticiones y comparativa de recursos; diferenciar tiempo real de planificación.
+- [x] Exportar historial CSV de los filtros activos, escapado correcto, UTF-8 y privacidad.
+- [x] Buscador de configuración que localice opciones y navegue a su categoría.
+- [x] Tema automático siguiendo preferencia del sistema, sin romper custom ni los cuatro presets.
+- [x] Guardar, aplicar, renombrar, duplicar y eliminar varios temas personalizados.
+- [x] Importar/exportar temas con validación de formato, colores y contraste; no sobrescribir sin decisión explícita.
+- [x] Revisar densidad de tarjetas, tamaños y movimiento reducido; conservar elección en JSON.
+- [x] Auditoría de los seis perfiles de vocabulario (gaming, genérico, lectura, aprendizaje, proyectos y personalizado); títulos, formularios, estados, mensajes, placeholders, singular/plural y creación rápida, sin modificar identificadores.
+- [x] Pruebas de persistencia, compatibilidad de JSON antiguo, filtros, estadísticas, CSV, temas y ejemplos genéricos. CI verde y documentación.
+
+Las estadísticas de tiempo real se calculan a nivel de actividad; no se atribuyen sesiones a un recurso o recorrido sin datos de relación. Las paletas con contraste insuficiente requieren confirmación expresa. La revisión global de accesibilidad y las pruebas físicas siguen en fase 7.
 
 ## Fase 7 — PWA, accesibilidad y validación integral
 
