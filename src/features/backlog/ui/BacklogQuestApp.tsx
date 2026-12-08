@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { ThemeProvider } from "styled-components";
 import type { AppView, QuestData, Activity } from "../../../shared/kernel/quest";
+import { moveQueueGroup } from "../../../shared/kernel/queueGroup";
 import { editActivities } from "../../../shared/kernel/activityTools";
 import { findScheduleConflicts } from "../../../shared/kernel/schedule";
 import { getThemeColors, themeStyle } from "../../settings";
@@ -204,6 +205,7 @@ export function BacklogQuestApp({
                       "Posición de lista actualizada."
                     )
                   }
+                  onGroupMove={(ids,target)=>commands.commit(current=>moveQueueGroup(current,ids,target),"Grupo reorganizado.")}
                   onMoveRecommendation={(id, target) =>
                     commands.commit(
                       current => moveRecommendation(current, id, target),

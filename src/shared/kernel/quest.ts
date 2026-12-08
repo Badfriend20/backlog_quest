@@ -297,7 +297,15 @@ export interface MissionTemplate {
   durationMax: number;
   notes: string;
 }
+export interface RotationWeights {
+  priority:number;manualOrder:number;rotationDebt:number;devicePriority:number;activeDevicePenalty:number;diversityAdjustment:number;
+}
+export interface QueueFilters {
+  query:string;state:string;priority:string;channel:string;resource:string;tag:string;dependency:"all"|"ready"|"blocked";availability:"all"|"ready"|"future";showArchived:boolean;showPrivate:boolean;
+}
 export interface AppPreferences {
+  rotationWeights?:RotationWeights;
+  queueFilters?:QueueFilters;
   dashboardModules?: DashboardModule[];
   activityTemplates?: ActivityTemplate[];
   missionTemplates?: MissionTemplate[];

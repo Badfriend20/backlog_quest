@@ -1,4 +1,5 @@
-import type { Activity, QuestData, QueueItem } from "../../../shared/kernel/quest";
+import type { Activity, QuestData, QueueItem, RotationWeights } from "../../../shared/kernel/quest";
+import { normalizeRotationWeights,localDateKey } from "../../../shared/kernel/rotationPreferences";
 import { unresolvedDependencies } from "../../../shared/kernel/questSelectors";
 
 const PRIORITY_SCORE: Readonly<Record<string, number>> = {
@@ -53,6 +54,8 @@ export interface RotationPlan {
 export interface RotationPlanOptions {
   limit?: number;
   referenceDate?: string | Date;
+  weights?:Partial<RotationWeights>;
+  eligibleIds?:ReadonlySet<string>;
 }
 
 export function explainRotationCandidate(candidate: RotationCandidate): string {
@@ -83,7 +86,7 @@ export function isRotationEligible(
   if (item.state !== "queued" && item.state !== "replay") return false;
   const game = data.games.find(candidate => candidate.id === item.gameId);
   if (!game || game.archived) return false;
-  const referenceDay = new Date(referenceDate).toISOString().slice(0, 10);
+  const referenceDay = localDateKey(new Date(referenceDate));
   const availabilityDates = [item.availableFrom, game.availableFrom].filter(
     (date): date is string => Boolean(date)
   );
@@ -154,7 +157,8 @@ function compareCandidates(a: RotationCandidate, b: RotationCandidate): number {
 function applyDiversity(
   candidate: RotationCandidate,
   remaining: RotationCandidate[],
-  selected: RotationCandidate[]
+  selected: RotationCandidate[],
+  weight:number
 ): RotationCandidate {
   const previous = selected.slice(-2);
   const repeatsDevice =
@@ -164,7 +168,7 @@ function applyDiversity(
   const hasAlternative = remaining.some(
     entry => entry.deviceId && entry.deviceId !== candidate.deviceId
   );
-  const diversityAdjustment = repeatsDevice && hasAlternative ? -THIRD_DEVICE_REPEAT_PENALTY : 0;
+  const diversityAdjustment = repeatsDevice && hasAlternative ? -THIRD_DEVICE_REPEAT_PENALTY*weight : 0;
   return {
     ...candidate,
     score: candidate.score + diversityAdjustment,
@@ -181,8 +185,9 @@ export function buildRotationPlan(
   ).toISOString();
   const referenceDate = new Date(generatedAt);
   const deviceActivity = collectRecentDeviceActivity(data);
+  const weights=normalizeRotationWeights(options.weights??data.preferences.rotationWeights);
   const baseCandidates = data.queue
-    .filter(item => isRotationEligible(data, item, generatedAt))
+    .filter(item => (!options.eligibleIds||options.eligibleIds.has(item.gameId)) && isRotationEligible(data, item, generatedAt))
     .map((item): RotationCandidate | null => {
       const game = data.games.find(candidate => candidate.id === item.gameId);
       if (!game) return null;
@@ -206,6 +211,7 @@ export function buildRotationPlan(
             : 0,
         diversityAdjustment: 0,
       };
+      for(const key of Object.keys(weights) as (keyof RotationWeights)[])breakdown[key]=Math.round(breakdown[key]*weights[key]*100)/100;
       return {
         item,
         game,
@@ -225,7 +231,7 @@ export function buildRotationPlan(
   const limit = Math.max(0, options.limit ?? remaining.length);
   while (remaining.length > 0 && candidates.length < limit) {
     const ranked = remaining
-      .map(candidate => applyDiversity(candidate, remaining, candidates))
+      .map(candidate => applyDiversity(candidate, remaining, candidates,weights.diversityAdjustment))
       .sort(compareCandidates);
     const selected = ranked[0];
     candidates.push(selected);

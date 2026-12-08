@@ -1,7 +1,7 @@
 import { useSessionViewState } from "../../../shared/ui";
 import { useState } from "react";
 import { QueueMoveButton } from "./QueueMoveButton";
-import type { QuestData } from "../../../shared/kernel/quest";
+import type { QuestData,QueueFilters,RotationWeights } from "../../../shared/kernel/quest";
 import {
   Button,
   Callout,
@@ -18,11 +18,15 @@ import {
 import {
   formatDate,
   queueLabel,
-  sortedQueue,
   statusClass,
   unresolvedDependencies,
 } from "../../../shared/kernel/questSelectors";
 import { QueueScope } from "./QueueStyles";
+import { normalizeQueueFilters } from "../../../shared/kernel/rotationPreferences";
+import { filteredQueue } from "../domain/queueFilters";
+import { QueueFiltersPanel } from "./QueueFiltersPanel";
+import { QueueGroupActions } from "./QueueGroupActions";
+import { RotationSimulator } from "./RotationSimulator";
 import { useVocabulary } from "../../../shared/vocabulary";
 import { buildRotationPlan } from "../domain/rotation";
 import type { RecommendationMoveTarget } from "../domain/recommendationMove";
@@ -35,6 +39,9 @@ export function QueueView({
   onMovePosition,
   onMoveRecommendation,
   onChangePriority,
+  onFiltersChange,
+  onWeightsChange,
+  onGroupMove,
 }: {
   data: QuestData;
   onActivate: (gameId: string) => void;
@@ -42,30 +49,18 @@ export function QueueView({
   onMovePosition?: (gameId: string, position: number) => void;
   onMoveRecommendation: (gameId: string, target: RecommendationMoveTarget) => void;
   onChangePriority: (gameId: string, priority: string) => void;
+  onFiltersChange?(filters:QueueFilters):void;
+  onWeightsChange?(weights:RotationWeights):void;
+  onGroupMove?(ids:string[],position:"start"|"end"):void;
 }) {
-  const [stateFilter, setStateFilter] = useSessionViewState("queue:stateFilter", "Todos");
-  const [query, setQuery] = useSessionViewState("queue:query", "");
-  const [dragging, setDragging] = useState<string | null>(null);
-  const [mode, setMode] = useSessionViewState<"both" | "suggested" | "manual">(
-    "queue:mode",
-    "both"
-  );
-  const terms = useVocabulary();
-  const [showArchived, setShowArchived] = useSessionViewState("queue:archived", false);
-  const items = sortedQueue(data)
-    .filter(item => showArchived || !data.games.find(g => g.id === item.gameId)?.archived)
-    .filter(
-      item =>
-        (stateFilter === "Todos" || item.state === stateFilter) &&
-        (data.games
-          .find(game => game.id === item.gameId)
-          ?.title.toLocaleLowerCase()
-          .includes(query.toLocaleLowerCase()) ??
-          false)
-    );
-  const rotationPlan = buildRotationPlan(data, {
-    limit: data.preferences.queueDisplayCount,
-  });
+  const [localFilters,setLocalFilters]=useState(()=>normalizeQueueFilters(data.preferences.queueFilters,!data.preferences.hidePrivateByDefault));
+  const filters=onFiltersChange?normalizeQueueFilters(data.preferences.queueFilters,!data.preferences.hidePrivateByDefault):localFilters;
+  const changeFilters=onFiltersChange??setLocalFilters;
+  const [dragging,setDragging]=useState<string|null>(null);
+  const [mode,setMode]=useSessionViewState<"both"|"suggested"|"manual">("queue:mode","both");
+  const terms=useVocabulary();
+  const items=filteredQueue(data,filters);
+  const rotationPlan=buildRotationPlan(data,{limit:data.preferences.queueDisplayCount,eligibleIds:new Set(items.map(item=>item.gameId))});
   return (
     <QueueScope>
       <Stack>
@@ -100,6 +95,9 @@ export function QueueView({
             intención de repetición.
           </p>
         </Callout>
+        <QueueFiltersPanel data={data} filters={filters} onChange={changeFilters}/>
+        <p>{items.length} {terms.activities}</p>
+        {mode !== "manual" && <RotationSimulator data={data} filters={filters} onSave={onWeightsChange}/>}
         {mode !== "manual" && (
           <section aria-labelledby="rotation-heading">
             <SectionHeading>
@@ -133,38 +131,7 @@ export function QueueView({
                 <h2>Orden manual</h2>
               </div>
             </SectionHeading>
-            <div className="queue-toolbar">
-              <label>
-                Buscar
-                <input
-                  value={query}
-                  onChange={event => setQuery(event.target.value)}
-                  placeholder="Buscar en la lista"
-                />
-              </label>
-              <label>
-                <span>Estado</span>
-                <select value={stateFilter} onChange={event => setStateFilter(event.target.value)}>
-                  <option>Todos</option>
-                  {data.catalogs.queueStates.map(item => (
-                    <option key={item.id} value={item.id}>
-                      {item.label}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label>
-                <input
-                  type="checkbox"
-                  checked={showArchived}
-                  onChange={e => setShowArchived(e.target.checked)}
-                />{" "}
-                Incluir archivados
-              </label>
-              <span>
-                {items.length} {terms.activities}
-              </span>
-            </div>
+            {onGroupMove&&<QueueGroupActions key={JSON.stringify(filters)} items={items} data={data} onMove={onGroupMove}/>}
             <section className="full-queue">
               {items.map(item => {
                 const game = data.games.find(candidate => candidate.id === item.gameId);

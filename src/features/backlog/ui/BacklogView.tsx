@@ -5,6 +5,8 @@ import type {
   Channel,
   OwnershipDisplayRules,
   Resource,
+  QueueFilters,
+  RotationWeights,
 } from "../../../shared/kernel/quest";
 import { DashboardView } from "../../dashboard";
 import { PlatformsView } from "../../devices";
@@ -29,6 +31,7 @@ interface BacklogViewProps {
   onActivate(gameId: string): void;
   onMove(id: string, direction: -1 | 1): void;
   onMovePosition(id: string, position: number): void;
+  onGroupMove(ids:string[],target:"start"|"end"):void;
   onMoveRecommendation(id: string, target: RecommendationMoveTarget): void;
   onPreferencesChange(patch: Partial<AppPreferences>, message: string): void;
   onPlatformsChange(platforms: Resource[], channels?: Channel[]): void;
@@ -54,6 +57,9 @@ export function BacklogView(props: BacklogViewProps) {
           onMove={props.onMove}
           onMovePosition={props.onMovePosition}
           onMoveRecommendation={props.onMoveRecommendation}
+          onGroupMove={props.onGroupMove}
+          onFiltersChange={(queueFilters:QueueFilters)=>props.onPreferencesChange({queueFilters},"Filtros guardados.")}
+          onWeightsChange={(rotationWeights:RotationWeights)=>props.onPreferencesChange({rotationWeights},"Pesos de rotación guardados.")}
           onChangePriority={props.missionActions.onChangePriority}
         />
       );
