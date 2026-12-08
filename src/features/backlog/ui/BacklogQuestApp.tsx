@@ -2,6 +2,7 @@ import { useState } from "react";
 import { ThemeProvider } from "styled-components";
 import type { AppView, QuestData, Activity } from "../../../shared/kernel/quest";
 import { applyCalendarChange,removeCalendarChange } from "../../../shared/kernel/calendarOverrides";
+import { openFilteredCollection } from "../../../shared/ui";
 import { moveQueueGroup } from "../../../shared/kernel/queueGroup";
 import { editActivities } from "../../../shared/kernel/activityTools";
 import { findScheduleConflicts } from "../../../shared/kernel/schedule";
@@ -184,6 +185,7 @@ export function BacklogQuestApp({
                   data={data}
                   storage={storage}
                   onOpenView={changeView}
+                  onOpenCollection={filter=>{openFilteredCollection(filter);changeView("library");}}
                   onSelectGame={openDetail}
                   onCreateGame={() => setCreatingGame(true)}
                   onBulkEdit={(ids, patch) =>

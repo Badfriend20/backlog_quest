@@ -28,9 +28,10 @@ export function applyCalendarChange(data:QuestData,change:CalendarChange,today=l
  if(change.action!=="add"&&!source)return {data,error:"La sesión original ya no existe."};
  const target=generateSchedule(data,new Date(targetDate+"T12:00:00"),1)[0].missions;
  if(change.action!=="skip"&&target.some(item=>item.slotId===change.slotId&&!(source&&targetDate===change.date&&source.slotId===item.slotId&&item.mission.id===mission.id)))return {data,error:"Esa fecha y franja ya están ocupadas."};
- const changeId=crypto.randomUUID();
+ const previous=data.scheduleOverrides.find(item=>item.id===source?.overrideId);
+ const changeId=previous?.changeId??crypto.randomUUID();
  const additions:ScheduleOverride[]=[];
- if(change.action!=="add")additions.push({id:crypto.randomUUID(),changeId,date:change.date,missionId:mission.id,action:"skip",slotId:change.sourceSlot,notes:change.notes});
+ if(change.action!=="add"&&!source?.overrideId)additions.push({id:crypto.randomUUID(),changeId,date:change.date,missionId:mission.id,action:"skip",slotId:change.sourceSlot,notes:change.notes});
  if(change.action!=="skip")additions.push({id:crypto.randomUUID(),changeId,date:targetDate,missionId:mission.id,action:"add",slotId:change.slotId,durationMin:change.durationMin,durationMax:change.durationMax,notes:change.notes});
  // Remove a one-off addition being changed; retain its original recurring skip if it was moved before.
  const overrides=data.scheduleOverrides.filter(item=>item.id!==source?.overrideId);

@@ -40,6 +40,7 @@ export function QueueMoveButton({
         setDragging(null);
       }}
       onPointerDown={event => {
+        suppressClick.current=false;
         if (event.pointerType !== "touch" && event.pointerType !== "pen") return;
         touch.current = { x: event.clientX, y: event.clientY, moved: false };
         event.currentTarget.setPointerCapture(event.pointerId);
@@ -57,6 +58,7 @@ export function QueueMoveButton({
         touch.current = null;
         if (!origin?.moved) return;
         suppressClick.current = true;
+        window.setTimeout(()=>{suppressClick.current=false;},300);
         const target = document
           .elementFromPoint(event.clientX, event.clientY)
           ?.closest<HTMLElement>("[data-queue-position]");

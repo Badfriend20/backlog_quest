@@ -25,6 +25,7 @@ interface BacklogViewProps {
   data: QuestData;
   storage: BacklogStorage;
   onOpenView(view: AppView): void;
+  onOpenCollection(filter:{channel?:string;resource?:string}):void;
   onSelectGame(id: string): void;
   onCreateGame(): void;
   onBulkEdit(ids: string[], patch: ActivityBulkPatch): void;
@@ -96,6 +97,7 @@ export function BacklogView(props: BacklogViewProps) {
       return (
         <PlatformsView
           data={data}
+          onOpenCollection={props.onOpenCollection}
           onSelectGame={props.onSelectGame}
           onEditMission={props.onEditMission}
           onPlatformsChange={props.onPlatformsChange}
