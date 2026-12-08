@@ -49,7 +49,7 @@ export function PlatformsView({
         Buscar {terms.resources}
         <input value={query} onChange={event => setQuery(event.target.value)} />
       </label>
-      <CompatibilityMatrix data={data} onChange={onCopyPlatformsChange}/>
+      <CompatibilityMatrix data={data} onChange={onCopyPlatformsChange} />
       <div className="platform-grid">
         {data.platforms
           .filter(platform => platform.name.toLocaleLowerCase().includes(query.toLocaleLowerCase()))

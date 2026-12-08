@@ -3,7 +3,15 @@ import type { AppView } from "../../../shared/kernel/quest";
 
 type AppRoute = { view: AppView; gameId: string | null };
 const ROUTE_KEY = "backlogQuestRoute";
-const views: AppView[] = ["dashboard", "queue", "library", "schedule", "history", "platforms", "settings"];
+const views: AppView[] = [
+  "dashboard",
+  "queue",
+  "library",
+  "schedule",
+  "history",
+  "platforms",
+  "settings",
+];
 
 function readRoute(fallback: AppView): AppRoute {
   const route = window.history.state?.[ROUTE_KEY] as AppRoute | undefined;
@@ -14,8 +22,15 @@ export function useAppRoute(initialView: AppView) {
   const scroll = useRef(0);
   const [route, setRoute] = useState<AppRoute>(() => ({ view: initialView, gameId: null }));
   useEffect(() => {
-    window.history.replaceState({ ...window.history.state, [ROUTE_KEY]: { view: initialView, gameId: null } }, "");
-    function onPop() { const next = readRoute(initialView); setRoute(next); if (!next.gameId) window.requestAnimationFrame(() => window.scrollTo(0, scroll.current)); }
+    window.history.replaceState(
+      { ...window.history.state, [ROUTE_KEY]: { view: initialView, gameId: null } },
+      ""
+    );
+    function onPop() {
+      const next = readRoute(initialView);
+      setRoute(next);
+      if (!next.gameId) window.requestAnimationFrame(() => window.scrollTo(0, scroll.current));
+    }
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
   }, [initialView]);

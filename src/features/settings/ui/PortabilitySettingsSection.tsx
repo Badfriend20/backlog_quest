@@ -71,7 +71,15 @@ export function PortabilitySettingsSection({
             {pending.data.missions.length} misiones
           </p>
           <p>Importar reemplaza la colección actual. Exporta un respaldo antes de continuar.</p>
-          <SelectiveImport current={data} incoming={pending.data} onMerge={merged => { const saved = onReplaceData(merged); if (saved !== false) setPending(undefined); return saved; }} />
+          <SelectiveImport
+            current={data}
+            incoming={pending.data}
+            onMerge={merged => {
+              const saved = onReplaceData(merged);
+              if (saved !== false) setPending(undefined);
+              return saved;
+            }}
+          />
           <div className="button-stack">
             <Button onClick={() => storage.export(data)}>Respaldar datos actuales</Button>
             <Button onClick={() => setPending(undefined)}>Cancelar</Button>

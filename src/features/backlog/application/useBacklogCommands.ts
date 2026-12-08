@@ -76,8 +76,17 @@ export function useBacklogCommands(initialData: QuestData, storage: BacklogStora
   }
 
   function reset() {
-    try { storage.clear(); } catch (error) { setStorageError(error instanceof Error ? error.message : "No se pudo restaurar el espacio."); return false; }
-    setData(storage.activeWorkspace?.() && storage.activeWorkspace() !== "default" ? emptyWorkspace(data, data.meta.title) : structuredClone(initialData));
+    try {
+      storage.clear();
+    } catch (error) {
+      setStorageError(error instanceof Error ? error.message : "No se pudo restaurar el espacio.");
+      return false;
+    }
+    setData(
+      storage.activeWorkspace?.() && storage.activeWorkspace() !== "default"
+        ? emptyWorkspace(data, data.meta.title)
+        : structuredClone(initialData)
+    );
     setUndoSnapshot(null);
     notify("Datos restaurados al respaldo inicial.");
     return true;

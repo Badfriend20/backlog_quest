@@ -329,7 +329,9 @@ export function normalizeCurrentBacklog(data: QuestData): QuestData {
         play.deviceId && platforms.some(platform => platform.id === play.deviceId)
           ? play.deviceId
           : (inferDeviceIds(platformData, play.device)[0] ?? fallbackDevice);
-      const resolvedDevice = inferred ? deviceLabel(platformData, [inferred]) : play.device || "Por confirmar";
+      const resolvedDevice = inferred
+        ? deviceLabel(platformData, [inferred])
+        : play.device || "Por confirmar";
       return {
         ...play,
         contentTitle: play.contentTitle ?? selectedContent?.title,

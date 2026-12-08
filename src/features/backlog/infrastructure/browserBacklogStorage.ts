@@ -1,15 +1,31 @@
 import type { QuestData } from "../../../shared/kernel/quest";
 import type { BacklogStorage } from "../application/ports";
 import { isCurrentBacklog, normalizeBacklog } from "./migration";
-import { DEFAULT_WORKSPACE, emptyWorkspace, type WorkspaceInfo } from "../../../shared/kernel/workspaces";
+import {
+  DEFAULT_WORKSPACE,
+  emptyWorkspace,
+  type WorkspaceInfo,
+} from "../../../shared/kernel/workspaces";
 
 const WORKSPACES_KEY = "backlog-quest:workspaces:v1";
 const ACTIVE_KEY = "backlog-quest:active-workspace:v1";
 function listWorkspaces(): WorkspaceInfo[] {
   try {
     const parsed: unknown = JSON.parse(localStorage.getItem(WORKSPACES_KEY) ?? "[]");
-    if (Array.isArray(parsed)) return [DEFAULT_WORKSPACE, ...parsed.filter((item): item is WorkspaceInfo => item && typeof item.id === "string" && item.id !== "default" && typeof item.name === "string")];
-  } catch { /* The original workspace remains accessible. */ }
+    if (Array.isArray(parsed))
+      return [
+        DEFAULT_WORKSPACE,
+        ...parsed.filter(
+          (item): item is WorkspaceInfo =>
+            item &&
+            typeof item.id === "string" &&
+            item.id !== "default" &&
+            typeof item.name === "string"
+        ),
+      ];
+  } catch {
+    /* The original workspace remains accessible. */
+  }
   return [DEFAULT_WORKSPACE];
 }
 function readActiveWorkspace() {
@@ -17,10 +33,14 @@ function readActiveWorkspace() {
     if (typeof localStorage === "undefined") return "default";
     const requested = sessionStorage.getItem(ACTIVE_KEY) ?? localStorage.getItem(ACTIVE_KEY);
     return listWorkspaces().find(item => item.id === requested)?.id ?? "default";
-  } catch { return "default"; }
+  } catch {
+    return "default";
+  }
 }
 const activeId = readActiveWorkspace();
-function scopedKey(key: string, id = activeId) { return id === "default" ? key : `${key}:${id}`; }
+function scopedKey(key: string, id = activeId) {
+  return id === "default" ? key : `${key}:${id}`;
+}
 const DATA_KEY = "backlog-quest:data:v2";
 const STORAGE_KEY = scopedKey(DATA_KEY);
 const DEMO_SNAPSHOT_KEY = scopedKey("backlog-quest:demo-snapshot:v2");
@@ -33,9 +53,17 @@ function loadBacklog(fallback: QuestData): QuestData {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     observedRaw = raw;
-    try { sessionStorage.setItem(ACTIVE_KEY, activeId); } catch { /* The data key remains scoped for this page. */ }
+    try {
+      sessionStorage.setItem(ACTIVE_KEY, activeId);
+    } catch {
+      /* The data key remains scoped for this page. */
+    }
     if (raw) return normalizeBacklog(JSON.parse(raw));
-    if (activeId !== "default") return emptyWorkspace(fallback, listWorkspaces().find(item => item.id === activeId)?.name ?? "Espacio");
+    if (activeId !== "default")
+      return emptyWorkspace(
+        fallback,
+        listWorkspaces().find(item => item.id === activeId)?.name ?? "Espacio"
+      );
   } catch {
     recoveryRequired = true;
   }
@@ -49,8 +77,14 @@ function saveBacklog(data: QuestData): void {
     );
   const serialized = JSON.stringify(data);
   const previous = localStorage.getItem(STORAGE_KEY);
-  if (previous !== observedRaw && previous !== serialized) throw new Error("Otra pestaña modificó este espacio. Exporta tus cambios y recarga antes de continuar.");
-  if (previous === serialized) { observedRaw = previous; return; }
+  if (previous !== observedRaw && previous !== serialized)
+    throw new Error(
+      "Otra pestaña modificó este espacio. Exporta tus cambios y recarga antes de continuar."
+    );
+  if (previous === serialized) {
+    observedRaw = previous;
+    return;
+  }
   if (previous !== null) localStorage.setItem(SAFETY_KEY, previous);
   localStorage.setItem(STORAGE_KEY, serialized);
   observedRaw = serialized;
@@ -58,7 +92,8 @@ function saveBacklog(data: QuestData): void {
 
 function replaceBacklog(data: QuestData): void {
   const previous = localStorage.getItem(STORAGE_KEY);
-  if (previous !== observedRaw && !recoveryRequired) throw new Error("Otra pestaña modificó este espacio. Recarga antes de importar.");
+  if (previous !== observedRaw && !recoveryRequired)
+    throw new Error("Otra pestaña modificó este espacio. Recarga antes de importar.");
   if (previous !== null) localStorage.setItem(SAFETY_KEY, previous);
   const serialized = JSON.stringify(data);
   localStorage.setItem(STORAGE_KEY, serialized);
@@ -81,7 +116,8 @@ function exportRecovery(): void {
 
 function clearBacklog(): void {
   const previous = localStorage.getItem(STORAGE_KEY);
-  if (previous !== observedRaw && !recoveryRequired) throw new Error("Otra pestaña modificó este espacio. Recarga antes de restaurar.");
+  if (previous !== observedRaw && !recoveryRequired)
+    throw new Error("Otra pestaña modificó este espacio. Recarga antes de restaurar.");
   if (previous !== null) localStorage.setItem(SAFETY_KEY, previous);
   localStorage.removeItem(STORAGE_KEY);
   observedRaw = null;
@@ -128,12 +164,24 @@ function exportBacklog(data: QuestData): void {
 
 function createWorkspace(name: string, source: QuestData) {
   const title = name.trim();
-  if (!title || listWorkspaces().some(item => item.name.toLocaleLowerCase() === title.toLocaleLowerCase())) throw new Error("El nombre debe ser único y no estar vacío.");
+  if (
+    !title ||
+    listWorkspaces().some(item => item.name.toLocaleLowerCase() === title.toLocaleLowerCase())
+  )
+    throw new Error("El nombre debe ser único y no estar vacío.");
   saveBacklog(source);
   const item = { id: crypto.randomUUID(), name: title };
   const key = scopedKey(DATA_KEY, item.id);
   localStorage.setItem(key, JSON.stringify(emptyWorkspace(source, title)));
-  try { localStorage.setItem(WORKSPACES_KEY, JSON.stringify([...listWorkspaces().filter(entry => entry.id !== "default"), item])); } catch (error) { localStorage.removeItem(key); throw error; }
+  try {
+    localStorage.setItem(
+      WORKSPACES_KEY,
+      JSON.stringify([...listWorkspaces().filter(entry => entry.id !== "default"), item])
+    );
+  } catch (error) {
+    localStorage.removeItem(key);
+    throw error;
+  }
   localStorage.setItem(ACTIVE_KEY, item.id);
   sessionStorage.setItem(ACTIVE_KEY, item.id);
   window.location.reload();

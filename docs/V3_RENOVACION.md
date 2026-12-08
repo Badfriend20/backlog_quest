@@ -15,6 +15,7 @@ Rama de desarrollo sin despliegue a producción. El esquema JSON sigue en 2 con 
 - Fase 8: objetivos por actividad, campos de texto personalizados, registro manual de sesiones reales y espacios independientes locales. Importación selectiva de actividades nuevas sin misiones ni bitácora, rechazando conflictos de IDs y catálogos. Pendiente fusión granular de registros existentes, temporizador, edición avanzada, renombrado y exportación conjunta de espacios.
 
 ## Decisiones
+
 - Un espacio nuevo copia los catálogos y preferencias actuales; no copia actividades, historial o misiones. Los datos del espacio principal conservan la clave de almacenamiento anterior.
 - Los campos de compatibilidad ausentes son sin restricciones y una lista vacía significa ningún recurso compatible.
 - Los minutos registrados son reales y manuales, no se infieren de una planificación.

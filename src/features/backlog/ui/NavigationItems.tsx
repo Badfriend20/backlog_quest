@@ -33,7 +33,7 @@ export function NavigationItems({ activeView, onNavigate }: Readonly<NavigationI
       aria-current={activeView === item.id ? "page" : undefined}
       onClick={() => onNavigate(item.id)}
     >
-      <NavigationIcon view={item.id}/>
+      <NavigationIcon view={item.id} />
       <span>{item.label}</span>
     </button>
   ));

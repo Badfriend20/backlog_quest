@@ -16,6 +16,8 @@ describe("importación selectiva", () => {
   it("rechaza colisiones y misiones activas", () => {
     const incoming = createBacklogFixture();
     expect(() => mergeSelectedActivities(incoming, incoming, [incoming.games[1].id])).toThrow();
-    expect(() => mergeSelectedActivities(emptyWorkspace(incoming, "Otro"), incoming, [incoming.games[0].id])).toThrow();
+    expect(() =>
+      mergeSelectedActivities(emptyWorkspace(incoming, "Otro"), incoming, [incoming.games[0].id])
+    ).toThrow();
   });
 });

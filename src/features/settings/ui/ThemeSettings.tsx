@@ -70,7 +70,23 @@ export function ThemeSettings({ preferences, onChange }: ThemeSettingsProps) {
           <small>Colores elegidos manualmente.</small>
         </SelectableCardButton>
       </div>
-      {preferences.theme === "custom" && <div className="theme-grid">{THEMES.map(theme => <Button key={theme.id} onClick={() => onChange({ theme: "custom", customTheme: { ...theme.colors } }, "Paleta copiada al tema personalizado.")}>Partir de {theme.label}</Button>)}</div>}
+      {preferences.theme === "custom" && (
+        <div className="theme-grid">
+          {THEMES.map(theme => (
+            <Button
+              key={theme.id}
+              onClick={() =>
+                onChange(
+                  { theme: "custom", customTheme: { ...theme.colors } },
+                  "Paleta copiada al tema personalizado."
+                )
+              }
+            >
+              Partir de {theme.label}
+            </Button>
+          ))}
+        </div>
+      )}
       {preferences.theme === "custom" && (
         <div className="color-grid">
           {COLOR_FIELDS.map(field => (

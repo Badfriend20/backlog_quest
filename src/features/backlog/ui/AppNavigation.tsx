@@ -105,14 +105,16 @@ export function AppNavigation({ activeView, onNavigate }: Readonly<AppNavigation
                 onClick={() => navigate(item.id)}
               >
                 <span aria-hidden="true" className="bottom-icon">
-                  <NavigationIcon view={item.id}/>
+                  <NavigationIcon view={item.id} />
                 </span>
                 <span>{item.label}</span>
               </button>
             ))}
           <button
             type="button"
-            aria-current={["history", "platforms", "settings"].includes(activeView) ? "page" : undefined}
+            aria-current={
+              ["history", "platforms", "settings"].includes(activeView) ? "page" : undefined
+            }
             aria-expanded={mobileMenuOpen}
             aria-controls={navigationId}
             onClick={toggle}

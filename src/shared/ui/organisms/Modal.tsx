@@ -199,15 +199,39 @@ export function Modal({
     if (!dialog) return;
     dialog.focus();
     function trap(event: KeyboardEvent) {
-      if (event.key !== "Tab" || !dialog || Array.from(document.querySelectorAll("dialog[open]")).at(-1) !== dialog) return;
-      const nodes = [...dialog.querySelectorAll<HTMLElement>("button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), a[href], [tabindex=\"0\"]")].filter(node => node.getClientRects().length > 0);
-      const first = nodes[0]; const last = nodes.at(-1);
-      if (!first || !last) { event.preventDefault(); return; }
-      if (event.shiftKey && (document.activeElement === first || document.activeElement === dialog)) { event.preventDefault(); last.focus(); }
-      else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+      if (
+        event.key !== "Tab" ||
+        !dialog ||
+        Array.from(document.querySelectorAll("dialog[open]")).at(-1) !== dialog
+      )
+        return;
+      const nodes = [
+        ...dialog.querySelectorAll<HTMLElement>(
+          'button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), a[href], [tabindex="0"]'
+        ),
+      ].filter(node => node.getClientRects().length > 0);
+      const first = nodes[0];
+      const last = nodes.at(-1);
+      if (!first || !last) {
+        event.preventDefault();
+        return;
+      }
+      if (
+        event.shiftKey &&
+        (document.activeElement === first || document.activeElement === dialog)
+      ) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
     }
     document.addEventListener("keydown", trap);
-    return () => { document.removeEventListener("keydown", trap); previous?.focus(); };
+    return () => {
+      document.removeEventListener("keydown", trap);
+      previous?.focus();
+    };
   }, []);
 
   useEffect(() => {
@@ -222,7 +246,14 @@ export function Modal({
         aria-label="Cerrar modal"
         onClick={() => requestModalClose(modalId)}
       />
-      <Dialog ref={dialogRef} tabIndex={-1} open $large={size === "large"} aria-modal="true" aria-label={title}>
+      <Dialog
+        ref={dialogRef}
+        tabIndex={-1}
+        open
+        $large={size === "large"}
+        aria-modal="true"
+        aria-label={title}
+      >
         <Header>
           <div>
             <Eyebrow>{eyebrow}</Eyebrow>

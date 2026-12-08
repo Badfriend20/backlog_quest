@@ -5,7 +5,12 @@ import { updateActivityExtras } from "../../../shared/kernel/activityExtras";
 import { findScheduleConflicts } from "../../../shared/kernel/schedule";
 import { getThemeColors, themeStyle } from "../../settings";
 import { VocabularyProvider } from "../../../shared/vocabulary";
-import { ActivityDetail, GameEditor, type GameEditorMissionIntent, type SavedMissionRelation } from "../../games";
+import {
+  ActivityDetail,
+  GameEditor,
+  type GameEditorMissionIntent,
+  type SavedMissionRelation,
+} from "../../games";
 import { useAppRoute } from "./useAppRoute";
 import { GlobalSearch } from "./GlobalSearch";
 import { CompletionModal, MissionEditor } from "../../missions";
@@ -157,60 +162,84 @@ export function BacklogQuestApp({
               )}
               <AppTopbar
                 view={view}
-                workspaceName={storage.workspaces?.().find(item => item.id === storage.activeWorkspace?.())?.name}
+                workspaceName={
+                  storage.workspaces?.().find(item => item.id === storage.activeWorkspace?.())?.name
+                }
                 onExport={commands.exportData}
                 onCreateGame={() => setCreatingGame(true)}
               />
               <GlobalSearch data={data} onSelect={openDetail} />
-              {detail && <ActivityDetail key={detail.id} game={detail} data={data} onBack={closeDetail} onEdit={() => setSelectedGameId(detail.id)} onActivate={() => setMissionEditor({ missionId: null, gameId: detail.id })} onSave={game => commands.commit(current => updateActivityExtras(current, game), "Seguimiento actualizado.")} />}
-              <div hidden={Boolean(detail)}><BacklogView
-                view={view}
-                data={data}
-                storage={storage}
-                onOpenView={changeView}
-                onSelectGame={openDetail}
-                onCreateGame={() => setCreatingGame(true)}
-                onEditMission={missionId => setMissionEditor({ missionId, gameId: null })}
-                onActivate={gameId => setMissionEditor({ missionId: null, gameId })}
-                onMove={(id, direction) =>
-                  commands.commit(
-                    current => moveQueueOneStep(current, id, direction),
-                    "Posición de lista actualizada."
-                  )
-                }
-                onMovePosition={(id, position) => commands.commit(current => moveQueueToPosition(current, id, position), "Posición de lista actualizada.")}
-                onMoveRecommendation={(id, target) =>
-                  commands.commit(
-                    current => moveRecommendation(current, id, target),
-                    recommendationMoveMessage(target)
-                  )
-                }
-                onPreferencesChange={(patch, message) =>
-                  commands.commit(current => updatePreferences(current, patch), message, false)
-                }
-                onPlatformsChange={updatePlatforms}
-                onCopyPlatformsChange={updateCopyPlatforms}
-                onOwnershipCatalogChange={updateOwnershipCatalog}
-                onReplaceData={imported => {
-                  const saved = commands.replace(imported);
-                  if (saved) setView(imported.preferences.activeView || "dashboard");
-                  return saved;
-                }}
-                demoActive={commands.demoActive}
-                onStartDemo={example => {
-                  const demo = commands.startDemo(example);
-                  setView(demo.preferences.activeView || "dashboard");
-                }}
-                onRestoreDemo={() => {
-                  const restored = commands.restoreDemo();
-                  if (restored) setView(restored.preferences.activeView || "dashboard");
-                }}
-                onKeepDemo={commands.keepDemo}
-                onReset={() => {
-                  if (commands.reset()) setView("dashboard");
-                }}
-                missionActions={sharedActions}
-              /></div>
+              {detail && (
+                <ActivityDetail
+                  key={detail.id}
+                  game={detail}
+                  data={data}
+                  onBack={closeDetail}
+                  onEdit={() => setSelectedGameId(detail.id)}
+                  onActivate={() => setMissionEditor({ missionId: null, gameId: detail.id })}
+                  onSave={game =>
+                    commands.commit(
+                      current => updateActivityExtras(current, game),
+                      "Seguimiento actualizado."
+                    )
+                  }
+                />
+              )}
+              <div hidden={Boolean(detail)}>
+                <BacklogView
+                  view={view}
+                  data={data}
+                  storage={storage}
+                  onOpenView={changeView}
+                  onSelectGame={openDetail}
+                  onCreateGame={() => setCreatingGame(true)}
+                  onEditMission={missionId => setMissionEditor({ missionId, gameId: null })}
+                  onActivate={gameId => setMissionEditor({ missionId: null, gameId })}
+                  onMove={(id, direction) =>
+                    commands.commit(
+                      current => moveQueueOneStep(current, id, direction),
+                      "Posición de lista actualizada."
+                    )
+                  }
+                  onMovePosition={(id, position) =>
+                    commands.commit(
+                      current => moveQueueToPosition(current, id, position),
+                      "Posición de lista actualizada."
+                    )
+                  }
+                  onMoveRecommendation={(id, target) =>
+                    commands.commit(
+                      current => moveRecommendation(current, id, target),
+                      recommendationMoveMessage(target)
+                    )
+                  }
+                  onPreferencesChange={(patch, message) =>
+                    commands.commit(current => updatePreferences(current, patch), message, false)
+                  }
+                  onPlatformsChange={updatePlatforms}
+                  onCopyPlatformsChange={updateCopyPlatforms}
+                  onOwnershipCatalogChange={updateOwnershipCatalog}
+                  onReplaceData={imported => {
+                    const saved = commands.replace(imported);
+                    if (saved) setView(imported.preferences.activeView || "dashboard");
+                    return saved;
+                  }}
+                  demoActive={commands.demoActive}
+                  onStartDemo={example => {
+                    const demo = commands.startDemo(example);
+                    setView(demo.preferences.activeView || "dashboard");
+                  }}
+                  onRestoreDemo={() => {
+                    const restored = commands.restoreDemo();
+                    if (restored) setView(restored.preferences.activeView || "dashboard");
+                  }}
+                  onKeepDemo={commands.keepDemo}
+                  onReset={() => {
+                    if (commands.reset()) setView("dashboard");
+                  }}
+                  missionActions={sharedActions}
+                />
+              </div>
             </main>
 
             {(selectedGame || creatingGame) && (

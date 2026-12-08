@@ -8,9 +8,48 @@ export function GlobalSearch({ data, onSelect }: { data: QuestData; onSelect(id:
   const [query, setQuery] = useState("");
   const terms = useVocabulary();
   const term = normalize(query.trim());
-  const matches = term ? data.games.filter(game => (!game.private || !data.preferences.hidePrivateByDefault) && gameSearchText(game).includes(term)).slice(0, 12) : [];
-  return <section className="global-search">
-    <label>Buscar en {terms.collection}<input value={query} onChange={event => setQuery(event.target.value)} placeholder="Título, contenido o modalidad" /></label>
-    {term && <CardSurface><Button size="compact" onClick={() => setQuery("")}>Cerrar búsqueda</Button>{matches.length ? matches.map(game => <Button key={game.id} fullWidth onClick={() => { setQuery(""); onSelect(game.id); }}>{game.title}</Button>) : <p>Sin coincidencias.</p>}</CardSurface>}
-  </section>;
+  const matches = term
+    ? data.games
+        .filter(
+          game =>
+            (!game.private || !data.preferences.hidePrivateByDefault) &&
+            gameSearchText(game).includes(term)
+        )
+        .slice(0, 12)
+    : [];
+  return (
+    <section className="global-search">
+      <label>
+        Buscar en {terms.collection}
+        <input
+          value={query}
+          onChange={event => setQuery(event.target.value)}
+          placeholder="Título, contenido o modalidad"
+        />
+      </label>
+      {term && (
+        <CardSurface>
+          <Button size="compact" onClick={() => setQuery("")}>
+            Cerrar búsqueda
+          </Button>
+          {matches.length ? (
+            matches.map(game => (
+              <Button
+                key={game.id}
+                fullWidth
+                onClick={() => {
+                  setQuery("");
+                  onSelect(game.id);
+                }}
+              >
+                {game.title}
+              </Button>
+            ))
+          ) : (
+            <p>Sin coincidencias.</p>
+          )}
+        </CardSurface>
+      )}
+    </section>
+  );
 }

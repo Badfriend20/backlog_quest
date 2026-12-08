@@ -38,7 +38,9 @@ export function HistoryView({
     );
   return (
     <HistoryScope>
-      <HistoryStatistics games={data.games.filter(game => !data.preferences.hidePrivateByDefault || !game.private)} />
+      <HistoryStatistics
+        games={data.games.filter(game => !data.preferences.hidePrivateByDefault || !game.private)}
+      />
       <div className="history-filters">
         <label>
           Buscar
