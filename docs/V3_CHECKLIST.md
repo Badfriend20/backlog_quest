@@ -2,7 +2,7 @@
 
 ## Cómo retomar el trabajo en otro chat
 
-Este archivo es la fuente de verdad del alcance y del siguiente paso de la renovación. Leerlo junto con `CONTEXT.md`, `docs/V3_RENOVACION.md` y el código de la rama `v3-renovacion`. El usuario aprobó el alcance completo y el rediseño profundo; no se necesita aprobación entre fases. Priorizar terminar una fase antes de repartir avances entre varias. No reducir el alcance para declarar terminado el trabajo.
+Este archivo es la fuente de verdad del alcance y del siguiente paso de la renovación. Leerlo junto con `CONTEXT.md`, `docs/V3_RENOVACION.md` y el código de la rama `v3-renovacion`. El usuario aprobó el alcance completo y el rediseño profundo; el cierre de cada fase se realiza de forma independiente. La instrucción más reciente del usuario es terminar solo la fase solicitada y detenerse antes de empezar la siguiente, hasta recibir su autorización. Priorizar terminar una fase antes de repartir avances entre varias. No reducir el alcance para declarar terminado el trabajo.
 
 - `[x]`: implementación comprobada en el alcance indicado. No implica que todos los casos de una fase estén validados.
 - `[ ]`: pendiente, parcial o aún no verificado. Un elemento implementado sin prueba específica se identifica como tal.
@@ -16,16 +16,16 @@ Este archivo es la fuente de verdad del alcance y del siguiente paso de la renov
 ## Punto de continuación — 2026-12-08
 
 Rama: `v3-renovacion`. PR borrador: [#1](https://github.com/Badfriend20/backlog_quest/pull/1).
-Último commit de implementación auditado: `a801b03a78576f8d481d324d537915965484013d`.
-Fases 0–3: cerradas en su alcance registrado, con regresión global aún pendiente. Fase 4: funcionalidades principales incorporadas; cierre técnico y pruebas específicas pendientes. Fases 5–8: parciales.
+Último commit de implementación auditado: `bc1715cfab600851757d831c55c9ed3862cc8a2c`.
+Fases 0–4: cerradas en su alcance registrado, con regresión global aún pendiente. Fases 5–8: parciales.
 
-**Siguiente tarea: refactorizar `src/features/games/ui/LibraryView.tsx`** (supera 350 líneas tras formatear). Extraer filtros o tarjetas a componentes propios y/o un controlador; conservar selección, accesibilidad, filtros por espacio, layout, favoritos y archivado. No modificar el límite de arquitectura.
+**Siguiente tarea, solo cuando el usuario solicite la fase 5: filtros avanzados de lista**, empezando por prioridad, canal, recurso, etiquetas, estado, dependencias y fecha; conservar preferencias, orden manual y posiciones fijadas. No iniciar la fase 5 antes de esa autorización.
 
-- [Validación técnica del commit](https://github.com/Badfriend20/backlog_quest/actions/runs/48102570668): 156/156 pruebas, build y lint correctos. Fallo en arquitectura por LibraryView. Prettier se ejecutó en el runner antes de verificar formato; todavía hay que guardar el resultado en la rama y restaurar CI de solo verificación.
-- [Regresión Chromium del mismo commit](https://github.com/Badfriend20/backlog_quest/actions/runs/48102570648): satisfactoria. No sustituye las pruebas específicas de las nuevas funciones de fase 4.
+- [Validación técnica fase 4](https://github.com/Badfriend20/backlog_quest/actions/runs/48122225490): 163/163 pruebas (38 archivos), compilación, arquitectura, texto, ESLint y Prettier correctos, sin formateo automático previo.
+- [Regresión y aceptación Chromium fase 4](https://github.com/Badfriend20/backlog_quest/actions/runs/48122225515): correctas, con seis ejemplos, móvil emulado, offline y flujos específicos de catálogo.
 - [Validación fase 1](https://github.com/Badfriend20/backlog_quest/actions/runs/48097921575), [regresión fases 2–3](https://github.com/Badfriend20/backlog_quest/actions/runs/48101426317).
 - Reanudar desde el HEAD real de la rama y comprobar CI antes de escribir; no asumir que este SHA sigue siendo HEAD.
-- Después de cerrar fase 4: fases 5, 6, 8 y verificación integral de fase 7 (la accesibilidad y las regresiones se comprueban también durante cada fase). Actualizar el orden de continuación según dependencias reales, sin eliminar tareas.
+- Después de fase 4: fases 5, 6, 8 y verificación integral de fase 7 (la accesibilidad y las regresiones se comprueban también durante cada fase). Actualizar el orden de continuación según dependencias reales, sin eliminar tareas.
 
 ## Fase 0 — Preparación (cerrada)
 
@@ -70,9 +70,9 @@ Fases 0–3: cerradas en su alcance registrado, con regresión global aún pendi
 - [x] Regresión técnica y Chromium: 152 pruebas en el corte de fases 2–3.
 - [ ] Regresión final con modales anidados, navegación jerárquica en Android/PWA instalada, gestos de atrás, safe areas y etiquetas completas. Se cierra en fase 7.
 
-## Fase 4 — Flujo principal y catálogo (en cierre)
+## Fase 4 — Flujo principal y catálogo (cerrada)
 
-Implementaciones presentes en `d16b525` y `a801b03`, pero no declarar cerrada esta fase hasta pasar sus pruebas específicas.
+Implementación cerrada en `bc1715c` con CI técnico y navegador satisfactorios. Las tareas se verificaron mediante pruebas unitarias, de integración y aceptación en `scripts/smoke-phase4.mjs`, además de la revisión de interfaz.
 
 - [x] Inicio con resumen, misiones activas, plan diario, recomendaciones, balance y bitácora.
 - [x] Colección con lista/cuadrícula, búsqueda y filtros relacionados canal–recurso.
@@ -85,19 +85,21 @@ Implementaciones presentes en `d16b525` y `a801b03`, pero no declarar cerrada es
 - [x] Creación rápida y modo avanzado.
 - [x] Prevención de dependencias circulares al editar/crear.
 - [x] Plantillas de actividades y de planificación de misiones.
-- [ ] Refactorizar LibraryView a menos de 350 líneas; extraer composición y lógica sin romper filtros.
-- [ ] Guardar formato definitivo y quitar el paso temporal Format for review de CI.
-- [ ] Verificar que favoritos, portadas, archivo, plantillas y módulos sobreviven guardar, recargar, exportar e importar.
-- [ ] Verificar que una misión activa no se archiva, que una archivada no se activa ni recomienda y que restaurar conserva orden, relaciones e historial.
-- [ ] Verificar duplicación con contenidos, modalidades, notas y campos; garantizar IDs nuevos y cero recorridos/misiones heredados.
-- [ ] Verificar edición masiva con selección visible, cambios de filtro, privacidad y deshacer.
-- [ ] Verificar creación rápida, avanzada, contenido inicial, aplicación/eliminación de plantillas y guardado de borrador; impedir referencias inválidas.
-- [ ] Validar ciclos transitivos, selección de modalidad y contenido, incompatibilidad de recurso y conflictos de franjas.
-- [ ] Revisar UX de editor y detalle: secciones claras, guardado accesible, confirmación de cambios sin guardar, acciones contextualizadas y estado vacío.
-- [ ] Revisar listas grandes, filtros de etiquetas/contenidos y agrupación/paginación si hacen falta; conservar el rendimiento.
-- [ ] Revisar duplicación/reordenamiento de contenidos y modalidades, historial y advertencias al desvincular relaciones; evitar cambios destructivos implícitos.
-- [ ] Verificar pausa, aplazamiento, abandono, finalización, nuevo recorrido y registro real de sesiones.
-- [ ] CI verde sin modificaciones automáticas, pruebas de navegador de estos flujos, actualizar documentación y marcar fase cerrada.
+- [x] Refactorizar LibraryView a menos de 350 líneas; extraer composición y lógica sin romper filtros.
+- [x] Guardar formato definitivo y quitar el paso temporal Format for review de CI.
+- [x] Verificar que favoritos, portadas, archivo, plantillas y módulos sobreviven guardar, recargar, exportar e importar.
+- [x] Verificar que una misión activa no se archiva, que una archivada no se activa ni recomienda y que restaurar conserva orden, relaciones e historial.
+- [x] Verificar duplicación con contenidos, modalidades, notas y campos; garantizar IDs nuevos y cero recorridos/misiones heredados.
+- [x] Verificar edición masiva con selección visible, cambios de filtro, privacidad y deshacer.
+- [x] Verificar creación rápida, avanzada, contenido inicial, aplicación/eliminación de plantillas y guardado de borrador; impedir referencias inválidas.
+- [x] Validar ciclos transitivos, selección de modalidad y contenido, incompatibilidad de recurso y conflictos de franjas.
+- [x] Revisar UX de editor y detalle: secciones claras, guardado accesible, confirmación de cambios sin guardar, acciones contextualizadas y estado vacío.
+- [x] Revisar listas grandes, filtros de etiquetas/contenidos y agrupación/paginación si hacen falta; conservar el rendimiento.
+- [x] Revisar duplicación/reordenamiento de contenidos y modalidades, historial y advertencias al desvincular relaciones; evitar cambios destructivos implícitos.
+- [x] Verificar pausa, aplazamiento, abandono, finalización, nuevo recorrido y registro real de sesiones.
+- [x] CI verde sin modificaciones automáticas, pruebas de navegador de estos flujos, actualizar documentación y marcar fase cerrada.
+
+**Decisiones y alcance de comprobación:** portadas locales comprimidas, paginación de 60 actividades (prueba sintética de 150 registros), filtros de etiquetas/contenidos, selección múltiple acotada a resultados visibles y protección de borradores. La duplicación conserva configuración y campos, pero reinicia progreso, sesiones e historial con identificadores nuevos. Las plantillas se aplican al crear, no sobrescriben actividades existentes. La prueba de 1000 actividades, la auditoría global de accesibilidad/privacidad y Android físico permanecen en fase 7.
 
 ## Fase 5 — Rotación, recursos y planificación
 
@@ -180,3 +182,5 @@ Implementaciones presentes en `d16b525` y `a801b03`, pero no declarar cerrada es
 | 2026-12-08 | 1    | `20f0374`, CI 48097921575, auditoría local | 147 pruebas; migración sin errores, seis advertencias históricas                        |
 | 2026-12-08 | 2–3  | `df01914`, CI 48101426402 y 48101426317    | 152 pruebas, regresión Chromium satisfactoria                                           |
 | 2026-12-08 | 4    | `a801b03`, CI 48102570668 y 48102570648    | 156 pruebas y navegador satisfactorios; arquitectura falla por LibraryView > 350 líneas |
+
+Cierre fase 4: `bc1715c`, CI 48122225490 y 48122225515. 163 pruebas y aceptación Chromium correctas; arquitectura y formato sin modificaciones automáticas. Pendiente la autorización del usuario para iniciar fase 5.

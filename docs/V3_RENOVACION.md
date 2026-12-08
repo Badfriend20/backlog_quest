@@ -16,6 +16,8 @@ Fase 2: controles compartidos (iconos SVG, interruptores, segmentación, filtros
 
 Fase 3: navegación plegable, vista compacta tablet, búsqueda global bajo demanda y atajo Ctrl/Cmd+K, acciones rápidas, estado de filtros por espacio y pestaña, desplazamiento por ruta y Back de modal y detalle. 152 pruebas y regresión de navegador aprobada.
 
+Fase 4: catálogo, detalle y editor completados, filtros y paginación, creación rápida/avanzada, portadas locales, favoritos, archivo reversible, selección múltiple, duplicación sin historial, plantillas, validación de relaciones y protección de borradores. 163 pruebas en 38 archivos; CI técnico sin formateo automático y aceptación Chromium aprobados en `bc1715c`. Evidencia y continuidad en [V3_CHECKLIST.md](V3_CHECKLIST.md). Fase 5 no iniciada en este corte, por instrucción del usuario.
+
 ## Tercer corte: implementación
 
 - Fase 0: rama separada, CI, documentación y pruebas de regresión.
@@ -33,7 +35,7 @@ Fase 3: navegación plegable, vista compacta tablet, búsqueda global bajo deman
 - Espacios nuevos copian catálogos/preferencias; el principal conserva su clave histórica. Los conjuntos se importan como espacios nuevos, nunca sobrescriben los actuales.
 - Compatibilidad ausente: sin restricciones; lista vacía: ningún recurso.
 - El calendario futuro proyecta reglas activas; no reconstruye historial pasado. Las horas registradas son reales, no estimadas.
-- La fusión granular permite notas, etiquetas, objetivos, campos y sesiones. No fusiona automáticamente modalidades, recorridos, agenda o misiones existentes, para evitar romper relaciones.
+- La fusión granular permite notas, etiquetas, objetivos, campos y sesiones, además de incorporar contenidos, modalidades y recorridos cerrados con validación explícita. No reasigna automáticamente agenda ni misiones existentes.
 - Arrastre táctil desde el botón Mover y entre posiciones visibles; el movimiento directo y flechas siguen disponibles. Temporizador por actividad y espacio en la sesión del navegador, sin servicio de fondo.
-- Queda pendiente verificar la ejecución del nuevo CI, revisar las capturas y probar manualmente Android/PWA instalada y el respaldo privado. Los ejemplos públicos son sintéticos.
-- Las ampliaciones opcionales de la propuesta (plantillas, portadas, campos tipados, objetivos por periodo, ajustes avanzados de rotación, edición masiva y exportación por catálogo, entre otras) requieren definición y validación adicional; no se consideran implementadas por el hecho de abordar todas las fases.
+- Quedan pendientes las regresiones integrales de fase 7, la prueba física de Android/PWA instalada y la auditoría final local de los respaldos privados. Los ejemplos públicos son sintéticos.
+- Las portadas, plantillas y edición masiva de fase 4 están implementadas. Los campos tipados, objetivos por periodo, ajustes avanzados de rotación y exportación por catálogo, entre otros, permanecen pendientes conforme al checklist de fases 5–8.
