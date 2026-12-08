@@ -6,15 +6,15 @@ import { NavigationIcon } from "./NavigationIcon";
 
 export function navigationItems(
   terms: VocabularyTerms
-): ReadonlyArray<{ id: AppView; label: string; icon: string }> {
+): ReadonlyArray<{ id: AppView; label: string }> {
   return [
-    { id: "dashboard", label: "Inicio", icon: "👾" },
-    { id: "queue", label: "Lista", icon: "🎯" },
-    { id: "library", label: capitalizeTerm(terms.collection), icon: "🗂️" },
-    { id: "schedule", label: "Plan", icon: "📅" },
-    { id: "history", label: "Historial", icon: "🏆" },
-    { id: "platforms", label: capitalizeTerm(terms.resources), icon: "🧰" },
-    { id: "settings", label: "Configuración", icon: "⚙️" },
+    { id: "dashboard", label: "Inicio" },
+    { id: "queue", label: "Lista" },
+    { id: "library", label: capitalizeTerm(terms.collection) },
+    { id: "schedule", label: "Plan" },
+    { id: "history", label: "Historial" },
+    { id: "platforms", label: capitalizeTerm(terms.resources) },
+    { id: "settings", label: "Configuración" },
   ];
 }
 

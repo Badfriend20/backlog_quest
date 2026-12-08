@@ -44,6 +44,7 @@ export const QueueScope = styled.div`
     gap: 16px;
     background: var(--panel);
     border: 1px solid var(--border);
+    border-radius: var(--radius-card);
     padding: 13px;
   }
   .queue-position {

@@ -28,7 +28,7 @@ function primaryTextColor(background: string): string {
 
 export function themeStyle(theme: ThemeId, customTheme: ThemeColors): CSSProperties {
   const colors = getThemeColors(theme, customTheme);
-  const colorScheme = theme === "light" ? "light" : "dark";
+  const colorScheme = relativeLuminance(colors.background)>0.45 ? "light" : "dark";
   return {
     colorScheme,
     color: colors.text,
@@ -40,7 +40,11 @@ export function themeStyle(theme: ThemeId, customTheme: ThemeColors): CSSPropert
     "--panel-3": colors.panelAlt,
     "--panel-alt": colors.panelAlt,
     "--warning": colors.warning,
-    "--shadow": "0 16px 44px rgba(0, 0, 0, 0.18)",
+    "--shadow": colorScheme==="light" ? "0 10px 28px rgba(28, 40, 70, 0.12)" : "0 12px 32px rgba(0, 0, 0, 0.24)",
+    "--radius-card": "16px",
+    "--radius-control": "12px",
+    "--duration-fast": "160ms",
+    "--duration-normal": "220ms",
     "--border": colors.border,
     "--text": colors.text,
     "--muted": colors.muted,

@@ -3,6 +3,7 @@ import styled from "styled-components";
 export const GamesScope = styled.div`
   .library-tools {
     display: flex;
+    justify-content: flex-end;
     flex-wrap: wrap;
     gap: 8px;
   }
@@ -39,6 +40,9 @@ export const GamesScope = styled.div`
   @media (max-width: 760px) {
     .filter-panel {
       grid-template-columns: 1fr;
+      border:0;
+      padding:0 0 16px;
+      background:transparent;
     }
     .relation-toolbar {
       flex-direction: column;
@@ -150,6 +154,7 @@ export const GamesScope = styled.div`
     gap: 14px;
     padding: 14px;
     border: 1px solid var(--border);
+    border-radius: var(--radius-card);
     background: var(--panel-2);
   }
   .playthrough-link-summary {

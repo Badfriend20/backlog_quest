@@ -233,7 +233,7 @@ export const SettingsScope = styled.div`
     width: 25px;
     height: 25px;
     border: 1px solid var(--red);
-    background: #2b1018;
+    background: color-mix(in srgb, var(--red) 12%, var(--panel));
     color: var(--red);
     cursor: pointer;
   }

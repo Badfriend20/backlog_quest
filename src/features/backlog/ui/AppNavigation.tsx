@@ -4,6 +4,7 @@ import { useDismissiblePopover } from "../../../shared/ui";
 import { useVocabulary } from "../../../shared/vocabulary";
 import { NavigationItems, navigationItems } from "./NavigationItems";
 import { NavigationIcon } from "./NavigationIcon";
+import { Icon } from "../../../shared/ui";
 
 interface AppNavigationProps {
   activeView: AppView;
@@ -72,7 +73,7 @@ export function AppNavigation({ activeView, onNavigate }: Readonly<AppNavigation
               aria-label={mobileMenuOpen ? "Cerrar navegación" : "Abrir navegación"}
               onClick={toggle}
             >
-              <span aria-hidden="true">{mobileMenuOpen ? "×" : "☰"}</span>
+              <span aria-hidden="true"><Icon name={mobileMenuOpen?"close":"menu"} size={24}/></span>
             </button>
           </div>
           {mobileMenuOpen && (
@@ -120,7 +121,7 @@ export function AppNavigation({ activeView, onNavigate }: Readonly<AppNavigation
             onClick={toggle}
           >
             <span aria-hidden="true" className="bottom-icon">
-              •••
+              <Icon name="more" size={22}/>
             </span>
             <span>Más</span>
           </button>

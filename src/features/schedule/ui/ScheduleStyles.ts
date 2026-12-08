@@ -11,6 +11,7 @@ export const ScheduleScope = styled.div`
   .plan-mission-manager {
     padding: 16px;
     border: 1px solid var(--border);
+    border-radius: var(--radius-card);
     background: var(--panel);
   }
   .plan-mission-manager h2 + p {
@@ -30,6 +31,7 @@ export const ScheduleScope = styled.div`
     gap: 12px;
     padding: 10px 12px;
     border: 1px solid var(--border);
+    border-radius: var(--radius-card);
     background: var(--panel-2);
   }
   .plan-mission-row > div:first-child {
@@ -75,6 +77,7 @@ export const ScheduleScope = styled.div`
     padding: 12px;
     background: var(--panel);
     border: 1px solid var(--border);
+    border-radius: var(--radius-card);
     min-width: 0;
   }
   .schedule-date {

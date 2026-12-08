@@ -1,4 +1,4 @@
-import { IconButton, useDismissiblePopover } from "../../../shared/ui";
+import { Icon, IconButton, useDismissiblePopover } from "../../../shared/ui";
 import type { MissionActions } from "./MissionActions";
 
 export function MissionActionMenu({
@@ -29,7 +29,7 @@ export function MissionActionMenu({
         aria-controls={menuId}
         onClick={toggle}
       >
-        ⋯
+        <Icon name="more"/>
       </IconButton>
       {open && (
         <div id={menuId} role="menu">

@@ -37,9 +37,11 @@ export const BacklogScope = styled.div`
     color: var(--text);
     background: var(--panel-3);
     border: 2px solid var(--cyan);
+    clip-path: inset(100%);
     transform: translateY(-160%);
   }
   .skip-link:focus {
+    clip-path:none;
     transform: translateY(0);
   }
   .brand {
@@ -189,11 +191,12 @@ export const BacklogScope = styled.div`
       background: transparent;
       font-size: 0.7rem;
       color: var(--muted);
-      overflow-wrap: anywhere;
+      overflow-wrap: normal;
+      word-break: normal;
       cursor: pointer;
     }
     .bottom-icon {
-      padding: 4px 15px;
+      padding: 4px 12px;
       border-radius: 20px;
       font-size: 1rem;
       transition: background 180ms ease;

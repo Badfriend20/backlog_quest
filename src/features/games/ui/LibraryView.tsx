@@ -10,6 +10,9 @@ import {
   LibraryCard,
   LibraryGrid,
   PrioritySelectChip,
+  ResponsiveFilters,
+  SegmentedControl,
+  Icon,
   ProgressRow,
   SectionHeading,
   Stack,
@@ -88,18 +91,20 @@ export function LibraryView({
       ),
     [data, channel, device, normalizedQuery, order, priority, showPrivate, status]
   );
+  const activeFilters=[status!=="Todos",priority!=="Todas",device!=="Todos",channel!=="Todos",Boolean(query)].filter(Boolean).length;
+  function clearFilters(){setQuery("");setStatus("Todos");setPriority("Todas");setDevice("Todos");setChannel("Todos");}
   return (
     <GamesScope>
       <Stack>
-        <section className="filter-panel">
-          <label className="search-field">
+        <ResponsiveFilters count={activeFilters} onClear={clearFilters} search={<label className="search-field">
             <span>Buscar</span>
             <input
               value={query}
               onChange={event => setQuery(event.target.value)}
               placeholder={`${capitalizeTerm(terms.activity)}, ${terms.content}, ${terms.resource}…`}
             />
-          </label>
+          </label>}>
+          <section className="filter-panel">
           <label>
             <span>Estado</span>
             <select value={status} onChange={event => setStatus(event.target.value)}>
@@ -169,34 +174,9 @@ export function LibraryView({
             />
             <span>Mostrar privados</span>
           </CheckRow>
-        </section>
-        <div className="library-tools">
-          <Button
-            onClick={() => {
-              setQuery("");
-              setStatus("Todos");
-              setPriority("Todas");
-              setDevice("Todos");
-              setChannel("Todos");
-            }}
-          >
-            Limpiar filtros
-          </Button>
-          <Button
-            aria-pressed={layout === "grid"}
-            variant={layout === "grid" ? "primary" : "ghost"}
-            onClick={() => setLayout("grid")}
-          >
-            Cuadrícula
-          </Button>
-          <Button
-            aria-pressed={layout === "list"}
-            variant={layout === "list" ? "primary" : "ghost"}
-            onClick={() => setLayout("list")}
-          >
-            Lista
-          </Button>
-        </div>
+          </section>
+        </ResponsiveFilters>
+        <div className="library-tools"><SegmentedControl label="Distribución de colección" value={layout} options={[{value:"grid",label:"Cuadrícula"},{value:"list",label:"Lista"}]} onChange={setLayout}/></div>
         <SectionHeading>
           <div>
             <Eyebrow>CATÁLOGO</Eyebrow>
@@ -232,7 +212,7 @@ export function LibraryView({
                   onClick={() => onSelectGame(game.id)}
                 >
                   <h3>
-                    {game.private ? "🔒 " : ""}
+                    {game.private && <Icon name="lock" size={16}/>}{" "}
                     {game.title}
                   </h3>
                   <p>
