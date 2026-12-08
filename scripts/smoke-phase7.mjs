@@ -37,7 +37,7 @@ function seedPrivate(data){
  publicGame.dependencies=[game.id];
  const active=data.missions.find(m=>m.status==="active");
  if(active){
-  game.copies=structuredClone(publicGame.copies);game.contents=structuredClone(publicGame.contents);game.playthroughs=[{...publicGame.playthroughs[0],id:"private-journey",number:1,copyId:game.copies[0]?.id,contentId:game.contents[0]?.id,platform:"Canal",device:"Recurso",status:"Terminado",startedAt:"2025-01-01",finishedAt:"2025-02-01",notes:"NOTAS-PRIVADAS-7129"}];
+  game.playthroughs=[{...publicGame.playthroughs[0],id:"private-journey",number:1,copyId:game.copies[0]?.id,contentId:game.contents[0]?.id,platform:"Canal",device:"Recurso",status:"Terminado",startedAt:"2025-01-01",finishedAt:"2025-02-01",notes:"NOTAS-PRIVADAS-7129"}];
   const copy=game.copies[0];const content=game.contents[0];
   Object.assign(active,{gameId:game.id,copyId:copy?.id,contentId:content?.id,contentTitle:"CONTENIDO-PRIVADO-7129",playthroughId:"private-journey"});
  }
@@ -50,7 +50,7 @@ async function assertHidden(page){const text=await page.locator("main").innerTex
 try{
  const data=await read("videojuegos");data.preferences.activeView="dashboard";const {game}=seedPrivate(data);
  const {ctx,page,errors}=await context(data);
- for(let i=0;i<6;i++){await navigate(page,i);await assertHidden(page);}
+ assert.equal(await page.locator(".storage-alert").count(),0,"El escenario debe cargar los datos sintéticos, no el respaldo inicial");for(let i=0;i<6;i++){await navigate(page,i);await assertHidden(page);}
  await navigate(page,2);await page.getByRole("button",{name:"Buscar globalmente"}).click();const search=page.getByRole("dialog");await search.locator("input").fill(game.title);await search.getByText("Sin coincidencias.",{exact:true}).waitFor();await page.keyboard.press("Escape");await search.waitFor({state:"hidden"});
  await page.locator(".search-field input").fill(game.title);await page.getByLabel("Mostrar privados",{exact:true}).check();await page.getByRole("button",{name:"Abrir "+game.title,exact:true}).waitFor();await page.getByLabel("Mostrar privados",{exact:true}).uncheck();await page.locator(".search-field input").fill("");await assertHidden(page);
  await navigate(page,4);await page.getByPlaceholder("Buscar en el historial").fill(game.title);assert.equal(await page.getByRole("button",{name:"Exportar historial CSV"}).isDisabled(),true);
