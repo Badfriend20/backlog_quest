@@ -293,7 +293,9 @@ try {
   assert.equal(csv.trim().split("\r\n").length, 3001);
   assert.deepEqual(big.errors, []);
   assert.deepEqual(
-    results.filter(result => result.violations.length || result.bounds.scroll > result.bounds.width + 2),
+    results.filter(
+      result => result.violations.length || result.bounds.scroll > result.bounds.width + 2
+    ),
     [],
     "Regresión de accesibilidad o desbordamiento en las vistas auditadas"
   );
