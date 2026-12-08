@@ -391,12 +391,18 @@ export const BacklogScope = styled.div`
       transform 160ms ease,
       opacity 160ms ease;
   }
+  .toast > span:first-child {min-width:0;overflow-wrap:anywhere;}
   .toast-actions {
+    flex-shrink:0;
+    white-space:nowrap;
     display: flex;
     align-items: center;
     gap: 4px;
   }
   .toast button {
+    white-space:nowrap;
+    overflow-wrap:normal;
+    word-break:normal;
     border: 0;
     background: transparent;
     color: var(--cyan);

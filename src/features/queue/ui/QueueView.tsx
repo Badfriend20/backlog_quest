@@ -21,6 +21,7 @@ import {
   statusClass,
   unresolvedDependencies,
 } from "../../../shared/kernel/questSelectors";
+import {dependencyLabel} from "../../../shared/kernel/privacy";
 import { QueueScope } from "./QueueStyles";
 import { normalizeQueueFilters } from "../../../shared/kernel/rotationPreferences";
 import { filteredQueue } from "../domain/queueFilters";
@@ -208,7 +209,7 @@ export function QueueView({
                       </small>
                       {blockers.length > 0 && (
                         <DependencyWarning className="queue-dependency">
-                          Antes conviene: {blockers.map(blocker => blocker.title).join(", ")}
+                          Antes conviene: {blockers.map(blocker => dependencyLabel(blocker,filters.showPrivate)).join(", ")}
                         </DependencyWarning>
                       )}
                     </div>

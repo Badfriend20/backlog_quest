@@ -26,8 +26,8 @@ export function useLibraryFilters(data: QuestData) {
   const [tag, setTag] = useSessionViewState("library:tag", "");
   const [content, setContent] = useSessionViewState("library:content", "");
   const statuses = useMemo(
-    () => [...new Set(data.games.map(game => game.status))].sort(),
-    [data.games]
+    () => [...new Set(data.games.filter(game=>showPrivate||!game.private).map(game => game.status))].sort(),
+    [data.games,showPrivate]
   );
   const devices = useMemo(
     () =>

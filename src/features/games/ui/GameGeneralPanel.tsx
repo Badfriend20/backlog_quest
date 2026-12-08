@@ -1,3 +1,4 @@
+import {dependencyLabel,visibleActivity} from "../../../shared/kernel/privacy";
 import { wouldCreateDependencyCycle } from "../../../shared/kernel/activityTools";
 import type { QuestData } from "../../../shared/kernel/quest";
 import { CheckRow, FormGrid } from "../../../shared/ui";
@@ -16,7 +17,7 @@ export function GameGeneralPanel({
   const terms = useVocabulary();
   const { draft, setDraft, patch } = editor;
   const dependencyOptions = data.games
-    .filter(game => game.id !== draft.id)
+    .filter(game => game.id !== draft.id && (visibleActivity(game,!data.preferences.hidePrivateByDefault||draft.private)||draft.dependencies.includes(game.id)))
     .sort((left, right) => left.title.localeCompare(right.title, "es"));
 
   function addDependency(gameId: string) {
@@ -177,7 +178,7 @@ export function GameGeneralPanel({
                     wouldCreateDependencyCycle(data.games, draft.id, game.id)
                   }
                 >
-                  {game.title}
+                  {dependencyLabel(game,!data.preferences.hidePrivateByDefault||draft.private)}
                 </option>
               ))}
             </select>
@@ -191,7 +192,7 @@ export function GameGeneralPanel({
           <div className="dependency-selection">
             {draft.dependencies.map(id => (
               <span key={id}>
-                {data.games.find(game => game.id === id)?.title ?? id}
+                {dependencyLabel(data.games.find(game => game.id === id),!data.preferences.hidePrivateByDefault||draft.private)}
                 <button
                   type="button"
                   aria-label={`Quitar dependencia ${id}`}
