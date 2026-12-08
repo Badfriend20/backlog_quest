@@ -225,7 +225,8 @@ export const BacklogScope = styled.div`
       display: grid;
       grid-template-columns: repeat(5, minmax(0, 1fr));
       gap: 2px;
-      padding: 6px max(4px, env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom)) max(4px, env(safe-area-inset-left));
+      padding: 6px max(4px, env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom))
+        max(4px, env(safe-area-inset-left));
       background: var(--sidebar);
       border-top: 1px solid var(--border);
     }
@@ -285,7 +286,8 @@ export const BacklogScope = styled.div`
     }
     .mobile-header-bar {
       min-height: 64px;
-      padding: calc(8px + env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 8px max(12px, env(safe-area-inset-left));
+      padding: calc(8px + env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 8px
+        max(12px, env(safe-area-inset-left));
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -365,7 +367,8 @@ export const BacklogScope = styled.div`
       padding: 10px;
     }
     .main-content {
-      padding: 0 max(14px, env(safe-area-inset-right)) calc(92px + env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+      padding: 0 max(14px, env(safe-area-inset-right)) calc(92px + env(safe-area-inset-bottom))
+        max(14px, env(safe-area-inset-left));
     }
     .toast {
       bottom: calc(84px + env(safe-area-inset-bottom));
@@ -391,18 +394,21 @@ export const BacklogScope = styled.div`
       transform 160ms ease,
       opacity 160ms ease;
   }
-  .toast > span:first-child {min-width:0;overflow-wrap:anywhere;}
+  .toast > span:first-child {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
   .toast-actions {
-    flex-shrink:0;
-    white-space:nowrap;
+    flex-shrink: 0;
+    white-space: nowrap;
     display: flex;
     align-items: center;
     gap: 4px;
   }
   .toast button {
-    white-space:nowrap;
-    overflow-wrap:normal;
-    word-break:normal;
+    white-space: nowrap;
+    overflow-wrap: normal;
+    word-break: normal;
     border: 0;
     background: transparent;
     color: var(--cyan);

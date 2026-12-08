@@ -1,4 +1,4 @@
-import { useState,useId } from "react";
+import { useState, useId } from "react";
 import { ActivityTemplateTools } from "./ActivityTemplateTools";
 import type { GameEditorProps } from "./gameEditorTypes";
 import { Button, Modal, ModalActions } from "../../../shared/ui";
@@ -24,7 +24,7 @@ export function GameEditor({
   onPreferencesChange,
 }: GameEditorProps) {
   const terms = useVocabulary();
-  const tabsId=useId();
+  const tabsId = useId();
   const [advanced, setAdvanced] = useState(Boolean(game || missionIntent));
   const editor = useGameEditor({
     game,
@@ -114,15 +114,56 @@ export function GameEditor({
           )}
           {advanced && (
             <>
-              <div className="editor-tabs" role="tablist" aria-label={`Secciones de ${terms.activity}`}>
-                {([{id:"general",label:"General"},{id:"copies",label:capitalizeTerm(terms.variants)+" ("+draft.copies.length+")"},{id:"playthroughs",label:capitalizeTerm(terms.journeys)+" ("+draft.playthroughs.length+")"}] as const).map((item,index,items)=><button key={item.id} type="button" role="tab" id={tabsId+"-"+item.id} aria-controls={tabsId+"-panel"} aria-selected={tab===item.id} tabIndex={tab===item.id?0:-1} className={tab===item.id?"active":""} disabled={relationEditing&&tab!==item.id} onClick={()=>setTab(item.id)} onKeyDown={event=>{
-                 if(relationEditing)return;
-                 const positions:Record<string,number>={ArrowRight:(index+1)%items.length,ArrowLeft:(index+items.length-1)%items.length,Home:0,End:items.length-1};
-                 const next=items[positions[event.key]];
-                 if(!next)return;event.preventDefault();setTab(next.id);document.getElementById(tabsId+"-"+next.id)?.focus();
-                }}>{item.label}</button>)}
+              <div
+                className="editor-tabs"
+                role="tablist"
+                aria-label={`Secciones de ${terms.activity}`}
+              >
+                {(
+                  [
+                    { id: "general", label: "General" },
+                    {
+                      id: "copies",
+                      label: capitalizeTerm(terms.variants) + " (" + draft.copies.length + ")",
+                    },
+                    {
+                      id: "playthroughs",
+                      label:
+                        capitalizeTerm(terms.journeys) + " (" + draft.playthroughs.length + ")",
+                    },
+                  ] as const
+                ).map((item, index, items) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    role="tab"
+                    id={tabsId + "-" + item.id}
+                    aria-controls={tabsId + "-panel"}
+                    aria-selected={tab === item.id}
+                    tabIndex={tab === item.id ? 0 : -1}
+                    className={tab === item.id ? "active" : ""}
+                    disabled={relationEditing && tab !== item.id}
+                    onClick={() => setTab(item.id)}
+                    onKeyDown={event => {
+                      if (relationEditing) return;
+                      const positions: Record<string, number> = {
+                        ArrowRight: (index + 1) % items.length,
+                        ArrowLeft: (index + items.length - 1) % items.length,
+                        Home: 0,
+                        End: items.length - 1,
+                      };
+                      const next = items[positions[event.key]];
+                      if (!next) return;
+                      event.preventDefault();
+                      setTab(next.id);
+                      document.getElementById(tabsId + "-" + next.id)?.focus();
+                    }}
+                  >
+                    {item.label}
+                  </button>
+                ))}
               </div>
-              <div role="tabpanel" id={tabsId+"-panel"} aria-labelledby={tabsId+"-"+tab}>
+              <div role="tabpanel" id={tabsId + "-panel"} aria-labelledby={tabsId + "-" + tab}>
                 {tab === "general" && <GameGeneralPanel data={data} editor={editor} />}
                 {tab === "copies" && <GameCopiesPanel data={data} editor={editor} />}
                 {tab === "playthroughs" && <GamePlaythroughsPanel data={data} editor={editor} />}

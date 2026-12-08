@@ -2,7 +2,7 @@ import type { Activity, QuestData } from "../../../shared/kernel/quest";
 import { Button, CardSurface, Stack, StatusChip, ChipList } from "../../../shared/ui";
 import { formatDate, statusClass } from "../../../shared/kernel/questSelectors";
 import { activityStatusLabel, capitalizeTerm, useVocabulary } from "../../../shared/vocabulary";
-import {dependencyLabel} from "../../../shared/kernel/privacy";
+import { dependencyLabel } from "../../../shared/kernel/privacy";
 import { ActivityManagement } from "./ActivityManagement";
 import { ActivityExtras } from "./ActivityExtras";
 import styled from "styled-components";
@@ -151,7 +151,12 @@ export function ActivityDetail({
           <p>
             Dependencias:{" "}
             {game.dependencies
-              .map(id => dependencyLabel(data.games.find(item => item.id === id),!data.preferences.hidePrivateByDefault||game.private))
+              .map(id =>
+                dependencyLabel(
+                  data.games.find(item => item.id === id),
+                  !data.preferences.hidePrivateByDefault || game.private
+                )
+              )
               .join(", ") || "Ninguna"}
           </p>
         </CardSurface>

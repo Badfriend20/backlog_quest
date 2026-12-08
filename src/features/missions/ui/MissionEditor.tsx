@@ -13,7 +13,7 @@ import {
   sortedQueue,
   unresolvedDependencies,
 } from "../../../shared/kernel/questSelectors";
-import { dependencyLabel,visibleActivity } from "../../../shared/kernel/privacy";
+import { dependencyLabel, visibleActivity } from "../../../shared/kernel/privacy";
 import { findScheduleConflicts } from "../../../shared/kernel/schedule";
 import { DeviceSelect } from "../../devices";
 import { Button, CheckRow, FormGrid, Modal, ModalActions } from "../../../shared/ui";
@@ -140,7 +140,7 @@ export function MissionEditor({
         }
         onClose={onClose}
         canClose={confirmClose}
-        dirty={initialFingerprint!==fingerprint}
+        dirty={initialFingerprint !== fingerprint}
       >
         {onPreferencesChange && (
           <MissionTemplateTools
@@ -167,7 +167,10 @@ export function MissionEditor({
             >
               {sortedQueue(data).map(item => {
                 const candidate = data.games.find(current => current.id === item.gameId);
-                return candidate && (candidate.id===gameId||(!candidate.archived&&visibleActivity(candidate,!data.preferences.hidePrivateByDefault))) ? (
+                return candidate &&
+                  (candidate.id === gameId ||
+                    (!candidate.archived &&
+                      visibleActivity(candidate, !data.preferences.hidePrivateByDefault))) ? (
                   <option key={candidate.id} value={candidate.id}>
                     {item.position}. {candidate.title}
                   </option>
@@ -177,8 +180,13 @@ export function MissionEditor({
           </label>
           {blockers.length > 0 && (
             <div className="dependency-warning wide-field">
-              Orden recomendado: termina antes {blockers.map(item => dependencyLabel(item,!data.preferences.hidePrivateByDefault||game.private)).join(", ")}. Puedes
-              continuar si deseas, el software no llamará a la policía narrativa.
+              Orden recomendado: termina antes{" "}
+              {blockers
+                .map(item =>
+                  dependencyLabel(item, !data.preferences.hidePrivateByDefault || game.private)
+                )
+                .join(", ")}
+              . Puedes continuar si deseas, el software no llamará a la policía narrativa.
             </div>
           )}
           <label className="wide-field">

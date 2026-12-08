@@ -4,7 +4,7 @@ import type {
   AppPreferences,
   DashboardModule,
 } from "../../../shared/kernel/quest";
-import {visibleActivityLog,visibleActivity} from "../../../shared/kernel/privacy";
+import { visibleActivityLog, visibleActivity } from "../../../shared/kernel/privacy";
 import { DashboardModulePicker } from "./DashboardModulePicker";
 import { DASHBOARD_MODULES } from "../../../shared/kernel/activityTools";
 import { Button, Eyebrow, SectionHeading, Stack } from "../../../shared/ui";
@@ -42,9 +42,11 @@ export function DashboardView({
   const terms = useVocabulary();
   const modules = data.preferences.dashboardModules ?? DASHBOARD_MODULES;
   const visible = (module: DashboardModule) => modules.includes(module);
-  const games=data.games.filter(game=>visibleActivity(game,!data.preferences.hidePrivateByDefault));
-  const visibleIds=new Set(games.map(game=>game.id));
-  const missions = activeMissions(data).filter(mission=>visibleIds.has(mission.gameId));
+  const games = data.games.filter(game =>
+    visibleActivity(game, !data.preferences.hidePrivateByDefault)
+  );
+  const visibleIds = new Set(games.map(game => game.id));
+  const missions = activeMissions(data).filter(mission => visibleIds.has(mission.gameId));
   const today = new Date();
   const todayKey = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
   const todayPlan = generateSchedule(data).find(item => item.date === todayKey);
@@ -52,9 +54,7 @@ export function DashboardView({
     todayPlan?.missions.filter(
       item => !item.game.private || !data.preferences.hidePrivateByDefault
     ) ?? [];
-  const finished = games.filter(game =>
-    ["Terminado", "Completado"].includes(game.status)
-  ).length;
+  const finished = games.filter(game => ["Terminado", "Completado"].includes(game.status)).length;
   const completionRate = Math.round((finished / Math.max(1, games.length)) * 100);
   const rotationPlan = buildRotationPlan(data, {
     limit: data.preferences.queueDisplayCount,
@@ -225,12 +225,14 @@ export function DashboardView({
                   </div>
                 </SectionHeading>
                 <div className="activity-list">
-                  {visibleActivityLog(data).slice(0, 5).map(item => (
-                    <article key={item.id}>
-                      <span>{formatDateTime(item.at)}</span>
-                      <p>{item.description}</p>
-                    </article>
-                  ))}
+                  {visibleActivityLog(data)
+                    .slice(0, 5)
+                    .map(item => (
+                      <article key={item.id}>
+                        <span>{formatDateTime(item.at)}</span>
+                        <p>{item.description}</p>
+                      </article>
+                    ))}
                 </div>
               </div>
             )}

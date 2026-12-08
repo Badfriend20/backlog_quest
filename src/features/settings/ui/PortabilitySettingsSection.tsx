@@ -38,7 +38,8 @@ export function PortabilitySettingsSection({
       <h2>Importar y exportar</h2>
       <p>
         El navegador guarda tus datos localmente. Puedes exportar un respaldo completo o importar
-        uno previamente generado por Backlog Quest. El respaldo JSON completo incluye actividades privadas: guárdalo en un lugar seguro.
+        uno previamente generado por Backlog Quest. El respaldo JSON completo incluye actividades
+        privadas: guárdalo en un lugar seguro.
       </p>
       <div className="button-stack">
         <Button variant="primary" onClick={() => storage.export(data)}>

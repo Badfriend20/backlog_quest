@@ -7,7 +7,7 @@ const reveal = keyframes`
   to { opacity: 1; transform: translateY(0); }
 `;
 import { Eyebrow } from "../layout";
-import {useUnsavedChanges} from "../hooks/useUnsavedChanges";
+import { useUnsavedChanges } from "../hooks/useUnsavedChanges";
 import { useModalFocus } from "./useModalFocus";
 import { Icon } from "../atoms/Icon";
 
@@ -152,7 +152,8 @@ const Dialog = styled.dialog<{ $large: boolean; $sheet: boolean }>`
     max-height: ${({ $sheet }) => ($sheet ? "85dvh" : "100dvh")};
     border: 0;
     border-radius: ${({ $sheet }) => ($sheet ? "24px 24px 0 0" : "0")};
-    padding: 16px max(16px, env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+    padding: 16px max(16px, env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom))
+      max(16px, env(safe-area-inset-left));
   }
 `;
 
@@ -196,7 +197,7 @@ export function Modal({
   eyebrow,
   onClose,
   canClose,
-  dirty=false,
+  dirty = false,
   children,
   size = "default",
 }: Readonly<{

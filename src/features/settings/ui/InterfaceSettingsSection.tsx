@@ -76,7 +76,10 @@ export function InterfaceSettingsSection({
         >
           Ocultar actividades privadas por defecto
         </Switch>
-        <small>Los filtros explícitos pueden mostrar privados. El respaldo completo siempre conserva todos los datos.</small>
+        <small>
+          Los filtros explícitos pueden mostrar privados. El respaldo completo siempre conserva
+          todos los datos.
+        </small>
         <Switch
           checked={data.preferences.confirmDestructiveActions}
           onChange={event =>

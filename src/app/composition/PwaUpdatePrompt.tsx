@@ -43,7 +43,12 @@ export function PwaUpdatePrompt() {
             window.alert("Cierra los formularios antes de actualizar.");
             return;
           }
-          if(document.querySelector(".storage-alert")){window.alert("Exporta tus cambios y resuelve el error de almacenamiento antes de actualizar.");return;}
+          if (document.querySelector(".storage-alert")) {
+            window.alert(
+              "Exporta tus cambios y resuelve el error de almacenamiento antes de actualizar."
+            );
+            return;
+          }
           void updateServiceWorker(true);
         }}
       >
