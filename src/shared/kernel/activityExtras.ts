@@ -5,7 +5,8 @@ import { normalizeMeasuredProgress, validActivityField } from "./measuredActivit
 export function normalizeActivityExtras(
   game: Activity
 ): Pick<
-  Activity,  | "sessions"
+  Activity,
+  | "sessions"
   | "goals"
   | "customFields"
   | "favorite"

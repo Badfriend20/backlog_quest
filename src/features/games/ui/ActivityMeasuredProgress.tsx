@@ -27,7 +27,11 @@ export function ActivityMeasuredProgress({
       <FormGrid>
         <label>
           Unidad de progreso
-          <input value={unit} onChange={event => setUnit(event.target.value)} placeholder="Páginas" />
+          <input
+            value={unit}
+            onChange={event => setUnit(event.target.value)}
+            placeholder="Páginas"
+          />
         </label>
         <label>
           Valor actual

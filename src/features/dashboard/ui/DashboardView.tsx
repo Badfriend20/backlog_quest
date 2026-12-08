@@ -6,6 +6,7 @@ import type {
 } from "../../../shared/kernel/quest";
 import { visibleActivityLog, visibleActivity } from "../../../shared/kernel/privacy";
 import { DashboardModulePicker } from "./DashboardModulePicker";
+import { PeriodGoalsSummary } from "./PeriodGoalsSummary";
 import { DASHBOARD_MODULES } from "../../../shared/kernel/activityTools";
 import { Button, Eyebrow, SectionHeading, Stack } from "../../../shared/ui";
 import {
@@ -91,6 +92,8 @@ export function DashboardView({
             />
           </section>
         )}
+
+        {visible("metrics") && <PeriodGoalsSummary data={data} />}
 
         {visible("missions") && (
           <section>

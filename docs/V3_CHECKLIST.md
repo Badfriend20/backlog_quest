@@ -172,7 +172,7 @@ Las estadísticas de tiempo real se calculan a nivel de actividad; no se atribuy
 - [x] Temporizador con pausa/reanudación y edición de sesiones; limitado a sesión de navegador, no servicio de fondo.
 - [x] Espacios independientes, renombrado y exportación/importación conjunta sin sobrescribir.
 - [x] Importación selectiva de nuevas actividades y fusión por campo.
-- [ ] Implementación inicial de campos tipados y progreso en este corte, pendiente de CI y aceptación de navegador.
+- [ ] Implementación de campos tipados y progreso: 197/197 pruebas, compilación y arquitectura aprobadas en el primer corte; se corrigió el error de lint y se ajustó formato. Metas por periodo implementadas en el siguiente corte, pendientes de CI y navegador.
 - [ ] Campos personalizados tipados: texto, número, fecha, booleano y selección; editar/validar, conservar campos anteriores como texto y exportar/importar.
 - [ ] Unidades de progreso configurables por actividad (páginas, capítulos, módulos, porcentaje, etc.), valor actual/objetivo opcionales; no inventar progreso a partir del historial.
 - [ ] Objetivos mensuales/anuales con periodo, métrica y objetivo; progreso calculado desde registros reales y resultados conservados.

@@ -11,20 +11,26 @@ const types: { value: ActivityFieldType; label: string }[] = [
   { value: "select", label: "Selección" },
 ];
 
-export function TypedActivityFields({
-  game,
-  onSave,
-}: {
-  game: Activity;
-  onSave(game: Activity): void;
-}) {
+function displayValue(item: ActivityField) {
+  if (item.type !== "boolean") return item.value;
+  return item.value === "true" ? "Sí" : "No";
+}
+
+export function TypedActivityFields({ game, onSave }: { game: Activity; onSave(game: Activity): void }) {
   const [editing, setEditing] = useState<string | null>(null);
   const [label, setLabel] = useState("");
   const [type, setType] = useState<ActivityFieldType>("text");
   const [value, setValue] = useState("");
   const [optionsText, setOptionsText] = useState("");
   const fields = game.customFields ?? [];
-  const options = [...new Set(optionsText.split("\n").map(option => option.trim()).filter(Boolean))];
+  const options = [
+    ...new Set(
+      optionsText
+        .split("\n")
+        .map(option => option.trim())
+        .filter(Boolean)
+    ),
+  ];
   const draft: ActivityField = {
     id: editing ?? "new",
     label: label.trim(),
@@ -45,7 +51,7 @@ export function TypedActivityFields({
       {fields.map(item => (
         <div key={item.id}>
           <strong>{item.label}:</strong>{" "}
-          {item.type === "boolean" ? (item.value === "true" ? "Sí" : "No") : item.value}{" "}
+          {displayValue(item)}{" "}
           <Button
             size="compact"
             onClick={() => {
@@ -116,7 +122,7 @@ export function TypedActivityFields({
             </select>
           ) : (
             <input
-              type={type === "text" ? "text" : type}
+              type={type}
               step={type === "number" ? "any" : undefined}
               value={value}
               onChange={event => setValue(event.target.value)}

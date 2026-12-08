@@ -12,6 +12,7 @@ export function emptyWorkspace(data: QuestData, name: string): QuestData {
     preferences: {
       ...structuredClone(data.preferences),
       activeView: "dashboard",
+      periodGoals: undefined,
       rules: [],
       quickCopyPresets: [],
       quickCopyPresetsReady: false,

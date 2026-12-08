@@ -4,13 +4,13 @@ export function validActivityField(field: ActivityField): boolean {
   if (
     !field ||
     typeof field.id !== "string" ||
-    !field.id ||
     typeof field.label !== "string" ||
-    !field.label.trim() ||
     typeof field.value !== "string"
   )
     return false;
-  switch (field.type ?? "text") {
+  if (field.type === undefined) return true;
+  if (!field.id || !field.label.trim()) return false;
+  switch (field.type) {
     case "text":
       return true;
     case "number":

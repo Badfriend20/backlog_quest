@@ -6,6 +6,7 @@ import type { BacklogStorage } from "../../backlog";
 import { SettingsSearch } from "./SettingsSearch";
 import { ThemeSettings } from "./ThemeSettings";
 import { WorkspaceSettings } from "./WorkspaceSettings";
+import { PeriodGoalSettings } from "./PeriodGoalSettings";
 import { RecoverySettings } from "./RecoverySettings";
 import { SlotSettingsSection } from "./SlotSettingsSection";
 import { QueueSettingsSection } from "./QueueSettingsSection";
@@ -131,6 +132,11 @@ export function SettingsView(props: SettingsViewProps) {
         {visible("plan") && (
           <div id="settings-queue" style={{ display: "contents" }}>
             <QueueSettingsSection data={data} onChange={onChange} />
+          </div>
+        )}
+        {visible("plan") && (
+          <div id="settings-goals" style={{ display: "contents" }}>
+            <PeriodGoalSettings data={data} onChange={onChange} />
           </div>
         )}
         {visible("plan") && (

@@ -38,6 +38,12 @@ export const SETTINGS_OPTIONS = [
     keywords: "sugerencias posición aplazar prioridad recomendaciones",
   },
   {
+    id: "goals",
+    category: "plan",
+    label: "Objetivos mensuales y anuales",
+    keywords: "metas periodo progreso sesiones minutos terminaciones",
+  },
+  {
     id: "calendar",
     category: "plan",
     label: "Calendario",

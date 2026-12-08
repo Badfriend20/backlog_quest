@@ -15,6 +15,7 @@ import {
 } from "../../../shared/kernel/themePreferences";
 import { normalizeSmartCollections } from "../../../shared/kernel/smartCollections";
 import { normalizeActivityExtras } from "../../../shared/kernel/activityExtras";
+import { normalizePeriodGoals } from "../../../shared/kernel/periodGoals";
 import type {
   QuestData,
   Activity,
@@ -515,6 +516,7 @@ export function normalizeCurrentBacklog(data: QuestData): QuestData {
     schemaVersion: 2,
     meta: normalizeMeta(data.meta),
     preferences: {
+      periodGoals: normalizePeriodGoals(data.preferences.periodGoals),
       smartCollections: normalizeSmartCollections(data.preferences.smartCollections),
       savedThemes: normalizeSavedThemes(data.preferences.savedThemes),
       activeSavedThemeId: normalizeSavedThemes(data.preferences.savedThemes).find(

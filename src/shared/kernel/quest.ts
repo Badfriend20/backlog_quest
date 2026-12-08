@@ -357,7 +357,16 @@ export interface SavedTheme {
   name: string;
   colors: ThemeColors;
 }
+export type PeriodGoalMetric = "minutes" | "sessions" | "completed";
+export interface PeriodGoal {
+  id: string;
+  period: string;
+  metric: PeriodGoalMetric;
+  target: number;
+}
+
 export interface AppPreferences {
+  periodGoals?: PeriodGoal[];
   smartCollections?: SmartCollection[];
   savedThemes?: SavedTheme[];
   activeSavedThemeId?: string;
