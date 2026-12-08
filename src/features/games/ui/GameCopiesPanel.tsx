@@ -25,7 +25,7 @@ export function GameCopiesPanel({
           <p>Consulta cada {terms.variant} en resumen y abre su edición cuando la necesites.</p>
         </div>
         <div>
-          <Button variant="primary" onClick={addBlankCopy}>
+          <Button variant="primary" disabled={Boolean(editor.editingCopyId)} onClick={addBlankCopy}>
             + Agregar {terms.variant}
           </Button>
         </div>
@@ -54,7 +54,7 @@ export function GameCopiesPanel({
                 type="button"
                 className="quick-add-button"
                 key={preset.key}
-                disabled={alreadyAdded}
+                disabled={alreadyAdded||Boolean(editor.editingCopyId)}
                 onClick={() => addCopyFromPreset(preset)}
               >
                 + {quickCopyLabel(preset, data.preferences.ownershipDisplayRules)}

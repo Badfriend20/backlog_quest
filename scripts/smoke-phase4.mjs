@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
+import { Buffer } from "node:buffer";
 import { chromium } from "playwright";
 
 const browser=await chromium.launch();
@@ -50,7 +51,7 @@ try{
  await button("Edición múltiple").click();
  await page.getByLabel("Seleccionar "+target.title,{exact:true}).check();
  await search.fill(duplicate.title);
- assert.equal(await button("Edición múltiple").count(),1);
+ await button("Edición múltiple").waitFor();
  await search.fill(target.title);await button("Edición múltiple").click();
  await page.getByLabel("Seleccionar "+target.title,{exact:true}).check();
  await button("Quitar favoritos").click();
@@ -69,7 +70,7 @@ try{
  await dialog().getByRole("tab").nth(1).click();
  await dialog().getByRole("button",{name:/^\+ Agregar /}).click();
  assert.equal((await state()).games.some(g=>g.title==="Prueba avanzada fase 4"),false);
- await dialog().locator("select").first().selectOption(seed.catalogs.platforms[0].id);
+ await dialog().locator("select:visible").first().selectOption(seed.catalogs.platforms[0].id);
  await dialog().getByRole("button",{name:"Guardar y cerrar",exact:true}).click();
  assert.equal((await state()).games.some(g=>g.title==="Prueba avanzada fase 4"),false);
  await dialog().getByRole("tab",{name:"General"}).click();

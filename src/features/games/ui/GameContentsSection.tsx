@@ -17,7 +17,7 @@ export function GameContentsSection({ editor }: { editor: GameEditorController }
             Registra etapas, módulos, complementos u objetivos antes de usarlos en {terms.journeys}.
           </p>
         </div>
-        <Button variant="primary" onClick={addContent}>
+        <Button variant="primary" disabled={Boolean(editor.editingContentId)} onClick={addContent}>
           + Agregar {terms.content}
         </Button>
       </div>

@@ -155,9 +155,9 @@ export function normalizedActivityTemplates(value: ActivityTemplate[] | undefine
           typeof t.activity.notes === "string" &&
           typeof t.activity.priority === "string" &&
           typeof t.activity.suggestedSession === "string" &&
-          Array.isArray(t.activity.contents) &&
-          Array.isArray(t.activity.copies) &&
-          Array.isArray(t.activity.tags)
+          Array.isArray(t.activity.contents) && t.activity.contents.every(content=>content&&typeof content.title==="string"&&typeof content.notes==="string") &&
+          Array.isArray(t.activity.copies) && t.activity.copies.every(copy=>copy&&typeof copy.library==="string"&&typeof copy.ownership==="string"&&typeof copy.notes==="string"&&(copy.deviceIds===undefined||Array.isArray(copy.deviceIds)&&copy.deviceIds.every(id=>typeof id==="string"))) &&
+          Array.isArray(t.activity.tags) && t.activity.tags.every(tag=>typeof tag==="string")
       )
     : undefined;
 }

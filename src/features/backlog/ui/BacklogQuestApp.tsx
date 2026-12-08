@@ -1,18 +1,17 @@
 import { useState } from "react";
 import { ThemeProvider } from "styled-components";
 import type { AppView, QuestData, Activity } from "../../../shared/kernel/quest";
-import { editActivities, duplicateActivity } from "../../../shared/kernel/activityTools";
-import { updateActivityExtras } from "../../../shared/kernel/activityExtras";
+import { editActivities } from "../../../shared/kernel/activityTools";
 import { findScheduleConflicts } from "../../../shared/kernel/schedule";
 import { getThemeColors, themeStyle } from "../../settings";
 import { VocabularyProvider } from "../../../shared/vocabulary";
 import {
-  ActivityDetail,
   GameEditor,
   type GameEditorMissionIntent,
   type SavedMissionRelation,
 } from "../../games";
 import { useAppRoute } from "./useAppRoute";
+import { AppActivityDetail } from "./AppActivityDetail";
 import { AppToolbar } from "./AppToolbar";
 import { CompletionModal, MissionEditor } from "../../missions";
 import { recommendationMoveMessage } from "../../queue";
@@ -171,29 +170,7 @@ export function BacklogQuestApp({
                 onExport={commands.exportData}
                 onCreateGame={() => setCreatingGame(true)}
               />
-              {detail && (
-                <ActivityDetail
-                  key={detail.id}
-                  game={detail}
-                  data={data}
-                  onBack={closeDetail}
-                  onEdit={() => setSelectedGameId(detail.id)}
-                  onCover={cover=>commands.commit(current=>{const game=current.games.find(item=>item.id===detail.id);return game?updateActivityExtras(current,{...game,cover}):current;},"Portada actualizada.")}
-                  onDuplicate={() =>
-                    commands.commit(
-                      current => appendGame(current, duplicateActivity(current, detail)),
-                      "Actividad duplicada sin historial."
-                    )
-                  }
-                  onActivate={() => setMissionEditor({ missionId: null, gameId: detail.id })}
-                  onSave={game =>
-                    commands.commit(
-                      current => updateActivityExtras(current, game),
-                      "Seguimiento actualizado."
-                    )
-                  }
-                />
-              )}
+              {detail && <AppActivityDetail key={detail.id} game={detail} commands={commands} onBack={closeDetail} onEdit={()=>setSelectedGameId(detail.id)} onActivate={()=>setMissionEditor({missionId:null,gameId:detail.id})}/>}
               <div hidden={Boolean(detail)}>
                 <BacklogView
                   view={view}
