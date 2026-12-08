@@ -33,7 +33,13 @@ describe("contraste de las cuatro paletas", () => {
         expect(contrastRatio(theme.colors.text, surface)).toBeGreaterThanOrEqual(4.5);
         expect(contrastRatio(theme.colors.muted, surface)).toBeGreaterThanOrEqual(4.5);
       }
-      for (const color of [theme.colors.primary, theme.colors.accent, theme.colors.success, theme.colors.warning, theme.colors.danger]) {
+      for (const color of [
+        theme.colors.primary,
+        theme.colors.accent,
+        theme.colors.success,
+        theme.colors.warning,
+        theme.colors.danger,
+      ]) {
         expect(contrastRatio(color, theme.colors.panel)).toBeGreaterThanOrEqual(4.5);
         expect(contrastRatio(color, theme.colors.panelAlt)).toBeGreaterThanOrEqual(4.5);
       }

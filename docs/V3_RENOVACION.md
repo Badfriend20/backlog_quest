@@ -6,6 +6,8 @@ Rama de desarrollo, sin publicar a producción. El esquema JSON sigue en 2 con e
 
 Fase 1: implementación y validación completas en el commit `20f0374`. El migrador compilado se ejecutó localmente sobre ambos respaldos privados: 124 actividades, 159 modalidades, 47 recorridos, 10 misiones; orden e identificadores conservados, idempotencia y cero errores. Seis advertencias por reglas antiguas de misiones cerradas. 147 pruebas y CI técnico satisfactorio. Ver `V3_FASE_1.md`.
 
+Fase 2: controles compartidos (iconos SVG, interruptores, segmentación, filtros responsivos), menú por teclado, cuatro paletas refinadas, contraste AA de texto y estados, controles táctiles y movimiento reducido. Regresión de siete vistas, cuatro temas y panel móvil en Chromium. 152 pruebas. Verificación final en CI tras el último ajuste de formato.
+
 ## Tercer corte: implementación
 
 - Fase 0: rama separada, CI, documentación y pruebas de regresión.

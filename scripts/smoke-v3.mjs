@@ -83,7 +83,7 @@ try {
   await page.locator(".mobile-bottom-nav button").nth(2).click();
   await page.getByRole("button", { name: "Filtros", exact: true }).click();
   await page.getByRole("dialog", { name: "Filtros" }).waitFor();
-  await page.screenshot({ path: "artifacts/v3/mobile-filters.png" });
+  await page.screenshot({ path: "artifacts/v3/mobile-filters.png", animations: "disabled" });
   await page.getByRole("button", { name: "Ver resultados", exact: true }).click();
   await page.getByRole("dialog", { name: "Filtros" }).waitFor({ state: "hidden" });
   const activity = data.games.find(game => !game.private);
