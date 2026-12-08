@@ -7,7 +7,9 @@ import { useVocabulary } from "../../../shared/vocabulary";
 export function GlobalSearch({ data, onSelect }: { data: QuestData; onSelect(id: string): void }) {
   const [query, setQuery] = useState("");
   const input = useRef<HTMLInputElement>(null);
-  useEffect(()=>{input.current?.focus();},[]);
+  useEffect(() => {
+    input.current?.focus();
+  }, []);
   const terms = useVocabulary();
   const term = normalize(query.trim());
   const matches = term

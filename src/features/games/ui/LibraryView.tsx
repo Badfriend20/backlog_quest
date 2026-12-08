@@ -52,7 +52,10 @@ export function LibraryView({
   const [channel, setChannel] = useSessionViewState("library:channel", "Todos");
   const [layout, setLayout] = useSessionViewState<"grid" | "list">("library:layout", "grid");
   const [order, setOrder] = useSessionViewState<LibrarySort>("library:order", "unfinished-title");
-  const [showPrivate, setShowPrivate] = useSessionViewState("library:showPrivate", !data.preferences.hidePrivateByDefault);
+  const [showPrivate, setShowPrivate] = useSessionViewState(
+    "library:showPrivate",
+    !data.preferences.hidePrivateByDefault
+  );
   const statuses = useMemo(
     () => [...new Set(data.games.map(game => game.status))].sort(),
     [data.games]

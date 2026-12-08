@@ -24,8 +24,12 @@ export function AppTopbar({
         <h1>{navigationItems(terms).find(item => item.id === view)?.label}</h1>
       </div>
       <div className="topbar-actions">
-        <Button aria-label="Buscar globalmente" onClick={onSearch}><Icon name="search" size={20}/></Button>
-        <Button aria-label="Acciones rápidas" onClick={onQuick}><Icon name="more" size={20}/></Button>
+        <Button aria-label="Buscar globalmente" onClick={onSearch}>
+          <Icon name="search" size={20} />
+        </Button>
+        <Button aria-label="Acciones rápidas" onClick={onQuick}>
+          <Icon name="more" size={20} />
+        </Button>
         <Button variant="primary" onClick={onCreateGame}>
           + {capitalizeTerm(terms.activity)}
         </Button>

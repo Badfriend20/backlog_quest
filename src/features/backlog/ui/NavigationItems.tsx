@@ -24,20 +24,26 @@ interface NavigationItemsProps {
   secondaryOnly?: boolean;
 }
 
-export function NavigationItems({ activeView, onNavigate, secondaryOnly=false }: Readonly<NavigationItemsProps>) {
+export function NavigationItems({
+  activeView,
+  onNavigate,
+  secondaryOnly = false,
+}: Readonly<NavigationItemsProps>) {
   const terms = useVocabulary();
-  return navigationItems(terms).slice(secondaryOnly?4:0).map(item => (
-    <button
-      type="button"
-      key={item.id}
-      aria-label={item.label}
-      title={item.label}
-      className={activeView === item.id ? "nav-button active" : "nav-button"}
-      aria-current={activeView === item.id ? "page" : undefined}
-      onClick={() => onNavigate(item.id)}
-    >
-      <NavigationIcon view={item.id} />
-      <span>{item.label}</span>
-    </button>
-  ));
+  return navigationItems(terms)
+    .slice(secondaryOnly ? 4 : 0)
+    .map(item => (
+      <button
+        type="button"
+        key={item.id}
+        aria-label={item.label}
+        title={item.label}
+        className={activeView === item.id ? "nav-button active" : "nav-button"}
+        aria-current={activeView === item.id ? "page" : undefined}
+        onClick={() => onNavigate(item.id)}
+      >
+        <NavigationIcon view={item.id} />
+        <span>{item.label}</span>
+      </button>
+    ));
 }

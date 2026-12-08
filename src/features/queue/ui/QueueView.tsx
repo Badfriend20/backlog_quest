@@ -46,7 +46,10 @@ export function QueueView({
   const [stateFilter, setStateFilter] = useSessionViewState("queue:stateFilter", "Todos");
   const [query, setQuery] = useSessionViewState("queue:query", "");
   const [dragging, setDragging] = useState<string | null>(null);
-  const [mode, setMode] = useSessionViewState<"both" | "suggested" | "manual">("queue:mode", "both");
+  const [mode, setMode] = useSessionViewState<"both" | "suggested" | "manual">(
+    "queue:mode",
+    "both"
+  );
   const terms = useVocabulary();
   const items = sortedQueue(data).filter(
     item =>

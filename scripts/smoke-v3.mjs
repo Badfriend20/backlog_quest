@@ -45,29 +45,29 @@ try {
       await page.getByRole("button", { name: `Abrir ${activity.title}`, exact: true }).waitFor();
     }
     if (profile === "videojuegos" && activity) {
-      await page.getByRole("button", {name:"Contraer navegación"}).click();
+      await page.getByRole("button", { name: "Contraer navegación" }).click();
       assert.equal(await page.locator(".sidebar").getAttribute("data-collapsed"), "true");
-      await page.getByRole("button", {name:"Expandir navegación"}).click();
-      const search=page.locator(".search-field input");
+      await page.getByRole("button", { name: "Expandir navegación" }).click();
+      const search = page.locator(".search-field input");
       await search.fill(activity.title);
       await nav.locator("button").nth(1).click();
       await nav.locator("button").nth(2).click();
-      assert.equal(await search.inputValue(),activity.title);
+      assert.equal(await search.inputValue(), activity.title);
       await search.fill("");
       await page.keyboard.press("Control+k");
-      const global=page.getByRole("dialog",{name:"Buscar en biblioteca"});
+      const global = page.getByRole("dialog", { name: "Buscar en biblioteca" });
       await global.waitFor();
       await global.locator("input").fill(activity.title);
-      await global.getByRole("button",{name:activity.title,exact:true}).click();
-      await page.getByRole("heading",{name:activity.title,exact:true}).waitFor();
-      await page.getByRole("button",{name:"Editar juego",exact:true}).click();
-      const editor=page.getByRole("dialog",{name:activity.title});
+      await global.getByRole("button", { name: activity.title, exact: true }).click();
+      await page.getByRole("heading", { name: activity.title, exact: true }).waitFor();
+      await page.getByRole("button", { name: "Editar juego", exact: true }).click();
+      const editor = page.getByRole("dialog", { name: activity.title });
       await editor.waitFor();
       await page.goBack();
-      await editor.waitFor({state:"hidden"});
-      await page.getByRole("heading",{name:activity.title,exact:true}).waitFor();
+      await editor.waitFor({ state: "hidden" });
+      await page.getByRole("heading", { name: activity.title, exact: true }).waitFor();
       await page.goBack();
-      await page.getByRole("button",{name:`Abrir ${activity.title}`,exact:true}).waitFor();
+      await page.getByRole("button", { name: `Abrir ${activity.title}`, exact: true }).waitFor();
     }
     await nav.locator("button").nth(3).click();
     await page.getByRole("button", { name: "Vista mensual", exact: true }).click();
@@ -106,10 +106,10 @@ try {
   await page.goto(base);
   await page.locator(".mobile-bottom-nav").waitFor();
   await page.locator(".mobile-bottom-nav button").nth(4).click();
-  const more=page.getByRole("dialog",{name:"Más secciones"});
+  const more = page.getByRole("dialog", { name: "Más secciones" });
   await more.waitFor();
-  await more.getByRole("button",{name:"Historial",exact:true}).click();
-  await page.getByRole("heading",{name:"Historial",exact:true,level:1}).waitFor();
+  await more.getByRole("button", { name: "Historial", exact: true }).click();
+  await page.getByRole("heading", { name: "Historial", exact: true, level: 1 }).waitFor();
   await page.locator(".mobile-bottom-nav button").nth(2).click();
   await page.getByRole("button", { name: "Filtros", exact: true }).click();
   await page.getByRole("dialog", { name: "Filtros" }).waitFor();

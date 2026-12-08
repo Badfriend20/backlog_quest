@@ -13,13 +13,23 @@ interface AppNavigationProps {
 
 export function AppNavigation({ activeView, onNavigate }: Readonly<AppNavigationProps>) {
   const terms = useVocabulary();
-  const [collapsed,setCollapsed]=useSessionViewState("sidebar:collapsed",false);
-  const [mobileMenuOpen,setMobileMenuOpen]=useState(false);
-  const pending=useRef<AppView|null>(null);
-  const navigationId=useId();
-  function navigate(view:AppView){onNavigate(view);}
-  function choose(view:AppView){pending.current=view;window.history.back();}
-  function close(){setMobileMenuOpen(false);const next=pending.current;pending.current=null;if(next)onNavigate(next);}
+  const [collapsed, setCollapsed] = useSessionViewState("sidebar:collapsed", false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const pending = useRef<AppView | null>(null);
+  const navigationId = useId();
+  function navigate(view: AppView) {
+    onNavigate(view);
+  }
+  function choose(view: AppView) {
+    pending.current = view;
+    window.history.back();
+  }
+  function close() {
+    setMobileMenuOpen(false);
+    const next = pending.current;
+    pending.current = null;
+    if (next) onNavigate(next);
+  }
   return (
     <>
       <a className="skip-link" href="#main-content">
@@ -36,7 +46,14 @@ export function AppNavigation({ activeView, onNavigate }: Readonly<AppNavigation
             <small>Guardado local · v2.6.0</small>
           </div>
         </div>
-        <Button aria-label={collapsed?"Expandir navegación":"Contraer navegación"} aria-expanded={!collapsed} onClick={()=>setCollapsed(value=>!value)}><Icon name={collapsed?"right":"left"}/><span className="sidebar-toggle-label">{collapsed?"Expandir":"Contraer"}</span></Button>
+        <Button
+          aria-label={collapsed ? "Expandir navegación" : "Contraer navegación"}
+          aria-expanded={!collapsed}
+          onClick={() => setCollapsed(value => !value)}
+        >
+          <Icon name={collapsed ? "right" : "left"} />
+          <span className="sidebar-toggle-label">{collapsed ? "Expandir" : "Contraer"}</span>
+        </Button>
         <nav aria-label="Navegación principal">
           <NavigationItems activeView={activeView} onNavigate={navigate} />
         </nav>
@@ -64,7 +81,7 @@ export function AppNavigation({ activeView, onNavigate }: Readonly<AppNavigation
               aria-expanded={mobileMenuOpen}
               aria-controls={navigationId}
               aria-label={mobileMenuOpen ? "Cerrar navegación" : "Abrir navegación"}
-              onClick={()=>setMobileMenuOpen(true)}
+              onClick={() => setMobileMenuOpen(true)}
             >
               <span aria-hidden="true">
                 <Icon name={mobileMenuOpen ? "close" : "menu"} size={24} />
@@ -95,7 +112,7 @@ export function AppNavigation({ activeView, onNavigate }: Readonly<AppNavigation
             }
             aria-expanded={mobileMenuOpen}
             aria-controls={navigationId}
-            onClick={()=>setMobileMenuOpen(true)}
+            onClick={() => setMobileMenuOpen(true)}
           >
             <span aria-hidden="true" className="bottom-icon">
               <Icon name="more" size={22} />
@@ -104,7 +121,13 @@ export function AppNavigation({ activeView, onNavigate }: Readonly<AppNavigation
           </button>
         </nav>
       </div>
-      {mobileMenuOpen&&<Modal size="sheet" eyebrow="NAVEGACIÓN" title="Más secciones" onClose={close}><nav id={navigationId} aria-label="Secciones adicionales" className="more-navigation"><NavigationItems activeView={activeView} onNavigate={choose} secondaryOnly/></nav></Modal>}
+      {mobileMenuOpen && (
+        <Modal size="sheet" eyebrow="NAVEGACIÓN" title="Más secciones" onClose={close}>
+          <nav id={navigationId} aria-label="Secciones adicionales" className="more-navigation">
+            <NavigationItems activeView={activeView} onNavigate={choose} secondaryOnly />
+          </nav>
+        </Modal>
+      )}
     </>
   );
 }
