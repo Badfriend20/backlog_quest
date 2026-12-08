@@ -56,7 +56,13 @@ export function GameContentCard({
       summary={
         <>
           {content.notes && <p className="copy-summary-notes">{content.notes}</p>}
-          <Button size="compact" disabled={Boolean(editingContentId)} onClick={()=>duplicateContent(content.id)}>Duplicar contenido</Button>
+          <Button
+            size="compact"
+            disabled={Boolean(editingContentId)}
+            onClick={() => duplicateContent(content.id)}
+          >
+            Duplicar contenido
+          </Button>
           <ReorderControls
             upDisabled={index === 0 || Boolean(editingContentId)}
             downDisabled={index === total - 1 || Boolean(editingContentId)}

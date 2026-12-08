@@ -30,6 +30,7 @@ export function ActivityDetail({
   onActivate,
   onSave,
   onDuplicate,
+  onCover,
 }: {
   game: Activity;
   data: QuestData;
@@ -37,7 +38,8 @@ export function ActivityDetail({
   onEdit(): void;
   onActivate(): void;
   onSave(game: Activity): void;
-  onDuplicate?():void;
+  onDuplicate?(): void;
+  onCover?(cover:string|undefined):void;
 }) {
   const terms = useVocabulary();
   const active = data.missions.some(
@@ -47,7 +49,13 @@ export function ActivityDetail({
     <Stack>
       <Button onClick={onBack}>← Volver</Button>
       <CardSurface>
-        {game.cover&&<img src={game.cover} alt="" style={{width:"100%",maxHeight:260,objectFit:"contain",borderRadius:12}}/>}
+        {game.cover && (
+          <img
+            src={game.cover}
+            alt=""
+            style={{ width: "100%", maxHeight: 260, objectFit: "contain", borderRadius: 12 }}
+          />
+        )}
         <StatusChip tone={statusClass(game.status)}>
           {activityStatusLabel(game.status, terms)}
         </StatusChip>
@@ -57,11 +65,11 @@ export function ActivityDetail({
           {game.progress.chapter || "Sin punto actual"} · {game.progress.completions} terminaciones
         </p>
         <Button onClick={onEdit}>Editar {terms.activity}</Button>{" "}
-        <Button variant="primary" disabled={active||game.archived} onClick={onActivate}>
+        <Button variant="primary" disabled={active || game.archived} onClick={onActivate}>
           {active ? "Misión activa" : "Activar misión"}
         </Button>
       </CardSurface>
-      <ActivityManagement game={game} active={active} onSave={onSave} onDuplicate={onDuplicate}/>
+      <ActivityManagement game={game} active={active} onSave={onSave} onDuplicate={onDuplicate} onCover={onCover} />
       <DetailGrid>
         <CardSurface>
           <h3>

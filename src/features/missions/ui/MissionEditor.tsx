@@ -1,5 +1,10 @@
 import { useState } from "react";
-import type { QuestData, Mission, MissionFormValue, AppPreferences } from "../../../shared/kernel/quest";
+import type {
+  QuestData,
+  Mission,
+  MissionFormValue,
+  AppPreferences,
+} from "../../../shared/kernel/quest";
 import {
   selectableCopyDeviceIds,
   copyDeviceLabel,
@@ -31,7 +36,7 @@ export function MissionEditor({
   onClose: () => void;
   onSave: (form: MissionFormValue) => void;
   onManageContents: (gameId: string) => void;
-  onPreferencesChange?: (patch:Partial<AppPreferences>,message:string)=>void;
+  onPreferencesChange?: (patch: Partial<AppPreferences>, message: string) => void;
 }) {
   const terms = useVocabulary();
   const initialGame =
@@ -39,12 +44,9 @@ export function MissionEditor({
   const [gameId, setGameId] = useState(initialGame.id);
   const game = data.games.find(item => item.id === gameId) ?? initialGame;
   const [copyId, setCopyId] = useState(
-    mission?.copyId ??
-      data.queue.find(item => item.gameId === game.id)?.preferredCopyId ??
-      game.copies[0]?.id ??
-      ""
+    game.copies.find(item=>item.id===(mission?.copyId??data.queue.find(entry=>entry.gameId===game.id)?.preferredCopyId))?.id??game.copies[0]?.id??""
   );
-  const copy = game.copies.find(item => item.id === copyId) ?? game.copies[0];
+  const copy = game.copies.find(item => item.id === copyId);
   const availableDeviceIds = selectableCopyDeviceIds(data, copy);
   const preferredQueueItem = data.queue.find(item => item.gameId === game.id);
   const [activeDeviceId, setActiveDeviceId] = useState(() => {
@@ -78,6 +80,9 @@ export function MissionEditor({
   const [replaceOccupied, setReplaceOccupied] = useState(false);
   const conflicts = findScheduleConflicts(data, sessions, mission?.id);
   const blockers = unresolvedDependencies(data, game);
+  const fingerprint=JSON.stringify([gameId,copyId,activeDeviceId,contentId,sessions,durationMin,durationMax,notes]);
+  const [initialFingerprint]=useState(fingerprint);
+  const confirmClose=()=>initialFingerprint===fingerprint||window.confirm("¿Salir sin guardar los cambios de la misión?");
   function selectGame(nextGameId: string) {
     const nextGame = data.games.find(item => item.id === nextGameId);
     if (!nextGame) return;
@@ -115,8 +120,22 @@ export function MissionEditor({
             : `${terms.variant.toUpperCase()} + ${terms.resource.toUpperCase()} + FRANJA`
         }
         onClose={onClose}
+        canClose={confirmClose}
       >
-        {onPreferencesChange&&<MissionTemplateTools data={data} value={{sessions,durationMin,durationMax,notes}} onApply={template=>{setSessions(template.sessions);setDurationMin(template.durationMin);setDurationMax(template.durationMax);setNotes(template.notes);setReplaceOccupied(false);}} onChange={onPreferencesChange}/>}
+        {onPreferencesChange && (
+          <MissionTemplateTools
+            data={data}
+            value={{ sessions, durationMin, durationMax, notes }}
+            onApply={template => {
+              setSessions(template.sessions);
+              setDurationMin(template.durationMin);
+              setDurationMax(template.durationMax);
+              setNotes(template.notes);
+              setReplaceOccupied(false);
+            }}
+            onChange={onPreferencesChange}
+          />
+        )}
         <FormGrid>
           <label className="wide-field">
             <span>{capitalizeTerm(terms.activity)}</span>
@@ -127,7 +146,7 @@ export function MissionEditor({
             >
               {sortedQueue(data).map(item => {
                 const candidate = data.games.find(current => current.id === item.gameId);
-                return candidate && (!candidate.archived || candidate.id===gameId) ? (
+                return candidate && (!candidate.archived || candidate.id === gameId) ? (
                   <option key={candidate.id} value={candidate.id}>
                     {item.position}. {candidate.title}
                   </option>
@@ -151,7 +170,7 @@ export function MissionEditor({
                 </option>
               ))}
             </select>
-            <Button variant="text" onClick={() => onManageContents(game.id)}>
+            <Button variant="text" onClick={() => {if(confirmClose())onManageContents(game.id);}}>
               Administrar {terms.contents} de la {terms.activity}
             </Button>
           </label>
@@ -238,13 +257,15 @@ export function MissionEditor({
           </label>
         </FormGrid>
         <ModalActions>
-          <Button onClick={onClose}>Cancelar</Button>
+          <Button onClick={()=>{if(confirmClose())onClose();}}>Cancelar</Button>
           <Button
             variant="primary"
             disabled={
-              game.archived || !copyId ||
+              game.archived ||
+              !copyId ||
               !availableDeviceIds.includes(activeDeviceId) ||
-              !contentId ||
+              !game.contents.some(item=>item.id===contentId) ||
+              !Number.isInteger(durationMin)||!Number.isInteger(durationMax)||durationMin<10||durationMax>600||durationMax<durationMin||
               Boolean(conflicts.length && !replaceOccupied)
             }
             onClick={() =>

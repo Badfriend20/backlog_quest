@@ -94,7 +94,7 @@ export function useGamePlaythroughsController({
         kind: "playthrough",
         id: editingPlaythroughId,
       });
-    } else if(stored) {
+    } else if (stored) {
       onSave(saved, false);
     }
     setPlaythroughEditSnapshot(undefined);

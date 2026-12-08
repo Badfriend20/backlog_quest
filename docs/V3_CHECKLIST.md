@@ -175,8 +175,8 @@ Implementaciones presentes en `d16b525` y `a801b03`, pero no declarar cerrada es
 
 ## Registro de evidencia y continuidad
 
-| Fecha | Fase | Evidencia | Resultado |
-|---|---|---|---|
-| 2026-12-08 | 1 | `20f0374`, CI 48097921575, auditoría local | 147 pruebas; migración sin errores, seis advertencias históricas |
-| 2026-12-08 | 2–3 | `df01914`, CI 48101426402 y 48101426317 | 152 pruebas, regresión Chromium satisfactoria |
-| 2026-12-08 | 4 | `a801b03`, CI 48102570668 y 48102570648 | 156 pruebas y navegador satisfactorios; arquitectura falla por LibraryView > 350 líneas |
+| Fecha      | Fase | Evidencia                                  | Resultado                                                                               |
+| ---------- | ---- | ------------------------------------------ | --------------------------------------------------------------------------------------- |
+| 2026-12-08 | 1    | `20f0374`, CI 48097921575, auditoría local | 147 pruebas; migración sin errores, seis advertencias históricas                        |
+| 2026-12-08 | 2–3  | `df01914`, CI 48101426402 y 48101426317    | 152 pruebas, regresión Chromium satisfactoria                                           |
+| 2026-12-08 | 4    | `a801b03`, CI 48102570668 y 48102570648    | 156 pruebas y navegador satisfactorios; arquitectura falla por LibraryView > 350 líneas |

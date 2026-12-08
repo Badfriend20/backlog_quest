@@ -24,7 +24,7 @@ interface BacklogViewProps {
   onOpenView(view: AppView): void;
   onSelectGame(id: string): void;
   onCreateGame(): void;
-  onBulkEdit(ids:string[],patch:ActivityBulkPatch):void;
+  onBulkEdit(ids: string[], patch: ActivityBulkPatch): void;
   onEditMission(id: string): void;
   onActivate(gameId: string): void;
   onMove(id: string, direction: -1 | 1): void;

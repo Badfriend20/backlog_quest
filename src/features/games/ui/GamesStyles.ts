@@ -85,6 +85,7 @@ export const GamesScope = styled.div`
     width: 100%;
     margin-top: 8px;
   }
+  .editor-save-bar {position:sticky;bottom:0;z-index:3;background:var(--panel);padding:12px 0;border-top:1px solid var(--border);}
   .editor-tabs {
     display: flex;
     gap: 7px;

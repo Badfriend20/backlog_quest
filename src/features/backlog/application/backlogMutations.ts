@@ -146,8 +146,15 @@ export function linkMissionRelation(
 }
 
 export function replaceGame(data: QuestData, updated: Activity): QuestData {
-  const previous=data.games.find(g=>g.id===updated.id);
-  if(updated.dependencies.some(id=>!previous?.dependencies.includes(id)&&wouldCreateDependencyCycle(data.games,updated.id,id)))return data;
+  const previous = data.games.find(g => g.id === updated.id);
+  if (
+    updated.dependencies.some(
+      id =>
+        !previous?.dependencies.includes(id) &&
+        wouldCreateDependencyCycle(data.games, updated.id, id)
+    )
+  )
+    return data;
   const firstCopy = updated.copies[0];
   const fallback = preferredDevice(data, firstCopy);
   const validCopyIds = new Set(updated.copies.map(copy => copy.id));
@@ -215,7 +222,11 @@ export function replaceGame(data: QuestData, updated: Activity): QuestData {
 }
 
 export function appendGame(data: QuestData, game: Activity): QuestData {
-  if(data.games.some(g=>g.id===game.id)||game.dependencies.some(id=>wouldCreateDependencyCycle(data.games,game.id,id)))return data;
+  if (
+    data.games.some(g => g.id === game.id) ||
+    game.dependencies.some(id => wouldCreateDependencyCycle(data.games, game.id, id))
+  )
+    return data;
   const firstCopy = game.copies[0];
   const fallback = preferredDevice(data, firstCopy);
   return {

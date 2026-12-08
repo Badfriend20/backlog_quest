@@ -178,7 +178,13 @@ export function BacklogQuestApp({
                   data={data}
                   onBack={closeDetail}
                   onEdit={() => setSelectedGameId(detail.id)}
-                  onDuplicate={()=>commands.commit(current=>appendGame(current,duplicateActivity(current,detail)),"Actividad duplicada sin historial.")}
+                  onCover={cover=>commands.commit(current=>{const game=current.games.find(item=>item.id===detail.id);return game?updateActivityExtras(current,{...game,cover}):current;},"Portada actualizada.")}
+                  onDuplicate={() =>
+                    commands.commit(
+                      current => appendGame(current, duplicateActivity(current, detail)),
+                      "Actividad duplicada sin historial."
+                    )
+                  }
                   onActivate={() => setMissionEditor({ missionId: null, gameId: detail.id })}
                   onSave={game =>
                     commands.commit(
@@ -196,7 +202,12 @@ export function BacklogQuestApp({
                   onOpenView={changeView}
                   onSelectGame={openDetail}
                   onCreateGame={() => setCreatingGame(true)}
-                  onBulkEdit={(ids,patch)=>commands.commit(current=>editActivities(current,ids,patch),"Selección actualizada.")}
+                  onBulkEdit={(ids, patch) =>
+                    commands.commit(
+                      current => editActivities(current, ids, patch),
+                      "Selección actualizada."
+                    )
+                  }
                   onEditMission={missionId => setMissionEditor({ missionId, gameId: null })}
                   onActivate={gameId => setMissionEditor({ missionId: null, gameId })}
                   onMove={(id, direction) =>
@@ -251,7 +262,9 @@ export function BacklogQuestApp({
                 game={selectedGame}
                 data={data}
                 missionIntent={gameEditorIntent}
-                onPreferencesChange={(patch,message)=>commands.commit(current=>updatePreferences(current,patch),message,false)}
+                onPreferencesChange={(patch, message) =>
+                  commands.commit(current => updatePreferences(current, patch), message, false)
+                }
                 onClose={() => {
                   setSelectedGameId(null);
                   setCreatingGame(false);
@@ -302,7 +315,9 @@ export function BacklogQuestApp({
                 initialGameId={missionEditor.gameId}
                 onClose={() => setMissionEditor(null)}
                 onManageContents={openContentManager}
-                onPreferencesChange={(patch,message)=>commands.commit(current=>updatePreferences(current,patch),message,false)}
+                onPreferencesChange={(patch, message) =>
+                  commands.commit(current => updatePreferences(current, patch), message, false)
+                }
                 onSave={form => {
                   const conflicts = findScheduleConflicts(data, form.sessions, editingMission?.id);
                   if (conflicts.length && !form.replaceOccupied) return;

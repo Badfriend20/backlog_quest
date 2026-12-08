@@ -51,16 +51,18 @@ export function QueueView({
     "both"
   );
   const terms = useVocabulary();
-  const [showArchived,setShowArchived]=useSessionViewState("queue:archived",false);
-  const items = sortedQueue(data).filter(item=>showArchived||!data.games.find(g=>g.id===item.gameId)?.archived).filter(
-    item =>
-      (stateFilter === "Todos" || item.state === stateFilter) &&
-      (data.games
-        .find(game => game.id === item.gameId)
-        ?.title.toLocaleLowerCase()
-        .includes(query.toLocaleLowerCase()) ??
-        false)
-  );
+  const [showArchived, setShowArchived] = useSessionViewState("queue:archived", false);
+  const items = sortedQueue(data)
+    .filter(item => showArchived || !data.games.find(g => g.id === item.gameId)?.archived)
+    .filter(
+      item =>
+        (stateFilter === "Todos" || item.state === stateFilter) &&
+        (data.games
+          .find(game => game.id === item.gameId)
+          ?.title.toLocaleLowerCase()
+          .includes(query.toLocaleLowerCase()) ??
+          false)
+    );
   const rotationPlan = buildRotationPlan(data, {
     limit: data.preferences.queueDisplayCount,
   });
@@ -151,7 +153,14 @@ export function QueueView({
                   ))}
                 </select>
               </label>
-              <label><input type="checkbox" checked={showArchived} onChange={e=>setShowArchived(e.target.checked)}/> Incluir archivados</label>
+              <label>
+                <input
+                  type="checkbox"
+                  checked={showArchived}
+                  onChange={e => setShowArchived(e.target.checked)}
+                />{" "}
+                Incluir archivados
+              </label>
               <span>
                 {items.length} {terms.activities}
               </span>

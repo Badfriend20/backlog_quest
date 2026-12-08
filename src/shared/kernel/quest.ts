@@ -284,7 +284,10 @@ export type DashboardModule = "metrics" | "missions" | "today" | "rotation" | "r
 export interface ActivityTemplate {
   id: string;
   name: string;
-  activity: Pick<Activity, "type" | "priority" | "suggestedSession" | "notes" | "tags" | "contents" | "copies">;
+  activity: Pick<
+    Activity,
+    "type" | "priority" | "suggestedSession" | "notes" | "tags" | "contents" | "copies"
+  >;
 }
 export interface MissionTemplate {
   id: string;

@@ -11,8 +11,12 @@ export interface BacklogNotification {
 
 export function useBacklogCommands(initialData: QuestData, storage: BacklogStorage) {
   const [data, renderData] = useState<QuestData>(() => storage.load(structuredClone(initialData)));
-  const latest=useRef(data);
-  function setData(next:QuestData|((current:QuestData)=>QuestData)){const value=typeof next==="function"?next(latest.current):next;latest.current=value;renderData(value);}
+  const latest = useRef(data);
+  function setData(next: QuestData | ((current: QuestData) => QuestData)) {
+    const value = typeof next === "function" ? next(latest.current) : next;
+    latest.current = value;
+    renderData(value);
+  }
   const [demoSnapshot, setDemoSnapshot] = useState<QuestData | null>(() =>
     storage.loadDemoSnapshot()
   );
@@ -43,9 +47,12 @@ export function useBacklogCommands(initialData: QuestData, storage: BacklogStora
   }
 
   function commit(updater: (current: QuestData) => QuestData, message: string, canUndo = true) {
-    const data=latest.current;
+    const data = latest.current;
     const next = updater(data);
-    if(next===data){notify("No se aplicaron cambios.");return;}
+    if (next === data) {
+      notify("No se aplicaron cambios.");
+      return;
+    }
     if (canUndo && next !== data)
       setUndoSnapshots(previous => [...previous.slice(-9), structuredClone(data)]);
     else if (

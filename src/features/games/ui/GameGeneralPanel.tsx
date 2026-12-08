@@ -20,7 +20,12 @@ export function GameGeneralPanel({
     .sort((left, right) => left.title.localeCompare(right.title, "es"));
 
   function addDependency(gameId: string) {
-    if (!gameId || draft.dependencies.includes(gameId) || wouldCreateDependencyCycle(data.games,draft.id,gameId)) return;
+    if (
+      !gameId ||
+      draft.dependencies.includes(gameId) ||
+      wouldCreateDependencyCycle(data.games, draft.id, gameId)
+    )
+      return;
     patch("dependencies", [...draft.dependencies, gameId]);
   }
 
@@ -130,7 +135,13 @@ export function GameGeneralPanel({
         />
         <span>{capitalizeTerm(terms.activity)} privada</span>
       </CheckRow>
-      <label className="wide-field"><span>Etiquetas (separadas por coma)</span><input value={draft.tags.join(",")} onChange={e=>patch("tags",e.target.value.split(","))}/></label>
+      <label className="wide-field">
+        <span>Etiquetas (separadas por coma)</span>
+        <input
+          value={draft.tags.join(",")}
+          onChange={e => patch("tags", e.target.value.split(","))}
+        />
+      </label>
       <label className="wide-field">
         <span>Notas</span>
         <textarea
@@ -160,13 +171,19 @@ export function GameGeneralPanel({
                 <option
                   key={game.id}
                   value={game.id}
-                  disabled={draft.dependencies.includes(game.id)||wouldCreateDependencyCycle(data.games,draft.id,game.id)}
+                  disabled={
+                    draft.dependencies.includes(game.id) ||
+                    wouldCreateDependencyCycle(data.games, draft.id, game.id)
+                  }
                 >
                   {game.title}
                 </option>
               ))}
             </select>
-            <small>Las dependencias pendientes bloquean la {terms.activity} en la lista. Las opciones que formarían un ciclo están deshabilitadas.</small>
+            <small>
+              Las dependencias pendientes bloquean la {terms.activity} en la lista. Las opciones que
+              formarían un ciclo están deshabilitadas.
+            </small>
           </label>
         </FormGrid>
         {draft.dependencies.length > 0 && (

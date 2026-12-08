@@ -163,8 +163,8 @@ export function useGameCopiesController({
   }
 
   function saveCopyEdit() {
-    const copy=draft.copies.find(item=>item.id===editingCopyId);
-    if(!copy?.platformId||!copy.library.trim())return;
+    const copy = draft.copies.find(item => item.id === editingCopyId);
+    if (!copy?.platformId || !copy.library.trim()) return;
     const stored = data.games.find(game => game.id === draft.id);
     const saved = stored
       ? { ...stored, copies: draft.copies, playthroughs: draft.playthroughs }
@@ -174,7 +174,7 @@ export function useGameCopiesController({
         kind: "copy",
         id: editingCopyId,
       });
-    } else if(stored) {
+    } else if (stored) {
       onSave(saved, false);
     }
     setCopyEditSnapshot(undefined);
@@ -189,19 +189,19 @@ export function useGameCopiesController({
     setEditingCopyId(null);
   }
 
-  function duplicateCopy(copyId:string){
-    const source=draft.copies.find(item=>item.id===copyId);
-    if(source)beginCopy({...structuredClone(source),id:nextCopyId(),status:"Disponible"});
+  function duplicateCopy(copyId: string) {
+    const source = draft.copies.find(item => item.id === copyId);
+    if (source) beginCopy({ ...structuredClone(source), id: nextCopyId(), status: "Disponible" });
   }
-  function moveCopy(copyId:string,direction:-1|1){
-    const index=draft.copies.findIndex(item=>item.id===copyId);
-    const target=index+direction;
-    if(index<0||target<0||target>=draft.copies.length)return;
-    const copies=[...draft.copies];
-    [copies[index],copies[target]]=[copies[target],copies[index]];
-    setDraft(current=>({...current,copies}));
-    const stored=data.games.find(game=>game.id===draft.id);
-    if(stored)onSave({...stored,copies},false);
+  function moveCopy(copyId: string, direction: -1 | 1) {
+    const index = draft.copies.findIndex(item => item.id === copyId);
+    const target = index + direction;
+    if (index < 0 || target < 0 || target >= draft.copies.length) return;
+    const copies = [...draft.copies];
+    [copies[index], copies[target]] = [copies[target], copies[index]];
+    setDraft(current => ({ ...current, copies }));
+    const stored = data.games.find(game => game.id === draft.id);
+    if (stored) onSave({ ...stored, copies }, false);
   }
   function removeCopy(copyId: string) {
     setDraft(current => ({

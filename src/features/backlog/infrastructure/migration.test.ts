@@ -6,16 +6,34 @@ import { createActivityTemplate } from "../../../shared/kernel/activityTools";
 import { normalizeBacklog } from "./migration";
 
 describe("normalización del formato actual", () => {
-  it("conserva las extensiones de catálogo de fase cuatro al serializar e importar",()=>{
-    const data=withBacklogFixture(normalizeBacklog(defaultBacklogJson));
-    const game=data.games[1];
-    game.favorite=true;game.archived=true;game.cover="data:image/png;base64,abcd";
-    game.tags=["prueba"];game.sessions=[{id:"s",date:"2026-12-08",minutes:35,notes:"real"}];
-    data.preferences.dashboardModules=["today","metrics"];
-    data.preferences.activityTemplates=[createActivityTemplate("Modelo",game)];
-    data.preferences.missionTemplates=[{id:"template",name:"Plan",sessions:[{weekday:1,slotId:"first"}],durationMin:30,durationMax:60,notes:""}];
-    const restored=normalizeBacklog(JSON.parse(JSON.stringify(data)));
-    expect(restored.games[1]).toMatchObject({favorite:true,archived:true,cover:game.cover,tags:game.tags,sessions:game.sessions});
+  it("conserva las extensiones de catálogo de fase cuatro al serializar e importar", () => {
+    const data = withBacklogFixture(normalizeBacklog(defaultBacklogJson));
+    const game = data.games[1];
+    game.favorite = true;
+    game.archived = true;
+    game.cover = "data:image/png;base64,abcd";
+    game.tags = ["prueba"];
+    game.sessions = [{ id: "s", date: "2026-12-08", minutes: 35, notes: "real" }];
+    data.preferences.dashboardModules = ["today", "metrics"];
+    data.preferences.activityTemplates = [createActivityTemplate("Modelo", game)];
+    data.preferences.missionTemplates = [
+      {
+        id: "template",
+        name: "Plan",
+        sessions: [{ weekday: 1, slotId: "first" }],
+        durationMin: 30,
+        durationMax: 60,
+        notes: "",
+      },
+    ];
+    const restored = normalizeBacklog(JSON.parse(JSON.stringify(data)));
+    expect(restored.games[1]).toMatchObject({
+      favorite: true,
+      archived: true,
+      cover: game.cover,
+      tags: game.tags,
+      sessions: game.sessions,
+    });
     expect(restored.preferences.dashboardModules).toEqual(data.preferences.dashboardModules);
     expect(restored.preferences.activityTemplates).toEqual(data.preferences.activityTemplates);
     expect(restored.preferences.missionTemplates).toEqual(data.preferences.missionTemplates);

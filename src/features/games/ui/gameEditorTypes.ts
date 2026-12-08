@@ -1,4 +1,10 @@
-import type { QuestData, Activity, Channel, Mission, AppPreferences } from "../../../shared/kernel/quest";
+import type {
+  QuestData,
+  Activity,
+  Channel,
+  Mission,
+  AppPreferences,
+} from "../../../shared/kernel/quest";
 
 export interface GameEditorMissionIntent {
   kind: "copy" | "playthrough";
@@ -15,7 +21,7 @@ export interface GameEditorProps {
   data: QuestData;
   missionIntent?: GameEditorMissionIntent;
   onClose: () => void;
-  onPreferencesChange?: (patch:Partial<AppPreferences>,message:string)=>void;
+  onPreferencesChange?: (patch: Partial<AppPreferences>, message: string) => void;
   onSave: (game: Activity, closeEditor: boolean) => void;
   onCopyPlatformsChange: (platforms: Channel[]) => void;
   onResolveMissionRelation: (

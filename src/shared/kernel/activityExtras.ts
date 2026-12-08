@@ -5,9 +5,9 @@ export function normalizeActivityExtras(
   game: Activity
 ): Pick<Activity, "sessions" | "goals" | "customFields" | "favorite" | "archived" | "cover"> {
   return {
-    favorite: typeof game.favorite==="boolean"?game.favorite:undefined,
-    archived: typeof game.archived==="boolean"?game.archived:undefined,
-    cover:validCover(game.cover)?game.cover:undefined,
+    favorite: typeof game.favorite === "boolean" ? game.favorite : undefined,
+    archived: typeof game.archived === "boolean" ? game.archived : undefined,
+    cover: validCover(game.cover) ? game.cover : undefined,
     sessions: Array.isArray(game.sessions)
       ? game.sessions.filter(
           item =>
@@ -44,7 +44,8 @@ export function normalizeActivityExtras(
 export function updateActivityExtras(data: QuestData, game: Activity): QuestData {
   if (!data.games.some(item => item.id === game.id)) return data;
   const patch = normalizeActivityExtras(game);
-  if(data.missions.some(m=>m.gameId===game.id&&m.status==="active"))patch.archived=false;
+  if (data.missions.some(m => m.gameId === game.id && m.status === "active"))
+    patch.archived = false;
   return {
     ...data,
     meta: { ...data.meta, updatedAt: new Date().toISOString() },
