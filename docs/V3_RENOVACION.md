@@ -20,7 +20,9 @@ Fase 4: catálogo, detalle y editor completados, filtros y paginación, creació
 
 Fase 5: filtros avanzados persistentes en lista y recomendaciones, pesos configurables y desglose de rotación, simulación independiente, movimientos por grupos, recursos y canales con conteos y acceso filtrado, excepciones individuales, agenda y carga estimada, exportación ICS. 181 pruebas en 41 archivos, CI técnico de solo verificación y aceptación Chromium aprobados en `428e295`. Ver [V3_FASE_5.md](V3_FASE_5.md).
 
-Fase 6: colecciones inteligentes, historial filtrado y agrupado, detalle de recorridos, estadísticas por periodo, CSV seguro, búsqueda de configuración, tema automático, múltiples temas con importación/exportación, densidad, tamaño de texto, movimiento reducido y adaptación de seis perfiles. 193 pruebas en 45 archivos; CI técnico de solo verificación y aceptación Chromium aprobados en `d3828e1`. Ver [V3_FASE_6.md](V3_FASE_6.md). Fases 7 y 8 pendientes de autorización.
+Fase 6: colecciones inteligentes, historial filtrado y agrupado, detalle de recorridos, estadísticas por periodo, CSV seguro, búsqueda de configuración, tema automático, múltiples temas con importación/exportación, densidad, tamaño de texto, movimiento reducido y adaptación de seis perfiles. 193 pruebas en 45 archivos; CI técnico de solo verificación y aceptación Chromium aprobados en `d3828e1`. Ver [V3_FASE_6.md](V3_FASE_6.md).
+
+Fase 7: privacidad en Inicio y referencias, foco y navegación por teclado, aislamiento de modales, protección de borradores y errores de persistencia, actualización PWA, paginación de lista e historial y optimizaciones. 194 pruebas en 46 archivos; CI técnico sin formateo automático y aceptación Chromium aprobados en `a1cefc3`. 29 escaneos axe sin infracciones detectadas, 28 vistas sin desbordamiento, 1000 actividades y 3000 recorridos exportados. Auditoría local de ambos respaldos: cero errores, seis advertencias heredadas. Ver [V3_FASE_7.md](V3_FASE_7.md). Cierre integral sujeto a fase 8, regresión final y Android físico.
 
 ## Tercer corte: implementación
 

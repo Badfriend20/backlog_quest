@@ -16,11 +16,13 @@ Este archivo es la fuente de verdad del alcance y del siguiente paso de la renov
 ## Punto de continuación — 2026-12-08
 
 Rama: `v3-renovacion`. PR borrador: [#1](https://github.com/Badfriend20/backlog_quest/pull/1).
-Último commit de implementación auditado: `d3828e1525392aa47be63385df7234dd70d46c35`.
-Fases 0–6: cerradas en su alcance registrado. Fases 7–8: parciales.
+Último commit de implementación auditado: `a1cefc3e5af046f43ea3729eb0c347b6264b5abc`.
+Fases 0–6: cerradas en su alcance registrado. Fase 7: validación automatizada del corte actual aprobada; cierre integral pendiente de fase 8 y prueba manual en Android físico. Fase 8: parcial, pendiente de autorización.
 
-**Detenerse hasta autorización del usuario para la siguiente fase.** La fase 7 incluye la validación integral de la aplicación; su regresión definitiva requiere completar también la fase 8. Se pueden adelantar las comprobaciones independientes de fase 7 cuando se autoricen, sin declarar cerrado el conjunto antes de verificar todas sus tareas y dependencias.
+**Detenerse hasta autorización del usuario para la fase 8.** Al autorizarse, completar las expansiones funcionales pendientes de esa fase y repetir la regresión integral y la auditoría local privada. No declarar aprobada la instalación en Android físico hasta realizar el guion manual documentado.
 
+- [Validación técnica fase 7](https://github.com/Badfriend20/backlog_quest/actions/runs/48150060572): 194/194 pruebas en 46 archivos; compilación, arquitectura, texto, ESLint y Prettier sin formateo automático.
+- [Aceptación Chromium fase 7](https://github.com/Badfriend20/backlog_quest/actions/runs/48150060541): 29 comprobaciones axe sin infracciones detectadas, 28 vistas sin desbordamiento, 1000 actividades, CSV completo de 3000 recorridos, privacidad, actualización real de service worker y protección de datos aprobadas. Ver [V3_FASE_7.md](V3_FASE_7.md).
 - [Validación técnica fase 6](https://github.com/Badfriend20/backlog_quest/actions/runs/48133813591): 193/193 pruebas (45 archivos), compilación, arquitectura, texto, ESLint y Prettier correctos, sin formateo automático.
 - [Regresión y aceptación Chromium fase 6](https://github.com/Badfriend20/backlog_quest/actions/runs/48133813490): seis perfiles, regresión general y fases 4–6 aprobadas.
 - [Validación técnica fase 5](https://github.com/Badfriend20/backlog_quest/actions/runs/48129189952), [regresión Chromium fase 5](https://github.com/Badfriend20/backlog_quest/actions/runs/48129190174).
@@ -147,20 +149,22 @@ Implementación validada en `d3828e1`. Ver [V3_FASE_6.md](V3_FASE_6.md).
 
 Las estadísticas de tiempo real se calculan a nivel de actividad; no se atribuyen sesiones a un recurso o recorrido sin datos de relación. Las paletas con contraste insuficiente requieren confirmación expresa. La revisión global de accesibilidad y las pruebas físicas siguen en fase 7.
 
-## Fase 7 — PWA, accesibilidad y validación integral
+## Fase 7 — PWA, accesibilidad y validación integral (automatización aprobada; cierre integral pendiente)
 
 - [x] Comprobación manual de actualizaciones de PWA, foco y teclado en modales.
 - [x] Pruebas de navegador con seis ejemplos, móvil emulado y recarga offline.
-- [ ] Obtener CI completamente verde en la rama definitiva, sin formateo automático previo a comprobaciones.
-- [ ] Ejecutar pruebas integrales específicas de fases 4–6 y 8, incluidas operaciones destructivas y deshacer.
-- [ ] Ejecutar auditoría de migración local sobre respaldos originales con código definitivo; verificar round-trip, relaciones e historial. Guardar solo resultados agregados.
-- [ ] Validar con colección grande sintética (p. ej., 1000 actividades, múltiples modalidades/recorridos) y documentar tiempos, problemas y mejoras reales.
-- [ ] Revisar capturas reales de todas las vistas y flujos principales a varios anchos móvil, tablet y escritorio, cuatro temas y genérico.
-- [ ] Revisar accesibilidad con herramientas automatizadas y teclado: nombres accesibles, foco, modales anidados, tabs, contraste, targets, zoom, movimiento reducido, scroll y safe areas.
-- [ ] Verificar privacidad de actividades privadas en búsqueda, colección, lista, inicio, sugerencias, historial y exportaciones conforme a preferencias y contratos.
-- [ ] Verificar actualización de service worker, protección de borradores, persistencia, offline después de primera carga, instalación y recuperación de errores de almacenamiento.
+- [ ] Obtener CI completamente verde en la rama definitiva, sin formateo automático previo a comprobaciones. Corte actual aprobado en ambos workflows; repetir tras fase 8.
+- [ ] Ejecutar pruebas integrales específicas de fases 4–6 y 8, incluidas operaciones destructivas y deshacer. Fases 4–6 y pruebas específicas de fase 7 aprobadas; falta la regresión con fase 8 completa.
+- [ ] Ejecutar auditoría de migración local sobre respaldos originales con código definitivo; verificar round-trip, relaciones e historial. Guardar solo resultados agregados. Ambos respaldos auditados localmente en el corte actual, cero errores y seis advertencias heredadas; repetir con el código definitivo.
+- [x] Validar con colección grande sintética (p. ej., 1000 actividades, múltiples modalidades/recorridos) y documentar tiempos, problemas y mejoras reales.
+- [x] Revisar capturas reales de todas las vistas y flujos principales a varios anchos móvil, tablet y escritorio, cuatro temas y genérico.
+- [ ] Revisar accesibilidad con herramientas automatizadas y teclado: nombres accesibles, foco, modales anidados, tabs, contraste, targets, zoom, movimiento reducido, scroll y safe areas. 29 escaneos axe sin infracciones detectadas; teclado, foco, tabs y reflujo de las vistas examinadas aprobados. Pendientes revisión exhaustiva de targets, zoom y TalkBack en dispositivo.
+- [x] Verificar privacidad de actividades privadas en búsqueda, colección, lista, inicio, sugerencias, historial y exportaciones conforme a preferencias y contratos.
+- [ ] Verificar actualización de service worker, protección de borradores, persistencia, offline después de primera carga, instalación y recuperación de errores de almacenamiento. Actualización efectiva de service worker, borradores, recarga offline, persistencia, manifest/iconos y protección ante almacenamiento corrupto aprobados en Chromium; instalación física y escenarios manuales de cuota/denegación pendientes.
 - [ ] Probar Android físico/PWA instalada: Back, menú, modales, teclado, arrastre, rotación de pantalla, instalación y actualización. No declarar comprobado con emulación solamente; si no hay dispositivo disponible, dejar caso manual explícito con instrucciones para reproducir y separar del cierre automatizado.
-- [ ] Documentar evidencias, limitaciones y pasos para prueba manual. No presentar pruebas ausentes como satisfactorias.
+- [x] Documentar evidencias, limitaciones y pasos para prueba manual. No presentar pruebas ausentes como satisfactorias.
+
+**Evidencia:** [informe de fase 7](V3_FASE_7.md), [CI técnico](https://github.com/Badfriend20/backlog_quest/actions/runs/48150060572), [CI navegador](https://github.com/Badfriend20/backlog_quest/actions/runs/48150060541). El guion Android queda explícitamente pendiente; ninguna prueba ausente se considera aprobada.
 
 ## Fase 8 — Expansiones funcionales
 
