@@ -103,6 +103,14 @@ try {
   assert.ok(csv.startsWith("\uFEFF"));
   await page.screenshot({ path: "artifacts/v3/phase6-history.png", animations: "disabled" });
   await go(6);
+  await page.getByRole("button", { name: "Acciones rápidas", exact: true }).waitFor();
+  assert.equal(await page.getByRole("button", { name: "Acciones rápidas", exact: true }).innerText(), "Acciones rápidas");
+  await page.getByRole("button", { name: "Acciones rápidas", exact: true }).click();
+  await page.getByRole("dialog", { name: "Acciones rápidas", exact: true }).waitFor();
+  await page.keyboard.press("Escape");
+  await page.getByRole("dialog", { name: "Acciones rápidas", exact: true }).waitFor({ state: "hidden" });
+  await page.getByRole("button", { name: "Apariencia", exact: true }).click();
+  assert.equal(await page.getByRole("button", { name: "Apariencia", exact: true }).getAttribute("aria-pressed"), "true");
   await page.getByPlaceholder("Tema, respaldo, privacidad…").fill("automático");
   await button("Apariencia y temas").click();
   await page.getByRole("button", { name: /^Automático/ }).click();

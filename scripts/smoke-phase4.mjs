@@ -183,7 +183,15 @@ try {
         .contents.length === n,
     { id: duplicate.id, n: duplicate.contents.length + 1 }
   );
+  await page.evaluate(() => {
+    const animate = globalThis.Element.prototype.animate;
+    globalThis.Element.prototype.animate = function (frames, options) {
+      if (this.matches("[data-reorder-id]")) this.dataset.reorderAnimated = "true";
+      return animate.call(this, frames, options);
+    };
+  });
   await dialog().getByRole("button", { name: "Subir", exact: true }).last().click();
+  await dialog().locator("[data-reorder-animated]").first().waitFor();
   await dialog().getByRole("tab").nth(1).click();
   await dialog()
     .getByRole("button", { name: /^Duplicar / })

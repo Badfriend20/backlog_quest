@@ -127,3 +127,14 @@ guardados, tema automático, densidad, escala de texto y movimiento reducido res
 Los modales contienen y restauran foco, y las vistas manejan zonas seguras y reflujo. Las pruebas
 axe y de desbordamiento están registradas en [fase 7](V3_FASE_7.md); la revisión de objetivos
 táctiles, zoom y TalkBack en Android físico sigue siendo una aceptación manual.
+
+## Pulido de mantenimiento
+
+Las acciones rápidas tienen etiqueta visible y las categorías de Configuración mantienen su texto
+completo en una cuadrícula adaptable. Los controles comparten transiciones de color, superficie y
+pulsación; el objetivo táctil de botones compactos es 44 px en dispositivos de puntero grueso.
+
+El hook de UI `useReorderAnimation` mide posiciones de elementos identificados y anima únicamente
+los desplazamientos posteriores a un cambio de orden con el mismo conjunto de IDs. Se usa en
+Lista, rotación sugerida y contenidos; el orden real, foco y persistencia no esperan la animación.
+Respeta la preferencia de movimiento reducido del sistema y de la aplicación. No agrega librerías.

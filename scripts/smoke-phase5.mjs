@@ -37,6 +37,15 @@ const install = async (p, data) =>
       localStorage.setItem("backlog-quest:data:v2", JSON.stringify(value));
   }, data);
 await install(page, seed);
+await page.addInitScript(() => {
+  const animate = globalThis.Element.prototype.animate;
+  globalThis.Element.prototype.animate = function (frames, options) {
+    if (this.matches("[data-reorder-id]")) {
+      this.dataset.reorderAnimated = "true";
+    }
+    return animate.call(this, frames, options);
+  };
+});
 const state = () => page.evaluate(() => JSON.parse(localStorage.getItem("backlog-quest:data:v2")));
 const button = name => page.getByRole("button", { name, exact: true });
 const go = async index => page.locator(".sidebar nav button").nth(index).click();
@@ -97,6 +106,7 @@ try {
     target.id
   );
   assert.equal((await state()).queue.find(i => i.pinned).position, 1);
+  await page.locator(".full-queue [data-reorder-animated]").first().waitFor();
   await button("Deshacer").click();
   await page.waitForFunction(
     ({ id, pos }) =>
@@ -241,6 +251,30 @@ try {
   );
   await mp.screenshot({ path: "artifacts/v3/phase5-touch.png", animations: "disabled" });
   await mobile.close();
+  const reduced = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    reducedMotion: "reduce",
+  });
+  const reducedPage = await reduced.newPage();
+  await install(reducedPage, mobileSeed);
+  await reducedPage.addInitScript(() => {
+    const animate = globalThis.Element.prototype.animate;
+    globalThis.Element.prototype.animate = function (frames, options) {
+      if (this.matches("[data-reorder-id]")) this.dataset.reorderAnimated = "true";
+      return animate.call(this, frames, options);
+    };
+  });
+  await reducedPage.goto(base);
+  await reducedPage.getByRole("button", { name: "Manual", exact: true }).click();
+  await reducedPage.locator(".queue-row").first().getByRole("button", { name: "Bajar" }).click();
+  await reducedPage.waitForFunction(
+    id =>
+      JSON.parse(localStorage.getItem("backlog-quest:data:v2")).queue.find(i => i.gameId === id)
+        .position === 2,
+    mobileSeed.queue[0].gameId
+  );
+  assert.equal(await reducedPage.locator("[data-reorder-animated]").count(), 0);
+  await reduced.close();
   const planMobile = await browser.newContext({
     viewport: { width: 360, height: 780 },
     isMobile: true,
