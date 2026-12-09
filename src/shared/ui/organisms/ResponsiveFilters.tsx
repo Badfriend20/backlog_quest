@@ -44,6 +44,40 @@ const Toolbar = styled.div<{ $compact: boolean }>`
     }
   `}
 `;
+const SheetBody = styled.div`
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+
+  > .search-field {
+    display: grid;
+    gap: 6px;
+    min-width: 0;
+    color: var(--muted);
+    font-size: 0.82rem;
+  }
+`;
+
+const SheetActions = styled.div`
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  padding-block: 10px 2px;
+  background: var(--panel);
+  border-top: 1px solid var(--border);
+
+  > button {
+    min-height: 44px;
+  }
+  > button:last-child {
+    flex: 1;
+    min-width: 0;
+  }
+`;
+
 export function ResponsiveFilters({
   search,
   children,
@@ -88,16 +122,30 @@ export function ResponsiveFilters({
       {!mobile && !compact && <div style={{ marginTop: 12 }}>{children}</div>}
       {(mobile || compact) && open && (
         <Modal size="sheet" eyebrow="COLECCIÓN" title="Filtros" onClose={() => setOpen(false)}>
-          {searchInPanel && search}
-          {children}
-          {compact && count > 0 && (
-            <Button variant="text" onClick={onClear}>
-              Limpiar filtros
-            </Button>
+          {compact ? (
+            <SheetBody>
+              {searchInPanel && search}
+              {children}
+              <SheetActions>
+                {count > 0 && (
+                  <Button variant="text" onClick={onClear}>
+                    Limpiar filtros
+                  </Button>
+                )}
+                <Button variant="primary" onClick={() => setOpen(false)}>
+                  Ver resultados
+                </Button>
+              </SheetActions>
+            </SheetBody>
+          ) : (
+            <>
+              {searchInPanel && search}
+              {children}
+              <Button fullWidth variant="primary" onClick={() => setOpen(false)}>
+                Ver resultados
+              </Button>
+            </>
           )}
-          <Button fullWidth variant="primary" onClick={() => setOpen(false)}>
-            Ver resultados
-          </Button>
         </Modal>
       )}
     </div>

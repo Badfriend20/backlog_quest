@@ -375,9 +375,59 @@ try {
     await page.keyboard.press("Escape");
     await page.getByRole("dialog", { name: "Vista de lista" }).waitFor({ state: "hidden" });
     await page.getByRole("button", { name: "Filtros", exact: true }).click();
+    const filtersPanel = page.getByRole("dialog", { name: "Filtros" });
+    const mainFilters = filtersPanel.locator(".filter-panel");
+    const controls = await mainFilters.locator("select").evaluateAll(elements =>
+      elements.map(element => {
+        const rect = element.getBoundingClientRect();
+        return {
+          top: Math.round(rect.top),
+          left: rect.left,
+          right: rect.right,
+          height: rect.height,
+        };
+      })
+    );
+    assert.equal(controls.length, 5);
+    assert.equal(controls[0].top, controls[1].top);
+    assert.equal(controls[2].top, controls[3].top);
+    assert.ok(controls.every(control => control.height >= 44 && control.right <= width));
+    assert.equal(
+      await mainFilters.getByRole("combobox", { name: "Etiqueta", exact: true }).count(),
+      1
+    );
+    const advanced = filtersPanel.locator("details");
+    assert.equal(await advanced.getAttribute("open"), null);
+    const action = filtersPanel.getByRole("button", { name: "Ver resultados" });
+    const actionBox = await action.boundingBox();
+    assert.ok(actionBox && actionBox.y + actionBox.height <= 780);
+    const compactHeight = await filtersPanel.evaluate(element => element.scrollHeight);
     await inspect(page, width + "-queue-filters");
-    await page.keyboard.press("Escape");
-    await page.getByRole("dialog", { name: "Filtros" }).waitFor({ state: "hidden" });
+    await advanced.locator("summary").click();
+    await advanced
+      .getByRole("combobox", { name: "Dependencias", exact: true })
+      .selectOption("blocked");
+    assert.equal(await advanced.locator(".disclosure-value").innerText(), "1");
+    assert.ok((await filtersPanel.evaluate(element => element.scrollHeight)) > compactHeight);
+    await inspect(page, width + "-queue-filters-advanced");
+    await advanced.locator("summary").click();
+    assert.equal(await advanced.getAttribute("open"), null);
+    await action.click();
+    await filtersPanel.waitFor({ state: "hidden" });
+    await page.getByRole("button", { name: "Filtros (1)", exact: true }).click();
+    assert.equal(await advanced.locator(".disclosure-value").innerText(), "1");
+    await advanced.locator("summary").click();
+    assert.equal(
+      await advanced.getByRole("combobox", { name: "Dependencias", exact: true }).inputValue(),
+      "blocked"
+    );
+    await filtersPanel.getByRole("button", { name: "Limpiar filtros", exact: true }).click();
+    assert.equal(
+      await advanced.getByRole("combobox", { name: "Dependencias", exact: true }).inputValue(),
+      "all"
+    );
+    await action.click();
+    await filtersPanel.waitFor({ state: "hidden" });
     await page.getByRole("button", { name: "Organizar selección" }).click();
     await inspect(page, width + "-queue-organize");
     await page.keyboard.press("Escape");
