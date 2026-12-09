@@ -310,7 +310,10 @@ try {
       const card = page.locator(mode === "Manual" ? ".queue-row" : ".rotation-list > li").first();
       await card.waitFor();
       const bounds = await card.boundingBox();
-      assert.ok(bounds && bounds.y < 420, "La primera actividad debe aparecer antes de 420 px");
+      assert.ok(
+        bounds && bounds.y < 420,
+        "La primera actividad debe aparecer antes de 420 px: " + JSON.stringify({ width, mode, bounds })
+      );
       assert.ok(bounds && bounds.y + 80 < 700, "El título debe verse en la primera pantalla");
       await inspect(page, width + "-queue-" + mode);
     }

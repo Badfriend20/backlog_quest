@@ -77,7 +77,7 @@ export function ResponsiveFilters({
             Filtros{count > 0 ? ` (${count})` : ""}
           </Button>
         )}
-        {count > 0 && (
+        {count > 0 && !compact && (
           <Button variant="text" onClick={onClear}>
             Limpiar
           </Button>
@@ -87,6 +87,11 @@ export function ResponsiveFilters({
       {(mobile || compact) && open && (
         <Modal size="sheet" eyebrow="COLECCIÓN" title="Filtros" onClose={() => setOpen(false)}>
           {children}
+          {compact && count > 0 && (
+            <Button variant="text" onClick={onClear}>
+              Limpiar filtros
+            </Button>
+          )}
           <Button fullWidth variant="primary" onClick={() => setOpen(false)}>
             Ver resultados
           </Button>

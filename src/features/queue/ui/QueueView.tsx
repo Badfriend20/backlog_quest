@@ -95,6 +95,14 @@ export function QueueView({
             ]}
             onChange={setMode}
           />
+          <Button
+            variant="text"
+            size="compact"
+            aria-label="Cómo funciona la lista"
+            onClick={() => setHelpOpen(true)}
+          >
+            <Icon name="info" size={18} /> Ayuda
+          </Button>
         </div>
         <QueueFiltersPanel
           data={data}
@@ -108,14 +116,6 @@ export function QueueView({
           <span>
             <strong>{items.length}</strong> {terms.activities}
           </span>
-          <Button
-            variant="text"
-            size="compact"
-            aria-label="Cómo funciona la lista"
-            onClick={() => setHelpOpen(true)}
-          >
-            <Icon name="info" size={18} /> Ayuda
-          </Button>
         </div>
         {helpOpen && (
           <Modal

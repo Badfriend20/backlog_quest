@@ -13,12 +13,24 @@ export const QueueScope = styled.div`
     gap: 10px;
     min-width: 0;
   }
+  .queue-mode {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px;
+    align-items: center;
+  }
+  .queue-mode > button {
+    min-height: 44px;
+    padding-inline: 3px;
+    font-size: 0.78rem;
+    gap: 4px;
+  }
   .queue-mode fieldset {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     width: 100%;
   }
-  .queue-mode button {
+  .queue-mode fieldset button {
     min-width: 0;
     padding-inline: 5px;
     font-size: 0.86rem;
@@ -35,16 +47,13 @@ export const QueueScope = styled.div`
     color: var(--text);
     font-variant-numeric: tabular-nums;
   }
-  .queue-summary button {
-    min-height: 44px;
-  }
   .queue-section-heading {
     display: flex;
     justify-content: space-between;
     align-items: center;
     flex-wrap: wrap;
     gap: 6px 10px;
-    margin-bottom: 8px;
+    margin-bottom: 6px;
   }
   .queue-section-heading h2 {
     font-size: 1.12rem;
