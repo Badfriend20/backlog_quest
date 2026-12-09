@@ -98,9 +98,27 @@ try {
   await page.locator(".rotation-list details summary").first().click();
   assert.ok((await page.locator(".rotation-list details[open] dd").count()) >= 6);
   await button("Simular y ajustar rotación").click();
+  const simulator = page.getByRole("dialog", { name: "Simular y ajustar rotación" });
+  const priorityHelp = simulator.getByRole("button", { name: "Ayuda: Prioridad", exact: true });
+  await priorityHelp.click();
+  assert.equal(await priorityHelp.getAttribute("aria-expanded"), "true");
+  await simulator.getByText(/Alta 24, Media 12/).waitFor();
+  await priorityHelp.click();
+  assert.equal(await priorityHelp.getAttribute("aria-expanded"), "false");
   await page.getByLabel("Orden manual", { exact: true }).fill("2");
   await page.getByLabel("Fecha de simulación").fill("2030-01-01");
   await page.locator(".search-field input").last().fill(target.title);
+  const comparison = simulator.getByRole("region", { name: "Comparación de rankings" });
+  const rows = comparison.locator(".comparison-list > li");
+  assert.ok((await rows.count()) >= 1);
+  await comparison.getByRole("button", { name: "Actual", exact: true }).click();
+  assert.equal(
+    await comparison
+      .getByRole("button", { name: "Actual", exact: true })
+      .getAttribute("aria-pressed"),
+    "true"
+  );
+  await comparison.getByRole("button", { name: "Simulado", exact: true }).click();
   assert.deepEqual(queuePositions(await state()), original);
   assert.equal((await state()).preferences.rotationWeights, undefined);
   await button("Guardar pesos").click();

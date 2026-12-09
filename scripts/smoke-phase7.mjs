@@ -434,7 +434,47 @@ try {
     await page.getByRole("dialog", { name: "Organizar selección" }).waitFor({ state: "hidden" });
     await switchMode("Sugerida");
     await page.getByRole("button", { name: "Simular y ajustar rotación" }).click();
+    const sim = page.getByRole("dialog", { name: "Simular y ajustar rotación" });
+    const weights = sim.getByRole("region", { name: "Pesos de rotación" });
+    const weightFields = await weights.locator(".weight-field").evaluateAll(elements =>
+      elements.map(element => {
+        const rect = element.getBoundingClientRect();
+        return {
+          top: Math.round(rect.top),
+          left: rect.left,
+          right: rect.right,
+        };
+      })
+    );
+    assert.equal(weightFields.length, 6);
+    for (let i = 0; i < weightFields.length; i += 2) {
+      assert.equal(weightFields[i].top, weightFields[i + 1].top);
+      assert.ok(weightFields[i].left >= 0 && weightFields[i + 1].right <= width);
+    }
     await inspect(page, width + "-queue-simulator");
+    const helpButtons = weights.getByRole("button", { name: /^Ayuda:/ });
+    assert.equal(await helpButtons.count(), 6);
+    for (let i = 0; i < 6; i++) {
+      await helpButtons.nth(i).click();
+      assert.equal(await helpButtons.nth(i).getAttribute("aria-expanded"), "true");
+      assert.equal(await weights.locator(".weight-help:visible").count(), 1);
+    }
+    await inspect(page, width + "-queue-simulator-help");
+    await helpButtons.last().click();
+    assert.equal(await weights.locator(".weight-help:visible").count(), 0);
+    const comparison = sim.getByRole("region", { name: "Comparación de rankings" });
+    const simRows = comparison.locator(".comparison-list > li");
+    assert.ok((await simRows.count()) > 0);
+    assert.equal(
+      await simRows.count(),
+      await simRows.evaluateAll(
+        elements => new Set(elements.map(element => element.dataset.reorderId)).size
+      )
+    );
+    await comparison.getByRole("button", { name: "Actual", exact: true }).click();
+    await comparison.getByRole("button", { name: "Simulado", exact: true }).click();
+    await comparison.scrollIntoViewIfNeeded();
+    await inspect(page, width + "-queue-simulator-comparison");
     await page.keyboard.press("Escape");
     await page
       .getByRole("dialog", { name: "Simular y ajustar rotación" })
