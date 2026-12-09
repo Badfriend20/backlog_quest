@@ -185,32 +185,6 @@ export const BacklogScope = styled.div`
     min-width: 0;
     padding: 0 28px 56px;
   }
-  .topbar {
-    min-height: 82px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    border-bottom: 1px solid var(--border);
-    margin-bottom: 20px;
-  }
-  .topbar-actions {
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
-    align-items: center;
-  }
-  .topbar-actions button {
-    font-size: 0.86rem;
-  }
-  .topbar[data-view="queue"] .topbar-actions button:nth-child(2) {
-    flex: 0 1 auto;
-  }
-  .topbar[data-view="dashboard"],
-  .topbar[data-view="queue"] {
-    gap: 8px;
-    margin-bottom: 12px;
-  }
   .toast {
     position: fixed;
     right: 18px;
@@ -277,17 +251,6 @@ export const BacklogScope = styled.div`
     }
     .mobile-bottom-nav button[aria-current="page"] .bottom-icon {
       background: color-mix(in srgb, var(--purple) 25%, var(--panel));
-    }
-    .topbar-actions {
-      gap: 6px;
-    }
-    .topbar-actions button {
-      min-width: 44px;
-    }
-    .topbar {
-      flex-wrap: wrap;
-      gap: 8px;
-      padding-block: 10px;
     }
     .app-shell {
       display: block;
@@ -393,60 +356,6 @@ export const BacklogScope = styled.div`
     }
     .toast {
       bottom: calc(84px + env(safe-area-inset-bottom));
-    }
-    .topbar {
-      min-height: 0;
-      margin-bottom: 12px;
-    }
-    .topbar h1 {
-      font-size: 1.35rem;
-    }
-    .topbar > div:first-child p {
-      margin-bottom: 3px;
-    }
-  }
-  @media (max-width: 430px) {
-    .topbar-actions {
-      width: 100%;
-    }
-    .topbar-actions button {
-      padding-inline: 8px;
-      min-width: 44px;
-    }
-    .topbar-actions button:nth-child(2) {
-      flex: 1;
-    }
-  }
-
-  @media (max-width: 760px) {
-    .topbar[data-view="dashboard"] .topbar-actions {
-      display: grid;
-      width: 100%;
-      grid-template-columns: 44px minmax(0, 0.85fr) minmax(0, 0.8fr) minmax(0, 1.35fr);
-      align-items: stretch;
-      gap: 6px;
-    }
-    .topbar[data-view="dashboard"] .topbar-actions > button {
-      min-width: 0;
-      min-height: 44px;
-      padding-inline: 5px;
-      gap: 4px;
-      font-size: 0.8rem;
-      line-height: 1.2;
-    }
-    .topbar[data-view="dashboard"] .topbar-actions > button svg {
-      flex-shrink: 0;
-    }
-    .topbar[data-view="dashboard"] .topbar-actions > button:nth-child(2) svg {
-      display: none;
-    }
-  }
-  @media (max-width: 383px) {
-    .topbar[data-view="dashboard"] .topbar-actions {
-      grid-template-columns: 44px minmax(0, 1fr) minmax(0, 1fr);
-    }
-    .topbar[data-view="dashboard"] .home-customize {
-      grid-column: 1 / -1;
     }
   }
 

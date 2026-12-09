@@ -292,6 +292,29 @@ try {
     await inspect(page, width + "-home-customize");
     await page.keyboard.press("Escape");
     await picker.waitFor({ state: "hidden" });
+    for (const index of [1, 2, 3]) {
+      await navigate(page, index, true);
+      const actions = toolbar.locator(":scope > button");
+      assert.equal(await actions.count(), 3);
+      assert.equal(await actions.nth(1).innerText(), "Acciones");
+      const rows = await actions.evaluateAll(elements =>
+        elements.map(element => {
+          const rect = element.getBoundingClientRect();
+          return {
+            top: Math.round(rect.top),
+            height: rect.height,
+            left: rect.left,
+            right: rect.right,
+          };
+        })
+      );
+      assert.equal(new Set(rows.map(row => row.top)).size, 1);
+      assert.ok(rows.every(row => row.height >= 44 && row.left >= 0 && row.right <= width));
+      await page.screenshot({
+        path: out + "/shared-toolbar-" + width + "-" + index + ".png",
+        animations: "disabled",
+      });
+    }
     assert.deepEqual(errors, []);
     await ctx.close();
   }
@@ -312,7 +335,8 @@ try {
       const bounds = await card.boundingBox();
       assert.ok(
         bounds && bounds.y < 420,
-        "La primera actividad debe aparecer antes de 420 px: " + JSON.stringify({ width, mode, bounds })
+        "La primera actividad debe aparecer antes de 420 px: " +
+          JSON.stringify({ width, mode, bounds })
       );
       assert.ok(bounds && bounds.y + 80 < 700, "El título debe verse en la primera pantalla");
       await inspect(page, width + "-queue-" + mode);

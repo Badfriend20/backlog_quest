@@ -43,7 +43,7 @@ La captura de Android muestra controles e instrucciones que consumen la primera 
 mostrar actividades. Se mantiene la elección entre Ambas, Sugerida y Manual, y se priorizan
 resultados, búsqueda y filtros.
 
-- Selector de tres vistas a todo el ancho en móvil.
+- Selector de tres vistas compacto junto al acceso a ayuda.
 - Ayuda, simulación y organización múltiple en paneles accesibles bajo demanda.
 - Búsqueda compacta, filtros en panel y contador de resultados.
 - Encabezados con acciones y cantidades; tarjetas manuales con título primero, controles de
@@ -51,6 +51,13 @@ resultados, búsqueda y filtros.
 - Animación de aparición, menús y reordenamiento, respetando movimiento reducido.
 - Validación específica en 360, 384 y 412 px; primera actividad antes de 420 px, sin
   desbordamiento horizontal. Se conservan filtros, privacidad, orden, reglas y persistencia.
+
+### Barra superior compartida
+
+Inicio, Lista, Biblioteca y Plan utilizan el mismo AppTopbar y la misma distribución compacta.
+Los estilos se concentran en AppTopbar; se eliminan las reglas duplicadas y específicas por
+vista de BacklogStyles. Personalizar es la acción adicional de Inicio, no un control genérico.
+Las pantallas restantes conservan sus etiquetas y acciones, con el mismo layout base.
 
 ## Siguientes pantallas (no iniciar sin solicitud)
 
