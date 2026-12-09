@@ -7,7 +7,7 @@ import {
   ROTATION_LABELS,
   localDateKey,
 } from "../../../shared/kernel/rotationPreferences";
-import { Button, CardSurface, FormGrid } from "../../../shared/ui";
+import { Button, FormGrid, Icon, Modal } from "../../../shared/ui";
 import { buildRotationPlan } from "../domain/rotation";
 import { filteredQueue } from "../domain/queueFilters";
 import { QueueFiltersPanel } from "./QueueFiltersPanel";
@@ -44,8 +44,11 @@ export function RotationSimulator({
     current?.candidates.map((item, index) => [item.game.id, index + 1])
   );
   return (
-    <CardSurface>
+    <>
       <Button
+        size="compact"
+        aria-label="Simular y ajustar rotación"
+        aria-haspopup="dialog"
         aria-expanded={open}
         onClick={() => {
           if (!open) {
@@ -56,10 +59,11 @@ export function RotationSimulator({
           setOpen(!open);
         }}
       >
-        Simular y ajustar rotación
+        <Icon name="settings" size={16} /> Simular
       </Button>
       {open && (
-        <>
+        <Modal size="sheet" eyebrow="ROTACIÓN" title="Simular y ajustar rotación" onClose={() => setOpen(false)}>
+          <div className="queue-tool-panel">
           <p>
             Multiplicadores de 0 a 3. 1 conserva la puntuación original. La simulación no modifica
             la lista ni las preferencias hasta guardar pesos. La fecha proyecta disponibilidad y
@@ -132,8 +136,9 @@ export function RotationSimulator({
               </ol>
             </section>
           </FormGrid>
-        </>
+          </div>
+        </Modal>
       )}
-    </CardSurface>
+    </>
   );
 }

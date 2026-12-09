@@ -31,7 +31,7 @@ export function AppTopbar({
         </Button>
         <Button aria-label="Acciones rápidas" onClick={onQuick}>
           <Icon name="settings" size={18} />
-          <span>{view === "dashboard" ? "Acciones" : "Acciones rápidas"}</span>
+          <span>{view === "dashboard" || view === "queue" ? "Acciones" : "Acciones rápidas"}</span>
         </Button>
         <Button variant={view === "settings" ? "ghost" : "primary"} onClick={onCreateGame}>
           + {capitalizeTerm(terms.activity)}

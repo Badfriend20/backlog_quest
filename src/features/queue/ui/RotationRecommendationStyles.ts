@@ -1,4 +1,9 @@
-import styled from "styled-components";
+import styled, { keyframes } from "styled-components";
+
+const revealMenu = keyframes`
+  from { opacity: 0; translate: 0 4px; }
+  to { opacity: 1; translate: 0 0; }
+`;
 
 export const RotationRecommendationRow = styled.li<{ $dashboard?: boolean }>`
   display: grid;
@@ -46,6 +51,10 @@ export const RotationRecommendationRow = styled.li<{ $dashboard?: boolean }>`
   .rotation-copy {
     min-width: 0;
   }
+  .rotation-copy > strong {
+    margin-top: 4px;
+    overflow-wrap: anywhere;
+  }
   .rotation-copy strong,
   .rotation-copy small {
     display: block;
@@ -67,6 +76,7 @@ export const RotationRecommendationRow = styled.li<{ $dashboard?: boolean }>`
     position: relative;
   }
   .rotation-move-menu > div {
+    animation: ${revealMenu} var(--duration-fast) ease-out;
     position: absolute;
     right: 0;
     top: calc(100% + 7px);
@@ -114,11 +124,23 @@ export const RotationRecommendationRow = styled.li<{ $dashboard?: boolean }>`
     .rotation-copy .quest-disclosure { margin-top: 8px; }
   `}
   @media (max-width: 520px) {
-    grid-template-columns: 36px minmax(0, 1fr);
+    grid-template-columns: 30px minmax(0, 1fr);
+    align-items: start;
+    gap: 8px 10px;
 
     .rotation-actions {
       grid-column: 2;
-      justify-self: start;
+      justify-self: stretch;
+    }
+    .rotation-actions > button:first-child {
+      flex: 1;
+    }
+    .rotation-move-menu > div {
+      position: fixed;
+      inset: auto 12px calc(76px + env(safe-area-inset-bottom)) 12px;
+      width: auto;
+      max-height: 60dvh;
+      overflow: auto;
     }
   }
 `;

@@ -3,7 +3,7 @@ import styled from "styled-components";
 import { Button } from "../atoms/Button";
 import { Icon } from "../atoms/Icon";
 import { Modal } from "./Modal";
-const Toolbar = styled.div`
+const Toolbar = styled.div<{ $compact: boolean }>`
   display: flex;
   gap: 10px;
   align-items: end;
@@ -16,17 +16,44 @@ const Toolbar = styled.div`
     color: var(--muted);
     font-size: 0.82rem;
   }
+  ${({ $compact }) => $compact && `
+    gap: 6px;
+    align-items: center;
+    > label {
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding-inline: 10px;
+      background: var(--input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-control);
+    }
+    > label:focus-within { border-color: var(--cyan); }
+    > label input {
+      border: 0;
+      padding-inline: 0;
+      background: transparent;
+    }
+    > button {
+      min-height: 44px;
+      padding-inline: 10px;
+      font-size: 0.82rem;
+    }
+  `}
 `;
 export function ResponsiveFilters({
   search,
   children,
   count,
   onClear,
+  compact = false,
 }: {
   search: ReactNode;
   children: ReactNode;
   count: number;
   onClear(): void;
+  compact?: boolean;
 }) {
   const [mobile, setMobile] = useState(
     () => typeof window !== "undefined" && window.matchMedia("(max-width:760px)").matches
@@ -40,9 +67,9 @@ export function ResponsiveFilters({
   }, []);
   return (
     <div>
-      <Toolbar>
+      <Toolbar $compact={compact}>
         {search}
-        {mobile && (
+        {(mobile || compact) && (
           <Button aria-expanded={open} onClick={() => setOpen(true)}>
             <Icon name="filter" />
             Filtros{count > 0 ? ` (${count})` : ""}
@@ -54,8 +81,8 @@ export function ResponsiveFilters({
           </Button>
         )}
       </Toolbar>
-      {!mobile && <div style={{ marginTop: 12 }}>{children}</div>}
-      {mobile && open && (
+      {!mobile && !compact && <div style={{ marginTop: 12 }}>{children}</div>}
+      {(mobile || compact) && open && (
         <Modal size="sheet" eyebrow="COLECCIÓN" title="Filtros" onClose={() => setOpen(false)}>
           {children}
           <Button fullWidth variant="primary" onClick={() => setOpen(false)}>

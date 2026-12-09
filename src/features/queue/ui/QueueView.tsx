@@ -4,16 +4,14 @@ import { QueueMoveButton } from "./QueueMoveButton";
 import type { QuestData, QueueFilters, RotationWeights } from "../../../shared/kernel/quest";
 import {
   Button,
-  Callout,
   CardTopline,
   DependencyWarning,
-  Eyebrow,
+  Icon,
+  Modal,
   PriorityChip,
   PrioritySelectChip,
   ReorderControls,
   SegmentedControl,
-  SectionHeading,
-  Stack,
   StatusChip,
 } from "../../../shared/ui";
 import {
@@ -67,6 +65,7 @@ export function QueueView({
     "queue:mode",
     "both"
   );
+  const [helpOpen, setHelpOpen] = useState(false);
   const manualList = useReorderAnimation<HTMLElement>();
   const suggestedList = useReorderAnimation<HTMLOListElement>();
   const terms = useVocabulary();
@@ -84,7 +83,8 @@ export function QueueView({
   });
   return (
     <QueueScope>
-      <Stack>
+      <div className="queue-layout">
+        <div className="queue-mode">
         <SegmentedControl<"both" | "suggested" | "manual">
           label="Vista de lista"
           value={mode}
@@ -95,14 +95,7 @@ export function QueueView({
           ]}
           onChange={setMode}
         />
-        <Callout>
-          <strong>La lista contiene todo el catálogo</strong>
-          <p>
-            La rotación sugerida orienta la siguiente elección sin cambiar tu orden manual. Aplazar
-            manda a la posición {data.preferences.deferPosition}; terminar reorganiza según tu
-            intención de repetición.
-          </p>
-        </Callout>
+        </div>
         <QueueFiltersPanel
           data={data}
           filters={filters}
@@ -111,20 +104,30 @@ export function QueueView({
             changeFilters(next);
           }}
         />
-        <p>
-          {items.length} {terms.activities}
-        </p>
-        {mode !== "manual" && (
-          <RotationSimulator data={data} filters={filters} onSave={onWeightsChange} />
+        <div className="queue-summary">
+          <span><strong>{items.length}</strong> {terms.activities}</span>
+          <Button variant="text" size="compact" aria-label="Cómo funciona la lista" onClick={() => setHelpOpen(true)}>
+            <Icon name="info" size={18} /> Ayuda
+          </Button>
+        </div>
+        {helpOpen && (
+          <Modal size="sheet" eyebrow="LISTA" title="Cómo funciona la lista" onClose={() => setHelpOpen(false)}>
+            <div className="queue-help">
+              <h3>Rotación sugerida</h3>
+              <p>Orienta tu siguiente elección según la puntuación de cada actividad, sin cambiar el orden manual.</p>
+              <h3>Orden manual</h3>
+              <p>Contiene todo el catálogo. Puedes mover actividades sin perder las posiciones fijadas ni las dependencias.</p>
+              <h3>Aplazar y terminar</h3>
+              <p>Aplazar manda a la posición {data.preferences.deferPosition}; terminar reorganiza según tu intención de repetición.</p>
+            </div>
+          </Modal>
         )}
         {mode !== "manual" && (
           <section aria-labelledby="rotation-heading">
-            <SectionHeading>
-              <div>
-                <Eyebrow>RECOMENDACIÓN DINÁMICA</Eyebrow>
-                <h2 id="rotation-heading">Rotación sugerida</h2>
-              </div>
-            </SectionHeading>
+            <div className="queue-section-heading">
+              <h2 id="rotation-heading">Rotación sugerida <small>{rotationPlan.candidates.length}</small></h2>
+              <RotationSimulator data={data} filters={filters} onSave={onWeightsChange} />
+            </div>
             <ol className="rotation-list" ref={suggestedList}>
               {rotationPlan.candidates.map((candidate, index) => (
                 <RotationRecommendationItem
@@ -144,21 +147,18 @@ export function QueueView({
         )}
         {mode !== "suggested" && (
           <>
-            <SectionHeading>
-              <div>
-                <Eyebrow>INTENCIÓN PERSISTIDA</Eyebrow>
-                <h2>Orden manual</h2>
-              </div>
-            </SectionHeading>
-            {onGroupMove && (
-              <QueueGroupActions
-                key={JSON.stringify(filters)}
-                items={items}
-                data={data}
-                onMove={onGroupMove}
-              />
-            )}
-            <section className="full-queue" ref={manualList}>
+            <div className="queue-section-heading">
+              <h2>Orden manual <small>{items.length}</small></h2>
+              {onGroupMove && (
+                <QueueGroupActions
+                  key={JSON.stringify(filters)}
+                  items={items}
+                  data={data}
+                  onMove={onGroupMove}
+                />
+              )}
+            </div>
+            <section className="full-queue" aria-label="Actividades en orden manual" ref={manualList}>
               {pageItems.map(item => {
                 const game = games.get(item.gameId);
                 if (!game) return null;
@@ -167,7 +167,7 @@ export function QueueView({
                 return (
                   <article className="queue-row" key={game.id} data-reorder-id={game.id}>
                     <div className="queue-position">
-                      <strong>{item.position}</strong>
+                      <strong aria-label={`Posición ${item.position}`}>{item.position}</strong>
                       {onMovePosition && !item.pinned && (
                         <QueueMoveButton
                           title={game.title}
@@ -187,6 +187,7 @@ export function QueueView({
                       />
                     </div>
                     <div className="queue-main">
+                      <h3>{game.title}</h3>
                       <CardTopline>
                         <StatusChip tone={statusClass(queueLabel(data, item.state))}>
                           {queueLabel(data, item.state)}
@@ -200,8 +201,7 @@ export function QueueView({
                           />
                         </div>
                       </CardTopline>
-                      <h3>{game.title}</h3>
-                      <p>{item.reason || game.notes || "Sin motivo registrado."}</p>
+                      {(item.reason || game.notes) && <p>{item.reason || game.notes}</p>}
                       <small>
                         {item.preferredDevice || `${terms.resource} por elegir`}
                         {item.availableFrom
@@ -235,6 +235,7 @@ export function QueueView({
                 );
               })}
             </section>
+            {!pageItems.length && <p className="rotation-empty">No hay actividades que coincidan con los filtros.</p>}
             {pages > 1 && (
               <nav aria-label="Páginas de lista" className="queue-toolbar">
                 <Button disabled={currentPage === 1} onClick={() => setPage(currentPage - 1)}>
@@ -250,7 +251,7 @@ export function QueueView({
             )}
           </>
         )}
-      </Stack>
+      </div>
     </QueueScope>
   );
 }

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { QuestData, QueueItem } from "../../../shared/kernel/quest";
-import { Button, CardSurface, CheckRow } from "../../../shared/ui";
+import { Button, CheckRow, Icon, Modal } from "../../../shared/ui";
 export function QueueGroupActions({
   data,
   items,
@@ -18,12 +18,13 @@ export function QueueGroupActions({
   );
   const ids = eligible.filter(item => selected.includes(item.gameId)).map(item => item.gameId);
   return (
-    <CardSurface>
-      <Button aria-expanded={open} onClick={() => setOpen(!open)}>
-        Organizar selección
+    <>
+      <Button size="compact" aria-haspopup="dialog" aria-label="Organizar selección" aria-expanded={open} onClick={() => setOpen(true)}>
+        <Icon name="queue" size={16} /> Organizar
       </Button>
       {open && (
-        <>
+        <Modal size="sheet" eyebrow="ORDEN MANUAL" title="Organizar selección" onClose={() => setOpen(false)}>
+          <div className="queue-tool-panel">
           <p>
             Solo elementos visibles no fijados ni activos. El movimiento conserva el orden relativo,
             posiciones fijas y dependencias.
@@ -32,7 +33,7 @@ export function QueueGroupActions({
             Seleccionar elegibles
           </Button>{" "}
           <Button onClick={() => setSelected([])}>Limpiar selección</Button>
-          <div style={{ maxHeight: 240, overflow: "auto" }}>
+          <div className="queue-selection-list">
             {eligible.map(item => (
               <CheckRow key={item.gameId}>
                 <input
@@ -68,8 +69,9 @@ export function QueueGroupActions({
           >
             Mover al final
           </Button>
-        </>
+          </div>
+        </Modal>
       )}
-    </CardSurface>
+    </>
   );
 }
