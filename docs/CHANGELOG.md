@@ -1,5 +1,11 @@
 # Changelog
 
+## Sin publicar
+
+- Plan prioriza el calendario: selector segmentado, navegación compacta de periodo, carga
+  estimada en el encabezado y acceso plegable a misiones, excepciones y ayuda.
+- La vista mensual comparte la barra de navegación y conserva las acciones de exportación ICS.
+
 ## 3.0.0
 
 ### Renovación funcional y visual

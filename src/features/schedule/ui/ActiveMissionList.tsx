@@ -29,15 +29,18 @@ export function ActiveMissionList({
       !data.games.find(game => game.id === mission.gameId)?.private
   );
 
+  const unscheduled = missions.filter(
+    mission =>
+      !data.scheduleRules.some(
+        rule => rule.missionId === mission.id && rule.enabled && rule.sessions.length
+      )
+  ).length;
+
   return (
     <details className="plan-mission-manager">
       <summary>
         <span>Misiones activas ({missions.length})</span>
-        <small>
-          {missions.filter(mission => !data.scheduleRules.some(
-            rule => rule.missionId === mission.id && rule.enabled && rule.sessions.length
-          )).length} sin agenda
-        </small>
+        <small>{unscheduled} sin agenda</small>
       </summary>
       <p>Edita una misión aunque todavía no tenga días programados en el calendario.</p>
       <div className="plan-mission-list">

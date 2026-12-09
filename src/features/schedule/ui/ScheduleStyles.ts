@@ -3,7 +3,8 @@ import styled from "styled-components";
 export const ScheduleScope = styled.div`
   display: contents;
 
-  .plan-layout {
+  .plan-layout,
+  .plan-month {
     display: grid;
     gap: 12px;
     min-width: 0;
@@ -142,10 +143,6 @@ export const ScheduleScope = styled.div`
     border-radius: var(--radius-card);
     background: var(--panel);
   }
-  .plan-mission-manager h2 + p {
-    margin: 5px 0 0;
-    color: var(--muted);
-  }
   .plan-mission-list {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
@@ -172,16 +169,12 @@ export const ScheduleScope = styled.div`
   }
   .plan-mission-row > div:first-child span {
     overflow-wrap: anywhere;
-  }
-  .plan-mission-row > div:first-child span {
     color: var(--muted);
     font-size: 0.78rem;
   }
   .plan-mission-meta {
     color: var(--muted);
     font-size: 0.78rem;
-  }
-  .plan-mission-meta {
     display: flex;
     flex-wrap: wrap;
     gap: 6px;

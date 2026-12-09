@@ -52,6 +52,7 @@ export function MonthlyCalendar({
       item => !item.game.private || !data.preferences.hidePrivateByDefault
     ),
   }));
+  const load = scheduleLoad(items.filter(item => item.date >= todayKey));
   const offset = (month.getDay() - data.preferences.weekStartsOn + 7) % 7;
 
   const today = new Date();
@@ -66,10 +67,10 @@ export function MonthlyCalendar({
     setSelected(null);
   }
   return (
-    <CardSurface>
+    <div className="plan-month">
       <PlanToolbar
         title={month.toLocaleDateString("es-MX", { month: "long", year: "numeric" })}
-        loadLabel={`Carga estimada del mes futuro: ${scheduleLoad(items.filter(item => item.date >= todayKey)).min}–${scheduleLoad(items.filter(item => item.date >= todayKey)).max} min`}
+        loadLabel={`Carga estimada del mes futuro: ${load.min}–${load.max} min`}
         previousDisabled={
           past ||
           (month.getFullYear() === today.getFullYear() && month.getMonth() === today.getMonth())
@@ -94,33 +95,35 @@ export function MonthlyCalendar({
           URL.revokeObjectURL(url);
         }}
       />
-      <Calendar>
-        {Array.from({ length: 7 }, (_, i) => (
-          <small key={i}>
-            {["D", "L", "M", "X", "J", "V", "S"][(i + data.preferences.weekStartsOn) % 7]}
-          </small>
-        ))}
-        {Array.from({ length: offset }, (_, i) => (
-          <span key={`pad-${i}`} />
-        ))}
-        {items.map(item => (
-          <Button
-            key={item.id}
-            size="compact"
-            disabled={item.date < todayKey}
-            aria-pressed={day?.date === item.date}
-            aria-label={`${formatDate(item.date)}, ${item.missions.length} sesiones`}
-            onClick={() => setSelected(item.date)}
-          >
-            <strong>{Number(item.date.slice(-2))}</strong>
-            <small>
-              {item.date >= todayKey && item.missions.length ? item.missions.length : "·"}
+      <CardSurface>
+        <Calendar>
+          {Array.from({ length: 7 }, (_, i) => (
+            <small key={i}>
+              {["D", "L", "M", "X", "J", "V", "S"][(i + data.preferences.weekStartsOn) % 7]}
             </small>
-          </Button>
-        ))}
-      </Calendar>
+          ))}
+          {Array.from({ length: offset }, (_, i) => (
+            <span key={`pad-${i}`} />
+          ))}
+          {items.map(item => (
+            <Button
+              key={item.id}
+              size="compact"
+              disabled={item.date < todayKey}
+              aria-pressed={day?.date === item.date}
+              aria-label={`${formatDate(item.date)}, ${item.missions.length} sesiones`}
+              onClick={() => setSelected(item.date)}
+            >
+              <strong>{Number(item.date.slice(-2))}</strong>
+              <small>
+                {item.date >= todayKey && item.missions.length ? item.missions.length : "·"}
+              </small>
+            </Button>
+          ))}
+        </Calendar>
+      </CardSurface>
       {day && day.date >= todayKey && (
-        <section>
+        <CardSurface>
           <h3>{formatDate(day.date)}</h3>
           {day.missions.map(({ mission, game, slotId, label, duration }) => (
             <Button
@@ -143,8 +146,8 @@ export function MonthlyCalendar({
               />
             </details>
           )}
-        </section>
+        </CardSurface>
       )}
-    </CardSurface>
+    </div>
   );
 }
