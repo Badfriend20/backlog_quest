@@ -115,7 +115,12 @@ export function RotationSimulator({
               </Button>
             )}
             <h3>Filtros temporales de simulación</h3>
-            <QueueFiltersPanel data={data} filters={temporary} onChange={setTemporary} />
+            <QueueFiltersPanel
+              data={data}
+              filters={temporary}
+              onChange={setTemporary}
+              searchInPanel={false}
+            />
             <FormGrid>
               <section>
                 <h3>Ranking actual</h3>

@@ -13,28 +13,6 @@ export const QueueScope = styled.div`
     gap: 10px;
     min-width: 0;
   }
-  .queue-mode {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 6px;
-    align-items: center;
-  }
-  .queue-mode > button {
-    min-height: 44px;
-    padding-inline: 3px;
-    font-size: 0.78rem;
-    gap: 4px;
-  }
-  .queue-mode fieldset {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    width: 100%;
-  }
-  .queue-mode fieldset button {
-    min-width: 0;
-    padding-inline: 5px;
-    font-size: 0.86rem;
-  }
   .queue-summary {
     display: flex;
     justify-content: space-between;
@@ -42,6 +20,10 @@ export const QueueScope = styled.div`
     gap: 8px;
     color: var(--muted);
     font-size: 0.8rem;
+  }
+  .queue-summary > span {
+    min-width: 0;
+    overflow-wrap: anywhere;
   }
   .queue-summary strong {
     color: var(--text);
@@ -76,11 +58,6 @@ export const QueueScope = styled.div`
   .queue-section-heading button {
     min-height: 44px;
   }
-  .queue-help h3 {
-    font-size: 0.95rem;
-    margin-bottom: 5px;
-  }
-  .queue-help p,
   .queue-tool-panel p {
     color: var(--muted);
     font-size: 0.84rem;
@@ -230,9 +207,6 @@ export const QueueScope = styled.div`
     .queue-row {
       grid-template-columns: minmax(180px, auto) minmax(0, 1fr) auto;
       grid-template-areas: "position main action";
-    }
-    .queue-mode {
-      max-width: 480px;
     }
   }
   @media (max-width: 520px) {

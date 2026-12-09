@@ -295,7 +295,7 @@ try {
     for (const index of [1, 2, 3]) {
       await navigate(page, index, true);
       const actions = toolbar.locator(":scope > button");
-      assert.equal(await actions.count(), 3);
+      assert.equal(await actions.count(), index === 1 ? 4 : 3);
       assert.equal(await actions.nth(1).innerText(), "Acciones");
       const rows = await actions.evaluateAll(elements =>
         elements.map(element => {
@@ -308,7 +308,7 @@ try {
           };
         })
       );
-      assert.equal(new Set(rows.map(row => row.top)).size, 1);
+      assert.equal(new Set(rows.map(row => row.top)).size, index === 1 && width < 384 ? 2 : 1);
       assert.ok(rows.every(row => row.height >= 44 && row.left >= 0 && row.right <= width));
       await page.screenshot({
         path: out + "/shared-toolbar-" + width + "-" + index + ".png",
@@ -327,24 +327,35 @@ try {
       isMobile: true,
       reducedMotion: "reduce",
     });
-    for (const mode of ["Ambas", "Sugerida", "Manual"]) {
-      await page.getByRole("button", { name: mode, exact: true }).click();
+    const switchMode = async mode => {
+      await page.getByRole("button", { name: "Vista de lista", exact: true }).click();
+      const panel = page.getByRole("dialog", { name: "Vista de lista" });
+      assert.equal(await panel.getByRole("button", { name: "Ambas", exact: true }).count(), 0);
+      await panel.getByRole("button", { name: mode, exact: true }).click();
+      await panel.waitFor({ state: "hidden" });
+    };
+    for (const mode of ["Sugerida", "Manual"]) {
+      await switchMode(mode);
       await page.evaluate(() => globalThis.scrollTo(0, 0));
       const card = page.locator(mode === "Manual" ? ".queue-row" : ".rotation-list > li").first();
       await card.waitFor();
       const bounds = await card.boundingBox();
       assert.ok(
-        bounds && bounds.y < 420,
-        "La primera actividad debe aparecer antes de 420 px: " +
+        bounds && bounds.y < 360,
+        "La primera actividad debe aparecer antes de 360 px: " +
           JSON.stringify({ width, mode, bounds })
       );
       assert.ok(bounds && bounds.y + 80 < 700, "El título debe verse en la primera pantalla");
+      assert.equal(
+        await page.locator(mode === "Manual" ? ".rotation-list" : ".full-queue").count(),
+        0
+      );
       await inspect(page, width + "-queue-" + mode);
     }
-    await page.getByRole("button", { name: "Cómo funciona la lista" }).click();
+    await page.getByRole("button", { name: "Vista de lista", exact: true }).click();
     await inspect(page, width + "-queue-help");
     await page.keyboard.press("Escape");
-    await page.getByRole("dialog", { name: "Cómo funciona la lista" }).waitFor({ state: "hidden" });
+    await page.getByRole("dialog", { name: "Vista de lista" }).waitFor({ state: "hidden" });
     await page.getByRole("button", { name: "Filtros", exact: true }).click();
     await inspect(page, width + "-queue-filters");
     await page.keyboard.press("Escape");
@@ -353,7 +364,7 @@ try {
     await inspect(page, width + "-queue-organize");
     await page.keyboard.press("Escape");
     await page.getByRole("dialog", { name: "Organizar selección" }).waitFor({ state: "hidden" });
-    await page.getByRole("button", { name: "Sugerida", exact: true }).click();
+    await switchMode("Sugerida");
     await page.getByRole("button", { name: "Simular y ajustar rotación" }).click();
     await inspect(page, width + "-queue-simulator");
     await page.keyboard.press("Escape");
@@ -418,7 +429,10 @@ try {
   await big.page.locator(".search-field input").fill("");
   stamp = Date.now();
   await navigate(big.page, 1);
+  await big.page.getByRole("button", { name: "Vista de lista", exact: true }).click();
   await big.page.getByRole("button", { name: "Manual", exact: true }).click();
+  await big.page.getByRole("dialog", { name: "Vista de lista" }).waitFor({ state: "hidden" });
+  await big.page.locator(".queue-row").first().waitFor();
   assert.equal(await big.page.locator(".queue-row").count(), 60);
   timings.queueMs = Date.now() - stamp;
   stamp = Date.now();

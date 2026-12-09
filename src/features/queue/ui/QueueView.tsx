@@ -1,17 +1,15 @@
-import { useReorderAnimation, useSessionViewState } from "../../../shared/ui";
+import { useReorderAnimation } from "../../../shared/ui";
 import { useState } from "react";
+import type { QueueMode } from "./QueueModePicker";
 import { QueueMoveButton } from "./QueueMoveButton";
 import type { QuestData, QueueFilters, RotationWeights } from "../../../shared/kernel/quest";
 import {
   Button,
   CardTopline,
   DependencyWarning,
-  Icon,
-  Modal,
   PriorityChip,
   PrioritySelectChip,
   ReorderControls,
-  SegmentedControl,
   StatusChip,
 } from "../../../shared/ui";
 import {
@@ -34,6 +32,7 @@ import { RotationRecommendationItem } from "./RotationRecommendationItem";
 
 export function QueueView({
   data,
+  mode,
   onActivate,
   onMove,
   onMovePosition,
@@ -44,6 +43,7 @@ export function QueueView({
   onGroupMove,
 }: {
   data: QuestData;
+  mode: QueueMode;
   onActivate: (gameId: string) => void;
   onMove: (gameId: string, direction: -1 | 1) => void;
   onMovePosition?: (gameId: string, position: number) => void;
@@ -61,11 +61,6 @@ export function QueueView({
     : localFilters;
   const changeFilters = onFiltersChange ?? setLocalFilters;
   const [dragging, setDragging] = useState<string | null>(null);
-  const [mode, setMode] = useSessionViewState<"both" | "suggested" | "manual">(
-    "queue:mode",
-    "both"
-  );
-  const [helpOpen, setHelpOpen] = useState(false);
   const manualList = useReorderAnimation<HTMLElement>();
   const suggestedList = useReorderAnimation<HTMLOListElement>();
   const terms = useVocabulary();
@@ -84,66 +79,21 @@ export function QueueView({
   return (
     <QueueScope>
       <div className="queue-layout">
-        <div className="queue-mode">
-          <SegmentedControl<"both" | "suggested" | "manual">
-            label="Vista de lista"
-            value={mode}
-            options={[
-              { value: "both", label: "Ambas" },
-              { value: "suggested", label: "Sugerida" },
-              { value: "manual", label: "Manual" },
-            ]}
-            onChange={setMode}
-          />
-          <Button
-            variant="text"
-            size="compact"
-            aria-label="Cómo funciona la lista"
-            onClick={() => setHelpOpen(true)}
-          >
-            <Icon name="info" size={18} /> Ayuda
-          </Button>
-        </div>
-        <QueueFiltersPanel
-          data={data}
-          filters={filters}
-          onChange={next => {
-            setPage(1);
-            changeFilters(next);
-          }}
-        />
         <div className="queue-summary">
           <span>
             <strong>{items.length}</strong> {terms.activities}
+            {filters.query && <small> · «{filters.query}»</small>}
           </span>
+          <QueueFiltersPanel
+            data={data}
+            filters={filters}
+            onChange={next => {
+              setPage(1);
+              changeFilters(next);
+            }}
+          />
         </div>
-        {helpOpen && (
-          <Modal
-            size="sheet"
-            eyebrow="LISTA"
-            title="Cómo funciona la lista"
-            onClose={() => setHelpOpen(false)}
-          >
-            <div className="queue-help">
-              <h3>Rotación sugerida</h3>
-              <p>
-                Orienta tu siguiente elección según la puntuación de cada actividad, sin cambiar el
-                orden manual.
-              </p>
-              <h3>Orden manual</h3>
-              <p>
-                Contiene todo el catálogo. Puedes mover actividades sin perder las posiciones
-                fijadas ni las dependencias.
-              </p>
-              <h3>Aplazar y terminar</h3>
-              <p>
-                Aplazar manda a la posición {data.preferences.deferPosition}; terminar reorganiza
-                según tu intención de repetición.
-              </p>
-            </div>
-          </Modal>
-        )}
-        {mode !== "manual" && (
+        {mode === "suggested" && (
           <section aria-labelledby="rotation-heading">
             <div className="queue-section-heading">
               <h2 id="rotation-heading">
@@ -168,7 +118,7 @@ export function QueueView({
             )}
           </section>
         )}
-        {mode !== "suggested" && (
+        {mode === "manual" && (
           <>
             <div className="queue-section-heading">
               <h2>

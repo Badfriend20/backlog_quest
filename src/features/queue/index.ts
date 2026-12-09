@@ -16,3 +16,5 @@ export {
   type RotationPlanOptions,
   type RotationScoreBreakdown,
 } from "./domain/rotation";
+export { QueueModePicker, type QueueMode } from "./ui/QueueModePicker";
+export { useQueueMode } from "./ui/useQueueMode";

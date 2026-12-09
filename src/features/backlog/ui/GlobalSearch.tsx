@@ -33,10 +33,11 @@ export function GlobalSearch({ data, onSelect }: { data: QuestData; onSelect(id:
           placeholder={`Título, ${terms.content} o ${terms.variant}`}
         />
       </label>
+      <p>Abre la ficha de una actividad del catálogo, sin modificar los filtros de las listas.</p>
       {term && (
         <CardSurface>
           <Button size="compact" onClick={() => setQuery("")}>
-            Cerrar búsqueda
+            Limpiar búsqueda
           </Button>
           {matches.length ? (
             matches.map(game => (

@@ -12,7 +12,7 @@ import { phase5Actions } from "../application/phase5Actions";
 import { AppActivityDetail } from "./AppActivityDetail";
 import { AppToolbar } from "./AppToolbar";
 import { CompletionModal, MissionEditor } from "../../missions";
-import { recommendationMoveMessage } from "../../queue";
+import { recommendationMoveMessage, useQueueMode } from "../../queue";
 import type { BacklogStorage } from "../application/ports";
 import { moveRecommendation } from "../application/recommendationMovement";
 import { useBacklogCommands } from "../application/useBacklogCommands";
@@ -57,6 +57,7 @@ export function BacklogQuestApp({
     storage.activeWorkspace?.() ?? "default"
   );
   const view = route.view;
+  const [queueMode, setQueueMode] = useQueueMode();
   const detail = data.games.find(game => game.id === route.gameId);
   const [selectedGameId, setSelectedGameId] = useState<string | null>(null);
   const [gameEditorIntent, setGameEditorIntent] = useState<GameEditorMissionIntent>();
@@ -169,6 +170,8 @@ export function BacklogQuestApp({
                 onSelect={openDetail}
                 onNavigate={changeView}
                 view={view}
+                queueMode={queueMode}
+                onQueueModeChange={setQueueMode}
                 workspaceName={
                   storage.workspaces?.().find(item => item.id === storage.activeWorkspace?.())?.name
                 }
@@ -191,6 +194,7 @@ export function BacklogQuestApp({
               <div hidden={Boolean(detail)}>
                 <BacklogView
                   view={view}
+                  queueMode={queueMode}
                   data={data}
                   storage={storage}
                   onOpenView={changeView}
