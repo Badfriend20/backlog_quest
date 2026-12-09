@@ -25,22 +25,6 @@ export const SimulatorPanel = styled.div`
     min-height: 44px;
     font-size: 0.76rem;
   }
-  .sim-date {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    align-items: center;
-    gap: 8px;
-    font-size: 0.84rem;
-  }
-  .sim-date input {
-    min-width: 0;
-    max-width: 100%;
-  }
-  .sim-filters {
-    display: grid;
-    gap: 8px;
-    min-width: 0;
-  }
   .sim-actions {
     position: sticky;
     bottom: 0;
@@ -58,7 +42,6 @@ export const SimulatorPanel = styled.div`
     font-size: 0.83rem;
   }
   @media (max-width: 339px) {
-    .sim-date,
     .sim-actions {
       grid-template-columns: minmax(0, 1fr);
     }

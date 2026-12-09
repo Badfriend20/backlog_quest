@@ -1,18 +1,16 @@
 import type { QuestData, QueueFilters } from "../../../shared/kernel/quest";
 import { defaultQueueFilters } from "../../../shared/kernel/rotationPreferences";
-import { Disclosure, Icon, ResponsiveFilters, Switch } from "../../../shared/ui";
+import { Disclosure, ResponsiveFilters, Switch } from "../../../shared/ui";
 import { FilterGrid, FilterSections } from "./QueueFilterStyles";
 import { useVocabulary, capitalizeTerm } from "../../../shared/vocabulary";
 export function QueueFiltersPanel({
   data,
   filters,
   onChange,
-  searchInPanel = true,
 }: {
   data: QuestData;
   filters: QueueFilters;
   onChange(value: QueueFilters): void;
-  searchInPanel?: boolean;
 }) {
   const terms = useVocabulary();
   const defaults = defaultQueueFilters(!data.preferences.hidePrivateByDefault);
@@ -54,12 +52,12 @@ export function QueueFiltersPanel({
   return (
     <ResponsiveFilters
       compact
-      searchInPanel={searchInPanel}
+      searchInPanel
       count={count}
       onClear={() => onChange(defaults)}
       search={
         <label className="search-field">
-          {searchInPanel ? "Buscar en la lista" : <Icon name="search" size={18} />}
+          Buscar en la lista
           <input
             aria-label="Buscar en la lista"
             value={filters.query}

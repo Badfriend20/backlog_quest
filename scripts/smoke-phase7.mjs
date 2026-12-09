@@ -435,6 +435,8 @@ try {
     await switchMode("Sugerida");
     await page.getByRole("button", { name: "Simular y ajustar rotación" }).click();
     const sim = page.getByRole("dialog", { name: "Simular y ajustar rotación" });
+    assert.equal(await sim.locator('input[type="date"]').count(), 0);
+    assert.equal(await sim.getByRole("button", { name: /^Filtros/ }).count(), 0);
     const weights = sim.getByRole("region", { name: "Pesos de rotación" });
     const weightFields = await weights.locator(".weight-field").evaluateAll(elements =>
       elements.map(element => {
