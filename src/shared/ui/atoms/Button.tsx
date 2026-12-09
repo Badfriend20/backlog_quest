@@ -14,13 +14,17 @@ const StyledButton = styled.button<{
   border: 0;
   border-radius: var(--radius-control, 11px);
   min-height: ${({ $size }) => ($size === "compact" ? "38px" : "44px")};
+  @media (pointer: coarse) {
+    min-height: 44px;
+  }
   transition:
-    background 160ms ease,
-    border-color 160ms ease,
+    background var(--duration-fast) ease,
+    color var(--duration-fast) ease,
+    border-color var(--duration-fast) ease,
     transform 100ms ease,
-    box-shadow 160ms ease;
+    box-shadow var(--duration-fast) ease;
   &:active:not(:disabled) {
-    transform: scale(0.98);
+    transform: scale(0.97);
   }
   color: inherit;
   font: inherit;
@@ -38,11 +42,11 @@ const StyledButton = styled.button<{
       return css`
         background: var(--purple);
         color: var(--primary-text, #140b22);
-        box-shadow: 0 3px 10px color-mix(in srgb, var(--purple) 22%, transparent);
+        box-shadow: none;
 
         &:hover:not(:disabled) {
           filter: brightness(1.04);
-          box-shadow: 0 5px 14px color-mix(in srgb, var(--purple) 30%, transparent);
+          box-shadow: 0 2px 6px color-mix(in srgb, var(--purple) 15%, transparent);
         }
       `;
     }
@@ -73,11 +77,12 @@ const StyledButton = styled.button<{
       `;
     }
     return css`
-      background: var(--panel-2);
+      background: color-mix(in srgb, var(--panel-2) 65%, var(--panel));
       border: 1px solid var(--border);
 
       &:hover:not(:disabled) {
         border-color: var(--cyan);
+        background: var(--panel-2);
       }
     `;
   }}

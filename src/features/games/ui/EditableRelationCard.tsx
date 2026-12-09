@@ -50,7 +50,7 @@ export function EditableRelationCard({
 
   return (
     <>
-      <RelationCard $editing={editing}>
+      <RelationCard $editing={editing} data-reorder-id={identifier}>
         <RelationHeader>
           <div>
             <RelationId>{identifier}</RelationId>

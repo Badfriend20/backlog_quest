@@ -1,4 +1,9 @@
-import styled from "styled-components";
+import styled, { keyframes } from "styled-components";
+
+const expand = keyframes`
+  from { opacity: 0; }
+  to { opacity: 1; }
+`;
 
 export const ScheduleScope = styled.div`
   display: contents;
@@ -89,6 +94,9 @@ export const ScheduleScope = styled.div`
   .plan-layout details {
     min-width: 0;
     scroll-margin-top: 90px;
+  }
+  .plan-layout details[open] > :not(summary) {
+    animation: ${expand} var(--duration-normal) ease-out;
   }
   .plan-layout details > p {
     margin: 0 12px 10px;

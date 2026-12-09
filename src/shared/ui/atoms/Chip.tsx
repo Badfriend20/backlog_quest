@@ -19,6 +19,10 @@ export const chipBaseStyles = css`
   border-radius: 999px;
   max-width: 100%;
   overflow-wrap: anywhere;
+  transition:
+    color var(--duration-fast) ease,
+    background var(--duration-fast) ease,
+    border-color var(--duration-fast) ease;
   font:
     700 0.68rem/1.2 ui-monospace,
     SFMono-Regular,

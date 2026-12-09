@@ -71,6 +71,7 @@ export const GlobalStyles = createGlobalStyle`
   }
 
   button:focus-visible,
+  summary:focus-visible,
   input:focus-visible,
   select:focus-visible,
   textarea:focus-visible {

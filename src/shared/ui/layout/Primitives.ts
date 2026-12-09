@@ -142,8 +142,10 @@ export const CardSurface = styled.article`
   border-radius: var(--radius-card, 16px);
   color: inherit;
   transition:
-    border-color 150ms ease,
-    transform 150ms ease;
+    border-color var(--duration-fast) ease,
+    background var(--duration-fast) ease,
+    box-shadow var(--duration-fast) ease,
+    transform var(--duration-fast) ease;
 `;
 
 export const SelectableCardSurface = styled(CardSurface)<{ $selected?: boolean }>`
@@ -164,6 +166,9 @@ export const SelectableCardButton = styled(SelectableCardSurface).attrs({
   color: var(--text);
   text-align: left;
   cursor: pointer;
+  &:active {
+    transform: scale(0.985);
+  }
 `;
 
 export const GameCard = styled(CardSurface)<{ $featured?: boolean; $warning?: boolean }>`

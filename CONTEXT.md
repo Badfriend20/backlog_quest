@@ -10,10 +10,12 @@ Backlog Quest 3.0 está publicado en [GitHub Pages](https://badfriend20.github.i
 La renovación de fases 0–9 terminó; consultar el [checklist histórico](docs/V3_CHECKLIST.md) para
 evidencia y aceptación física pendiente, no para iniciar fases nuevas.
 
-- Trabajar desde `main` actualizado. Para cambios pequeños, el usuario autoriza implementar,
-  validar, integrar a `main` y publicar sin pedir una aprobación adicional.
-- Los cambios grandes, estructurales, incompatibles o con riesgo de pérdida de datos requieren
-  una rama separada y aprobación expresa antes del merge.
+- Trabajar desde `main` actualizado. Por defecto, el usuario autoriza implementar, validar,
+  integrar a `main` y publicar todos los cambios solicitados, sin pedir aprobación adicional.
+- Usar ramas y PR para validar cuando convenga. No dejar cambios terminados sin integrar, salvo
+  instrucción expresa del usuario o bloqueo técnico real. No publicar con pruebas fallidas.
+- Ante cambios incompatibles o riesgo de pérdida de datos, documentar y resolver el riesgo antes
+  de integrar; no ejecutar operaciones destructivas fuera del alcance solicitado.
 - Mantener las validaciones de CI y comprobar el despliegue; nunca publicar con fallos conocidos.
 - Las pruebas físicas se realizan en Pages; documentar incidencias y resultados sin datos privados.
 - Actualizar documentación y changelog junto con cada cambio relevante.
