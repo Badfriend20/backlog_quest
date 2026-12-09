@@ -7,6 +7,7 @@ import { scheduleLoad } from "../../../shared/kernel/calendarOverrides";
 import { calendarIcs } from "../../../shared/kernel/calendarExport";
 import { CalendarDayActions } from "./CalendarDayActions";
 import { Button, CardSurface } from "../../../shared/ui";
+import { PlanToolbar } from "./PlanToolbar";
 
 const Calendar = styled.div`
   display: grid;
@@ -66,38 +67,21 @@ export function MonthlyCalendar({
   }
   return (
     <CardSurface>
-      <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8 }}>
-        <Button
-          disabled={
-            past ||
-            (month.getFullYear() === today.getFullYear() && month.getMonth() === today.getMonth())
-          }
-          onClick={() => move(-1)}
-        >
-          Anterior
-        </Button>
-        <h2>{month.toLocaleDateString("es-MX", { month: "long", year: "numeric" })}</h2>
-        <Button onClick={() => move(1)}>Siguiente</Button>
-        <Button
-          onClick={() => {
-            setMonth(new Date(today.getFullYear(), today.getMonth(), 1, 12));
-            setSelected(todayKey);
-          }}
-        >
-          Hoy
-        </Button>
-      </div>
-      <p>
-        Proyección de las reglas activas, no sesiones históricas. Las fechas pasadas no se
-        proyectan.
-      </p>
-      <p>
-        Carga estimada del mes futuro:{" "}
-        {scheduleLoad(items.filter(item => item.date >= todayKey)).min}–
-        {scheduleLoad(items.filter(item => item.date >= todayKey)).max} min
-      </p>
-      <Button
-        onClick={() => {
+      <PlanToolbar
+        title={month.toLocaleDateString("es-MX", { month: "long", year: "numeric" })}
+        loadLabel={`Carga estimada del mes futuro: ${scheduleLoad(items.filter(item => item.date >= todayKey)).min}–${scheduleLoad(items.filter(item => item.date >= todayKey)).max} min`}
+        previousDisabled={
+          past ||
+          (month.getFullYear() === today.getFullYear() && month.getMonth() === today.getMonth())
+        }
+        onPrevious={() => move(-1)}
+        onNext={() => move(1)}
+        onToday={() => {
+          setMonth(new Date(today.getFullYear(), today.getMonth(), 1, 12));
+          setSelected(todayKey);
+        }}
+        exportLabel="Exportar mes ICS"
+        onExport={() => {
           const start = month < today ? today : month;
           const count = days - start.getDate() + 1;
           const url = URL.createObjectURL(
@@ -109,9 +93,7 @@ export function MonthlyCalendar({
           link.click();
           URL.revokeObjectURL(url);
         }}
-      >
-        Exportar mes ICS
-      </Button>
+      />
       <Calendar>
         {Array.from({ length: 7 }, (_, i) => (
           <small key={i}>
@@ -151,13 +133,15 @@ export function MonthlyCalendar({
           ))}
           {!day.missions.length && <p>Sin sesiones programadas.</p>}
           {onCalendarChange && onRemoveCalendarChange && (
-            <CalendarDayActions
-              key={day.date}
-              data={data}
-              date={day.date}
-              onChange={onCalendarChange}
-              onRemove={onRemoveCalendarChange}
-            />
+            <details className="plan-exceptions" key={day.date}>
+              <summary>Gestionar excepciones · {formatDate(day.date)}</summary>
+              <CalendarDayActions
+                data={data}
+                date={day.date}
+                onChange={onCalendarChange}
+                onRemove={onRemoveCalendarChange}
+              />
+            </details>
           )}
         </section>
       )}

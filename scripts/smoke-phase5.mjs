@@ -126,6 +126,8 @@ try {
   const ruleBefore = (await state()).scheduleRules;
   const overridesBefore = (await state()).scheduleOverrides;
   const mission = seed.missions[0];
+  assert.equal(await page.getByRole("combobox", { name: "Sesión original", exact: true }).isVisible(), false);
+  await page.locator(".plan-exceptions > summary").click();
   await page
     .getByRole("combobox", { name: "Sesión original", exact: true })
     .selectOption(mission.id + "|first");
@@ -179,9 +181,10 @@ try {
   assert.ok(text.includes("45–75 min"));
   assert.ok(!text.includes("TZID="));
   await page.screenshot({ path: "artifacts/v3/phase5-plan.png", animations: "disabled" });
-  await button("Vista mensual").click();
+  await button("Mensual").click();
   await button("Siguiente").click();
   await button("Hoy").click();
+  await page.locator(".plan-exceptions > summary").click();
   await page.getByRole("heading", { name: "Excepciones del día" }).waitFor();
   await button("Agenda").click();
   await page.getByText(/Carga estimada del periodo:/).waitFor();
