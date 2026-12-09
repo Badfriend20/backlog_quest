@@ -1,5 +1,5 @@
 import { useId } from "react";
-import styled from "styled-components";
+import styled, { keyframes } from "styled-components";
 import { useDismissiblePopover } from "../hooks";
 import { chipBaseStyles } from "./Chip";
 import { Icon } from "./Icon";
@@ -9,6 +9,11 @@ export interface PrioritySelectOption {
   label: string;
   description?: string;
 }
+
+const reveal = keyframes`
+  from { opacity: 0; translate: 0 4px; }
+  to { opacity: 1; translate: 0 0; }
+`;
 
 const PriorityMenuRoot = styled.div`
   position: relative;
@@ -24,6 +29,13 @@ const PriorityTrigger = styled.button`
   background: rgba(255, 213, 106, 0.08);
   color: var(--yellow);
   cursor: pointer;
+  transition: background var(--duration-fast) ease, border-color var(--duration-fast) ease;
+  svg {
+    transition: transform var(--duration-fast) ease;
+  }
+  &[aria-expanded="true"] svg {
+    transform: rotate(180deg);
+  }
 
   &:hover {
     background: var(--panel-2);
@@ -36,6 +48,7 @@ const PriorityTrigger = styled.button`
 `;
 
 const PriorityMenu = styled.div`
+  animation: ${reveal} var(--duration-fast) ease-out;
   position: absolute;
   top: calc(100% + 7px);
   right: 0;

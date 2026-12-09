@@ -1,4 +1,4 @@
-import { useSessionViewState } from "../../../shared/ui";
+import { useReorderAnimation, useSessionViewState } from "../../../shared/ui";
 import { useState } from "react";
 import { QueueMoveButton } from "./QueueMoveButton";
 import type { QuestData, QueueFilters, RotationWeights } from "../../../shared/kernel/quest";
@@ -11,6 +11,7 @@ import {
   PriorityChip,
   PrioritySelectChip,
   ReorderControls,
+  SegmentedControl,
   SectionHeading,
   Stack,
   StatusChip,
@@ -66,6 +67,8 @@ export function QueueView({
     "queue:mode",
     "both"
   );
+  const manualList = useReorderAnimation<HTMLElement>();
+  const suggestedList = useReorderAnimation<HTMLOListElement>();
   const terms = useVocabulary();
   const items = filteredQueue(data, filters);
   const [page, setPage] = useState(1);
@@ -82,29 +85,16 @@ export function QueueView({
   return (
     <QueueScope>
       <Stack>
-        <div className="queue-toolbar" aria-label="Vista de lista">
-          <Button
-            aria-pressed={mode === "both"}
-            variant={mode === "both" ? "primary" : "ghost"}
-            onClick={() => setMode("both")}
-          >
-            Ambas
-          </Button>
-          <Button
-            aria-pressed={mode === "suggested"}
-            variant={mode === "suggested" ? "primary" : "ghost"}
-            onClick={() => setMode("suggested")}
-          >
-            Sugerida
-          </Button>
-          <Button
-            aria-pressed={mode === "manual"}
-            variant={mode === "manual" ? "primary" : "ghost"}
-            onClick={() => setMode("manual")}
-          >
-            Manual
-          </Button>
-        </div>
+        <SegmentedControl<"both" | "suggested" | "manual">
+          label="Vista de lista"
+          value={mode}
+          options={[
+            { value: "both", label: "Ambas" },
+            { value: "suggested", label: "Sugerida" },
+            { value: "manual", label: "Manual" },
+          ]}
+          onChange={setMode}
+        />
         <Callout>
           <strong>La lista contiene todo el catálogo</strong>
           <p>
@@ -135,7 +125,7 @@ export function QueueView({
                 <h2 id="rotation-heading">Rotación sugerida</h2>
               </div>
             </SectionHeading>
-            <ol className="rotation-list">
+            <ol className="rotation-list" ref={suggestedList}>
               {rotationPlan.candidates.map((candidate, index) => (
                 <RotationRecommendationItem
                   key={candidate.game.id}
@@ -168,14 +158,14 @@ export function QueueView({
                 onMove={onGroupMove}
               />
             )}
-            <section className="full-queue">
+            <section className="full-queue" ref={manualList}>
               {pageItems.map(item => {
                 const game = games.get(item.gameId);
                 if (!game) return null;
                 const blockers = unresolvedDependencies(data, game);
                 const active = activeIds.has(game.id);
                 return (
-                  <article className="queue-row" key={game.id}>
+                  <article className="queue-row" key={game.id} data-reorder-id={game.id}>
                     <div className="queue-position">
                       <strong>{item.position}</strong>
                       {onMovePosition && !item.pinned && (

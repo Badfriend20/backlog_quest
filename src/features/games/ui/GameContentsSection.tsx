@@ -1,4 +1,4 @@
-import { Button, EmptyState, Eyebrow } from "../../../shared/ui";
+import { Button, EmptyState, Eyebrow, useReorderAnimation } from "../../../shared/ui";
 import { GameContentCard } from "./GameContentCard";
 import type { GameEditorController } from "./useGameEditor";
 import { useVocabulary } from "../../../shared/vocabulary";
@@ -6,6 +6,7 @@ import { useVocabulary } from "../../../shared/vocabulary";
 export function GameContentsSection({ editor }: { editor: GameEditorController }) {
   const terms = useVocabulary();
   const { draft, addContent } = editor;
+  const contentList = useReorderAnimation<HTMLDivElement>();
 
   return (
     <section className="wide-field game-contents-section">
@@ -26,7 +27,7 @@ export function GameContentsSection({ editor }: { editor: GameEditorController }
           Registra {terms.content} antes de crear {terms.mission} o {terms.journey}.
         </EmptyState>
       )}
-      <div className="relation-card-list">
+      <div className="relation-card-list" ref={contentList}>
         {draft.contents.map((content, index) => (
           <GameContentCard
             key={content.id}

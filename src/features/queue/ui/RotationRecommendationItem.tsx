@@ -22,7 +22,7 @@ export function RotationRecommendationItem({
 }) {
   const stateLabel = queueLabel(data, candidate.item.state);
   return (
-    <RotationRecommendationRow>
+    <RotationRecommendationRow data-reorder-id={candidate.game.id}>
       <span className="rotation-number">{suggestionPosition}</span>
       <div className="rotation-copy">
         <StatusChip tone={statusClass(stateLabel)}>{stateLabel}</StatusChip>

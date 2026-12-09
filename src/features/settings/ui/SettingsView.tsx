@@ -103,7 +103,7 @@ export function SettingsView(props: SettingsViewProps) {
           </Button>
         ))}
       </fieldset>
-      <SettingsGrid key={section}>
+      <SettingsGrid>
         {visible("appearance") && (
           <div id="settings-themes" style={{ display: "contents" }}>
             <ThemeSettings preferences={data.preferences} onChange={onChange} />

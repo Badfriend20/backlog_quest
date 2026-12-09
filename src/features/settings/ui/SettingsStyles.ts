@@ -1,16 +1,18 @@
 import styled, { keyframes } from "styled-components";
+import { CardSurface, CheckRow } from "../../../shared/ui";
 
 const revealSettings = keyframes`
-  from { opacity: 0.65; transform: translateY(4px); }
-  to { opacity: 1; transform: translateY(0); }
+  from { opacity: 0.65; }
+  to { opacity: 1; }
 `;
-import { CardSurface, CheckRow } from "../../../shared/ui";
 
 export const SettingsGrid = styled.div`
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
-  animation: ${revealSettings} var(--duration-normal) ease-out;
+  > div > section {
+    animation: ${revealSettings} var(--duration-normal) ease-out;
+  }
 
   @media (max-width: 760px) {
     grid-template-columns: 1fr;
