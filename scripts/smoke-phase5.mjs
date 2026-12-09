@@ -53,7 +53,11 @@ const search = page.getByRole("textbox", { name: "Buscar en la lista", exact: tr
 const switchMode = async (p, mode) => {
   await p.getByRole("button", { name: "Vista de lista", exact: true }).click();
   const panel = p.getByRole("dialog", { name: "Vista de lista" });
-  await panel.getByRole("button", { name: mode, exact: true }).click();
+  const option = panel.getByRole("button", { name: mode, exact: true });
+  await option.click();
+  assert.equal(await panel.isVisible(), true);
+  assert.equal(await option.getAttribute("aria-pressed"), "true");
+  await panel.getByRole("button", { name: "Listo", exact: true }).click();
   await panel.waitFor({ state: "hidden" });
 };
 const queuePositions = data => Object.fromEntries(data.queue.map(i => [i.gameId, i.position]));

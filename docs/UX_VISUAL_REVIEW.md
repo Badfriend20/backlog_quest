@@ -43,7 +43,9 @@ La captura de Android muestra controles e instrucciones que consumen la primera 
 mostrar actividades. Se mantiene la elección entre Sugerida y Manual, y se priorizan
 resultados, búsqueda y filtros.
 
-- Selector contextual en la cuarta posición de la cabecera con ayuda integrada; sin Ambas.
+- Selector contextual en la cuarta posición de la cabecera con icono informativo y ayuda integrada;
+  sin Ambas. Cambiar entre Sugerida y Manual actualiza la selección sin cerrar el panel, que se
+  cierra explícitamente con Listo, la X o Atrás.
 - Ayuda, simulación y organización múltiple en paneles accesibles bajo demanda.
 - Búsqueda global para abrir fichas; búsqueda local dentro de Filtros, compartida entre vistas.
 - Contador de resultados y consulta activa visibles, sin duplicar cajas de búsqueda.
