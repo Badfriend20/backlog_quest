@@ -22,7 +22,8 @@ export function MissionActionMenu({
 
   return (
     <div className="action-menu" ref={rootRef}>
-      <Button size="compact"
+      <Button
+        size="compact"
         ref={triggerRef}
         className="action-menu-trigger"
         aria-label="Más acciones"

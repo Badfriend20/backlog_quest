@@ -230,16 +230,17 @@ try {
         assert.equal(await page.locator(".metric-grid").count(), initial ? 0 : 1);
         await toggle.click();
         await picker.locator("summary").click();
+        if (mobile && initial) {
+          await page.evaluate(() => globalThis.scrollTo(0, 0));
+          const metrics = await page.locator(".metric-grid").boundingBox();
+          assert.ok(metrics && metrics.y >= 0 && metrics.y + metrics.height < config.height - 48);
+        }
         const score = page.locator(".quest-list details").first();
         if (await score.count()) {
           await score.locator("summary").click();
           assert.ok((await score.locator("dd").count()) >= 6);
           await inspect(page, config.width + "-home-score-open");
           await score.locator("summary").click();
-        }
-        if (mobile && initial) {
-          const metrics = await page.locator(".metric-grid").boundingBox();
-          assert.ok(metrics && metrics.y + metrics.height < config.height - 48);
         }
       }
     }

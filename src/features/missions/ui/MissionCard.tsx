@@ -35,7 +35,11 @@ export function MissionCard({
   const links = missionLinkState(data, mission);
   return (
     <MissionsScope>
-      <GameCard className={dashboard ? "dashboard-mission-card" : undefined} $featured $warning={!links.complete}>
+      <GameCard
+        className={dashboard ? "dashboard-mission-card" : undefined}
+        $featured
+        $warning={!links.complete}
+      >
         <CardTopline>
           <TooltipChip
             enabled={data.preferences.showTooltips}
@@ -103,7 +107,12 @@ export function MissionCard({
           <Button size="compact" onClick={() => actions.onEditMission(mission.id)}>
             Editar misión
           </Button>
-          <MissionActionMenu missionId={mission.id} gameId={game.id} actions={actions} dashboard={dashboard} />
+          <MissionActionMenu
+            missionId={mission.id}
+            gameId={game.id}
+            actions={actions}
+            dashboard={dashboard}
+          />
         </CardActions>
       </GameCard>
     </MissionsScope>

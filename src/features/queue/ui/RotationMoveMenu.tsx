@@ -22,7 +22,8 @@ export function RotationMoveMenu({
 
   return (
     <div className="rotation-move-menu" ref={rootRef}>
-      <Button size="compact"
+      <Button
+        size="compact"
         ref={triggerRef}
         className="rotation-menu-trigger"
         disabled={item.pinned}

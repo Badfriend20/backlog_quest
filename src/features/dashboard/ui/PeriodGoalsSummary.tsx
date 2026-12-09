@@ -19,12 +19,12 @@ export function PeriodGoalsSummary({ data }: { data: QuestData }) {
         return (
           <CardSurface className="dashboard-goal" key={goal.id}>
             <div>
-            <strong>
-              {goal.period} · {label}
-            </strong>
-            <span>
-              {actual} / {goal.target}
-            </span>
+              <strong>
+                {goal.period} · {label}
+              </strong>
+              <span>
+                {actual} / {goal.target}
+              </span>
             </div>
             <progress aria-label={label} max={goal.target} value={Math.min(actual, goal.target)} />
           </CardSurface>

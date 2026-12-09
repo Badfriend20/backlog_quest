@@ -17,10 +17,14 @@ export function DashboardModulePicker({
   onChange(modules: DashboardModule[]): void;
 }) {
   return (
-    <Disclosure label="Personalizar inicio" icon="settings" value={`${modules.length}/${DASHBOARD_MODULES.length}`}>
+    <Disclosure
+      label="Personalizar inicio"
+      icon="settings"
+      value={`${modules.length}/${DASHBOARD_MODULES.length}`}
+    >
       <p className="dashboard-picker-hint">Elige los bloques que quieres ver en Inicio.</p>
       <div className="dashboard-picker-options">
-      {DASHBOARD_MODULES.map(module => (
+        {DASHBOARD_MODULES.map(module => (
           <Switch
             key={module}
             checked={modules.includes(module)}

@@ -18,7 +18,12 @@ export function MissionTemplateTools({
   const templates = data.preferences.missionTemplates ?? [];
   const template = templates.find(t => t.id === selected);
   return (
-    <Disclosure label="Plantillas de planificación" icon="schedule" description="Aplicar o guardar un horario" value={templates.length}>
+    <Disclosure
+      label="Plantillas de planificación"
+      icon="schedule"
+      description="Aplicar o guardar un horario"
+      value={templates.length}
+    >
       <FormGrid>
         <label>
           Plantilla

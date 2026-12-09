@@ -1,4 +1,4 @@
-import type { ButtonHTMLAttributes } from "react";
+import type { ButtonHTMLAttributes, Ref } from "react";
 import styled, { css } from "styled-components";
 
 type ButtonVariant = "primary" | "ghost" | "danger" | "warning" | "text";
@@ -94,6 +94,7 @@ const StyledButton = styled.button<{
 `;
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+  ref?: Ref<HTMLButtonElement>;
   variant?: ButtonVariant;
   size?: ButtonSize;
   fullWidth?: boolean;

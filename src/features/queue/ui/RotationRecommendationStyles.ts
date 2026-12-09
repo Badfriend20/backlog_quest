@@ -102,7 +102,9 @@ export const RotationRecommendationRow = styled.li<{ $dashboard?: boolean }>`
     cursor: not-allowed;
     opacity: 0.4;
   }
-  ${({ $dashboard }) => $dashboard && `
+  ${({ $dashboard }) =>
+    $dashboard &&
+    `
     grid-template-columns: 30px minmax(0, 1fr);
     align-items: start;
     gap: 8px 10px;

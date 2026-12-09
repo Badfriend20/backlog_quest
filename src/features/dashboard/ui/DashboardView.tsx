@@ -117,7 +117,13 @@ export function DashboardView({
             </div>
             <div className="active-grid">
               {missions.map(mission => (
-                <MissionCard key={mission.id} data={data} mission={mission} dashboard {...actions} />
+                <MissionCard
+                  key={mission.id}
+                  data={data}
+                  mission={mission}
+                  dashboard
+                  {...actions}
+                />
               ))}
               {!missions.length && (
                 <EmptyCard
@@ -159,95 +165,104 @@ export function DashboardView({
             </div>
           </section>
         )}
-        {(visible("rotation") || visible("resources") || visible("log")) && <section className="two-column" data-single={!visible("rotation") || (!visible("resources") && !visible("log"))}>
-          {visible("rotation") && (
-            <div>
-              <div className="dashboard-section-heading">
-                <div>
-                  <h2>Próximos {data.preferences.queueDisplayCount}</h2>
-                </div>
-                <Button variant="text" onClick={() => onOpenView("queue")}>
-                  Ver lista <Icon name="right" size={16} />
-                </Button>
-              </div>
-              <ol className="quest-list" ref={recommendationList}>
-                {rotationPlan.candidates.map((candidate, index) => (
-                  <RotationRecommendationItem
-                    key={candidate.game.id}
-                    data={data}
-                    candidate={candidate}
-                    suggestionPosition={index + 1}
-                    dashboard
-                    onActivate={onActivate}
-                    onMove={onMoveRecommendation}
-                  />
-                ))}
-              </ol>
-              {!rotationPlan.candidates.length && <p className="dashboard-empty">No hay sugerencias disponibles.</p>}
-            </div>
-          )}
-          {(visible("resources") || visible("log")) && <Stack>
-            {visible("resources") && (
+        {(visible("rotation") || visible("resources") || visible("log")) && (
+          <section
+            className="two-column"
+            data-single={!visible("rotation") || (!visible("resources") && !visible("log"))}
+          >
+            {visible("rotation") && (
               <div>
                 <div className="dashboard-section-heading">
                   <div>
-                    <h2>{capitalizeTerm(terms.resources)}</h2>
+                    <h2>Próximos {data.preferences.queueDisplayCount}</h2>
                   </div>
-                  <Button variant="text" onClick={() => onOpenView("platforms")}>
-                    Detalles <Icon name="right" size={16} />
+                  <Button variant="text" onClick={() => onOpenView("queue")}>
+                    Ver lista <Icon name="right" size={16} />
                   </Button>
                 </div>
-                <div className="platform-stack">
-                  {data.platforms.map(platform => {
-                    const platformMissions = missions.filter(
-                      mission =>
-                        mission.activeDeviceId === platform.id ||
-                        (!mission.activeDeviceId &&
-                          normalize(mission.activeDevice).includes(
-                            normalize(platform.name.split(" / ")[0])
-                          ))
-                    );
-                    const activeCount = platformMissions.length;
-                    const activeTitle = data.games.find(
-                      game => game.id === platformMissions[0]?.gameId
-                    )?.title;
-                    let summary = platform.notes || "Sin misión activa";
-                    if (activeCount === 1) summary = activeTitle ?? "1 misión activa";
-                    if (activeCount > 1) summary = `${activeCount} misiones activas`;
-                    return (
-                      <article className="platform-row" key={platform.id}>
-                        <div>
-                          <strong>{platform.name}</strong>
-                          <small>{summary}</small>
-                        </div>
-                        <span className="count-badge">{activeCount}</span>
-                      </article>
-                    );
-                  })}
-                </div>
+                <ol className="quest-list" ref={recommendationList}>
+                  {rotationPlan.candidates.map((candidate, index) => (
+                    <RotationRecommendationItem
+                      key={candidate.game.id}
+                      data={data}
+                      candidate={candidate}
+                      suggestionPosition={index + 1}
+                      dashboard
+                      onActivate={onActivate}
+                      onMove={onMoveRecommendation}
+                    />
+                  ))}
+                </ol>
+                {!rotationPlan.candidates.length && (
+                  <p className="dashboard-empty">No hay sugerencias disponibles.</p>
+                )}
               </div>
             )}
-            {visible("log") && (
-              <div>
-                <div className="dashboard-section-heading">
+            {(visible("resources") || visible("log")) && (
+              <Stack>
+                {visible("resources") && (
                   <div>
-                    <h2>Actividad reciente</h2>
+                    <div className="dashboard-section-heading">
+                      <div>
+                        <h2>{capitalizeTerm(terms.resources)}</h2>
+                      </div>
+                      <Button variant="text" onClick={() => onOpenView("platforms")}>
+                        Detalles <Icon name="right" size={16} />
+                      </Button>
+                    </div>
+                    <div className="platform-stack">
+                      {data.platforms.map(platform => {
+                        const platformMissions = missions.filter(
+                          mission =>
+                            mission.activeDeviceId === platform.id ||
+                            (!mission.activeDeviceId &&
+                              normalize(mission.activeDevice).includes(
+                                normalize(platform.name.split(" / ")[0])
+                              ))
+                        );
+                        const activeCount = platformMissions.length;
+                        const activeTitle = data.games.find(
+                          game => game.id === platformMissions[0]?.gameId
+                        )?.title;
+                        let summary = platform.notes || "Sin misión activa";
+                        if (activeCount === 1) summary = activeTitle ?? "1 misión activa";
+                        if (activeCount > 1) summary = `${activeCount} misiones activas`;
+                        return (
+                          <article className="platform-row" key={platform.id}>
+                            <div>
+                              <strong>{platform.name}</strong>
+                              <small>{summary}</small>
+                            </div>
+                            <span className="count-badge">{activeCount}</span>
+                          </article>
+                        );
+                      })}
+                    </div>
                   </div>
-                </div>
-                <div className="activity-list">
-                  {visibleActivityLog(data)
-                    .slice(0, 5)
-                    .map(item => (
-                      <article key={item.id}>
-                        <span>{formatDateTime(item.at)}</span>
-                        <p>{item.description}</p>
-                      </article>
-                    ))}
-                </div>
-              </div>
+                )}
+                {visible("log") && (
+                  <div>
+                    <div className="dashboard-section-heading">
+                      <div>
+                        <h2>Actividad reciente</h2>
+                      </div>
+                    </div>
+                    <div className="activity-list">
+                      {visibleActivityLog(data)
+                        .slice(0, 5)
+                        .map(item => (
+                          <article key={item.id}>
+                            <span>{formatDateTime(item.at)}</span>
+                            <p>{item.description}</p>
+                          </article>
+                        ))}
+                    </div>
+                  </div>
+                )}
+              </Stack>
             )}
-          </Stack>}
-        </section>}
+          </section>
+        )}
       </div>
     </DashboardScope>
   );
