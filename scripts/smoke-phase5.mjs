@@ -96,7 +96,9 @@ try {
   );
   await page.screenshot({ path: "artifacts/v3/phase5-rotation.png", animations: "disabled" });
   await page.keyboard.press("Escape");
-  await page.getByRole("dialog", { name: "Simular y ajustar rotación" }).waitFor({ state: "hidden" });
+  await page
+    .getByRole("dialog", { name: "Simular y ajustar rotación" })
+    .waitFor({ state: "hidden" });
   await button("Organizar selección").click();
   await page.getByRole("checkbox", { name: new RegExp(target.title) }).check();
   await button("Mover al principio").click();

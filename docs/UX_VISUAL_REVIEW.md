@@ -53,6 +53,7 @@ resultados, búsqueda y filtros.
   desbordamiento horizontal. Se conservan filtros, privacidad, orden, reglas y persistencia.
 
 ## Siguientes pantallas (no iniciar sin solicitud)
+
 - [ ] Biblioteca
 - [ ] Detalle de actividad
 - [ ] Plan

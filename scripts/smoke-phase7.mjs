@@ -330,7 +330,9 @@ try {
     await page.getByRole("button", { name: "Simular y ajustar rotación" }).click();
     await inspect(page, width + "-queue-simulator");
     await page.keyboard.press("Escape");
-    await page.getByRole("dialog", { name: "Simular y ajustar rotación" }).waitFor({ state: "hidden" });
+    await page
+      .getByRole("dialog", { name: "Simular y ajustar rotación" })
+      .waitFor({ state: "hidden" });
     assert.deepEqual(errors, []);
     await ctx.close();
   }

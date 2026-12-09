@@ -16,7 +16,9 @@ const Toolbar = styled.div<{ $compact: boolean }>`
     color: var(--muted);
     font-size: 0.82rem;
   }
-  ${({ $compact }) => $compact && `
+  ${({ $compact }) =>
+    $compact &&
+    `
     gap: 6px;
     align-items: center;
     > label {

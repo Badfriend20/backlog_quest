@@ -62,80 +62,85 @@ export function RotationSimulator({
         <Icon name="settings" size={16} /> Simular
       </Button>
       {open && (
-        <Modal size="sheet" eyebrow="ROTACIÓN" title="Simular y ajustar rotación" onClose={() => setOpen(false)}>
+        <Modal
+          size="sheet"
+          eyebrow="ROTACIÓN"
+          title="Simular y ajustar rotación"
+          onClose={() => setOpen(false)}
+        >
           <div className="queue-tool-panel">
-          <p>
-            Multiplicadores de 0 a 3. 1 conserva la puntuación original. La simulación no modifica
-            la lista ni las preferencias hasta guardar pesos. La fecha proyecta disponibilidad y
-            deuda con el historial actual, no predice futuras terminaciones.
-          </p>
-          <FormGrid>
-            {ROTATION_FACTORS.map(key => (
-              <label key={key}>
-                {ROTATION_LABELS[key]}
-                <input
-                  type="number"
-                  min="0"
-                  max="3"
-                  step="0.1"
-                  value={weights[key]}
-                  onChange={e =>
-                    setWeights(
-                      normalizeRotationWeights({ ...weights, [key]: Number(e.target.value) })
-                    )
-                  }
-                />
+            <p>
+              Multiplicadores de 0 a 3. 1 conserva la puntuación original. La simulación no modifica
+              la lista ni las preferencias hasta guardar pesos. La fecha proyecta disponibilidad y
+              deuda con el historial actual, no predice futuras terminaciones.
+            </p>
+            <FormGrid>
+              {ROTATION_FACTORS.map(key => (
+                <label key={key}>
+                  {ROTATION_LABELS[key]}
+                  <input
+                    type="number"
+                    min="0"
+                    max="3"
+                    step="0.1"
+                    value={weights[key]}
+                    onChange={e =>
+                      setWeights(
+                        normalizeRotationWeights({ ...weights, [key]: Number(e.target.value) })
+                      )
+                    }
+                  />
+                </label>
+              ))}
+              <label>
+                Fecha de simulación
+                <input type="date" value={date} onChange={e => setDate(e.target.value)} />
               </label>
-            ))}
-            <label>
-              Fecha de simulación
-              <input type="date" value={date} onChange={e => setDate(e.target.value)} />
-            </label>
-          </FormGrid>
-          <Button onClick={() => setWeights({ ...DEFAULT_ROTATION_WEIGHTS })}>
-            Restablecer pesos
-          </Button>{" "}
-          <Button
-            onClick={() => {
-              setTemporary(filters);
-              setDate(localDateKey());
-              setWeights(normalizeRotationWeights(data.preferences.rotationWeights));
-            }}
-          >
-            Descartar simulación
-          </Button>
-          {onSave && (
-            <Button variant="primary" onClick={() => onSave(weights)}>
-              Guardar pesos
+            </FormGrid>
+            <Button onClick={() => setWeights({ ...DEFAULT_ROTATION_WEIGHTS })}>
+              Restablecer pesos
+            </Button>{" "}
+            <Button
+              onClick={() => {
+                setTemporary(filters);
+                setDate(localDateKey());
+                setWeights(normalizeRotationWeights(data.preferences.rotationWeights));
+              }}
+            >
+              Descartar simulación
             </Button>
-          )}
-          <h3>Filtros temporales de simulación</h3>
-          <QueueFiltersPanel data={data} filters={temporary} onChange={setTemporary} />
-          <FormGrid>
-            <section>
-              <h3>Ranking actual</h3>
-              <ol>
-                {current?.candidates.map(c => (
-                  <li key={c.game.id}>
-                    {c.game.title} · {c.score.toFixed(2)}
-                  </li>
-                ))}
-              </ol>
-            </section>
-            <section>
-              <h3>Ranking simulado</h3>
-              <ol>
-                {simulation?.candidates.map(c => (
-                  <li key={c.game.id}>
-                    {c.game.title} · {c.score.toFixed(2)} ·{" "}
-                    {previousRanks.has(c.game.id)
-                      ? `Antes #${previousRanks.get(c.game.id)}`
-                      : "Nueva entrada"}
-                  </li>
-                ))}
-              </ol>
-            </section>
-          </FormGrid>
+            {onSave && (
+              <Button variant="primary" onClick={() => onSave(weights)}>
+                Guardar pesos
+              </Button>
+            )}
+            <h3>Filtros temporales de simulación</h3>
+            <QueueFiltersPanel data={data} filters={temporary} onChange={setTemporary} />
+            <FormGrid>
+              <section>
+                <h3>Ranking actual</h3>
+                <ol>
+                  {current?.candidates.map(c => (
+                    <li key={c.game.id}>
+                      {c.game.title} · {c.score.toFixed(2)}
+                    </li>
+                  ))}
+                </ol>
+              </section>
+              <section>
+                <h3>Ranking simulado</h3>
+                <ol>
+                  {simulation?.candidates.map(c => (
+                    <li key={c.game.id}>
+                      {c.game.title} · {c.score.toFixed(2)} ·{" "}
+                      {previousRanks.has(c.game.id)
+                        ? `Antes #${previousRanks.get(c.game.id)}`
+                        : "Nueva entrada"}
+                    </li>
+                  ))}
+                </ol>
+              </section>
+            </FormGrid>
           </div>
         </Modal>
       )}

@@ -48,7 +48,11 @@ export function RotationRecommendationItem({
         </Disclosure>
       </div>
       <div className="rotation-actions">
-        <Button variant={dashboard ? "ghost" : "primary"} size="compact" onClick={() => onActivate(candidate.game.id)}>
+        <Button
+          variant={dashboard ? "ghost" : "primary"}
+          size="compact"
+          onClick={() => onActivate(candidate.game.id)}
+        >
           Activar
         </Button>
         <RotationMoveMenu

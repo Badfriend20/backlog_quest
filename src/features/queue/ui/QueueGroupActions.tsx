@@ -19,56 +19,67 @@ export function QueueGroupActions({
   const ids = eligible.filter(item => selected.includes(item.gameId)).map(item => item.gameId);
   return (
     <>
-      <Button size="compact" aria-haspopup="dialog" aria-label="Organizar selección" aria-expanded={open} onClick={() => setOpen(true)}>
+      <Button
+        size="compact"
+        aria-haspopup="dialog"
+        aria-label="Organizar selección"
+        aria-expanded={open}
+        onClick={() => setOpen(true)}
+      >
         <Icon name="queue" size={16} /> Organizar
       </Button>
       {open && (
-        <Modal size="sheet" eyebrow="ORDEN MANUAL" title="Organizar selección" onClose={() => setOpen(false)}>
+        <Modal
+          size="sheet"
+          eyebrow="ORDEN MANUAL"
+          title="Organizar selección"
+          onClose={() => setOpen(false)}
+        >
           <div className="queue-tool-panel">
-          <p>
-            Solo elementos visibles no fijados ni activos. El movimiento conserva el orden relativo,
-            posiciones fijas y dependencias.
-          </p>
-          <Button onClick={() => setSelected(eligible.map(item => item.gameId))}>
-            Seleccionar elegibles
-          </Button>{" "}
-          <Button onClick={() => setSelected([])}>Limpiar selección</Button>
-          <div className="queue-selection-list">
-            {eligible.map(item => (
-              <CheckRow key={item.gameId}>
-                <input
-                  type="checkbox"
-                  checked={ids.includes(item.gameId)}
-                  onChange={e =>
-                    setSelected(current =>
-                      e.target.checked
-                        ? [...current, item.gameId]
-                        : current.filter(id => id !== item.gameId)
-                    )
-                  }
-                />
-                {item.position}. {data.games.find(g => g.id === item.gameId)?.title}
-              </CheckRow>
-            ))}
-          </div>
-          <Button
-            disabled={!ids.length}
-            onClick={() => {
-              onMove(ids, "start");
-              setSelected([]);
-            }}
-          >
-            Mover al principio
-          </Button>{" "}
-          <Button
-            disabled={!ids.length}
-            onClick={() => {
-              onMove(ids, "end");
-              setSelected([]);
-            }}
-          >
-            Mover al final
-          </Button>
+            <p>
+              Solo elementos visibles no fijados ni activos. El movimiento conserva el orden
+              relativo, posiciones fijas y dependencias.
+            </p>
+            <Button onClick={() => setSelected(eligible.map(item => item.gameId))}>
+              Seleccionar elegibles
+            </Button>{" "}
+            <Button onClick={() => setSelected([])}>Limpiar selección</Button>
+            <div className="queue-selection-list">
+              {eligible.map(item => (
+                <CheckRow key={item.gameId}>
+                  <input
+                    type="checkbox"
+                    checked={ids.includes(item.gameId)}
+                    onChange={e =>
+                      setSelected(current =>
+                        e.target.checked
+                          ? [...current, item.gameId]
+                          : current.filter(id => id !== item.gameId)
+                      )
+                    }
+                  />
+                  {item.position}. {data.games.find(g => g.id === item.gameId)?.title}
+                </CheckRow>
+              ))}
+            </div>
+            <Button
+              disabled={!ids.length}
+              onClick={() => {
+                onMove(ids, "start");
+                setSelected([]);
+              }}
+            >
+              Mover al principio
+            </Button>{" "}
+            <Button
+              disabled={!ids.length}
+              onClick={() => {
+                onMove(ids, "end");
+                setSelected([]);
+              }}
+            >
+              Mover al final
+            </Button>
           </div>
         </Modal>
       )}

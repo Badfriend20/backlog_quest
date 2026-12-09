@@ -86,14 +86,14 @@ export function QueueView({
       <div className="queue-layout">
         <div className="queue-mode">
           <SegmentedControl<"both" | "suggested" | "manual">
-          label="Vista de lista"
-          value={mode}
-          options={[
-            { value: "both", label: "Ambas" },
-            { value: "suggested", label: "Sugerida" },
-            { value: "manual", label: "Manual" },
-          ]}
-          onChange={setMode}
+            label="Vista de lista"
+            value={mode}
+            options={[
+              { value: "both", label: "Ambas" },
+              { value: "suggested", label: "Sugerida" },
+              { value: "manual", label: "Manual" },
+            ]}
+            onChange={setMode}
           />
         </div>
         <QueueFiltersPanel
@@ -105,27 +105,50 @@ export function QueueView({
           }}
         />
         <div className="queue-summary">
-          <span><strong>{items.length}</strong> {terms.activities}</span>
-          <Button variant="text" size="compact" aria-label="Cómo funciona la lista" onClick={() => setHelpOpen(true)}>
+          <span>
+            <strong>{items.length}</strong> {terms.activities}
+          </span>
+          <Button
+            variant="text"
+            size="compact"
+            aria-label="Cómo funciona la lista"
+            onClick={() => setHelpOpen(true)}
+          >
             <Icon name="info" size={18} /> Ayuda
           </Button>
         </div>
         {helpOpen && (
-          <Modal size="sheet" eyebrow="LISTA" title="Cómo funciona la lista" onClose={() => setHelpOpen(false)}>
+          <Modal
+            size="sheet"
+            eyebrow="LISTA"
+            title="Cómo funciona la lista"
+            onClose={() => setHelpOpen(false)}
+          >
             <div className="queue-help">
               <h3>Rotación sugerida</h3>
-              <p>Orienta tu siguiente elección según la puntuación de cada actividad, sin cambiar el orden manual.</p>
+              <p>
+                Orienta tu siguiente elección según la puntuación de cada actividad, sin cambiar el
+                orden manual.
+              </p>
               <h3>Orden manual</h3>
-              <p>Contiene todo el catálogo. Puedes mover actividades sin perder las posiciones fijadas ni las dependencias.</p>
+              <p>
+                Contiene todo el catálogo. Puedes mover actividades sin perder las posiciones
+                fijadas ni las dependencias.
+              </p>
               <h3>Aplazar y terminar</h3>
-              <p>Aplazar manda a la posición {data.preferences.deferPosition}; terminar reorganiza según tu intención de repetición.</p>
+              <p>
+                Aplazar manda a la posición {data.preferences.deferPosition}; terminar reorganiza
+                según tu intención de repetición.
+              </p>
             </div>
           </Modal>
         )}
         {mode !== "manual" && (
           <section aria-labelledby="rotation-heading">
             <div className="queue-section-heading">
-              <h2 id="rotation-heading">Rotación sugerida <small>{rotationPlan.candidates.length}</small></h2>
+              <h2 id="rotation-heading">
+                Rotación sugerida <small>{rotationPlan.candidates.length}</small>
+              </h2>
               <RotationSimulator data={data} filters={filters} onSave={onWeightsChange} />
             </div>
             <ol className="rotation-list" ref={suggestedList}>
@@ -148,7 +171,9 @@ export function QueueView({
         {mode !== "suggested" && (
           <>
             <div className="queue-section-heading">
-              <h2>Orden manual <small>{items.length}</small></h2>
+              <h2>
+                Orden manual <small>{items.length}</small>
+              </h2>
               {onGroupMove && (
                 <QueueGroupActions
                   key={JSON.stringify(filters)}
@@ -158,7 +183,11 @@ export function QueueView({
                 />
               )}
             </div>
-            <section className="full-queue" aria-label="Actividades en orden manual" ref={manualList}>
+            <section
+              className="full-queue"
+              aria-label="Actividades en orden manual"
+              ref={manualList}
+            >
               {pageItems.map(item => {
                 const game = games.get(item.gameId);
                 if (!game) return null;
@@ -235,7 +264,9 @@ export function QueueView({
                 );
               })}
             </section>
-            {!pageItems.length && <p className="rotation-empty">No hay actividades que coincidan con los filtros.</p>}
+            {!pageItems.length && (
+              <p className="rotation-empty">No hay actividades que coincidan con los filtros.</p>
+            )}
             {pages > 1 && (
               <nav aria-label="Páginas de lista" className="queue-toolbar">
                 <Button disabled={currentPage === 1} onClick={() => setPage(currentPage - 1)}>
