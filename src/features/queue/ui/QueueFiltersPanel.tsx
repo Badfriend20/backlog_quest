@@ -1,6 +1,7 @@
 import type { QuestData, QueueFilters } from "../../../shared/kernel/quest";
 import { defaultQueueFilters } from "../../../shared/kernel/rotationPreferences";
-import { ResponsiveFilters, CheckRow, FormGrid } from "../../../shared/ui";
+import { Disclosure, ResponsiveFilters, Switch } from "../../../shared/ui";
+import { FilterGrid, FilterSections } from "./QueueFilterStyles";
 import { useVocabulary, capitalizeTerm } from "../../../shared/vocabulary";
 export function QueueFiltersPanel({
   data,
@@ -18,6 +19,12 @@ export function QueueFiltersPanel({
   const count =
     Object.keys(defaults).filter(
       key => defaults[key as keyof QueueFilters] !== filters[key as keyof QueueFilters]
+    ).length +
+    Number(Boolean(filters.dateFrom)) +
+    Number(Boolean(filters.dateTo));
+  const advancedCount =
+    (["dependency", "availability", "showArchived", "showPrivate"] as const).filter(
+      key => defaults[key] !== filters[key]
     ).length +
     Number(Boolean(filters.dateFrom)) +
     Number(Boolean(filters.dateTo));
@@ -62,11 +69,14 @@ export function QueueFiltersPanel({
         </label>
       }
     >
-      <FormGrid as="section" className="filter-panel">
+      <FilterSections>
+        <h3>Filtros principales</h3>
+        <FilterGrid className="filter-panel" aria-label="Filtros principales">
         {fields.map(field => (
-          <label key={field.key}>
+          <label key={field.key} className={field.key === "tag" ? "wide-field" : undefined}>
             {field.label}
             <select
+              aria-label={field.label}
               value={filters[field.key]}
               onChange={e => patch({ [field.key]: e.target.value })}
             >
@@ -79,9 +89,18 @@ export function QueueFiltersPanel({
             </select>
           </label>
         ))}
+        </FilterGrid>
+        <Disclosure
+          label="Filtros avanzados"
+          description="Dependencias, fechas y visibilidad"
+          value={advancedCount || undefined}
+          icon="settings"
+        >
+          <FilterGrid aria-label="Filtros avanzados">
         <label>
           Dependencias
           <select
+            aria-label="Dependencias"
             value={filters.dependency}
             onChange={e => patch({ dependency: e.target.value as QueueFilters["dependency"] })}
           >
@@ -93,48 +112,53 @@ export function QueueFiltersPanel({
         <label>
           Disponibilidad
           <select
+            aria-label="Disponibilidad"
             value={filters.availability}
             onChange={e => patch({ availability: e.target.value as QueueFilters["availability"] })}
           >
             <option value="all">Todas</option>
-            <option value="ready">Disponible en la fecha</option>
+            <option value="ready">Disponible</option>
             <option value="future">Futura</option>
           </select>
         </label>
+        <h4 className="wide-field">Intervalo de disponibilidad</h4>
         <label>
-          Disponibilidad desde
+          Desde
           <input
+            aria-label="Disponibilidad desde"
             type="date"
             value={filters.dateFrom ?? ""}
             onChange={e => patch({ dateFrom: e.target.value || undefined })}
           />
         </label>
         <label>
-          Disponibilidad hasta
+          Hasta
           <input
+            aria-label="Disponibilidad hasta"
             type="date"
             value={filters.dateTo ?? ""}
             min={filters.dateFrom}
             onChange={e => patch({ dateTo: e.target.value || undefined })}
           />
         </label>
-        <CheckRow>
-          <input
-            type="checkbox"
-            checked={filters.showArchived}
-            onChange={e => patch({ showArchived: e.target.checked })}
-          />
-          Incluir archivados
-        </CheckRow>
-        <CheckRow>
-          <input
-            type="checkbox"
-            checked={filters.showPrivate}
-            onChange={e => patch({ showPrivate: e.target.checked })}
-          />
-          Mostrar privados
-        </CheckRow>
-      </FormGrid>
+          </FilterGrid>
+          <div className="filter-visibility">
+            <h4>Visibilidad</h4>
+            <Switch
+              checked={filters.showArchived}
+              onChange={e => patch({ showArchived: e.target.checked })}
+            >
+              Incluir archivados
+            </Switch>
+            <Switch
+              checked={filters.showPrivate}
+              onChange={e => patch({ showPrivate: e.target.checked })}
+            >
+              Mostrar privados
+            </Switch>
+          </div>
+        </Disclosure>
+      </FilterSections>
     </ResponsiveFilters>
   );
 }

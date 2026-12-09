@@ -48,6 +48,9 @@ resultados, búsqueda y filtros.
   cierra explícitamente con Listo, la X o Atrás.
 - Ayuda, simulación y organización múltiple en paneles accesibles bajo demanda.
 - Búsqueda global para abrir fichas; búsqueda local dentro de Filtros, compartida entre vistas.
+- Filtros principales en dos columnas (una en pantallas menores de 340 px); una etiqueta única.
+  Dependencias, fechas y visibilidad bajo un desplegable con contador de filtros avanzados.
+  Acciones de limpiar y ver resultados accesibles al desplazarse. Conserva todos los criterios.
 - Contador de resultados y consulta activa visibles, sin duplicar cajas de búsqueda.
 - Encabezados con acciones y cantidades; tarjetas manuales con título primero, controles de
   orden y activación agrupados; sugerencias con puntuación desplegable y Mover explícito.
