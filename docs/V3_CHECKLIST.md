@@ -186,13 +186,13 @@ Las estadísticas de tiempo real se calculan a nivel de actividad; no se atribuy
 
 - [x] Actualizar documentación funcional, arquitectura, migración, offline, pruebas y changelog conforme al código final.
 - [x] Actualizar versión a 3.0.0 de forma consistente (package, lockfile, interfaz, PWA y archivo público de versión).
-- [ ] Mantener PR actualizado con alcance, evidencia, límites y pruebas manuales pendientes.
-- [ ] Revisar diff final y confirmar que no contiene respaldos ni datos personales.
+- [x] Mantener PR actualizado con alcance, evidencia, límites y pruebas manuales pendientes.
+- [x] Revisar inventario completo del diff y archivos de datos: sin respaldos privados; JSON inicial vacío.
 - [x] Autorización del usuario para terminar fase 9, incluido el merge y despliegue según el alcance acordado.
 - [ ] Tras aprobación, seguir proceso de publicación, comprobar versión y funcionamiento en GitHub Pages.
 - [ ] Ejecutar el guion manual en Android físico/PWA instalada tras la publicación; registrar resultados y corregir incidencias antes de declarar validada la versión.
 
-**Evidencia actualizada:** [209 pruebas y validación técnica](https://github.com/Badfriend20/backlog_quest/actions/runs/48190731226) (solo Prettier falló); [regresión completa y fase 8 aprobadas en Chromium](https://github.com/Badfriend20/backlog_quest/actions/runs/48190731248). La corrección de formato no modifica la lógica de la aplicación ni las pruebas.
+**Evidencia de cierre fase 8:** [CI técnico](https://github.com/Badfriend20/backlog_quest/actions/runs/48197815273) y [regresión Chromium](https://github.com/Badfriend20/backlog_quest/actions/runs/48197815277) aprobados, 209/209 pruebas. **Fase 9:** [validación de versión](https://github.com/Badfriend20/backlog_quest/actions/runs/48198391328) aprobó compilación, Pages, 209 pruebas, arquitectura, texto y lint; se aplicó la corrección de dos líneas de formato. Confirmar CI del último commit antes de publicar.
 
 ## Registro de evidencia y continuidad
 

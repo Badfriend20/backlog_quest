@@ -33,6 +33,6 @@ El usuario indicó que la validación manual se realizará en GitHub Pages tras 
 
 ## Pendientes de cierre
 
-- Confirmar el CI del commit con la corrección final de Prettier; las pruebas funcionales y regresiones ya aprobaron en el corte anterior.
+- Cierre automatizado confirmado: [CI técnico](https://github.com/Badfriend20/backlog_quest/actions/runs/48197815273) y [Chromium](https://github.com/Badfriend20/backlog_quest/actions/runs/48197815277) aprobados, 209/209 pruebas. La aceptación física se mantiene en fase 9.
 - Verificar errores de cuota/denegación y recuperación en Android físico, navegación Back, instalación PWA, TalkBack, zoom, teclado, rotación y actualización. Seguir el [guion manual de fase 7](V3_FASE_7.md).
 - No iniciar publicación ni fusionar a producción hasta aprobación del usuario.

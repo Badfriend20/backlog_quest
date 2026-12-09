@@ -72,7 +72,9 @@ export function AppNavigation({ activeView, onNavigate }: Readonly<AppNavigation
               </span>
               <div>
                 <strong>Backlog Quest</strong>
-                <small>v3.0.0 · {navigationItems(terms).find(item => item.id === activeView)?.label}</small>
+                <small>
+                  v3.0.0 · {navigationItems(terms).find(item => item.id === activeView)?.label}
+                </small>
               </div>
             </div>
             <button

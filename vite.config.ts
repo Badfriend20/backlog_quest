@@ -11,7 +11,8 @@ export default defineConfig({
       manifest: {
         name: "Backlog Quest",
         short_name: "BacklogQuest",
-        description: "Backlog Quest 3.0.0: planificación de actividades local, portable y sin nube.",
+        description:
+          "Backlog Quest 3.0.0: planificación de actividades local, portable y sin nube.",
         lang: "es",
         start_url: "./",
         scope: "./",
