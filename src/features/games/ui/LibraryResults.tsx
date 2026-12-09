@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { Activity, QuestData } from "../../../shared/kernel/quest";
 import type { ActivityBulkPatch } from "../../../shared/kernel/activityTools";
-import { Button, Eyebrow, LibraryGrid, SectionHeading, Stack } from "../../../shared/ui";
+import { Button, EmptyState, LibraryGrid } from "../../../shared/ui";
 import { useVocabulary } from "../../../shared/vocabulary";
 import { BulkActivityActions } from "./BulkActivityActions";
 import { LibraryActivityCard } from "./LibraryActivityCard";
@@ -42,17 +42,10 @@ export function LibraryResults({
     );
   }
   return (
-    <Stack>
-      <SectionHeading>
-        <div>
-          <Eyebrow>CATÁLOGO</Eyebrow>
-          <h2>{filtered.length} resultados</h2>
-        </div>
-        <Button variant="primary" onClick={onCreateGame}>
-          + Agregar {terms.activity}
-        </Button>
-      </SectionHeading>
-      {onBulkEdit && (
+    <div className="library-results">
+      <div className="library-result-heading">
+        <h2>{filtered.length} resultados</h2>
+        {onBulkEdit && (
         <BulkActivityActions
           data={data}
           visibleIds={pageItems.map(g => g.id)}
@@ -60,14 +53,19 @@ export function LibraryResults({
           setSelection={setSelection}
           onApply={onBulkEdit}
         />
-      )}
+        )}
+      </div>
       {!filtered.length && (
-        <output>No hay resultados. Prueba otros filtros o agrega una actividad.</output>
+        <EmptyState>
+          <p>No hay resultados. Prueba otros filtros o agrega una actividad.</p>
+          <Button variant="primary" onClick={onCreateGame}>+ Agregar {terms.activity}</Button>
+        </EmptyState>
       )}
-      <LibraryGrid className={layout === "list" ? "library-list-mode" : undefined}>
+      <LibraryGrid className={layout === "list" ? "library-list-mode" : "library-grid-mode"}>
         {pageItems.map(game => (
           <LibraryActivityCard
             key={game.id}
+            layout={layout}
             game={game}
             data={data}
             active={activeIds.has(game.id)}
@@ -92,6 +90,6 @@ export function LibraryResults({
           </Button>
         </nav>
       )}
-    </Stack>
+    </div>
   );
 }

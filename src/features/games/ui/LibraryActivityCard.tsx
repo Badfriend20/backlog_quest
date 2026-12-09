@@ -4,17 +4,16 @@ import {
   CardOpenButton,
   CardTopline,
   CheckRow,
-  ChipList,
   LibraryCard,
   PrioritySelectChip,
   Icon,
-  ProgressRow,
   StatusChip,
 } from "../../../shared/ui";
 import { statusClass } from "../../../shared/kernel/questSelectors";
 import { activityStatusLabel, useVocabulary } from "../../../shared/vocabulary";
 export function LibraryActivityCard({
   game,
+  layout,
   data,
   active,
   selected,
@@ -24,6 +23,7 @@ export function LibraryActivityCard({
   onChangePriority,
 }: {
   game: Activity;
+  layout: "grid" | "list";
   data: QuestData;
   active: boolean;
   selected: boolean | null;
@@ -33,8 +33,9 @@ export function LibraryActivityCard({
   onChangePriority(id: string, priority: string): void;
 }) {
   const terms = useVocabulary();
+  const channels = [...new Set(game.copies.map(copy => copy.library))];
   return (
-    <LibraryCard key={game.id}>
+    <LibraryCard className="library-activity-card" data-selected={selected === true}>
       {selected !== null && (
         <CheckRow>
           <input
@@ -45,15 +46,33 @@ export function LibraryActivityCard({
           <span>Seleccionar {game.title}</span>
         </CheckRow>
       )}
-      {game.cover && (
-        <img
-          src={game.cover}
-          alt=""
-          loading="lazy"
-          style={{ width: "100%", height: 120, objectFit: "cover", borderRadius: 8 }}
-        />
-      )}
-      <CardTopline>
+      <CardOpenButton
+        className="library-card-open"
+        type="button"
+        aria-label={`Abrir ${game.title}`}
+        onClick={() => onSelectGame(game.id)}
+      >
+        {game.cover && <img src={game.cover} alt="" loading="lazy" className="library-cover" />}
+        <h3>
+          {game.favorite ? "★ " : ""}
+          {game.archived ? "[Archivado] " : ""}
+          {game.private && <Icon name="lock" size={16} />} {game.title}
+        </h3>
+        <div className="library-copy-summary">
+          <Icon name="platforms" size={15} />
+          <span>{channels.length ? channels.slice(0, 2).join(" · ") : "Sin modalidades"}{channels.length > 2 ? ` +${channels.length - 2}` : ""}</span>
+        </div>
+        {layout === "list" && (game.progress.chapter || game.notes) && (
+          <p className="library-card-note">
+            {game.progress.chapter ? `Punto actual: ${game.progress.chapter}` : game.notes}
+          </p>
+        )}
+        <div className="library-card-metrics">
+          <span><strong>{game.progress.completions}</strong> {game.progress.completions === 1 ? "terminación" : "terminaciones"}</span>
+          <span><strong>{game.progress.replays}</strong> {game.progress.replays === 1 ? terms.repetition : terms.repetitions}</span>
+        </div>
+      </CardOpenButton>
+      <CardTopline className="library-card-status">
         <StatusChip tone={statusClass(game.status)}>
           {activityStatusLabel(game.status, terms)}
         </StatusChip>
@@ -63,38 +82,7 @@ export function LibraryActivityCard({
           onChange={nextPriority => onChangePriority(game.id, nextPriority)}
         />
       </CardTopline>
-      <CardOpenButton
-        type="button"
-        aria-label={`Abrir ${game.title}`}
-        onClick={() => onSelectGame(game.id)}
-      >
-        <h3>
-          {game.favorite ? "★ " : ""}
-          {game.archived ? "[Archivado] " : ""}
-          {game.private && <Icon name="lock" size={16} />} {game.title}
-        </h3>
-        <p>
-          {game.progress.chapter
-            ? `Punto actual: ${game.progress.chapter}`
-            : game.notes || "Sin notas."}
-        </p>
-        <ProgressRow>
-          <span>
-            {game.progress.completions}{" "}
-            {game.progress.completions === 1 ? "terminación" : "terminaciones"}
-          </span>
-          <span>
-            {game.progress.replays}{" "}
-            {game.progress.replays === 1 ? terms.repetition : terms.repetitions}
-          </span>
-        </ProgressRow>
-        <ChipList>
-          {game.copies.slice(0, 3).map(copy => (
-            <span key={copy.id}>{copy.library}</span>
-          ))}
-          {game.copies.length > 3 && <span>+{game.copies.length - 3}</span>}
-        </ChipList>
-      </CardOpenButton>
+      {active && <span className="library-active">En misión activa</span>}
       {!active && !game.archived && (
         <Button size="compact" fullWidth onClick={() => onActivate(game.id)}>
           Activar misión

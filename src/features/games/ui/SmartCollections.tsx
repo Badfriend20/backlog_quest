@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { SmartCollection, SmartCollectionFilters } from "../../../shared/kernel/quest";
 import { saveSmartCollection } from "../../../shared/kernel/smartCollections";
-import { Button, CardSurface, FormGrid } from "../../../shared/ui";
+import { Button, Disclosure, FormGrid, Icon } from "../../../shared/ui";
 export function SmartCollections({
   items,
   filters,
@@ -38,9 +38,9 @@ export function SmartCollections({
     setError("");
   }
   return (
-    <CardSurface>
-      <h3>Colecciones inteligentes</h3>
-      <p>Guarda una consulta dinámica, no una copia de las actividades.</p>
+    <div className="smart-collections-panel">
+      <p>Guarda los filtros actuales para reutilizarlos. Los resultados se actualizan con tu catálogo.</p>
+      {items.length === 0 && <p className="library-muted">Todavía no tienes colecciones guardadas.</p>}
       <FormGrid>
         <label>
           Colección guardada
@@ -62,10 +62,13 @@ export function SmartCollections({
           <input maxLength={80} value={name} onChange={e => setName(e.target.value)} />
         </label>
       </FormGrid>
-      <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+      <div className="smart-collection-actions">
         {current && (
           <>
-            <Button onClick={() => onApply(current.filters)}>Aplicar colección</Button>
+            <Button variant="primary" fullWidth onClick={() => onApply(current.filters)}>
+              <Icon name="check" size={16} /> Aplicar colección
+            </Button>
+            <Disclosure label="Administrar colección" icon="settings">
             <Button onClick={() => save(current.id, true)}>Renombrar colección</Button>
             <Button onClick={() => save(current.id)}>Actualizar con filtros actuales</Button>
             <Button
@@ -80,13 +83,14 @@ export function SmartCollections({
             >
               Eliminar colección
             </Button>
+            </Disclosure>
           </>
         )}
-        <Button variant="primary" onClick={() => save()}>
+        <Button variant={current ? "ghost" : "primary"} fullWidth onClick={() => save()}>
           Guardar filtros como colección
         </Button>
       </div>
       {error && <p role="alert">{error}</p>}
-    </CardSurface>
+    </div>
   );
 }

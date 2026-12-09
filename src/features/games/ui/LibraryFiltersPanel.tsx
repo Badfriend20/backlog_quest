@@ -1,5 +1,5 @@
 import type { QuestData } from "../../../shared/kernel/quest";
-import { CheckRow, ResponsiveFilters } from "../../../shared/ui";
+import { Disclosure, FilterGrid, FilterSections, Icon, ResponsiveFilters, Switch } from "../../../shared/ui";
 import { activityStatusLabel, capitalizeTerm, useVocabulary } from "../../../shared/vocabulary";
 import type { LibrarySort } from "../domain/librarySort";
 import type { LibraryFilters } from "./useLibraryFilters";
@@ -44,12 +44,14 @@ export function LibraryFiltersPanel({
   ].sort((a, b) => a.localeCompare(b, "es"));
   return (
     <ResponsiveFilters
+      compact
       count={activeFilters}
       onClear={clearFilters}
       search={
         <label className="search-field">
-          <span>Buscar</span>
+          <Icon name="search" size={18} />
           <input
+            aria-label="Buscar en biblioteca"
             value={query}
             onChange={event => setQuery(event.target.value)}
             placeholder={`${capitalizeTerm(terms.activity)}, ${terms.content}, ${terms.resource}…`}
@@ -57,7 +59,9 @@ export function LibraryFiltersPanel({
         </label>
       }
     >
-      <section className="filter-panel">
+      <FilterSections>
+        <h3>Filtros principales</h3>
+        <FilterGrid aria-label="Filtros principales">
         <label>
           <span>Estado</span>
           <select value={status} onChange={event => setStatus(event.target.value)}>
@@ -110,7 +114,7 @@ export function LibraryFiltersPanel({
             ))}
           </select>
         </label>
-        <label>
+        <label className="wide-field">
           <span>Orden de {capitalizeTerm(terms.collection)}</span>
           <select value={order} onChange={event => setOrder(event.target.value as LibrarySort)}>
             <option value="unfinished-title">Pendientes primero · A–Z</option>
@@ -119,7 +123,15 @@ export function LibraryFiltersPanel({
             <option value="recent">Actividad reciente</option>
           </select>
         </label>
-        <label>
+        </FilterGrid>
+        <Disclosure
+          label="Filtros avanzados"
+          description="Etiquetas, contenido y visibilidad"
+          value={Number(Boolean(tag)) + Number(Boolean(content)) + Number(favoriteOnly) + Number(showArchived) + Number(showPrivate === data.preferences.hidePrivateByDefault) || undefined}
+          icon="settings"
+        >
+        <FilterGrid aria-label="Filtros avanzados">
+        <label className="wide-field">
           Etiqueta
           <select value={tag} onChange={e => setTag(e.target.value)}>
             <option value="">Todas</option>
@@ -128,35 +140,24 @@ export function LibraryFiltersPanel({
             ))}
           </select>
         </label>
-        <label>
+        <label className="wide-field">
           {capitalizeTerm(terms.content)}
           <input value={content} onChange={e => setContent(e.target.value)} />
         </label>
-        <CheckRow>
-          <input
-            type="checkbox"
-            checked={favoriteOnly}
-            onChange={e => setFavoriteOnly(e.target.checked)}
-          />
-          <span>Solo favoritos</span>
-        </CheckRow>
-        <CheckRow>
-          <input
-            type="checkbox"
-            checked={showArchived}
-            onChange={e => setShowArchived(e.target.checked)}
-          />
-          <span>Incluir archivados</span>
-        </CheckRow>
-        <CheckRow>
-          <input
-            type="checkbox"
-            checked={showPrivate}
-            onChange={event => setShowPrivate(event.target.checked)}
-          />
-          <span>Mostrar privados</span>
-        </CheckRow>
-      </section>
+        </FilterGrid>
+        <div className="filter-visibility">
+          <Switch checked={favoriteOnly} onChange={e => setFavoriteOnly(e.target.checked)}>
+            Solo favoritos
+          </Switch>
+          <Switch checked={showArchived} onChange={e => setShowArchived(e.target.checked)}>
+            Incluir archivados
+          </Switch>
+          <Switch checked={showPrivate} onChange={e => setShowPrivate(e.target.checked)}>
+            Mostrar privados
+          </Switch>
+        </div>
+        </Disclosure>
+      </FilterSections>
     </ResponsiveFilters>
   );
 }

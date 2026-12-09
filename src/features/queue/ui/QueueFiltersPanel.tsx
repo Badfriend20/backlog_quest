@@ -1,7 +1,6 @@
 import type { QuestData, QueueFilters } from "../../../shared/kernel/quest";
 import { defaultQueueFilters } from "../../../shared/kernel/rotationPreferences";
-import { Disclosure, ResponsiveFilters, Switch } from "../../../shared/ui";
-import { FilterGrid, FilterSections } from "./QueueFilterStyles";
+import { Disclosure, FilterGrid, FilterSections, ResponsiveFilters, Switch } from "../../../shared/ui";
 import { useVocabulary, capitalizeTerm } from "../../../shared/vocabulary";
 export function QueueFiltersPanel({
   data,
