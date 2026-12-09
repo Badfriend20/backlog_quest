@@ -25,6 +25,22 @@ const Topbar = styled.header`
     min-height: 44px;
   }
 
+  .queue-mode-action {
+    white-space: nowrap;
+  }
+  .queue-mode-action svg {
+    flex-shrink: 0;
+  }
+  .queue-mode-action svg:first-child {
+    color: var(--cyan);
+  }
+  .queue-mode-action svg:last-child {
+    transition: transform var(--duration-fast) ease;
+  }
+  .queue-mode-action[aria-expanded="true"] svg:last-child {
+    transform: rotate(180deg);
+  }
+
   @media (max-width: 760px) {
     min-height: 0;
     flex-wrap: wrap;

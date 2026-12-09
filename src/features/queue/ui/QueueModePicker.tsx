@@ -6,6 +6,7 @@ export type QueueMode = "suggested" | "manual";
 const Panel = styled.div`
   display: grid;
   gap: 10px;
+  margin-bottom: 14px;
   > button {
     justify-content: space-between;
     text-align: left;
@@ -44,6 +45,7 @@ export function QueueModePicker({
 }) {
   return (
     <Panel>
+      <p>Elige una vista. Puedes cambiarla sin cerrar este panel.</p>
       <Button
         aria-label="Sugerida"
         aria-pressed={mode === "suggested"}

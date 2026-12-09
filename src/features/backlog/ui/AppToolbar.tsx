@@ -83,11 +83,16 @@ export function AppToolbar({
   } else if (view === "queue") {
     extraAction = (
       <Button
+        className="queue-mode-action"
         aria-label="Vista de lista"
+        aria-description="Cambiar vista y consultar ayuda de rotación"
+        aria-expanded={panel === "rotation"}
         aria-haspopup="dialog"
         onClick={() => setPanel("rotation")}
       >
-        {queueMode === "manual" ? "Manual" : "Sugerida"} <Icon name="down" size={16} />
+        <Icon name="info" size={16} />
+        <span>{queueMode === "manual" ? "Manual" : "Sugerida"}</span>
+        <Icon name="down" size={14} />
       </Button>
     );
   }
@@ -116,8 +121,11 @@ export function AppToolbar({
           <QueueModePicker
             mode={queueMode}
             deferPosition={data.preferences.deferPosition}
-            onChange={mode => choose(() => onQueueModeChange(mode))}
+            onChange={onQueueModeChange}
           />
+          <Button variant="primary" fullWidth onClick={() => window.history.back()}>
+            Listo
+          </Button>
         </Modal>
       )}
       {panel === "customize" && (

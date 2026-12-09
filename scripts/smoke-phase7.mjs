@@ -331,7 +331,17 @@ try {
       await page.getByRole("button", { name: "Vista de lista", exact: true }).click();
       const panel = page.getByRole("dialog", { name: "Vista de lista" });
       assert.equal(await panel.getByRole("button", { name: "Ambas", exact: true }).count(), 0);
-      await panel.getByRole("button", { name: mode, exact: true }).click();
+      const option = panel.getByRole("button", { name: mode, exact: true });
+      await option.click();
+      assert.equal(await panel.isVisible(), true);
+      assert.equal(await option.getAttribute("aria-pressed"), "true");
+      assert.equal(
+        await panel
+          .getByRole("button", { name: mode === "Manual" ? "Sugerida" : "Manual" })
+          .getAttribute("aria-pressed"),
+        "false"
+      );
+      await panel.getByRole("button", { name: "Listo", exact: true }).click();
       await panel.waitFor({ state: "hidden" });
     };
     for (const mode of ["Sugerida", "Manual"]) {
@@ -353,6 +363,14 @@ try {
       await inspect(page, width + "-queue-" + mode);
     }
     await page.getByRole("button", { name: "Vista de lista", exact: true }).click();
+    const modePanel = page.getByRole("dialog", { name: "Vista de lista" });
+    await modePanel.getByRole("button", { name: "Sugerida", exact: true }).click();
+    await modePanel.getByRole("button", { name: "Manual", exact: true }).click();
+    assert.equal(await modePanel.isVisible(), true);
+    assert.equal(
+      await modePanel.getByRole("button", { name: "Manual" }).getAttribute("aria-pressed"),
+      "true"
+    );
     await inspect(page, width + "-queue-help");
     await page.keyboard.press("Escape");
     await page.getByRole("dialog", { name: "Vista de lista" }).waitFor({ state: "hidden" });
@@ -431,6 +449,10 @@ try {
   await navigate(big.page, 1);
   await big.page.getByRole("button", { name: "Vista de lista", exact: true }).click();
   await big.page.getByRole("button", { name: "Manual", exact: true }).click();
+  await big.page
+    .getByRole("dialog", { name: "Vista de lista" })
+    .getByRole("button", { name: "Listo", exact: true })
+    .click();
   await big.page.getByRole("dialog", { name: "Vista de lista" }).waitFor({ state: "hidden" });
   await big.page.locator(".queue-row").first().waitFor();
   assert.equal(await big.page.locator(".queue-row").count(), 60);
