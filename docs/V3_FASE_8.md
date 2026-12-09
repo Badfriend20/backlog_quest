@@ -27,8 +27,12 @@ En los dos casos se conservan los identificadores y su orden (también los anida
 
 La regresión Chromium de fases 0–7 volvió a aprobarse en [ejecución 48190096766](https://github.com/Badfriend20/backlog_quest/actions/runs/48190096766): 29 escaneos axe sin infracciones detectadas, 28 vistas sin desbordamiento, escenario de 1000 actividades y PWA/offline aprobados. El nuevo escenario de fase 8 se detuvo por el nombre accesible de un selector; se añadieron nombres explícitos y corresponde repetirlo.
 
+En el corte `9fcf8b8`, [CI de navegador](https://github.com/Badfriend20/backlog_quest/actions/runs/48190731248) aprobó la regresión completa y el escenario específico de fase 8. [CI técnico](https://github.com/Badfriend20/backlog_quest/actions/runs/48190731226) aprobó 209/209 pruebas, compilación, arquitectura, texto y ESLint; solo falló el formato de una llamada en el script de aceptación, corregido en el siguiente commit.
+
+El usuario indicó que la validación manual se realizará en GitHub Pages tras el merge a main, por lo que Android físico queda como aceptación posterior al despliegue, sin bloquear el desarrollo de la fase 9.
+
 ## Pendientes de cierre
 
-- Confirmar CI técnico y Chromium del último commit, incluida aceptación de `scripts/smoke-phase8.mjs` y las regresiones de fases 0–7.
+- Confirmar el CI del commit con la corrección final de Prettier; las pruebas funcionales y regresiones ya aprobaron en el corte anterior.
 - Verificar errores de cuota/denegación y recuperación en Android físico, navegación Back, instalación PWA, TalkBack, zoom, teclado, rotación y actualización. Seguir el [guion manual de fase 7](V3_FASE_7.md).
 - No iniciar publicación ni fusionar a producción hasta aprobación del usuario.

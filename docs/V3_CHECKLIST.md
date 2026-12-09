@@ -17,9 +17,9 @@ Este archivo es la fuente de verdad del alcance y del siguiente paso de la renov
 
 Rama: `v3-renovacion`. PR borrador: [#1](https://github.com/Badfriend20/backlog_quest/pull/1).
 Último corte con validación técnica completa y auditoría privada: `c13ad5d2b971c69c42beb15f1a241589741d29ca`. Los cambios posteriores no modifican el migrador.
-Fases 0–6: cerradas en su alcance registrado. Fase 7: validación automatizada del corte actual aprobada; cierre integral pendiente de fase 8 y prueba manual en Android físico. Fase 8: funcionalidades pendientes implementadas; cierre sujeto a CI final de las pruebas nuevas y regresión Chromium.
+Fases 0–6: cerradas en su alcance registrado. Fase 7: validación automatizada del corte actual aprobada; cierre integral pendiente de fase 8 y prueba manual en Android físico. Fase 8: implementación y aceptación Chromium aprobadas; 209/209 pruebas unitarias; corrección final de formato pendiente de confirmar en CI. El usuario indicó que las pruebas físicas se realizarán después del merge en GitHub Pages.
 
-**Fase 8 autorizada e implementada; terminar validación y cierre antes de iniciar publicación.** Repetir la regresión integral sobre el último commit. Auditoría local del migrador repetida en los respaldos del 23 de octubre y 8 de diciembre; ver [V3_FASE_8.md](V3_FASE_8.md). No declarar aprobada la instalación en Android físico hasta realizar el guion manual documentado.
+**Fases 7–8: aceptación automatizada aprobada; avanzar al cierre de versión (fase 9) tras confirmar el formato.** Las pruebas manuales en Android físico se trasladan a la validación posterior a publicación en GitHub Pages, por indicación del usuario; no constituyen un bloqueo del cierre de desarrollo. Auditoría local del migrador repetida en los respaldos del 23 de octubre y 8 de diciembre; ver [V3_FASE_8.md](V3_FASE_8.md). No declarar aprobada la instalación en Android físico hasta realizar el guion manual documentado.
 
 - [Validación técnica fase 7](https://github.com/Badfriend20/backlog_quest/actions/runs/48150060572): 194/194 pruebas en 46 archivos; compilación, arquitectura, texto, ESLint y Prettier sin formateo automático.
 - [Aceptación Chromium fase 7](https://github.com/Badfriend20/backlog_quest/actions/runs/48150060541): 29 comprobaciones axe sin infracciones detectadas, 28 vistas sin desbordamiento, 1000 actividades, CSV completo de 3000 recorridos, privacidad, actualización real de service worker y protección de datos aprobadas. Ver [V3_FASE_7.md](V3_FASE_7.md).
@@ -178,18 +178,21 @@ Las estadísticas de tiempo real se calculan a nivel de actividad; no se atribuy
 - [x] Administración avanzada de espacios: duplicar/vaciar/archivar/restaurar/eliminar con confirmación, impedir pérdida accidental del principal, conservar separación y selección activa.
 - [x] Exportaciones individuales de actividades, catálogos y configuraciones con formatos identificados, vista previa, compatibilidad y tratamiento de dependencias; no incluir datos ajenos innecesariamente.
 - [ ] Verificar recuperación/exportación de todos los espacios, almacenamiento lleno y migración de datos anteriores.
-- [ ] Pruebas unitarias y navegador de todos los flujos; CI verde, documentación y fase cerrada.
+- [ ] Cierre de CI: 209/209 pruebas, compilación, arquitectura, texto, ESLint y aceptación Chromium aprobados; solo falta confirmar Prettier tras la corrección de formato de `scripts/smoke-phase8.mjs`.
 
 **Evidencia fase 8:** [validación técnica de implementación](https://github.com/Badfriend20/backlog_quest/actions/runs/48189890421), 207/207 pruebas, compilación, arquitectura, texto, lint y Prettier. El corte posterior incorpora recuperación de espacios guardados, pruebas de cuota y aceptación Chromium específica (`scripts/smoke-phase8.mjs`); verificar las últimas ejecuciones antes de cerrar. [Informe de fase 8](V3_FASE_8.md).
 
-## Cierre de versión — después de las fases
+## Fase 9 — Cierre de versión
 
 - [ ] Actualizar documentación funcional, arquitectura, migración, offline, pruebas y changelog conforme al código final.
 - [ ] Actualizar versión a 3.0 de forma consistente (package, lockfile, interfaz, PWA y demás referencias).
 - [ ] Mantener PR actualizado con alcance, evidencia, límites y pruebas manuales pendientes.
 - [ ] Revisar diff final y confirmar que no contiene respaldos ni datos personales.
 - [ ] Obtener aprobación del usuario para merge/publicación. No publicar antes.
-- [ ] Tras aprobación, seguir proceso de publicación, comprobar versión y funcionamiento en producción.
+- [ ] Tras aprobación, seguir proceso de publicación, comprobar versión y funcionamiento en GitHub Pages.
+- [ ] Ejecutar el guion manual en Android físico/PWA instalada tras la publicación; registrar resultados y corregir incidencias antes de declarar validada la versión.
+
+**Evidencia actualizada:** [209 pruebas y validación técnica](https://github.com/Badfriend20/backlog_quest/actions/runs/48190731226) (solo Prettier falló); [regresión completa y fase 8 aprobadas en Chromium](https://github.com/Badfriend20/backlog_quest/actions/runs/48190731248). La corrección de formato no modifica la lógica de la aplicación ni las pruebas.
 
 ## Registro de evidencia y continuidad
 
