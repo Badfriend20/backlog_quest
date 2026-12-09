@@ -12,8 +12,7 @@ import { phase5Actions } from "../application/phase5Actions";
 import { AppActivityDetail } from "./AppActivityDetail";
 import { AppToolbar } from "./AppToolbar";
 import { CompletionModal, MissionEditor } from "../../missions";
-import { recommendationMoveMessage, type QueueMode } from "../../queue";
-import { useSessionViewState } from "../../../shared/ui";
+import { recommendationMoveMessage, useQueueMode } from "../../queue";
 import type { BacklogStorage } from "../application/ports";
 import { moveRecommendation } from "../application/recommendationMovement";
 import { useBacklogCommands } from "../application/useBacklogCommands";
@@ -58,11 +57,7 @@ export function BacklogQuestApp({
     storage.activeWorkspace?.() ?? "default"
   );
   const view = route.view;
-  const [storedQueueMode, setQueueMode] = useSessionViewState<QueueMode | "both">(
-    "queue:mode",
-    "suggested"
-  );
-  const queueMode: QueueMode = storedQueueMode === "manual" ? "manual" : "suggested";
+  const [queueMode, setQueueMode] = useQueueMode();
   const detail = data.games.find(game => game.id === route.gameId);
   const [selectedGameId, setSelectedGameId] = useState<string | null>(null);
   const [gameEditorIntent, setGameEditorIntent] = useState<GameEditorMissionIntent>();

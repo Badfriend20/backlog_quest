@@ -68,6 +68,29 @@ export function AppToolbar({
     pending.current = null;
     action?.();
   }
+  let extraAction;
+  if (view === "dashboard") {
+    extraAction = (
+      <Button
+        className="home-customize"
+        aria-label="Personalizar inicio"
+        aria-haspopup="dialog"
+        onClick={() => setPanel("customize")}
+      >
+        Personalizar <Icon name="down" size={16} />
+      </Button>
+    );
+  } else if (view === "queue") {
+    extraAction = (
+      <Button
+        aria-label="Vista de lista"
+        aria-haspopup="dialog"
+        onClick={() => setPanel("rotation")}
+      >
+        {queueMode === "manual" ? "Manual" : "Sugerida"} <Icon name="down" size={16} />
+      </Button>
+    );
+  }
   return (
     <>
       <AppTopbar
@@ -75,26 +98,7 @@ export function AppToolbar({
         workspaceName={workspaceName}
         onSearch={() => setPanel("search")}
         onQuick={() => setPanel("quick")}
-        extraAction={
-          view === "dashboard" ? (
-            <Button
-              className="home-customize"
-              aria-label="Personalizar inicio"
-              aria-haspopup="dialog"
-              onClick={() => setPanel("customize")}
-            >
-              Personalizar <Icon name="down" size={16} />
-            </Button>
-          ) : view === "queue" ? (
-            <Button
-              aria-label="Vista de lista"
-              aria-haspopup="dialog"
-              onClick={() => setPanel("rotation")}
-            >
-              {queueMode === "manual" ? "Manual" : "Sugerida"} <Icon name="down" size={16} />
-            </Button>
-          ) : undefined
-        }
+        extraAction={extraAction}
         onCreateGame={onCreateGame}
       />
       {panel === "search" && (

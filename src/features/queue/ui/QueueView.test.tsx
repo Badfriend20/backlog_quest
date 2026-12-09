@@ -11,6 +11,7 @@ describe("QueueView", () => {
 
     const markup = renderToStaticMarkup(
       <QueueView
+        mode="manual"
         data={data}
         onActivate={vi.fn()}
         onMove={vi.fn()}
@@ -25,5 +26,21 @@ describe("QueueView", () => {
     expect(markup).toContain('aria-label="Controles de orden"');
     expect(markup).toContain("FIJO · 2");
     expect(markup).toContain("Activar misión");
+    expect(markup).not.toContain("rotation-list");
+  });
+
+  it("muestra solo las recomendaciones en modo sugerido", () => {
+    const markup = renderToStaticMarkup(
+      <QueueView
+        mode="suggested"
+        data={createBacklogFixture()}
+        onActivate={vi.fn()}
+        onMove={vi.fn()}
+        onMoveRecommendation={vi.fn()}
+        onChangePriority={vi.fn()}
+      />
+    );
+    expect(markup).toContain("rotation-list");
+    expect(markup).not.toContain("full-queue");
   });
 });

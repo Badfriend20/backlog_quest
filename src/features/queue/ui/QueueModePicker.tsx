@@ -44,14 +44,22 @@ export function QueueModePicker({
 }) {
   return (
     <Panel>
-      <Button aria-label="Sugerida" aria-pressed={mode === "suggested"} onClick={() => onChange("suggested")}>
+      <Button
+        aria-label="Sugerida"
+        aria-pressed={mode === "suggested"}
+        onClick={() => onChange("suggested")}
+      >
         <span>
           <strong>Sugerida</strong>
           <small>Recomendaciones según puntuación, sin alterar tu orden manual.</small>
         </span>
         {mode === "suggested" && <Icon name="check" />}
       </Button>
-      <Button aria-label="Manual" aria-pressed={mode === "manual"} onClick={() => onChange("manual")}>
+      <Button
+        aria-label="Manual"
+        aria-pressed={mode === "manual"}
+        onClick={() => onChange("manual")}
+      >
         <span>
           <strong>Manual</strong>
           <small>Todo el catálogo en tu orden, con controles para mover actividades.</small>
