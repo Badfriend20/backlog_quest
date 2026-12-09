@@ -253,7 +253,9 @@ export const BacklogScope = styled.div`
       padding: 4px 12px;
       border-radius: 20px;
       font-size: 1rem;
-      transition: background var(--duration-fast) ease, transform var(--duration-fast) ease;
+      transition:
+        background var(--duration-fast) ease,
+        transform var(--duration-fast) ease;
     }
     .mobile-bottom-nav button {
       transition: color var(--duration-fast) ease;

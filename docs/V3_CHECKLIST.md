@@ -11,7 +11,7 @@ desarrollo terminaron y se publicaron en Pages. Para mantenimiento posterior, se
 - Una fase se cierra cuando se completan sus criterios, se documentan límites y se comprueban las regresiones pertinentes.
 - Mantener este checklist actualizado en el mismo commit que cierre cada tarea, con referencia a evidencia o pruebas.
 - Los commits intermedios son puntos de control, no entregas finales. Continuar mientras haya capacidad real de ejecución. Si hay un bloqueo, documentar exactamente qué falta, dónde y cómo reproducirlo.
-- En mantenimiento, los cambios pequeños están autorizados para merge y publicación tras CI verde. Los cambios mayores requieren aprobación expresa. No subir respaldos personales, datos de usuario ni capturas que los contengan.
+- En mantenimiento, integrar a `main` y publicar todos los cambios solicitados tras CI verde, salvo instrucción expresa en contrario o bloqueo técnico. No subir respaldos personales, datos de usuario ni capturas que los contengan.
 - Conservar el esquema JSON 2 mediante extensiones opcionales compatibles; documentar cualquier cambio incompatible antes de introducirlo.
 - Mantener React, TypeScript, Styled Components, límites de features/kernel compartido y Atomic Design conforme a la arquitectura existente. No desactivar reglas para conseguir un CI verde.
 

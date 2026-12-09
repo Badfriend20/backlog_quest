@@ -29,7 +29,9 @@ const PriorityTrigger = styled.button`
   background: rgba(255, 213, 106, 0.08);
   color: var(--yellow);
   cursor: pointer;
-  transition: background var(--duration-fast) ease, border-color var(--duration-fast) ease;
+  transition:
+    background var(--duration-fast) ease,
+    border-color var(--duration-fast) ease;
   svg {
     transition: transform var(--duration-fast) ease;
   }
