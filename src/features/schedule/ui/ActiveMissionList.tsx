@@ -5,7 +5,7 @@ import {
   missionLinkState,
 } from "../../../shared/kernel/questSelectors";
 import { missionScheduleLabel } from "../../../shared/kernel/schedule";
-import { Button, EmptyState, Eyebrow, SectionHeading } from "../../../shared/ui";
+import { Button, EmptyState } from "../../../shared/ui";
 import { MissionLinkActions } from "../../missions";
 
 export function ActiveMissionList({
@@ -29,15 +29,20 @@ export function ActiveMissionList({
       !data.games.find(game => game.id === mission.gameId)?.private
   );
 
+  const unscheduled = missions.filter(
+    mission =>
+      !data.scheduleRules.some(
+        rule => rule.missionId === mission.id && rule.enabled && rule.sessions.length
+      )
+  ).length;
+
   return (
-    <section className="plan-mission-manager">
-      <SectionHeading>
-        <div>
-          <Eyebrow>ACCESO PERMANENTE</Eyebrow>
-          <h2>Misiones activas ({missions.length})</h2>
-          <p>Edita una misión aunque todavía no tenga días programados en el calendario.</p>
-        </div>
-      </SectionHeading>
+    <details className="plan-mission-manager">
+      <summary>
+        <span>Misiones activas ({missions.length})</span>
+        <small>{unscheduled} sin agenda</small>
+      </summary>
+      <p>Edita una misión aunque todavía no tenga días programados en el calendario.</p>
       <div className="plan-mission-list">
         {missions.map(mission => {
           const game = data.games.find(item => item.id === mission.gameId);
@@ -92,6 +97,6 @@ export function ActiveMissionList({
         })}
         {!missions.length && <EmptyState>No hay misiones activas para administrar.</EmptyState>}
       </div>
-    </section>
+    </details>
   );
 }

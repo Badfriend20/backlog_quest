@@ -3,6 +3,122 @@ import styled from "styled-components";
 export const ScheduleScope = styled.div`
   display: contents;
 
+  .plan-layout,
+  .plan-month {
+    display: grid;
+    gap: 12px;
+    min-width: 0;
+  }
+  .plan-mode fieldset {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .plan-mode button {
+    min-width: 0;
+    padding-inline: 5px;
+    overflow-wrap: anywhere;
+  }
+  .plan-toolbar {
+    display: grid;
+    gap: 8px;
+    min-width: 0;
+    padding: 10px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+  }
+  .plan-period {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) 44px;
+    gap: 8px;
+    align-items: center;
+  }
+  .plan-period h2 {
+    margin: 0;
+    text-align: center;
+    font-size: 1rem;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+  }
+  .plan-period button {
+    padding: 0;
+  }
+  .plan-toolbar-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .plan-toolbar-actions > button {
+    padding-inline: 10px;
+    font-size: 0.85rem;
+  }
+  .plan-date-picker {
+    display: flex;
+    flex: 1 1 150px;
+    min-width: 0;
+    align-items: center;
+    gap: 6px;
+    color: var(--muted);
+    font-size: 0.78rem;
+  }
+  .plan-date-picker input {
+    flex: 1;
+    width: 100%;
+    min-width: 0;
+    padding-inline: 7px;
+  }
+  .plan-load {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.85rem;
+  }
+  .plan-layout summary {
+    min-height: 44px;
+    padding: 10px 12px;
+    color: var(--text);
+    cursor: pointer;
+    font-weight: 650;
+    overflow-wrap: anywhere;
+  }
+  .plan-layout summary small {
+    margin-inline-start: 8px;
+    color: var(--muted);
+    font-weight: 400;
+  }
+  .plan-layout details {
+    min-width: 0;
+    scroll-margin-top: 90px;
+  }
+  .plan-layout details > p {
+    margin: 0 12px 10px;
+    color: var(--muted);
+  }
+  .plan-exceptions,
+  .plan-help {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-card);
+    background: var(--panel);
+  }
+  .plan-exceptions > article {
+    margin: 0 8px 8px;
+  }
+  .plan-layout .plan-mission-manager {
+    padding: 0;
+  }
+  .plan-mission-manager[open] .plan-mission-list {
+    padding: 0 10px 10px;
+  }
+  @media (max-width: 430px) {
+    .plan-toolbar-actions .plan-date-picker {
+      flex-basis: 100%;
+      order: 1;
+    }
+    .plan-toolbar-actions > button {
+      flex: 1;
+    }
+  }
+
   .schedule-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 165px), 1fr));
@@ -26,10 +142,6 @@ export const ScheduleScope = styled.div`
     border: 1px solid var(--border);
     border-radius: var(--radius-card);
     background: var(--panel);
-  }
-  .plan-mission-manager h2 + p {
-    margin: 5px 0 0;
-    color: var(--muted);
   }
   .plan-mission-list {
     display: grid;
@@ -57,16 +169,12 @@ export const ScheduleScope = styled.div`
   }
   .plan-mission-row > div:first-child span {
     overflow-wrap: anywhere;
-  }
-  .plan-mission-row > div:first-child span {
     color: var(--muted);
     font-size: 0.78rem;
   }
   .plan-mission-meta {
     color: var(--muted);
     font-size: 0.78rem;
-  }
-  .plan-mission-meta {
     display: flex;
     flex-wrap: wrap;
     gap: 6px;
@@ -107,7 +215,7 @@ export const ScheduleScope = styled.div`
     color: var(--muted);
   }
   .schedule-date button {
-    width: 100%;
+    min-height: 44px;
   }
   .schedule-date span {
     color: var(--muted);

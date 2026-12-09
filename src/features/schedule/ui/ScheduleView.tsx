@@ -9,7 +9,8 @@ import {
   formatDate,
   getActiveSlotProfile,
 } from "../../../shared/kernel/questSelectors";
-import { Button, Callout, SectionHeading, Stack } from "../../../shared/ui";
+import { SegmentedControl } from "../../../shared/ui";
+import { PlanToolbar } from "./PlanToolbar";
 import { ActiveMissionList } from "./ActiveMissionList";
 import { ScheduleScope } from "./ScheduleStyles";
 import { MonthlyCalendar } from "./MonthlyCalendar";
@@ -30,7 +31,7 @@ export function ScheduleView(props: Props) {
   const [mode, setMode] = useState<"week" | "month" | "agenda">("week");
   const [start, setStart] = useState(localDateKey);
   const [selected, setSelected] = useState(localDateKey);
-  const exceptionRef = useRef<HTMLDivElement>(null);
+  const exceptionRef = useRef<HTMLDetailsElement>(null);
   const date = new Date(start + "T12:00:00");
   const weekLength = 7 - ((date.getDay() - data.preferences.weekStartsOn + 7) % 7);
   const periodCount =
@@ -64,80 +65,54 @@ export function ScheduleView(props: Props) {
   }
   return (
     <ScheduleScope>
-      <Stack $space="xl">
-        <Callout>
-          <strong>
-            Franjas activas: {profile.slots[0].label} / {profile.slots[1].label}
-          </strong>
-          <p>
-            El plan proyecta reglas de misión activas. Las excepciones cambian una sesión puntual,
-            no la recurrencia. Las fechas pasadas no se reconstruyen.
-          </p>
-        </Callout>
-        <ActiveMissionList {...props} />
-        <SectionHeading>
-          <div>
-            <Button aria-pressed={mode === "week"} onClick={() => setMode("week")}>
-              Vista semanal
-            </Button>{" "}
-            <Button aria-pressed={mode === "month"} onClick={() => setMode("month")}>
-              Vista mensual
-            </Button>{" "}
-            <Button aria-pressed={mode === "agenda"} onClick={() => setMode("agenda")}>
-              Agenda
-            </Button>
-          </div>
-        </SectionHeading>
-        {mode === "month" ? (
-          <MonthlyCalendar
-            data={data}
-            onEditMission={onEditMission}
-            onCalendarChange={onCalendarChange}
-            onRemoveCalendarChange={onRemoveCalendarChange}
+      <div className="plan-layout">
+        <div className="plan-mode">
+          <SegmentedControl<"week" | "month" | "agenda">
+            label="Vista del calendario"
+            value={mode}
+            options={[
+              { value: "week", label: "Semanal" },
+              { value: "month", label: "Mensual" },
+              { value: "agenda", label: "Agenda" },
+            ]}
+            onChange={setMode}
           />
+        </div>
+        {mode === "month" ? (
+          <>
+            <MonthlyCalendar
+              data={data}
+              onEditMission={onEditMission}
+              onCalendarChange={onCalendarChange}
+              onRemoveCalendarChange={onRemoveCalendarChange}
+            />
+            <ActiveMissionList {...props} />
+          </>
         ) : (
           <>
-            <SectionHeading>
-              <Button
-                disabled={start <= localDateKey()}
-                onClick={() => move(mode === "agenda" ? -periodCount : -7)}
-              >
-                Anterior
-              </Button>
-              <Button
-                onClick={() => {
-                  setStart(localDateKey());
-                  setSelected(localDateKey());
-                }}
-              >
-                Hoy
-              </Button>
-              <Button onClick={() => move(mode === "agenda" ? periodCount : weekLength)}>
-                Siguiente
-              </Button>
-              <label>
-                Desde
-                <input
-                  type="date"
-                  min={localDateKey()}
-                  value={start}
-                  onChange={e => {
-                    if (e.target.value >= localDateKey()) {
-                      setStart(e.target.value);
-                      setSelected(e.target.value);
-                    }
-                  }}
-                />
-              </label>
-              <Button onClick={download}>Exportar calendario ICS</Button>
-            </SectionHeading>
-            <h2>
-              {formatDate(days[0].date)} – {formatDate(days.at(-1)!.date)}
-            </h2>
-            <p>
-              Carga estimada del periodo: {load.min}–{load.max} min
-            </p>
-            <div ref={exceptionRef}>
+            <PlanToolbar
+              title={`${formatDate(days[0].date)} – ${formatDate(days.at(-1)!.date)}`}
+              loadLabel={`Carga estimada del periodo: ${load.min}–${load.max} min`}
+              previousDisabled={start <= localDateKey()}
+              onPrevious={() => move(mode === "agenda" ? -periodCount : -7)}
+              onNext={() => move(mode === "agenda" ? periodCount : weekLength)}
+              onToday={() => {
+                setStart(localDateKey());
+                setSelected(localDateKey());
+              }}
+              onExport={download}
+              exportLabel="Exportar calendario ICS"
+              date={start}
+              onDate={value => {
+                if (value >= localDateKey()) {
+                  setStart(value);
+                  setSelected(value);
+                }
+              }}
+            />
+            <ActiveMissionList {...props} />
+            <details className="plan-exceptions" ref={exceptionRef}>
+              <summary>Gestionar excepciones · {formatDate(selected)}</summary>
               {onCalendarChange && onRemoveCalendarChange && (
                 <CalendarDayActions
                   key={selected}
@@ -147,7 +122,7 @@ export function ScheduleView(props: Props) {
                   onRemove={onRemoveCalendarChange}
                 />
               )}
-            </div>
+            </details>
             <div className={mode === "agenda" ? "schedule-grid agenda-list" : "schedule-grid"}>
               {days.map(day => (
                 <ScheduleDayCard
@@ -157,7 +132,10 @@ export function ScheduleView(props: Props) {
                   selected={selected === day.date}
                   onSelect={() => {
                     setSelected(day.date);
-                    exceptionRef.current?.scrollIntoView({ block: "start" });
+                    if (exceptionRef.current) {
+                      exceptionRef.current.open = true;
+                      exceptionRef.current.scrollIntoView({ block: "start" });
+                    }
                   }}
                   onEditMission={props.onEditMission}
                   onFinish={props.onFinish}
@@ -169,7 +147,17 @@ export function ScheduleView(props: Props) {
             </div>
           </>
         )}
-      </Stack>
+        <details className="plan-help">
+          <summary>Cómo funciona el plan</summary>
+          <p>
+            Franjas activas: {profile.slots[0].label} / {profile.slots[1].label}.
+          </p>
+          <p>
+            El plan proyecta reglas de misión activas. Las excepciones cambian una sesión puntual,
+            no la recurrencia. Las fechas pasadas no se reconstruyen.
+          </p>
+        </details>
+      </div>
     </ScheduleScope>
   );
 }

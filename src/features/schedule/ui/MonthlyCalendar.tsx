@@ -7,6 +7,7 @@ import { scheduleLoad } from "../../../shared/kernel/calendarOverrides";
 import { calendarIcs } from "../../../shared/kernel/calendarExport";
 import { CalendarDayActions } from "./CalendarDayActions";
 import { Button, CardSurface } from "../../../shared/ui";
+import { PlanToolbar } from "./PlanToolbar";
 
 const Calendar = styled.div`
   display: grid;
@@ -55,6 +56,7 @@ export function MonthlyCalendar({
 
   const today = new Date();
   const todayKey = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+  const load = scheduleLoad(items.filter(item => item.date >= todayKey));
   const day =
     items.find(item => item.date === selected) ?? items.find(item => item.date >= todayKey);
   const past =
@@ -65,39 +67,22 @@ export function MonthlyCalendar({
     setSelected(null);
   }
   return (
-    <CardSurface>
-      <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8 }}>
-        <Button
-          disabled={
-            past ||
-            (month.getFullYear() === today.getFullYear() && month.getMonth() === today.getMonth())
-          }
-          onClick={() => move(-1)}
-        >
-          Anterior
-        </Button>
-        <h2>{month.toLocaleDateString("es-MX", { month: "long", year: "numeric" })}</h2>
-        <Button onClick={() => move(1)}>Siguiente</Button>
-        <Button
-          onClick={() => {
-            setMonth(new Date(today.getFullYear(), today.getMonth(), 1, 12));
-            setSelected(todayKey);
-          }}
-        >
-          Hoy
-        </Button>
-      </div>
-      <p>
-        Proyección de las reglas activas, no sesiones históricas. Las fechas pasadas no se
-        proyectan.
-      </p>
-      <p>
-        Carga estimada del mes futuro:{" "}
-        {scheduleLoad(items.filter(item => item.date >= todayKey)).min}–
-        {scheduleLoad(items.filter(item => item.date >= todayKey)).max} min
-      </p>
-      <Button
-        onClick={() => {
+    <div className="plan-month">
+      <PlanToolbar
+        title={month.toLocaleDateString("es-MX", { month: "long", year: "numeric" })}
+        loadLabel={`Carga estimada del mes futuro: ${load.min}–${load.max} min`}
+        previousDisabled={
+          past ||
+          (month.getFullYear() === today.getFullYear() && month.getMonth() === today.getMonth())
+        }
+        onPrevious={() => move(-1)}
+        onNext={() => move(1)}
+        onToday={() => {
+          setMonth(new Date(today.getFullYear(), today.getMonth(), 1, 12));
+          setSelected(todayKey);
+        }}
+        exportLabel="Exportar mes ICS"
+        onExport={() => {
           const start = month < today ? today : month;
           const count = days - start.getDate() + 1;
           const url = URL.createObjectURL(
@@ -109,36 +94,36 @@ export function MonthlyCalendar({
           link.click();
           URL.revokeObjectURL(url);
         }}
-      >
-        Exportar mes ICS
-      </Button>
-      <Calendar>
-        {Array.from({ length: 7 }, (_, i) => (
-          <small key={i}>
-            {["D", "L", "M", "X", "J", "V", "S"][(i + data.preferences.weekStartsOn) % 7]}
-          </small>
-        ))}
-        {Array.from({ length: offset }, (_, i) => (
-          <span key={`pad-${i}`} />
-        ))}
-        {items.map(item => (
-          <Button
-            key={item.id}
-            size="compact"
-            disabled={item.date < todayKey}
-            aria-pressed={day?.date === item.date}
-            aria-label={`${formatDate(item.date)}, ${item.missions.length} sesiones`}
-            onClick={() => setSelected(item.date)}
-          >
-            <strong>{Number(item.date.slice(-2))}</strong>
-            <small>
-              {item.date >= todayKey && item.missions.length ? item.missions.length : "·"}
+      />
+      <CardSurface>
+        <Calendar>
+          {Array.from({ length: 7 }, (_, i) => (
+            <small key={i}>
+              {["D", "L", "M", "X", "J", "V", "S"][(i + data.preferences.weekStartsOn) % 7]}
             </small>
-          </Button>
-        ))}
-      </Calendar>
+          ))}
+          {Array.from({ length: offset }, (_, i) => (
+            <span key={`pad-${i}`} />
+          ))}
+          {items.map(item => (
+            <Button
+              key={item.id}
+              size="compact"
+              disabled={item.date < todayKey}
+              aria-pressed={day?.date === item.date}
+              aria-label={`${formatDate(item.date)}, ${item.missions.length} sesiones`}
+              onClick={() => setSelected(item.date)}
+            >
+              <strong>{Number(item.date.slice(-2))}</strong>
+              <small>
+                {item.date >= todayKey && item.missions.length ? item.missions.length : "·"}
+              </small>
+            </Button>
+          ))}
+        </Calendar>
+      </CardSurface>
       {day && day.date >= todayKey && (
-        <section>
+        <CardSurface>
           <h3>{formatDate(day.date)}</h3>
           {day.missions.map(({ mission, game, slotId, label, duration }) => (
             <Button
@@ -151,16 +136,18 @@ export function MonthlyCalendar({
           ))}
           {!day.missions.length && <p>Sin sesiones programadas.</p>}
           {onCalendarChange && onRemoveCalendarChange && (
-            <CalendarDayActions
-              key={day.date}
-              data={data}
-              date={day.date}
-              onChange={onCalendarChange}
-              onRemove={onRemoveCalendarChange}
-            />
+            <details className="plan-exceptions" key={day.date}>
+              <summary>Gestionar excepciones · {formatDate(day.date)}</summary>
+              <CalendarDayActions
+                data={data}
+                date={day.date}
+                onChange={onCalendarChange}
+                onRemove={onRemoveCalendarChange}
+              />
+            </details>
           )}
-        </section>
+        </CardSurface>
       )}
-    </CardSurface>
+    </div>
   );
 }

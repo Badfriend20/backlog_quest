@@ -23,7 +23,7 @@ configuración global.
 1. Inicio: métricas, misiones activas, próximas actividades, balance de recursos y actividad.
 2. Lista: catálogo completo, filtros, posiciones, estados, dependencias y activación.
 3. Colección: búsqueda por relaciones, filtros, privacidad, creación y edición.
-4. Plan: calendario generado desde reglas y preferencias, más una lista permanente de misiones activas para editar su agenda aunque no tengan días programados.
+4. Plan: calendario generado desde reglas y preferencias, más un acceso plegable permanente a misiones activas para editar su agenda aunque no tengan días programados.
 5. Historial: recorridos de todas las actividades.
 6. Recursos: catálogo con IDs estables e integridad referencial.
 7. Configuración: vocabulario, franjas, lista, calendario, interfaz, canales, formas de acceso,
@@ -234,3 +234,6 @@ El control **Editar misión** permite seleccionar otro contenido existente, camb
   escenarios que admite el navegador. La privacidad no convierte un respaldo completo en anónimo.
 
 Los límites y evidencias están en [renovación 3.0](V3_RENOVACION.md).
+
+Plan muestra primero el selector de vista y el periodo; las misiones activas y las excepciones
+son plegables y conservan todas sus acciones. La navegación no cambia las reglas recurrentes.
