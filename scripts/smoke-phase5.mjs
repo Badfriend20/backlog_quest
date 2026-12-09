@@ -206,8 +206,14 @@ try {
   await go(5);
   const channel = seed.catalogs.platforms[0];
   await button("Ver juegos de " + channel.name).click();
-  await page.locator(".filter-panel select").nth(2).waitFor();
-  assert.equal(await page.locator(".filter-panel select").nth(2).inputValue(), channel.id);
+  await page.getByRole("button", { name: /^Filtros/ }).click();
+  const linkedFilters = page.getByRole("dialog", { name: "Filtros" });
+  assert.equal(
+    await linkedFilters.getByRole("combobox", { name: "Plataforma" }).inputValue(),
+    channel.id
+  );
+  await linkedFilters.getByRole("button", { name: "Ver resultados" }).click();
+  await linkedFilters.waitFor({ state: "hidden" });
   await go(3);
   const ruleBefore = (await state()).scheduleRules;
   const overridesBefore = (await state()).scheduleOverrides;
