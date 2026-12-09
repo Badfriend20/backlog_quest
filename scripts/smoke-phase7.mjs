@@ -261,13 +261,23 @@ try {
     const buttons = await toolbar.locator(":scope > button").evaluateAll(elements =>
       elements.map(element => {
         const rect = element.getBoundingClientRect();
-        return { top: Math.round(rect.top), left: rect.left, right: rect.right, height: rect.height };
+        return {
+          top: Math.round(rect.top),
+          left: rect.left,
+          right: rect.right,
+          height: rect.height,
+        };
       })
     );
     assert.equal(buttons.length, 4);
     assert.equal(new Set(buttons.map(button => button.top)).size, width >= 384 ? 1 : 2);
-    assert.ok(buttons.every(button => button.left >= 0 && button.right <= width && button.height >= 44));
-    await page.screenshot({ path: out + "/home-toolbar-" + width + ".png", animations: "disabled" });
+    assert.ok(
+      buttons.every(button => button.left >= 0 && button.right <= width && button.height >= 44)
+    );
+    await page.screenshot({
+      path: out + "/home-toolbar-" + width + ".png",
+      animations: "disabled",
+    });
     await toolbar.getByRole("button", { name: "Personalizar inicio", exact: true }).click();
     const picker = page.getByRole("dialog", { name: "Personalizar inicio", exact: true });
     await picker.waitFor();
