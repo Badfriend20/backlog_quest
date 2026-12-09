@@ -14,7 +14,7 @@ import { PlatformsView } from "../../devices";
 import { HistoryView } from "../../history";
 import { LibraryView } from "../../games";
 import type { MissionActions } from "../../missions";
-import { QueueView, type RecommendationMoveTarget } from "../../queue";
+import { QueueView, type QueueMode, type RecommendationMoveTarget } from "../../queue";
 import { ScheduleView } from "../../schedule";
 import { SettingsView } from "../../settings";
 import type { ActivityBulkPatch } from "../../../shared/kernel/activityTools";
@@ -22,6 +22,7 @@ import type { BacklogStorage } from "../application/ports";
 
 interface BacklogViewProps {
   view: AppView;
+  queueMode: QueueMode;
   data: QuestData;
   storage: BacklogStorage;
   onOpenView(view: AppView): void;
@@ -57,6 +58,7 @@ export function BacklogView(props: BacklogViewProps) {
     case "queue":
       return (
         <QueueView
+          mode={props.queueMode}
           data={data}
           onActivate={props.onActivate}
           onMove={props.onMove}

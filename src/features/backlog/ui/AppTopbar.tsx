@@ -1,4 +1,5 @@
 import styled from "styled-components";
+import type { ReactNode } from "react";
 import type { AppView } from "../../../shared/kernel/quest";
 import { Button, Eyebrow, Icon } from "../../../shared/ui";
 import { capitalizeTerm, useVocabulary } from "../../../shared/vocabulary";
@@ -65,7 +66,7 @@ const Topbar = styled.header`
     &[data-extra-action="true"] .topbar-actions {
       grid-template-columns: 44px minmax(0, 1fr) minmax(0, 1fr);
     }
-    &[data-extra-action="true"] .home-customize {
+    &[data-extra-action="true"] .topbar-actions > button:last-child {
       grid-column: 1 / -1;
     }
   }
@@ -78,19 +79,19 @@ export function AppTopbar({
   workspaceName,
   onSearch,
   onQuick,
-  onCustomize,
+  extraAction,
   onCreateGame,
 }: {
   view: AppView;
   workspaceName?: string;
   onSearch(): void;
   onQuick(): void;
-  onCustomize(): void;
+  extraAction?: ReactNode;
   onCreateGame(): void;
 }) {
   const terms = useVocabulary();
   return (
-    <Topbar className="topbar" data-view={view} data-extra-action={view === "dashboard"}>
+    <Topbar className="topbar" data-view={view} data-extra-action={Boolean(extraAction)}>
       <div>
         <Eyebrow>{workspaceName ? `ESPACIO · ${workspaceName}` : "PROGRESO LOCAL"}</Eyebrow>
         <h1>{navigationItems(terms).find(item => item.id === view)?.label}</h1>
@@ -106,16 +107,7 @@ export function AppTopbar({
         <Button variant={view === "settings" ? "ghost" : "primary"} onClick={onCreateGame}>
           + {capitalizeTerm(terms.activity)}
         </Button>
-        {view === "dashboard" && (
-          <Button
-            className="home-customize"
-            aria-label="Personalizar inicio"
-            aria-haspopup="dialog"
-            onClick={onCustomize}
-          >
-            Personalizar <Icon name="down" size={16} />
-          </Button>
-        )}
+        {extraAction}
       </div>
     </Topbar>
   );

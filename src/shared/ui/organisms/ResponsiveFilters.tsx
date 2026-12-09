@@ -50,12 +50,14 @@ export function ResponsiveFilters({
   count,
   onClear,
   compact = false,
+  searchInPanel = false,
 }: {
   search: ReactNode;
   children: ReactNode;
   count: number;
   onClear(): void;
   compact?: boolean;
+  searchInPanel?: boolean;
 }) {
   const [mobile, setMobile] = useState(
     () => typeof window !== "undefined" && window.matchMedia("(max-width:760px)").matches
@@ -70,7 +72,7 @@ export function ResponsiveFilters({
   return (
     <div>
       <Toolbar $compact={compact}>
-        {search}
+        {!searchInPanel && search}
         {(mobile || compact) && (
           <Button aria-expanded={open} onClick={() => setOpen(true)}>
             <Icon name="filter" />
@@ -86,6 +88,7 @@ export function ResponsiveFilters({
       {!mobile && !compact && <div style={{ marginTop: 12 }}>{children}</div>}
       {(mobile || compact) && open && (
         <Modal size="sheet" eyebrow="COLECCIÓN" title="Filtros" onClose={() => setOpen(false)}>
+          {searchInPanel && search}
           {children}
           {compact && count > 0 && (
             <Button variant="text" onClick={onClear}>

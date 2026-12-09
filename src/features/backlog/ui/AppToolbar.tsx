@@ -2,13 +2,16 @@ import { useEffect, useRef, useState } from "react";
 import type { AppPreferences, AppView, QuestData } from "../../../shared/kernel/quest";
 import { DASHBOARD_MODULES } from "../../../shared/kernel/activityTools";
 import { DashboardModulePicker } from "../../dashboard";
-import { Button, Modal } from "../../../shared/ui";
+import { QueueModePicker, type QueueMode } from "../../queue";
+import { Button, Icon, Modal } from "../../../shared/ui";
 import { capitalizeTerm, useVocabulary } from "../../../shared/vocabulary";
 import { AppTopbar } from "./AppTopbar";
 import { GlobalSearch } from "./GlobalSearch";
 import { navigationItems } from "./NavigationItems";
 type Props = {
   view: AppView;
+  queueMode: QueueMode;
+  onQueueModeChange(mode: QueueMode): void;
   workspaceName?: string;
   data: QuestData;
   onExport(): void;
@@ -19,6 +22,8 @@ type Props = {
 };
 export function AppToolbar({
   view,
+  queueMode,
+  onQueueModeChange,
   workspaceName,
   data,
   onExport,
@@ -28,7 +33,7 @@ export function AppToolbar({
   onPreferencesChange,
 }: Props) {
   const terms = useVocabulary();
-  const [panel, setPanel] = useState<"search" | "quick" | "customize" | null>(null);
+  const [panel, setPanel] = useState<"search" | "quick" | "customize" | "rotation" | null>(null);
   const pending = useRef<(() => void) | null>(null);
   useEffect(() => {
     function shortcuts(event: KeyboardEvent) {
@@ -70,7 +75,26 @@ export function AppToolbar({
         workspaceName={workspaceName}
         onSearch={() => setPanel("search")}
         onQuick={() => setPanel("quick")}
-        onCustomize={() => setPanel("customize")}
+        extraAction={
+          view === "dashboard" ? (
+            <Button
+              className="home-customize"
+              aria-label="Personalizar inicio"
+              aria-haspopup="dialog"
+              onClick={() => setPanel("customize")}
+            >
+              Personalizar <Icon name="down" size={16} />
+            </Button>
+          ) : view === "queue" ? (
+            <Button
+              aria-label="Vista de lista"
+              aria-haspopup="dialog"
+              onClick={() => setPanel("rotation")}
+            >
+              {queueMode === "manual" ? "Manual" : "Sugerida"} <Icon name="down" size={16} />
+            </Button>
+          ) : undefined
+        }
         onCreateGame={onCreateGame}
       />
       {panel === "search" && (
@@ -81,6 +105,15 @@ export function AppToolbar({
           onClose={close}
         >
           <GlobalSearch data={data} onSelect={id => choose(() => onSelect(id))} />
+        </Modal>
+      )}
+      {panel === "rotation" && (
+        <Modal size="sheet" eyebrow="LISTA" title="Vista de lista" onClose={close}>
+          <QueueModePicker
+            mode={queueMode}
+            deferPosition={data.preferences.deferPosition}
+            onChange={mode => choose(() => onQueueModeChange(mode))}
+          />
         </Modal>
       )}
       {panel === "customize" && (
