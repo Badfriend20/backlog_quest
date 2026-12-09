@@ -1,6 +1,33 @@
 # Changelog
 
-## Sin publicar — 2026-08-13
+## 3.0.0
+
+### Renovación funcional y visual
+
+- Navegación inferior móvil y lateral de escritorio, búsqueda global, historial de navegación,
+  detalle independiente, accesibilidad de modales y protección de borradores.
+- Colección con portadas locales, favoritos, archivo, duplicación, plantillas, edición masiva,
+  filtros avanzados y colecciones inteligentes.
+- Compatibilidad explícita entre canales y recursos, rotación ponderada configurable, simulación,
+  reordenamiento por grupos y arrastre, agenda con excepciones y exportación ICS.
+- Historial filtrado, estadísticas por periodo, CSV seguro, temas guardados y modo automático.
+- Objetivos por actividad y periodo, campos tipados, progreso cuantificable, sesiones reales y
+  temporizador limitado a la sesión del navegador.
+- Espacios independientes con duplicación, archivo, restauración, vaciado protegido y respaldo
+  conjunto; importación selectiva, fusión por campo y archivos parciales identificados.
+
+### Compatibilidad y calidad
+
+- Se conserva `schemaVersion: 2`, la clave histórica del espacio principal y las relaciones
+  existentes; las extensiones son opcionales. No se recupera soporte para el esquema 1.
+- Protección contra escrituras obsoletas, respaldos anteriores, recuperación y validación de
+  referencias. Exportación de espacios guardados sin forzar otra escritura.
+- PWA con actualización explícita, modo offline tras la primera carga y navegación responsiva.
+- 209 pruebas unitarias aprobadas y aceptación Chromium de fases 0–8; auditoría privada del
+  migrador sin errores ni nuevas advertencias en los dos respaldos examinados.
+- La aceptación en Android físico se realiza después de publicar en GitHub Pages.
+
+### Cambios acumulados desde agosto de 2026
 
 - Las relaciones reservan Eliminar para el modo edición y mantienen confirmación antes del borrado.
 - Las cards de misión priorizan Terminar, Aplazar y Editar misión; Editar actividad pasa al menú

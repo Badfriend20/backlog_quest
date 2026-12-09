@@ -17,9 +17,9 @@ Este archivo es la fuente de verdad del alcance y del siguiente paso de la renov
 
 Rama: `v3-renovacion`. PR borrador: [#1](https://github.com/Badfriend20/backlog_quest/pull/1).
 Último corte con validación técnica completa y auditoría privada: `c13ad5d2b971c69c42beb15f1a241589741d29ca`. Los cambios posteriores no modifican el migrador.
-Fases 0–6: cerradas en su alcance registrado. Fase 7: validación automatizada del corte actual aprobada; cierre integral pendiente de fase 8 y prueba manual en Android físico. Fase 8: implementación y aceptación Chromium aprobadas; 209/209 pruebas unitarias; corrección final de formato pendiente de confirmar en CI. El usuario indicó que las pruebas físicas se realizarán después del merge en GitHub Pages.
+Fases 0–6: cerradas en su alcance registrado. Fase 7: validación automatizada del corte actual aprobada; cierre integral pendiente de fase 8 y prueba manual en Android físico. Fase 8: implementación y aceptación Chromium aprobadas; 209/209 pruebas unitarias; CI técnico final aprobado. El usuario indicó que las pruebas físicas se realizarán después del merge en GitHub Pages.
 
-**Fases 7–8: aceptación automatizada aprobada; avanzar al cierre de versión (fase 9) tras confirmar el formato.** Las pruebas manuales en Android físico se trasladan a la validación posterior a publicación en GitHub Pages, por indicación del usuario; no constituyen un bloqueo del cierre de desarrollo. Auditoría local del migrador repetida en los respaldos del 23 de octubre y 8 de diciembre; ver [V3_FASE_8.md](V3_FASE_8.md). No declarar aprobada la instalación en Android físico hasta realizar el guion manual documentado.
+**Fases 7–8: cierre automatizado aprobado; fase 9 en ejecución.** Las pruebas manuales en Android físico se trasladan a la validación posterior a publicación en GitHub Pages, por indicación del usuario; no constituyen un bloqueo del cierre de desarrollo. Auditoría local del migrador repetida en los respaldos del 23 de octubre y 8 de diciembre; ver [V3_FASE_8.md](V3_FASE_8.md). No declarar aprobada la instalación en Android físico hasta realizar el guion manual documentado.
 
 - [Validación técnica fase 7](https://github.com/Badfriend20/backlog_quest/actions/runs/48150060572): 194/194 pruebas en 46 archivos; compilación, arquitectura, texto, ESLint y Prettier sin formateo automático.
 - [Aceptación Chromium fase 7](https://github.com/Badfriend20/backlog_quest/actions/runs/48150060541): 29 comprobaciones axe sin infracciones detectadas, 28 vistas sin desbordamiento, 1000 actividades, CSV completo de 3000 recorridos, privacidad, actualización real de service worker y protección de datos aprobadas. Ver [V3_FASE_7.md](V3_FASE_7.md).
@@ -177,18 +177,18 @@ Las estadísticas de tiempo real se calculan a nivel de actividad; no se atribuy
 - [x] Objetivos mensuales/anuales con periodo, métrica y objetivo; progreso calculado desde registros reales y resultados conservados.
 - [x] Administración avanzada de espacios: duplicar/vaciar/archivar/restaurar/eliminar con confirmación, impedir pérdida accidental del principal, conservar separación y selección activa.
 - [x] Exportaciones individuales de actividades, catálogos y configuraciones con formatos identificados, vista previa, compatibilidad y tratamiento de dependencias; no incluir datos ajenos innecesariamente.
-- [ ] Verificar recuperación/exportación de todos los espacios, almacenamiento lleno y migración de datos anteriores.
-- [ ] Cierre de CI: 209/209 pruebas, compilación, arquitectura, texto, ESLint y aceptación Chromium aprobados; solo falta confirmar Prettier tras la corrección de formato de `scripts/smoke-phase8.mjs`.
+- [x] Verificar recuperación/exportación de todos los espacios, almacenamiento lleno simulado y migración de datos anteriores. La cuota real en Android queda en aceptación manual.
+- [x] Cierre de CI de fase 8: 209/209 pruebas, compilación, arquitectura, texto, ESLint, Prettier y aceptación Chromium aprobados.
 
 **Evidencia fase 8:** [validación técnica de implementación](https://github.com/Badfriend20/backlog_quest/actions/runs/48189890421), 207/207 pruebas, compilación, arquitectura, texto, lint y Prettier. El corte posterior incorpora recuperación de espacios guardados, pruebas de cuota y aceptación Chromium específica (`scripts/smoke-phase8.mjs`); verificar las últimas ejecuciones antes de cerrar. [Informe de fase 8](V3_FASE_8.md).
 
 ## Fase 9 — Cierre de versión
 
-- [ ] Actualizar documentación funcional, arquitectura, migración, offline, pruebas y changelog conforme al código final.
-- [ ] Actualizar versión a 3.0 de forma consistente (package, lockfile, interfaz, PWA y demás referencias).
+- [x] Actualizar documentación funcional, arquitectura, migración, offline, pruebas y changelog conforme al código final.
+- [x] Actualizar versión a 3.0.0 de forma consistente (package, lockfile, interfaz, PWA y archivo público de versión).
 - [ ] Mantener PR actualizado con alcance, evidencia, límites y pruebas manuales pendientes.
 - [ ] Revisar diff final y confirmar que no contiene respaldos ni datos personales.
-- [ ] Obtener aprobación del usuario para merge/publicación. No publicar antes.
+- [x] Autorización del usuario para terminar fase 9, incluido el merge y despliegue según el alcance acordado.
 - [ ] Tras aprobación, seguir proceso de publicación, comprobar versión y funcionamiento en GitHub Pages.
 - [ ] Ejecutar el guion manual en Android físico/PWA instalada tras la publicación; registrar resultados y corregir incidencias antes de declarar validada la versión.
 

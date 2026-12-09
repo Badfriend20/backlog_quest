@@ -9,7 +9,8 @@ videojuegos.
 Mientras exista la rama `v3-renovacion`, consultar primero [el checklist maestro](docs/V3_CHECKLIST.md)
 para retomar tareas, verificar el último commit/CI y actualizar los criterios al cerrar cada fase.
 No depender del historial de un chat para reconstruir el alcance. No hacer merge ni publicar sin
-aprobación expresa.
+aprobación expresa. La fase 9 cierra la versión; la aceptación física se hace en Pages después de
+publicar, y cualquier incidencia se registra como corrección posterior.
 
 ## Language
 

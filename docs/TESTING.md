@@ -84,3 +84,17 @@ npm run validate
 ## Incorporar nuevas pruebas
 
 Colocar pruebas junto al módulo (`*.test.ts`). Probar interfaces y resultados observables; no mocks de funciones internas. Si una operación no puede probarse sin atravesar UI, primero evaluar si falta una seam pura.
+
+## Validación de la renovación 3.0
+
+Los workflows `validate-v3.yml` y `browser-v3.yml` ejecutan compilación, Vitest, arquitectura,
+texto, ESLint y Prettier sin modificar archivos, además de aceptación Playwright/Chromium.
+Los scripts `smoke-v3.mjs` y `smoke-phase4.mjs` a `smoke-phase8.mjs` cubren el flujo acumulado,
+incluidas accesibilidad axe, seis perfiles, recuperación, PWA y 1000 actividades sintéticas.
+El escenario de fase 8 cubre campos tipados, progreso, objetivos por periodo, espacios y archivos
+parciales. Las pruebas unitarias simulan el rechazo de escritura por cuota.
+
+La auditoría privada se ejecuta localmente con el migrador compilado, nunca con respaldos subidos
+a CI. Ver [fase 8](V3_FASE_8.md). La aceptación física se realiza sobre GitHub Pages según el
+[guion manual de fase 7](V3_FASE_7.md), con instalación, actualización, Back, TalkBack, teclado,
+orientación y almacenamiento.

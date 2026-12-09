@@ -119,3 +119,11 @@ al contrato, al selector personalizado y a esa prueba.
    semánticas locales. No uses estilos inline salvo variables dinámicas del tema.
 5. Ejecuta `npm run validate`.
 6. Revisa al menos un ancho móvil y uno de escritorio cuando cambies layout, overflow o posición.
+
+## Interfaz 3.0
+
+La navegación inferior móvil y lateral de escritorio se adapta al ancho disponible. Los temas
+guardados, tema automático, densidad, escala de texto y movimiento reducido respetan los tokens.
+Los modales contienen y restauran foco, y las vistas manejan zonas seguras y reflujo. Las pruebas
+axe y de desbordamiento están registradas en [fase 7](V3_FASE_7.md); la revisión de objetivos
+táctiles, zoom y TalkBack en Android físico sigue siendo una aceptación manual.
