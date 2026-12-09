@@ -58,7 +58,10 @@ try {
       await filterButton.click();
       await search.fill(activity.title);
       await closeFilters();
-      assert.equal(await page.locator(".library-active-query").textContent(), `«${activity.title}»`);
+      assert.equal(
+        await page.locator(".library-active-query").textContent(),
+        `«${activity.title}»`
+      );
       await nav.locator("button").nth(1).click();
       await nav.locator("button").nth(2).click();
       await filterButton.click();
