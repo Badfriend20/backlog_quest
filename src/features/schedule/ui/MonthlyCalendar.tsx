@@ -52,11 +52,11 @@ export function MonthlyCalendar({
       item => !item.game.private || !data.preferences.hidePrivateByDefault
     ),
   }));
-  const load = scheduleLoad(items.filter(item => item.date >= todayKey));
   const offset = (month.getDay() - data.preferences.weekStartsOn + 7) % 7;
 
   const today = new Date();
   const todayKey = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+  const load = scheduleLoad(items.filter(item => item.date >= todayKey));
   const day =
     items.find(item => item.date === selected) ?? items.find(item => item.date >= todayKey);
   const past =
