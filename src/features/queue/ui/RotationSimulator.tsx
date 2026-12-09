@@ -8,7 +8,6 @@ import {
 import { Button, Icon, Modal } from "../../../shared/ui";
 import { buildRotationPlan } from "../domain/rotation";
 import { filteredQueue } from "../domain/queueFilters";
-import { QueueFiltersPanel } from "./QueueFiltersPanel";
 import { RotationWeightEditor } from "./RotationWeightEditor";
 import { RotationComparison } from "./RotationComparison";
 import { SimulatorPanel } from "./RotationSimulatorStyles";
@@ -24,23 +23,18 @@ export function RotationSimulator({
   const [weights, setWeights] = useState(() =>
     normalizeRotationWeights(data.preferences.rotationWeights)
   );
-  const [date, setDate] = useState(localDateKey);
-  const [temporary, setTemporary] = useState(filters);
+  const [referenceDate, setReferenceDate] = useState(() => new Date());
   const [open, setOpen] = useState(false);
-  const plan = (reference: Date, selected: QueueFilters, weights?: RotationWeights) =>
-    buildRotationPlan(data, {
-      referenceDate: reference,
-      weights,
-      includePrivate: selected.showPrivate,
-      eligibleIds: new Set(
-        filteredQueue(data, selected, localDateKey(reference)).map(item => item.gameId)
-      ),
-      limit: data.preferences.queueDisplayCount,
-    });
-  const current = open ? plan(new Date(), filters) : null;
-  const simulation = open
-    ? plan(new Date((date || localDateKey()) + "T23:59:59"), temporary, weights)
-    : null;
+  const options = {
+    referenceDate,
+    includePrivate: filters.showPrivate,
+    eligibleIds: new Set(
+      open ? filteredQueue(data, filters, localDateKey(referenceDate)).map(item => item.gameId) : []
+    ),
+    limit: data.preferences.queueDisplayCount,
+  };
+  const current = open ? buildRotationPlan(data, options) : null;
+  const simulation = open ? buildRotationPlan(data, { ...options, weights }) : null;
   return (
     <>
       <Button
@@ -50,9 +44,8 @@ export function RotationSimulator({
         aria-expanded={open}
         onClick={() => {
           if (!open) {
-            setTemporary(filters);
             setWeights(normalizeRotationWeights(data.preferences.rotationWeights));
-            setDate(localDateKey());
+            setReferenceDate(new Date());
           }
           setOpen(!open);
         }}
@@ -68,42 +61,24 @@ export function RotationSimulator({
         >
           <SimulatorPanel>
             <p className="sim-hint">
-              Explora cambios sin alterar tu lista. Solo Guardar pesos aplica los multiplicadores;
-              la fecha y los filtros son temporales.
+              Compara los pesos con los mismos juegos y condiciones de Lista. Solo Guardar pesos
+              aplica los cambios.
             </p>
             <RotationWeightEditor
               weights={weights}
+              savedWeights={normalizeRotationWeights(data.preferences.rotationWeights)}
               onChange={setWeights}
               onReset={() => setWeights({ ...DEFAULT_ROTATION_WEIGHTS })}
             />
-            <label className="sim-date">
-              Fecha de simulación
-              <input type="date" value={date} onChange={e => setDate(e.target.value)} />
-            </label>
-            <p className="sim-hint">
-              La fecha proyecta disponibilidad y deuda al final del día con el historial actual; no
-              predice futuras terminaciones.
-            </p>
-            <div className="sim-filters">
-              <h3>Filtros temporales</h3>
-              <QueueFiltersPanel
-                data={data}
-                filters={temporary}
-                onChange={setTemporary}
-                searchInPanel={false}
-              />
-            </div>
             <RotationComparison
               current={current?.candidates ?? []}
               simulated={simulation?.candidates ?? []}
             />
             <div className="sim-actions">
               <Button
-                onClick={() => {
-                  setTemporary(filters);
-                  setDate(localDateKey());
-                  setWeights(normalizeRotationWeights(data.preferences.rotationWeights));
-                }}
+                onClick={() =>
+                  setWeights(normalizeRotationWeights(data.preferences.rotationWeights))
+                }
               >
                 Descartar simulación
               </Button>
