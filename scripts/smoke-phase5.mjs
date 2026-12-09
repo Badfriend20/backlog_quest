@@ -248,14 +248,20 @@ try {
     deviceScaleFactor: 1,
   });
   const planPage = await planMobile.newPage();
-  await install(planPage, { ...seed, preferences: { ...seed.preferences, activeView: "schedule" } });
+  await install(planPage, {
+    ...seed,
+    preferences: { ...seed.preferences, activeView: "schedule" },
+  });
   await planPage.goto(base);
   await planPage.locator(".mobile-bottom-nav button").nth(3).click();
   const toolbar = planPage.locator(".plan-toolbar");
   await toolbar.waitFor();
   const firstDay = planPage.locator(".schedule-card").first();
   const firstDayBox = await firstDay.boundingBox();
-  assert.ok(firstDayBox && firstDayBox.y < 700, "El calendario debe comenzar en la primera pantalla");
+  assert.ok(
+    firstDayBox && firstDayBox.y < 700,
+    "El calendario debe comenzar en la primera pantalla"
+  );
   assert.equal(await planPage.locator(".plan-mission-manager").getAttribute("open"), null);
   assert.equal(await planPage.locator(".plan-exceptions").getAttribute("open"), null);
   await planPage.locator(".plan-mission-manager > summary").click();

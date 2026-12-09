@@ -67,7 +67,7 @@ export function ScheduleView(props: Props) {
     <ScheduleScope>
       <div className="plan-layout">
         <div className="plan-mode">
-          <SegmentedControl
+          <SegmentedControl<"week" | "month" | "agenda">
             label="Vista del calendario"
             value={mode}
             options={[
@@ -149,7 +149,9 @@ export function ScheduleView(props: Props) {
         )}
         <details className="plan-help">
           <summary>Cómo funciona el plan</summary>
-          <p>Franjas activas: {profile.slots[0].label} / {profile.slots[1].label}.</p>
+          <p>
+            Franjas activas: {profile.slots[0].label} / {profile.slots[1].label}.
+          </p>
           <p>
             El plan proyecta reglas de misión activas. Las excepciones cambian una sesión puntual,
             no la recurrencia. Las fechas pasadas no se reconstruyen.
