@@ -17,9 +17,12 @@ export const SimulatorPanel = styled.div`
   .sim-heading {
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    justify-content: flex-end;
     gap: 8px;
     margin-bottom: 5px;
+  }
+  section[aria-label="Pesos de rotación"] > details > .disclosure-body {
+    padding: 8px;
   }
   .sim-heading button {
     min-height: 44px;

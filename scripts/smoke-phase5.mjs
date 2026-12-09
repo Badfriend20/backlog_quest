@@ -107,6 +107,11 @@ try {
   assert.ok((await page.locator(".rotation-list details[open] dd").count()) >= 6);
   await button("Simular y ajustar rotación").click();
   const simulator = page.getByRole("dialog", { name: "Simular y ajustar rotación" });
+  const weightDisclosure = simulator
+    .getByRole("region", { name: "Pesos de rotación" })
+    .locator("details");
+  assert.equal(await weightDisclosure.getAttribute("open"), null);
+  await weightDisclosure.locator("summary").click();
   const priorityHelp = simulator.getByRole("button", { name: "Ayuda: Prioridad", exact: true });
   await priorityHelp.click();
   assert.equal(await priorityHelp.getAttribute("aria-expanded"), "true");
@@ -120,6 +125,14 @@ try {
   const comparison = simulator.getByRole("region", { name: "Comparación de rankings" });
   const rows = comparison.locator(".comparison-list > li");
   assert.ok((await rows.count()) >= 1);
+  const beforeCollapse = await rows.allInnerTexts();
+  assert.equal(await weightDisclosure.locator(".disclosure-value").innerText(), "1/6");
+  await weightDisclosure.locator("summary").click();
+  assert.equal(await weightDisclosure.getAttribute("open"), null);
+  assert.equal(await weightDisclosure.locator("input:visible").count(), 0);
+  assert.deepEqual(await rows.allInnerTexts(), beforeCollapse);
+  await weightDisclosure.locator("summary").click();
+  assert.equal(await page.getByLabel("Orden manual", { exact: true }).inputValue(), "2");
   await comparison.getByRole("button", { name: "Actual", exact: true }).click();
   assert.equal(
     await comparison
@@ -136,12 +149,14 @@ try {
     (await rows.locator(".comparison-delta").allInnerTexts()).every(v => v === "Δ 0.00 pts")
   );
   await page.getByLabel("Orden manual", { exact: true }).fill("2");
+  await weightDisclosure.locator("summary").click();
   await button("Guardar pesos").click();
   await page.waitForFunction(
     () =>
       JSON.parse(localStorage.getItem("backlog-quest:data:v2")).preferences.rotationWeights
         ?.manualOrder === 2
   );
+  await weightDisclosure.locator("summary").click();
   await button("Restablecer pesos").click();
   await button("Guardar pesos").click();
   await page.waitForFunction(

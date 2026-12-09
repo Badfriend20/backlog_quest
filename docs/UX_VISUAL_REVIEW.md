@@ -51,7 +51,9 @@ resultados, búsqueda y filtros.
 - Filtros principales en dos columnas (una en pantallas menores de 340 px); una etiqueta única.
   Dependencias, fechas y visibilidad bajo un desplegable con contador de filtros avanzados.
   Acciones de limpiar y ver resultados accesibles al desplazarse. Conserva todos los criterios.
-- Simulador: pesos en dos columnas, ayuda táctil contextual con fórmula y ejemplos. Se retiran
+- Simulador: pesos desplegables (contraídos inicialmente), en dos columnas, con ayuda táctil
+  contextual y contador de multiplicadores modificados sin guardar. Contraer conserva valores
+  y resultados. Se retiran
   la fecha y los filtros temporales: ambos rankings usan los filtros de Lista y la misma fecha
   de referencia capturada al abrir. Ranking unificado con posiciones, puntuaciones, cambios,
   entradas y salidas; acciones de guardado accesibles. No se altera la fórmula de rotación.

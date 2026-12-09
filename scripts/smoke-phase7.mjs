@@ -438,6 +438,10 @@ try {
     assert.equal(await sim.locator('input[type="date"]').count(), 0);
     assert.equal(await sim.getByRole("button", { name: /^Filtros/ }).count(), 0);
     const weights = sim.getByRole("region", { name: "Pesos de rotación" });
+    const weightDisclosure = weights.locator("details");
+    assert.equal(await weightDisclosure.getAttribute("open"), null);
+    await inspect(page, width + "-queue-simulator-collapsed");
+    await weightDisclosure.locator("summary").click();
     const weightFields = await weights.locator(".weight-field").evaluateAll(elements =>
       elements.map(element => {
         const rect = element.getBoundingClientRect();
@@ -475,6 +479,8 @@ try {
     );
     await comparison.getByRole("button", { name: "Actual", exact: true }).click();
     await comparison.getByRole("button", { name: "Simulado", exact: true }).click();
+    await weightDisclosure.locator("summary").click();
+    assert.equal(await weights.locator("input:visible").count(), 0);
     await comparison.scrollIntoViewIfNeeded();
     await inspect(page, width + "-queue-simulator-comparison");
     await page.keyboard.press("Escape");

@@ -4,6 +4,7 @@
 
 - Simulador de rotación: pesos compactos, ayuda por factor y comparación visual de rankings.
   Se eliminan fecha y filtros temporales para comparar los pesos en iguales condiciones.
+  Los pesos se pueden contraer sin perder los ajustes.
 - Lista: selector Sugerida/Manual en la cabecera, sin Ambas; ayuda y búsqueda local bajo demanda.
 - Barra superior unificada: estilos en AppTopbar y distribución compacta compartida.
 - Lista refinada: resultados prioritarios, búsqueda compacta, herramientas bajo demanda y tarjetas más claras.

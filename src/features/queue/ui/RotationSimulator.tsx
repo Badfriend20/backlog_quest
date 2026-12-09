@@ -66,6 +66,7 @@ export function RotationSimulator({
             </p>
             <RotationWeightEditor
               weights={weights}
+              savedWeights={normalizeRotationWeights(data.preferences.rotationWeights)}
               onChange={setWeights}
               onReset={() => setWeights({ ...DEFAULT_ROTATION_WEIGHTS })}
             />
