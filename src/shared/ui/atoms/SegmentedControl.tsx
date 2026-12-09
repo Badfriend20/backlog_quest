@@ -21,7 +21,11 @@ const Group = styled.fieldset`
     cursor: pointer;
     transition:
       background var(--duration-fast) ease,
-      color var(--duration-fast) ease;
+      color var(--duration-fast) ease,
+      transform 100ms ease;
+    &:active {
+      transform: scale(0.97);
+    }
   }
   button[aria-pressed="true"] {
     background: var(--purple);

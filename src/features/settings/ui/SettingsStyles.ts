@@ -1,10 +1,16 @@
-import styled from "styled-components";
+import styled, { keyframes } from "styled-components";
+
+const revealSettings = keyframes`
+  from { opacity: 0.65; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+`;
 import { CardSurface, CheckRow } from "../../../shared/ui";
 
 export const SettingsGrid = styled.div`
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
+  animation: ${revealSettings} var(--duration-normal) ease-out;
 
   @media (max-width: 760px) {
     grid-template-columns: 1fr;
@@ -26,6 +32,7 @@ export const SettingsCard = styled(CardSurface).attrs({ as: "section" })<{
 
   @media (max-width: 760px) {
     grid-column: auto;
+    padding: 14px;
   }
 `;
 
@@ -136,12 +143,57 @@ export const ExampleDatasetCard = styled(CardSurface)`
 `;
 
 export const SettingsScope = styled.div`
-  .settings-categories {
-    margin-top: 12px;
+  .settings-search {
+    min-width: 0;
+  }
+  .settings-search > label {
     display: flex;
+    align-items: center;
     gap: 8px;
-    flex-wrap: wrap;
-    margin-bottom: 20px;
+    padding-inline: 12px;
+    color: var(--muted);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-control);
+    background: var(--input);
+  }
+  .settings-search > label:focus-within {
+    border-color: var(--cyan);
+  }
+  .settings-search input {
+    border: 0;
+    padding-inline: 0;
+    background: transparent;
+  }
+  .settings-categories {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    min-width: 0;
+    gap: 4px;
+    padding: 4px;
+    margin: 10px 0 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-control);
+    background: var(--panel);
+  }
+  .settings-categories button {
+    min-width: 0;
+    padding: 6px;
+    font-size: 0.8rem;
+    line-height: 1.25;
+    border-color: transparent;
+    background: transparent;
+    color: var(--muted);
+    overflow-wrap: normal;
+  }
+  .settings-categories button[aria-pressed="true"] {
+    border-color: var(--purple);
+    background: color-mix(in srgb, var(--purple) 16%, var(--panel));
+    color: var(--text);
+  }
+  @media (max-width: 560px) {
+    .settings-categories {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
   }
   .import-review {
     padding: 16px;
@@ -382,7 +434,12 @@ export const SettingsScope = styled.div`
   }
   @media (max-width: 560px) {
     .theme-grid {
-      grid-template-columns: 1fr;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .theme-grid button {
+      padding: 9px;
+      overflow-wrap: anywhere;
     }
     .color-grid {
       grid-template-columns: 1fr;

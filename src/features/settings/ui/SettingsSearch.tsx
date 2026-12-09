@@ -1,13 +1,14 @@
 import { useState } from "react";
-import { Button, CardSurface } from "../../../shared/ui";
+import { Button, Icon, VisuallyHidden } from "../../../shared/ui";
 import { searchSettings } from "../domain/settingsSearch";
 export function SettingsSearch({ onNavigate }: { onNavigate(category: string, id: string): void }) {
   const [query, setQuery] = useState("");
   const results = searchSettings(query);
   return (
-    <CardSurface>
+    <div className="settings-search">
       <label>
-        Buscar en configuración
+        <Icon name="search" size={20} />
+        <VisuallyHidden>Buscar en configuración</VisuallyHidden>
         <input
           placeholder="Tema, respaldo, privacidad…"
           value={query}
@@ -30,6 +31,6 @@ export function SettingsSearch({ onNavigate }: { onNavigate(category: string, id
           {!results.length && <p>No se encontraron opciones.</p>}
         </div>
       )}
-    </CardSurface>
+    </div>
   );
 }

@@ -186,18 +186,22 @@ export const BacklogScope = styled.div`
     padding: 0 28px 56px;
   }
   .topbar {
-    min-height: 104px;
+    min-height: 82px;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 16px;
     border-bottom: 1px solid var(--border);
-    margin-bottom: 28px;
+    margin-bottom: 20px;
   }
   .topbar-actions {
     display: flex;
-    gap: 10px;
+    gap: 8px;
     flex-wrap: wrap;
+    align-items: center;
+  }
+  .topbar-actions button {
+    font-size: 0.86rem;
   }
   .toast {
     position: fixed;
@@ -249,7 +253,13 @@ export const BacklogScope = styled.div`
       padding: 4px 12px;
       border-radius: 20px;
       font-size: 1rem;
-      transition: background 180ms ease;
+      transition: background var(--duration-fast) ease, transform var(--duration-fast) ease;
+    }
+    .mobile-bottom-nav button {
+      transition: color var(--duration-fast) ease;
+    }
+    .mobile-bottom-nav button:active .bottom-icon {
+      transform: scale(0.92);
     }
     .mobile-bottom-nav button[aria-current="page"] {
       color: var(--text);
@@ -266,7 +276,8 @@ export const BacklogScope = styled.div`
     }
     .topbar {
       flex-wrap: wrap;
-      padding-block: 12px;
+      gap: 8px;
+      padding-block: 10px;
     }
     .app-shell {
       display: block;
@@ -374,13 +385,26 @@ export const BacklogScope = styled.div`
       bottom: calc(84px + env(safe-area-inset-bottom));
     }
     .topbar {
-      min-height: 88px;
-      margin-bottom: 20px;
+      min-height: 0;
+      margin-bottom: 12px;
+    }
+    .topbar h1 {
+      font-size: 1.35rem;
+    }
+    .topbar > div:first-child p {
+      margin-bottom: 3px;
     }
   }
   @media (max-width: 430px) {
-    .topbar-actions button[data-variant="primary"] {
-      padding: 8px 10px;
+    .topbar-actions {
+      width: 100%;
+    }
+    .topbar-actions button {
+      padding-inline: 8px;
+      min-width: 44px;
+    }
+    .topbar-actions button:nth-child(2) {
+      flex: 1;
     }
   }
 

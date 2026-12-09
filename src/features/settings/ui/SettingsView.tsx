@@ -89,21 +89,21 @@ export function SettingsView(props: SettingsViewProps) {
           );
         }}
       />
-      <div className="settings-categories" aria-label="Categorías de configuración">
-        <Button variant={section === "all" ? "primary" : "ghost"} onClick={() => setSection("all")}>
+      <fieldset className="settings-categories" aria-label="Categorías de configuración">
+        <Button aria-pressed={section === "all"} onClick={() => setSection("all")}>
           Todas
         </Button>
         {categories.map(category => (
           <Button
             key={category.id}
-            variant={section === category.id ? "primary" : "ghost"}
+            aria-pressed={section === category.id}
             onClick={() => setSection(category.id)}
           >
             {category.label}
           </Button>
         ))}
-      </div>
-      <SettingsGrid>
+      </fieldset>
+      <SettingsGrid key={section}>
         {visible("appearance") && (
           <div id="settings-themes" style={{ display: "contents" }}>
             <ThemeSettings preferences={data.preferences} onChange={onChange} />
