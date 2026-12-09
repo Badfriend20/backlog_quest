@@ -1,6 +1,6 @@
 import type { DashboardModule } from "../../../shared/kernel/quest";
 import { DASHBOARD_MODULES } from "../../../shared/kernel/activityTools";
-import { CheckRow } from "../../../shared/ui";
+import { Disclosure, Switch } from "../../../shared/ui";
 const labels: Record<DashboardModule, string> = {
   metrics: "Indicadores",
   missions: "Misiones activas",
@@ -17,20 +17,21 @@ export function DashboardModulePicker({
   onChange(modules: DashboardModule[]): void;
 }) {
   return (
-    <details>
-      <summary>Personalizar inicio</summary>
+    <Disclosure label="Personalizar inicio" icon="settings" value={`${modules.length}/${DASHBOARD_MODULES.length}`}>
+      <p className="dashboard-picker-hint">Elige los bloques que quieres ver en Inicio.</p>
+      <div className="dashboard-picker-options">
       {DASHBOARD_MODULES.map(module => (
-        <CheckRow key={module}>
-          <input
-            type="checkbox"
+          <Switch
+            key={module}
             checked={modules.includes(module)}
             onChange={e =>
               onChange(e.target.checked ? [...modules, module] : modules.filter(m => m !== module))
             }
-          />
-          <span>{labels[module]}</span>
-        </CheckRow>
-      ))}
-    </details>
+          >
+            {labels[module]}
+          </Switch>
+        ))}
+      </div>
+    </Disclosure>
   );
 }

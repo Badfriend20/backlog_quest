@@ -1,5 +1,5 @@
 import type { QueueItem } from "../../../shared/kernel/quest";
-import { IconButton, useDismissiblePopover } from "../../../shared/ui";
+import { Button, Icon, useDismissiblePopover } from "../../../shared/ui";
 import {
   recommendationMoveOptions,
   type RecommendationMoveTarget,
@@ -9,9 +9,11 @@ export function RotationMoveMenu({
   item,
   queueLength,
   onMove,
+  dashboard = false,
 }: {
   item: QueueItem;
   queueLength: number;
+  dashboard?: boolean;
   onMove: (target: RecommendationMoveTarget) => void;
 }) {
   const { open, rootRef, triggerRef, toggle, close } = useDismissiblePopover();
@@ -20,7 +22,7 @@ export function RotationMoveMenu({
 
   return (
     <div className="rotation-move-menu" ref={rootRef}>
-      <IconButton
+      <Button size="compact"
         ref={triggerRef}
         className="rotation-menu-trigger"
         disabled={item.pinned}
@@ -31,8 +33,9 @@ export function RotationMoveMenu({
         aria-controls={menuId}
         onClick={toggle}
       >
-        ⋮
-      </IconButton>
+        <Icon name="queue" size={18} />
+        {dashboard && <span>Mover</span>}
+      </Button>
       {open && (
         <div id={menuId} role="menu">
           <strong>Mover en la lista</strong>

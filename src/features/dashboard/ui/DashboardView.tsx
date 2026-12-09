@@ -8,7 +8,7 @@ import { visibleActivityLog, visibleActivity } from "../../../shared/kernel/priv
 import { DashboardModulePicker } from "./DashboardModulePicker";
 import { PeriodGoalsSummary } from "./PeriodGoalsSummary";
 import { DASHBOARD_MODULES } from "../../../shared/kernel/activityTools";
-import { Button, Eyebrow, SectionHeading, Stack } from "../../../shared/ui";
+import { Button, Icon, Stack, useReorderAnimation } from "../../../shared/ui";
 import {
   activeMissions,
   formatDateTime,
@@ -41,6 +41,7 @@ export function DashboardView({
   onMoveRecommendation: (gameId: string, target: RecommendationMoveTarget) => void;
 } & MissionActions) {
   const terms = useVocabulary();
+  const recommendationList = useReorderAnimation<HTMLOListElement>();
   const modules = data.preferences.dashboardModules ?? DASHBOARD_MODULES;
   const visible = (module: DashboardModule) => modules.includes(module);
   const games = data.games.filter(game =>
@@ -63,7 +64,7 @@ export function DashboardView({
 
   return (
     <DashboardScope>
-      <Stack $space="xl">
+      <div className="dashboard-layout">
         {onPreferencesChange && (
           <DashboardModulePicker
             modules={modules}
@@ -75,17 +76,26 @@ export function DashboardView({
         {visible("metrics") && (
           <section className="metric-grid" aria-label="Resumen">
             <Metric
+              icon="library"
               label={capitalizeTerm(terms.activities)}
               value={games.length}
               note={`${games.reduce((sum, game) => sum + game.copies.length, 0)} ${terms.variants}`}
             />
             <Metric
+              icon="target"
               label={capitalizeTerm(terms.missions)}
               value={missions.length}
-              note="Objetivos activos en seguimiento"
+              note="En seguimiento"
             />
-            <Metric label="Terminados" value={finished} note={`${completionRate}% del catálogo`} />
             <Metric
+              icon="check"
+              label="Terminados"
+              value={finished}
+              note={`${completionRate}% del catálogo`}
+              progress={completionRate}
+            />
+            <Metric
+              icon="repeat"
               label={capitalizeTerm(terms.repetitions)}
               value={games.reduce((sum, game) => sum + game.progress.replays, 0)}
               note="Total registrado"
@@ -97,18 +107,17 @@ export function DashboardView({
 
         {visible("missions") && (
           <section>
-            <SectionHeading>
+            <div className="dashboard-section-heading">
               <div>
-                <Eyebrow>ROTACIÓN ACTUAL</Eyebrow>
                 <h2>Misiones activas</h2>
               </div>
               <Button variant="text" onClick={() => onOpenView("schedule")}>
-                Ver calendario →
+                Calendario <Icon name="right" size={16} />
               </Button>
-            </SectionHeading>
+            </div>
             <div className="active-grid">
               {missions.map(mission => (
-                <MissionCard key={mission.id} data={data} mission={mission} {...actions} />
+                <MissionCard key={mission.id} data={data} mission={mission} dashboard {...actions} />
               ))}
               {!missions.length && (
                 <EmptyCard
@@ -124,15 +133,14 @@ export function DashboardView({
 
         {visible("today") && (
           <section>
-            <SectionHeading>
+            <div className="dashboard-section-heading">
               <div>
-                <Eyebrow>AGENDA</Eyebrow>
                 <h2>Plan de hoy</h2>
               </div>
               <Button variant="text" onClick={() => onOpenView("schedule")}>
                 Ver plan
               </Button>
-            </SectionHeading>
+            </div>
             <div className="platform-stack">
               {todaySessions.map(({ mission, game, slotId, label, duration }) => (
                 <article className="platform-row" key={`${mission.id}-${slotId}`}>
@@ -151,44 +159,44 @@ export function DashboardView({
             </div>
           </section>
         )}
-        <section className="two-column">
+        {(visible("rotation") || visible("resources") || visible("log")) && <section className="two-column" data-single={!visible("rotation") || (!visible("resources") && !visible("log"))}>
           {visible("rotation") && (
             <div>
-              <SectionHeading>
+              <div className="dashboard-section-heading">
                 <div>
-                  <Eyebrow>CAMINO SUGERIDO</Eyebrow>
                   <h2>Próximos {data.preferences.queueDisplayCount}</h2>
                 </div>
                 <Button variant="text" onClick={() => onOpenView("queue")}>
-                  Lista completa →
+                  Ver lista <Icon name="right" size={16} />
                 </Button>
-              </SectionHeading>
-              <ol className="quest-list">
+              </div>
+              <ol className="quest-list" ref={recommendationList}>
                 {rotationPlan.candidates.map((candidate, index) => (
                   <RotationRecommendationItem
                     key={candidate.game.id}
                     data={data}
                     candidate={candidate}
                     suggestionPosition={index + 1}
+                    dashboard
                     onActivate={onActivate}
                     onMove={onMoveRecommendation}
                   />
                 ))}
               </ol>
+              {!rotationPlan.candidates.length && <p className="dashboard-empty">No hay sugerencias disponibles.</p>}
             </div>
           )}
-          <Stack>
+          {(visible("resources") || visible("log")) && <Stack>
             {visible("resources") && (
               <div>
-                <SectionHeading>
+                <div className="dashboard-section-heading">
                   <div>
-                    <Eyebrow>BALANCE</Eyebrow>
                     <h2>{capitalizeTerm(terms.resources)}</h2>
                   </div>
                   <Button variant="text" onClick={() => onOpenView("platforms")}>
-                    Detalles →
+                    Detalles <Icon name="right" size={16} />
                   </Button>
-                </SectionHeading>
+                </div>
                 <div className="platform-stack">
                   {data.platforms.map(platform => {
                     const platformMissions = missions.filter(
@@ -221,12 +229,11 @@ export function DashboardView({
             )}
             {visible("log") && (
               <div>
-                <SectionHeading>
+                <div className="dashboard-section-heading">
                   <div>
-                    <Eyebrow>BITÁCORA</Eyebrow>
                     <h2>Actividad reciente</h2>
                   </div>
-                </SectionHeading>
+                </div>
                 <div className="activity-list">
                   {visibleActivityLog(data)
                     .slice(0, 5)
@@ -239,9 +246,9 @@ export function DashboardView({
                 </div>
               </div>
             )}
-          </Stack>
-        </section>
-      </Stack>
+          </Stack>}
+        </section>}
+      </div>
     </DashboardScope>
   );
 }

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { AppPreferences, MissionTemplate, QuestData } from "../../../shared/kernel/quest";
-import { Button, FormGrid } from "../../../shared/ui";
+import { Button, Disclosure, FormGrid } from "../../../shared/ui";
 type Value = Pick<MissionTemplate, "sessions" | "durationMin" | "durationMax" | "notes">;
 export function MissionTemplateTools({
   data,
@@ -18,8 +18,7 @@ export function MissionTemplateTools({
   const templates = data.preferences.missionTemplates ?? [];
   const template = templates.find(t => t.id === selected);
   return (
-    <details>
-      <summary>Plantillas de planificación</summary>
+    <Disclosure label="Plantillas de planificación" icon="schedule" description="Aplicar o guardar un horario" value={templates.length}>
       <FormGrid>
         <label>
           Plantilla
@@ -87,6 +86,6 @@ export function MissionTemplateTools({
           Guardar plantilla
         </Button>
       </FormGrid>
-    </details>
+    </Disclosure>
   );
 }

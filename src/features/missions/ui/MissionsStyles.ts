@@ -4,6 +4,30 @@ import { CheckRow } from "../../../shared/ui";
 export const MissionsScope = styled.div`
   display: contents;
 
+  .dashboard-mission-card {
+    padding: 13px;
+    border-top-width: 1px;
+    border-top-color: var(--border);
+  }
+  .dashboard-mission-card h3 {
+    font-size: 1.1rem;
+    line-height: 1.3;
+    margin-bottom: 4px;
+  }
+  .dashboard-mission-card p {
+    min-height: 0;
+    margin-bottom: 9px;
+    font-size: 0.82rem;
+  }
+  .dashboard-mission-card .active-version {
+    margin: 9px 0;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--panel-2);
+  }
+  .dashboard-mission-card .all-copies {
+    margin: 8px 0 12px;
+  }
   .mission-content-line {
     display: flex;
     align-items: center;
