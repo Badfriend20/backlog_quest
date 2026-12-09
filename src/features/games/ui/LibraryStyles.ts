@@ -23,16 +23,35 @@ export const LibraryScope = styled.div`
     min-width: 0;
   }
   .library-view-tools fieldset {
-    flex: 1;
-    min-width: 0;
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    flex: 0 0 auto;
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 2px;
+    padding: 2px;
+    margin-inline-start: auto;
   }
-  .library-view-tools button,
-  .library-result-heading button {
+  .library-view-tools > button,
+  .library-view-tools > fieldset > button,
+  .library-result-heading > button {
     font-size: 0.8rem;
     min-height: 44px;
     padding-inline: 8px;
+    white-space: nowrap;
+  }
+  .library-view-tools > fieldset > button {
+    min-width: 44px;
+    display: grid;
+    place-items: center;
+  }
+  .library-view-tools {
+    justify-content: flex-start;
+  }
+  .library-result-summary {
+    min-width: 0;
+  }
+  .library-active-query {
+    color: var(--muted);
+    overflow-wrap: anywhere;
   }
   .collection-count {
     color: var(--cyan);
@@ -191,14 +210,6 @@ export const LibraryScope = styled.div`
   @media (min-width: 384px) and (max-width: 760px) {
     .library-grid-mode {
       grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-  @media (max-width: 383px) {
-    .library-view-tools fieldset {
-      flex-basis: 100%;
-    }
-    .library-view-tools > button {
-      width: 100%;
     }
   }
 `;

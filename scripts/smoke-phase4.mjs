@@ -25,7 +25,17 @@ await page.addInitScript(value => {
 const state = () => page.evaluate(() => JSON.parse(localStorage.getItem("backlog-quest:data:v2")));
 const button = name => page.getByRole("button", { name, exact: true });
 const dialog = () => page.getByRole("dialog").last();
-const search = page.locator(".search-field input");
+const filterButton = page.getByRole("button", { name: /^Filtros/ });
+const search = {
+  async fill(value) {
+    await filterButton.click();
+    const panel = page.getByRole("dialog", { name: "Filtros" });
+    await panel.getByRole("textbox", { name: "Buscar en biblioteca" }).fill(value);
+    await panel.getByRole("button", { name: "Ver resultados" }).click();
+    await panel.waitFor({ state: "hidden" });
+  },
+  waitFor: () => filterButton.waitFor(),
+};
 const open = async title => {
   await search.fill(title);
   await button("Abrir " + title).click();

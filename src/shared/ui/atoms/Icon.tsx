@@ -2,6 +2,7 @@ const paths = {
   dashboard: "M3 10l9-7 9 7v10H3z M9 20v-7h6v7",
   queue: "M9 6h12 M9 12h12 M9 18h12 M3 6h1 M3 12h1 M3 18h1",
   library: "M4 4h7v7H4z M13 4h7v7h-7z M4 13h7v7H4z M13 13h7v7h-7z",
+  collections: "M3 7h7l2 2h9v11H3z M3 7V5h7l2 2h7",
   schedule: "M4 6h16v14H4z M8 3v6 M16 3v6 M4 10h16 M8 14h2 M14 14h2",
   history: "M12 7v6l4 2 M3 12a9 9 0 1 0 3-7 M3 4v5h5",
   platforms: "M3 5h18v12H3z M8 21h8 M12 17v4",

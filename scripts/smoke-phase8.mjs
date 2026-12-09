@@ -49,7 +49,11 @@ async function partialImport(bundle) {
 }
 try {
   await page.goto(base);
-  await page.locator(".search-field input").fill(target.title);
+  await page.getByRole("button", { name: /^Filtros/ }).click();
+  const libraryFilters = page.getByRole("dialog", { name: "Filtros" });
+  await libraryFilters.getByRole("textbox", { name: "Buscar en biblioteca" }).fill(target.title);
+  await libraryFilters.getByRole("button", { name: "Ver resultados" }).click();
+  await libraryFilters.waitFor({ state: "hidden" });
   await button("Abrir " + target.title).click();
   const fields = page
     .getByRole("heading", { name: "Campos personalizados", exact: true })

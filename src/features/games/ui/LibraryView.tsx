@@ -43,17 +43,8 @@ export function LibraryView({
   return (
     <LibraryScope>
       <div className="library-layout">
-        <LibraryFiltersPanel data={data} filters={filters} />
         <div className="library-view-tools">
-          <SegmentedControl<"grid" | "list">
-            label="Distribución de colección"
-            value={layout}
-            options={[
-              { value: "grid", label: "Cuadrícula" },
-              { value: "list", label: "Lista" },
-            ]}
-            onChange={setLayout}
-          />
+          <LibraryFiltersPanel data={data} filters={filters} />
           {onCollectionsChange && (
             <Button
               size="compact"
@@ -61,7 +52,7 @@ export function LibraryView({
               aria-haspopup="dialog"
               onClick={() => setCollectionsOpen(true)}
             >
-              <Icon name="library" size={16} /> Colecciones
+              <Icon name="collections" size={16} /> Colecciones
               {Boolean(data.preferences.smartCollections?.length) && (
                 <span className="collection-count">
                   {data.preferences.smartCollections?.length}
@@ -69,6 +60,15 @@ export function LibraryView({
               )}
             </Button>
           )}
+          <SegmentedControl<"grid" | "list">
+            label="Distribución de colección"
+            value={layout}
+            options={[
+              { value: "grid", label: "Cuadrícula", icon: "library" },
+              { value: "list", label: "Lista", icon: "queue" },
+            ]}
+            onChange={setLayout}
+          />
         </div>
         {collectionsOpen && onCollectionsChange && (
           <Modal
@@ -92,6 +92,7 @@ export function LibraryView({
           key={scope}
           data={data}
           filtered={filtered}
+          query={filters.query}
           layout={layout}
           onCreateGame={onCreateGame}
           onSelectGame={onSelectGame}

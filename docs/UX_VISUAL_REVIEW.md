@@ -84,6 +84,14 @@ Las pantallas restantes conservan sus etiquetas y acciones, con el mismo layout 
 - Se mantiene la paginación, persistencia y semántica de filtros y colecciones.
 - Validación específica en 360, 384, 412 y 1280 px, incluyendo paneles y ambas distribuciones.
 
+### Ajuste de cabecera de Biblioteca
+
+- Búsqueda local dentro de Filtros, como en Lista; la consulta activa permanece junto al contador.
+- Filtros, Colecciones y distribución en una barra flexible. Cuadrícula y Lista usan iconos
+  con nombre accesible, estado seleccionado y objetivos táctiles de 44 px.
+- Se mantienen las acciones de edición múltiple y la lupa global.
+- Pruebas de humo adaptadas al panel de búsqueda; pendiente comprobar CI y revisión física.
+
 ## Siguientes pantallas (no iniciar sin solicitud)
 
 - [ ] Detalle de actividad

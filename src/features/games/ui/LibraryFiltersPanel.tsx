@@ -3,7 +3,6 @@ import {
   Disclosure,
   FilterGrid,
   FilterSections,
-  Icon,
   ResponsiveFilters,
   Switch,
 } from "../../../shared/ui";
@@ -59,11 +58,12 @@ export function LibraryFiltersPanel({
   return (
     <ResponsiveFilters
       compact
+      searchInPanel
       count={activeFilters}
       onClear={clearFilters}
       search={
         <label className="search-field">
-          <Icon name="search" size={18} />
+          Buscar en la colección
           <input
             aria-label="Buscar en biblioteca"
             value={query}

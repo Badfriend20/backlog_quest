@@ -1,4 +1,5 @@
 import styled from "styled-components";
+import { Icon, type IconName } from "./Icon";
 const Group = styled.fieldset`
   display: inline-flex;
   min-width: 0;
@@ -40,7 +41,7 @@ export function SegmentedControl<T extends string>({
 }: {
   label: string;
   value: T;
-  options: { value: T; label: string }[];
+  options: { value: T; label: string; icon?: IconName }[];
   onChange(value: T): void;
 }) {
   return (
@@ -49,10 +50,12 @@ export function SegmentedControl<T extends string>({
         <button
           key={option.value}
           type="button"
+          aria-label={option.icon ? option.label : undefined}
+          title={option.icon ? option.label : undefined}
           aria-pressed={value === option.value}
           onClick={() => onChange(option.value)}
         >
-          {option.label}
+          {option.icon ? <Icon name={option.icon} size={20} /> : option.label}
         </button>
       ))}
     </Group>
