@@ -95,7 +95,8 @@ try {
         ?.manualOrder === 1
   );
   await page.screenshot({ path: "artifacts/v3/phase5-rotation.png", animations: "disabled" });
-  await button("Simular y ajustar rotación").click();
+  await page.keyboard.press("Escape");
+  await page.getByRole("dialog", { name: "Simular y ajustar rotación" }).waitFor({ state: "hidden" });
   await button("Organizar selección").click();
   await page.getByRole("checkbox", { name: new RegExp(target.title) }).check();
   await button("Mover al principio").click();
@@ -107,6 +108,8 @@ try {
   );
   assert.equal((await state()).queue.find(i => i.pinned).position, 1);
   await page.locator(".full-queue [data-reorder-animated]").first().waitFor();
+  await page.keyboard.press("Escape");
+  await page.getByRole("dialog", { name: "Organizar selección" }).waitFor({ state: "hidden" });
   await button("Deshacer").click();
   await page.waitForFunction(
     ({ id, pos }) =>

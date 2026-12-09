@@ -37,9 +37,22 @@ interruptores y contador. La barra usa una fila desde 384 px CSS (referencia de 
 S22 Ultra) y dos filas por debajo, con objetivos táctiles de 44 px. No depende del modelo de
 teléfono ni cambia las preferencias guardadas.
 
-## Siguientes pantallas (no iniciar sin solicitud)
+## Lista — segunda entrega
 
-- [ ] Lista
+La captura de Android muestra controles e instrucciones que consumen la primera pantalla sin
+mostrar actividades. Se mantiene la elección entre Ambas, Sugerida y Manual, y se priorizan
+resultados, búsqueda y filtros.
+
+- Selector de tres vistas a todo el ancho en móvil.
+- Ayuda, simulación y organización múltiple en paneles accesibles bajo demanda.
+- Búsqueda compacta, filtros en panel y contador de resultados.
+- Encabezados con acciones y cantidades; tarjetas manuales con título primero, controles de
+  orden y activación agrupados; sugerencias con puntuación desplegable y Mover explícito.
+- Animación de aparición, menús y reordenamiento, respetando movimiento reducido.
+- Validación específica en 360, 384 y 412 px; primera actividad antes de 420 px, sin
+  desbordamiento horizontal. Se conservan filtros, privacidad, orden, reglas y persistencia.
+
+## Siguientes pantallas (no iniciar sin solicitud)
 - [ ] Biblioteca
 - [ ] Detalle de actividad
 - [ ] Plan

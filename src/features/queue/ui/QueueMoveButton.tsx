@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import { Button } from "../../../shared/ui";
+import { Button, Icon } from "../../../shared/ui";
 export function QueueMoveButton({
   title,
   gameId,
@@ -82,7 +82,7 @@ export function QueueMoveButton({
         if (raw && Number.isInteger(next) && next >= 1 && next <= max) onMove(gameId, next);
       }}
     >
-      Mover
+      <Icon name="queue" size={16} /> Mover
     </Button>
   );
 }

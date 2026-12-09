@@ -85,7 +85,7 @@ export function QueueView({
     <QueueScope>
       <div className="queue-layout">
         <div className="queue-mode">
-        <SegmentedControl<"both" | "suggested" | "manual">
+          <SegmentedControl<"both" | "suggested" | "manual">
           label="Vista de lista"
           value={mode}
           options={[
@@ -94,7 +94,7 @@ export function QueueView({
             { value: "manual", label: "Manual" },
           ]}
           onChange={setMode}
-        />
+          />
         </div>
         <QueueFiltersPanel
           data={data}
