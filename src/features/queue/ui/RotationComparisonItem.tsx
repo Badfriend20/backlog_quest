@@ -25,7 +25,7 @@ export function RotationComparisonItem({ row }: { row: RotationComparisonRow }) 
       <div className="comparison-title">
         <strong>{row.title}</strong>
         <span className="comparison-movement" data-tone={movement.tone}>
-          {"icon" in movement && <Icon name={movement.icon} size={15} />}
+          {movement.icon && <Icon name={movement.icon} size={15} />}
           {movement.label}
         </span>
       </div>
