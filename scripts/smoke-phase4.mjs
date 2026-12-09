@@ -242,9 +242,11 @@ try {
   await dialog().waitFor({ state: "hidden" });
   await back();
   await go(0);
-  await page.getByText("Personalizar inicio", { exact: true }).click();
+  await button("Personalizar inicio").click();
   await page.getByLabel("Indicadores", { exact: true }).uncheck();
   await page.locator(".metric-grid").waitFor({ state: "hidden" });
+  await page.keyboard.press("Escape");
+  await dialog().waitFor({ state: "hidden" });
   await go(6);
   const dl = page.waitForEvent("download");
   await button("Exportar JSON").click();

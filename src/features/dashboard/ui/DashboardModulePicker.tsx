@@ -1,6 +1,7 @@
 import type { DashboardModule } from "../../../shared/kernel/quest";
 import { DASHBOARD_MODULES } from "../../../shared/kernel/activityTools";
-import { Disclosure, Switch } from "../../../shared/ui";
+import { Switch } from "../../../shared/ui";
+import { DashboardPickerPanel } from "./DashboardStyles";
 const labels: Record<DashboardModule, string> = {
   metrics: "Indicadores",
   missions: "Misiones activas",
@@ -17,11 +18,13 @@ export function DashboardModulePicker({
   onChange(modules: DashboardModule[]): void;
 }) {
   return (
-    <Disclosure
-      label="Personalizar inicio"
-      icon="settings"
-      value={`${modules.length}/${DASHBOARD_MODULES.length}`}
-    >
+    <DashboardPickerPanel>
+      <div className="dashboard-picker-count">
+        <span>Bloques visibles</span>
+        <strong>
+          {modules.length}/{DASHBOARD_MODULES.length}
+        </strong>
+      </div>
       <p className="dashboard-picker-hint">Elige los bloques que quieres ver en Inicio.</p>
       <div className="dashboard-picker-options">
         {DASHBOARD_MODULES.map(module => (
@@ -36,6 +39,6 @@ export function DashboardModulePicker({
           </Switch>
         ))}
       </div>
-    </Disclosure>
+    </DashboardPickerPanel>
   );
 }

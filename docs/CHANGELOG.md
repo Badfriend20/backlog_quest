@@ -2,6 +2,7 @@
 
 ## 3.0.0 — Mantenimiento del 8 de diciembre de 2026
 
+- Personalizar Inicio integrado en la barra responsive: una fila desde 384 px, dos por debajo.
 - Inicio refinado: métricas, misiones, metas, sugerencias, recursos y actividad reciente.
 - Desplegables explícitos y animados para personalizar Inicio, puntuación y plantillas de misión.
 

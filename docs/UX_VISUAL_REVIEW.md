@@ -30,6 +30,13 @@ Cambios implementados:
 La revisión física de la entrega corresponde al usuario en Pages. No se modifican contratos
 JSON, reglas de rotación ni persistencia.
 
+### Ajuste de toolbar solicitado tras revisar Inicio
+
+Personalizar se integra en la barra de acciones y abre un panel inferior con los mismos
+interruptores y contador. La barra usa una fila desde 384 px CSS (referencia de la captura del
+S22 Ultra) y dos filas por debajo, con objetivos táctiles de 44 px. No depende del modelo de
+teléfono ni cambia las preferencias guardadas.
+
 ## Siguientes pantallas (no iniciar sin solicitud)
 
 - [ ] Lista
