@@ -380,14 +380,22 @@ try {
     const controls = await mainFilters.locator("select").evaluateAll(elements =>
       elements.map(element => {
         const rect = element.getBoundingClientRect();
-        return { top: Math.round(rect.top), left: rect.left, right: rect.right, height: rect.height };
+        return {
+          top: Math.round(rect.top),
+          left: rect.left,
+          right: rect.right,
+          height: rect.height,
+        };
       })
     );
     assert.equal(controls.length, 5);
     assert.equal(controls[0].top, controls[1].top);
     assert.equal(controls[2].top, controls[3].top);
     assert.ok(controls.every(control => control.height >= 44 && control.right <= width));
-    assert.equal(await mainFilters.getByRole("combobox", { name: "Etiqueta", exact: true }).count(), 1);
+    assert.equal(
+      await mainFilters.getByRole("combobox", { name: "Etiqueta", exact: true }).count(),
+      1
+    );
     const advanced = filtersPanel.locator("details");
     assert.equal(await advanced.getAttribute("open"), null);
     const action = filtersPanel.getByRole("button", { name: "Ver resultados" });
@@ -396,9 +404,11 @@ try {
     const compactHeight = await filtersPanel.evaluate(element => element.scrollHeight);
     await inspect(page, width + "-queue-filters");
     await advanced.locator("summary").click();
-    await advanced.getByRole("combobox", { name: "Dependencias", exact: true }).selectOption("blocked");
+    await advanced
+      .getByRole("combobox", { name: "Dependencias", exact: true })
+      .selectOption("blocked");
     assert.equal(await advanced.locator(".disclosure-value").innerText(), "1");
-    assert.ok(await filtersPanel.evaluate(element => element.scrollHeight) > compactHeight);
+    assert.ok((await filtersPanel.evaluate(element => element.scrollHeight)) > compactHeight);
     await inspect(page, width + "-queue-filters-advanced");
     await advanced.locator("summary").click();
     assert.equal(await advanced.getAttribute("open"), null);
@@ -407,9 +417,15 @@ try {
     await page.getByRole("button", { name: "Filtros (1)", exact: true }).click();
     assert.equal(await advanced.locator(".disclosure-value").innerText(), "1");
     await advanced.locator("summary").click();
-    assert.equal(await advanced.getByRole("combobox", { name: "Dependencias", exact: true }).inputValue(), "blocked");
+    assert.equal(
+      await advanced.getByRole("combobox", { name: "Dependencias", exact: true }).inputValue(),
+      "blocked"
+    );
     await filtersPanel.getByRole("button", { name: "Limpiar filtros", exact: true }).click();
-    assert.equal(await advanced.getByRole("combobox", { name: "Dependencias", exact: true }).inputValue(), "all");
+    assert.equal(
+      await advanced.getByRole("combobox", { name: "Dependencias", exact: true }).inputValue(),
+      "all"
+    );
     await action.click();
     await filtersPanel.waitFor({ state: "hidden" });
     await page.getByRole("button", { name: "Organizar selección" }).click();
