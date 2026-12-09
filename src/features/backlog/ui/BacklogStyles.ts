@@ -418,7 +418,7 @@ export const BacklogScope = styled.div`
     .topbar[data-view="dashboard"] .topbar-actions {
       display: grid;
       width: 100%;
-      grid-template-columns: 44px minmax(0, 1fr) minmax(0, 0.9fr) minmax(0, 1.25fr);
+      grid-template-columns: 44px minmax(0, 0.85fr) minmax(0, 0.8fr) minmax(0, 1.35fr);
       align-items: stretch;
       gap: 6px;
     }
