@@ -58,7 +58,10 @@ export function BacklogQuestApp({
     storage.activeWorkspace?.() ?? "default"
   );
   const view = route.view;
-  const [storedQueueMode, setQueueMode] = useSessionViewState<QueueMode>("queue:mode:v2", "suggested");
+  const [storedQueueMode, setQueueMode] = useSessionViewState<QueueMode | "both">(
+    "queue:mode",
+    "suggested"
+  );
   const queueMode: QueueMode = storedQueueMode === "manual" ? "manual" : "suggested";
   const detail = data.games.find(game => game.id === route.gameId);
   const [selectedGameId, setSelectedGameId] = useState<string | null>(null);

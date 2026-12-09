@@ -49,10 +49,17 @@ await page.addInitScript(() => {
 const state = () => page.evaluate(() => JSON.parse(localStorage.getItem("backlog-quest:data:v2")));
 const button = name => page.getByRole("button", { name, exact: true });
 const go = async index => page.locator(".sidebar nav button").nth(index).click();
-const search = page.locator(".search-field input").first();
+const search = page.getByRole("textbox", { name: "Buscar en la lista", exact: true });
+const switchMode = async (p, mode) => {
+  await p.getByRole("button", { name: "Vista de lista", exact: true }).click();
+  const panel = p.getByRole("dialog", { name: "Vista de lista" });
+  await panel.getByRole("button", { name: mode, exact: true }).click();
+  await panel.waitFor({ state: "hidden" });
+};
 const queuePositions = data => Object.fromEntries(data.queue.map(i => [i.gameId, i.position]));
 try {
   await page.goto(base);
+  await page.getByRole("button", { name: /^Filtros/ }).click();
   await search.waitFor();
   const original = queuePositions(await state());
   await search.fill(target.title);
@@ -62,9 +69,17 @@ try {
       value,
     target.title
   );
-  assert.equal(await page.locator(".full-queue .queue-row").count(), 1);
+  await button("Ver resultados").click();
+  await page.getByRole("dialog", { name: "Filtros" }).waitFor({ state: "hidden" });
   assert.equal(await page.locator(".rotation-list li").count(), 1);
+  assert.equal(await page.locator(".full-queue").count(), 0);
+  await switchMode(page, "Manual");
+  await page.locator(".queue-row").first().waitFor();
+  assert.equal(await page.locator(".full-queue .queue-row").count(), 1);
+  assert.equal(await page.locator(".rotation-list").count(), 0);
   await page.reload();
+  await page.locator(".queue-row").first().waitFor();
+  await page.getByRole("button", { name: /^Filtros/ }).click();
   await search.waitFor();
   assert.equal(await search.inputValue(), target.title);
   await search.fill("");
@@ -73,6 +88,9 @@ try {
       JSON.parse(localStorage.getItem("backlog-quest:data:v2")).preferences.queueFilters?.query ===
       ""
   );
+  await button("Ver resultados").click();
+  await page.getByRole("dialog", { name: "Filtros" }).waitFor({ state: "hidden" });
+  await switchMode(page, "Sugerida");
   await page.locator(".rotation-list details summary").first().click();
   assert.ok((await page.locator(".rotation-list details[open] dd").count()) >= 6);
   await button("Simular y ajustar rotación").click();
@@ -99,6 +117,7 @@ try {
   await page
     .getByRole("dialog", { name: "Simular y ajustar rotación" })
     .waitFor({ state: "hidden" });
+  await switchMode(page, "Manual");
   await button("Organizar selección").click();
   await page.getByRole("checkbox", { name: new RegExp(target.title) }).check();
   await button("Mover al principio").click();
@@ -233,7 +252,7 @@ try {
   mobileSeed.scheduleOverrides = [];
   await install(mp, mobileSeed);
   await mp.goto(base);
-  await mp.getByRole("button", { name: "Manual", exact: true }).click();
+  await switchMode(mp, "Manual");
   const handles = mp.locator("[data-queue-position]");
   await handles.nth(0).scrollIntoViewIfNeeded();
   await handles.nth(1).scrollIntoViewIfNeeded();
@@ -270,7 +289,7 @@ try {
     };
   });
   await reducedPage.goto(base);
-  await reducedPage.getByRole("button", { name: "Manual", exact: true }).click();
+  await switchMode(reducedPage, "Manual");
   await reducedPage.locator(".queue-row").first().getByRole("button", { name: "Bajar" }).click();
   await reducedPage.waitForFunction(
     id =>

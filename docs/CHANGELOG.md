@@ -2,6 +2,7 @@
 
 ## 3.0.0 — Mantenimiento del 8 de diciembre de 2026
 
+- Lista: selector Sugerida/Manual en la cabecera, sin Ambas; ayuda y búsqueda local bajo demanda.
 - Barra superior unificada: estilos en AppTopbar y distribución compacta compartida.
 - Lista refinada: resultados prioritarios, búsqueda compacta, herramientas bajo demanda y tarjetas más claras.
 - Personalizar Inicio integrado en la barra responsive: una fila desde 384 px, dos por debajo.

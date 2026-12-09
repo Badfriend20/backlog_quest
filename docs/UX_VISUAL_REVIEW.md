@@ -40,23 +40,25 @@ teléfono ni cambia las preferencias guardadas.
 ## Lista — segunda entrega
 
 La captura de Android muestra controles e instrucciones que consumen la primera pantalla sin
-mostrar actividades. Se mantiene la elección entre Ambas, Sugerida y Manual, y se priorizan
+mostrar actividades. Se mantiene la elección entre Sugerida y Manual, y se priorizan
 resultados, búsqueda y filtros.
 
-- Selector de tres vistas compacto junto al acceso a ayuda.
+- Selector contextual en la cuarta posición de la cabecera con ayuda integrada; sin Ambas.
 - Ayuda, simulación y organización múltiple en paneles accesibles bajo demanda.
-- Búsqueda compacta, filtros en panel y contador de resultados.
+- Búsqueda global para abrir fichas; búsqueda local dentro de Filtros, compartida entre vistas.
+- Contador de resultados y consulta activa visibles, sin duplicar cajas de búsqueda.
 - Encabezados con acciones y cantidades; tarjetas manuales con título primero, controles de
   orden y activación agrupados; sugerencias con puntuación desplegable y Mover explícito.
 - Animación de aparición, menús y reordenamiento, respetando movimiento reducido.
-- Validación específica en 360, 384 y 412 px; primera actividad antes de 420 px, sin
+- Validación específica en 360, 384 y 412 px; primera actividad antes de 360 px, sin
   desbordamiento horizontal. Se conservan filtros, privacidad, orden, reglas y persistencia.
 
 ### Barra superior compartida
 
 Inicio, Lista, Biblioteca y Plan utilizan el mismo AppTopbar y la misma distribución compacta.
 Los estilos se concentran en AppTopbar; se eliminan las reglas duplicadas y específicas por
-vista de BacklogStyles. Personalizar es la acción adicional de Inicio, no un control genérico.
+vista de BacklogStyles. La cuarta posición es una acción contextual reutilizable: Personalizar en Inicio y el selector
+Sugerida/Manual en Lista.
 Las pantallas restantes conservan sus etiquetas y acciones, con el mismo layout base.
 
 ## Siguientes pantallas (no iniciar sin solicitud)
