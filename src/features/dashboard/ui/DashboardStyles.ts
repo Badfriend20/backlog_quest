@@ -27,19 +27,6 @@ export const DashboardScope = styled.div`
     padding-inline: 4px;
     font-size: 0.8rem;
   }
-  .dashboard-picker-hint {
-    color: var(--muted);
-    font-size: 0.8rem;
-    margin-bottom: 6px;
-  }
-  .dashboard-picker-options {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
-    gap: 2px 20px;
-  }
-  .dashboard-picker-options label {
-    border-bottom: 1px solid var(--border);
-  }
   .metric-grid {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -222,5 +209,32 @@ export const DashboardScope = styled.div`
     .active-grid {
       grid-template-columns: 1fr;
     }
+  }
+`;
+
+export const DashboardPickerPanel = styled.div`
+  .dashboard-picker-count {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 8px;
+  }
+  .dashboard-picker-count strong {
+    color: var(--cyan);
+    font-variant-numeric: tabular-nums;
+  }
+  .dashboard-picker-hint {
+    color: var(--muted);
+    font-size: 0.8rem;
+    margin-bottom: 6px;
+  }
+  .dashboard-picker-options {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+    gap: 2px 20px;
+  }
+  .dashboard-picker-options label {
+    border-bottom: 1px solid var(--border);
   }
 `;

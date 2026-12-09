@@ -8,12 +8,14 @@ export function AppTopbar({
   workspaceName,
   onSearch,
   onQuick,
+  onCustomize,
   onCreateGame,
 }: {
   view: AppView;
   workspaceName?: string;
   onSearch(): void;
   onQuick(): void;
+  onCustomize(): void;
   onCreateGame(): void;
 }) {
   const terms = useVocabulary();
@@ -34,6 +36,16 @@ export function AppTopbar({
         <Button variant={view === "settings" ? "ghost" : "primary"} onClick={onCreateGame}>
           + {capitalizeTerm(terms.activity)}
         </Button>
+        {view === "dashboard" && (
+          <Button
+            className="home-customize"
+            aria-label="Personalizar inicio"
+            aria-haspopup="dialog"
+            onClick={onCustomize}
+          >
+            Personalizar <Icon name="down" size={16} />
+          </Button>
+        )}
       </div>
     </header>
   );

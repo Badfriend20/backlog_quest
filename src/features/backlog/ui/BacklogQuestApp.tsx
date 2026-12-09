@@ -173,6 +173,9 @@ export function BacklogQuestApp({
                   storage.workspaces?.().find(item => item.id === storage.activeWorkspace?.())?.name
                 }
                 onExport={commands.exportData}
+                onPreferencesChange={(patch, message) =>
+                  commands.commit(current => updatePreferences(current, patch), message, false)
+                }
                 onCreateGame={() => setCreatingGame(true)}
               />
               {detail && (

@@ -221,15 +221,16 @@ try {
       await navigate(page, i, mobile);
       await inspect(page, config.width + "-" + config.theme + "-" + i);
       if (i === 0) {
-        const picker = page.locator(".dashboard-layout > details").first();
-        await picker.locator("summary").click();
-        assert.equal(await picker.getAttribute("open"), "");
+        await page.getByRole("button", { name: "Personalizar inicio", exact: true }).click();
+        const picker = page.getByRole("dialog", { name: "Personalizar inicio", exact: true });
+        await picker.waitFor();
         const toggle = picker.getByRole("switch", { name: "Indicadores", exact: true });
         const initial = await toggle.isChecked();
         await toggle.click();
         assert.equal(await page.locator(".metric-grid").count(), initial ? 0 : 1);
         await toggle.click();
-        await picker.locator("summary").click();
+        await page.keyboard.press("Escape");
+        await picker.waitFor({ state: "hidden" });
         if (mobile && initial) {
           await page.evaluate(() => globalThis.scrollTo(0, 0));
           const metrics = await page.locator(".metric-grid").boundingBox();
@@ -244,6 +245,35 @@ try {
         }
       }
     }
+    assert.deepEqual(errors, []);
+    await ctx.close();
+  }
+  for (const width of [360, 383, 384, 412]) {
+    const data = await read("videojuegos");
+    data.preferences.activeView = "dashboard";
+    const { ctx, page, errors } = await context(data, {
+      viewport: { width, height: 823 },
+      hasTouch: true,
+      isMobile: true,
+      reducedMotion: "reduce",
+    });
+    const toolbar = page.locator(".topbar-actions");
+    const buttons = await toolbar.locator(":scope > button").evaluateAll(elements =>
+      elements.map(element => {
+        const rect = element.getBoundingClientRect();
+        return { top: Math.round(rect.top), left: rect.left, right: rect.right, height: rect.height };
+      })
+    );
+    assert.equal(buttons.length, 4);
+    assert.equal(new Set(buttons.map(button => button.top)).size, width >= 384 ? 1 : 2);
+    assert.ok(buttons.every(button => button.left >= 0 && button.right <= width && button.height >= 44));
+    await page.screenshot({ path: out + "/home-toolbar-" + width + ".png", animations: "disabled" });
+    await toolbar.getByRole("button", { name: "Personalizar inicio", exact: true }).click();
+    const picker = page.getByRole("dialog", { name: "Personalizar inicio", exact: true });
+    await picker.waitFor();
+    await inspect(page, width + "-home-customize");
+    await page.keyboard.press("Escape");
+    await picker.waitFor({ state: "hidden" });
     assert.deepEqual(errors, []);
     await ctx.close();
   }

@@ -203,9 +203,6 @@ export const BacklogScope = styled.div`
   .topbar-actions button {
     font-size: 0.86rem;
   }
-  .topbar[data-view="dashboard"] .topbar-actions button:nth-child(2) {
-    flex: 0 1 auto;
-  }
   .topbar[data-view="dashboard"] {
     gap: 8px;
     margin-bottom: 12px;
@@ -414,6 +411,37 @@ export const BacklogScope = styled.div`
     }
     .topbar-actions button:nth-child(2) {
       flex: 1;
+    }
+  }
+
+  @media (max-width: 760px) {
+    .topbar[data-view="dashboard"] .topbar-actions {
+      display: grid;
+      width: 100%;
+      grid-template-columns: 44px minmax(0, 1fr) minmax(0, 0.9fr) minmax(0, 1.25fr);
+      gap: 6px;
+    }
+    .topbar[data-view="dashboard"] .topbar-actions > button {
+      min-width: 0;
+      min-height: 44px;
+      padding-inline: 5px;
+      gap: 4px;
+      font-size: 0.8rem;
+      line-height: 1.2;
+    }
+    .topbar[data-view="dashboard"] .topbar-actions > button svg {
+      flex-shrink: 0;
+    }
+    .topbar[data-view="dashboard"] .topbar-actions > button:nth-child(2) svg {
+      display: none;
+    }
+  }
+  @media (max-width: 383px) {
+    .topbar[data-view="dashboard"] .topbar-actions {
+      grid-template-columns: 44px minmax(0, 1fr) minmax(0, 1fr);
+    }
+    .topbar[data-view="dashboard"] .home-customize {
+      grid-column: 1 / -1;
     }
   }
 

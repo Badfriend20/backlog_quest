@@ -1,11 +1,5 @@
-import type {
-  AppView,
-  QuestData,
-  AppPreferences,
-  DashboardModule,
-} from "../../../shared/kernel/quest";
+import type { AppView, QuestData, DashboardModule } from "../../../shared/kernel/quest";
 import { visibleActivityLog, visibleActivity } from "../../../shared/kernel/privacy";
-import { DashboardModulePicker } from "./DashboardModulePicker";
 import { PeriodGoalsSummary } from "./PeriodGoalsSummary";
 import { DASHBOARD_MODULES } from "../../../shared/kernel/activityTools";
 import { Button, Icon, Stack, useReorderAnimation } from "../../../shared/ui";
@@ -31,12 +25,10 @@ export function DashboardView({
   onOpenView,
   onActivate,
   onMoveRecommendation,
-  onPreferencesChange,
   ...actions
 }: {
   data: QuestData;
   onOpenView: (view: AppView) => void;
-  onPreferencesChange?: (patch: Partial<AppPreferences>, message: string) => void;
   onActivate: (gameId: string) => void;
   onMoveRecommendation: (gameId: string, target: RecommendationMoveTarget) => void;
 } & MissionActions) {
@@ -65,14 +57,6 @@ export function DashboardView({
   return (
     <DashboardScope>
       <div className="dashboard-layout">
-        {onPreferencesChange && (
-          <DashboardModulePicker
-            modules={modules}
-            onChange={next =>
-              onPreferencesChange({ dashboardModules: next }, "Inicio personalizado.")
-            }
-          />
-        )}
         {visible("metrics") && (
           <section className="metric-grid" aria-label="Resumen">
             <Metric
