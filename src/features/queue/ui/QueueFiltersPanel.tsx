@@ -6,10 +6,12 @@ export function QueueFiltersPanel({
   data,
   filters,
   onChange,
+  searchInPanel = true,
 }: {
   data: QuestData;
   filters: QueueFilters;
   onChange(value: QueueFilters): void;
+  searchInPanel?: boolean;
 }) {
   const terms = useVocabulary();
   const defaults = defaultQueueFilters(!data.preferences.hidePrivateByDefault);
@@ -45,7 +47,7 @@ export function QueueFiltersPanel({
   return (
     <ResponsiveFilters
       compact
-      searchInPanel
+      searchInPanel={searchInPanel}
       count={count}
       onClear={() => onChange(defaults)}
       search={
