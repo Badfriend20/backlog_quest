@@ -1,6 +1,6 @@
 import type { QuestData, QueueFilters } from "../../../shared/kernel/quest";
 import { defaultQueueFilters } from "../../../shared/kernel/rotationPreferences";
-import { Disclosure, ResponsiveFilters, Switch } from "../../../shared/ui";
+import { Disclosure, Icon, ResponsiveFilters, Switch } from "../../../shared/ui";
 import { FilterGrid, FilterSections } from "./QueueFilterStyles";
 import { useVocabulary, capitalizeTerm } from "../../../shared/vocabulary";
 export function QueueFiltersPanel({
@@ -59,7 +59,7 @@ export function QueueFiltersPanel({
       onClear={() => onChange(defaults)}
       search={
         <label className="search-field">
-          Buscar en la lista
+          {searchInPanel ? "Buscar en la lista" : <Icon name="search" size={18} />}
           <input
             aria-label="Buscar en la lista"
             value={filters.query}

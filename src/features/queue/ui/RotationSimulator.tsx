@@ -3,14 +3,15 @@ import type { QuestData, QueueFilters, RotationWeights } from "../../../shared/k
 import {
   DEFAULT_ROTATION_WEIGHTS,
   normalizeRotationWeights,
-  ROTATION_FACTORS,
-  ROTATION_LABELS,
   localDateKey,
 } from "../../../shared/kernel/rotationPreferences";
-import { Button, FormGrid, Icon, Modal } from "../../../shared/ui";
+import { Button, Icon, Modal } from "../../../shared/ui";
 import { buildRotationPlan } from "../domain/rotation";
 import { filteredQueue } from "../domain/queueFilters";
 import { QueueFiltersPanel } from "./QueueFiltersPanel";
+import { RotationWeightEditor } from "./RotationWeightEditor";
+import { RotationComparison } from "./RotationComparison";
+import { SimulatorPanel } from "./RotationSimulatorStyles";
 export function RotationSimulator({
   data,
   filters,
@@ -40,9 +41,6 @@ export function RotationSimulator({
   const simulation = open
     ? plan(new Date((date || localDateKey()) + "T23:59:59"), temporary, weights)
     : null;
-  const previousRanks = new Map(
-    current?.candidates.map((item, index) => [item.game.id, index + 1])
-  );
   return (
     <>
       <Button
@@ -68,85 +66,54 @@ export function RotationSimulator({
           title="Simular y ajustar rotación"
           onClose={() => setOpen(false)}
         >
-          <div className="queue-tool-panel">
-            <p>
-              Multiplicadores de 0 a 3. 1 conserva la puntuación original. La simulación no modifica
-              la lista ni las preferencias hasta guardar pesos. La fecha proyecta disponibilidad y
-              deuda con el historial actual, no predice futuras terminaciones.
+          <SimulatorPanel>
+            <p className="sim-hint">
+              Explora cambios sin alterar tu lista. Solo Guardar pesos aplica los multiplicadores;
+              la fecha y los filtros son temporales.
             </p>
-            <FormGrid>
-              {ROTATION_FACTORS.map(key => (
-                <label key={key}>
-                  {ROTATION_LABELS[key]}
-                  <input
-                    type="number"
-                    min="0"
-                    max="3"
-                    step="0.1"
-                    value={weights[key]}
-                    onChange={e =>
-                      setWeights(
-                        normalizeRotationWeights({ ...weights, [key]: Number(e.target.value) })
-                      )
-                    }
-                  />
-                </label>
-              ))}
-              <label>
-                Fecha de simulación
-                <input type="date" value={date} onChange={e => setDate(e.target.value)} />
-              </label>
-            </FormGrid>
-            <Button onClick={() => setWeights({ ...DEFAULT_ROTATION_WEIGHTS })}>
-              Restablecer pesos
-            </Button>{" "}
-            <Button
-              onClick={() => {
-                setTemporary(filters);
-                setDate(localDateKey());
-                setWeights(normalizeRotationWeights(data.preferences.rotationWeights));
-              }}
-            >
-              Descartar simulación
-            </Button>
-            {onSave && (
-              <Button variant="primary" onClick={() => onSave(weights)}>
-                Guardar pesos
-              </Button>
-            )}
-            <h3>Filtros temporales de simulación</h3>
-            <QueueFiltersPanel
-              data={data}
-              filters={temporary}
-              onChange={setTemporary}
-              searchInPanel={false}
+            <RotationWeightEditor
+              weights={weights}
+              onChange={setWeights}
+              onReset={() => setWeights({ ...DEFAULT_ROTATION_WEIGHTS })}
             />
-            <FormGrid>
-              <section>
-                <h3>Ranking actual</h3>
-                <ol>
-                  {current?.candidates.map(c => (
-                    <li key={c.game.id}>
-                      {c.game.title} · {c.score.toFixed(2)}
-                    </li>
-                  ))}
-                </ol>
-              </section>
-              <section>
-                <h3>Ranking simulado</h3>
-                <ol>
-                  {simulation?.candidates.map(c => (
-                    <li key={c.game.id}>
-                      {c.game.title} · {c.score.toFixed(2)} ·{" "}
-                      {previousRanks.has(c.game.id)
-                        ? `Antes #${previousRanks.get(c.game.id)}`
-                        : "Nueva entrada"}
-                    </li>
-                  ))}
-                </ol>
-              </section>
-            </FormGrid>
-          </div>
+            <label className="sim-date">
+              Fecha de simulación
+              <input type="date" value={date} onChange={e => setDate(e.target.value)} />
+            </label>
+            <p className="sim-hint">
+              La fecha proyecta disponibilidad y deuda al final del día con el historial actual;
+              no predice futuras terminaciones.
+            </p>
+            <div className="sim-filters">
+              <h3>Filtros temporales</h3>
+              <QueueFiltersPanel
+                data={data}
+                filters={temporary}
+                onChange={setTemporary}
+                searchInPanel={false}
+              />
+            </div>
+            <RotationComparison
+              current={current?.candidates ?? []}
+              simulated={simulation?.candidates ?? []}
+            />
+            <div className="sim-actions">
+              <Button
+                onClick={() => {
+                  setTemporary(filters);
+                  setDate(localDateKey());
+                  setWeights(normalizeRotationWeights(data.preferences.rotationWeights));
+                }}
+              >
+                Descartar simulación
+              </Button>
+              {onSave && (
+                <Button variant="primary" onClick={() => onSave(weights)}>
+                  Guardar pesos
+                </Button>
+              )}
+            </div>
+          </SimulatorPanel>
         </Modal>
       )}
     </>
