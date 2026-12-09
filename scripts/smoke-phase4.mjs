@@ -101,7 +101,10 @@ try {
   await button("Edición múltiple").click();
   await page.getByLabel("Seleccionar " + target.title, { exact: true }).check();
   await button("Editar selección").click();
-  await page.getByRole("dialog", { name: "Editar selección" }).getByRole("button", { name: "Quitar favoritos", exact: true }).click();
+  await page
+    .getByRole("dialog", { name: "Editar selección" })
+    .getByRole("button", { name: "Quitar favoritos", exact: true })
+    .click();
   await page.getByRole("dialog", { name: "Editar selección" }).waitFor({ state: "hidden" });
   await button("Deshacer").click();
   await waitState(

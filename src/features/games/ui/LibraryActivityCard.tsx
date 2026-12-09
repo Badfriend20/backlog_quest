@@ -60,7 +60,10 @@ export function LibraryActivityCard({
         </h3>
         <div className="library-copy-summary">
           <Icon name="platforms" size={15} />
-          <span>{channels.length ? channels.slice(0, 2).join(" · ") : "Sin modalidades"}{channels.length > 2 ? ` +${channels.length - 2}` : ""}</span>
+          <span>
+            {channels.length ? channels.slice(0, 2).join(" · ") : "Sin modalidades"}
+            {channels.length > 2 ? ` +${channels.length - 2}` : ""}
+          </span>
         </div>
         {layout === "list" && (game.progress.chapter || game.notes) && (
           <p className="library-card-note">
@@ -68,8 +71,14 @@ export function LibraryActivityCard({
           </p>
         )}
         <div className="library-card-metrics">
-          <span><strong>{game.progress.completions}</strong> {game.progress.completions === 1 ? "terminación" : "terminaciones"}</span>
-          <span><strong>{game.progress.replays}</strong> {game.progress.replays === 1 ? terms.repetition : terms.repetitions}</span>
+          <span>
+            <strong>{game.progress.completions}</strong>{" "}
+            {game.progress.completions === 1 ? "terminación" : "terminaciones"}
+          </span>
+          <span>
+            <strong>{game.progress.replays}</strong>{" "}
+            {game.progress.replays === 1 ? terms.repetition : terms.repetitions}
+          </span>
         </div>
       </CardOpenButton>
       <CardTopline className="library-card-status">

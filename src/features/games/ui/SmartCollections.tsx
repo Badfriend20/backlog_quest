@@ -39,8 +39,13 @@ export function SmartCollections({
   }
   return (
     <div className="smart-collections-panel">
-      <p>Guarda los filtros actuales para reutilizarlos. Los resultados se actualizan con tu catálogo.</p>
-      {items.length === 0 && <p className="library-muted">Todavía no tienes colecciones guardadas.</p>}
+      <p>
+        Guarda los filtros actuales para reutilizarlos. Los resultados se actualizan con tu
+        catálogo.
+      </p>
+      {items.length === 0 && (
+        <p className="library-muted">Todavía no tienes colecciones guardadas.</p>
+      )}
       <FormGrid>
         <label>
           Colección guardada
@@ -69,20 +74,22 @@ export function SmartCollections({
               <Icon name="check" size={16} /> Aplicar colección
             </Button>
             <Disclosure label="Administrar colección" icon="settings">
-            <Button onClick={() => save(current.id, true)}>Renombrar colección</Button>
-            <Button onClick={() => save(current.id)}>Actualizar con filtros actuales</Button>
-            <Button
-              onClick={() => {
-                if (
-                  window.confirm("¿Eliminar esta colección guardada? No se eliminarán actividades.")
-                ) {
-                  onChange(items.filter(item => item.id !== selected));
-                  select("");
-                }
-              }}
-            >
-              Eliminar colección
-            </Button>
+              <Button onClick={() => save(current.id, true)}>Renombrar colección</Button>
+              <Button onClick={() => save(current.id)}>Actualizar con filtros actuales</Button>
+              <Button
+                onClick={() => {
+                  if (
+                    window.confirm(
+                      "¿Eliminar esta colección guardada? No se eliminarán actividades."
+                    )
+                  ) {
+                    onChange(items.filter(item => item.id !== selected));
+                    select("");
+                  }
+                }}
+              >
+                Eliminar colección
+              </Button>
             </Disclosure>
           </>
         )}

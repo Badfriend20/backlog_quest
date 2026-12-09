@@ -46,19 +46,21 @@ export function LibraryResults({
       <div className="library-result-heading">
         <h2>{filtered.length} resultados</h2>
         {onBulkEdit && (
-        <BulkActivityActions
-          data={data}
-          visibleIds={pageItems.map(g => g.id)}
-          selection={selected}
-          setSelection={setSelection}
-          onApply={onBulkEdit}
-        />
+          <BulkActivityActions
+            data={data}
+            visibleIds={pageItems.map(g => g.id)}
+            selection={selected}
+            setSelection={setSelection}
+            onApply={onBulkEdit}
+          />
         )}
       </div>
       {!filtered.length && (
         <EmptyState>
           <p>No hay resultados. Prueba otros filtros o agrega una actividad.</p>
-          <Button variant="primary" onClick={onCreateGame}>+ Agregar {terms.activity}</Button>
+          <Button variant="primary" onClick={onCreateGame}>
+            + Agregar {terms.activity}
+          </Button>
         </EmptyState>
       )}
       <LibraryGrid className={layout === "list" ? "library-list-mode" : "library-grid-mode"}>

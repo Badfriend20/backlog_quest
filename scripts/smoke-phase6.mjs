@@ -72,14 +72,18 @@ try {
   await closeCollections();
   assert.equal(await page.locator(".search-field input").inputValue(), target.title);
   await openCollections();
-  await collections.getByRole("combobox", { name: "Colección guardada" }).selectOption({ label: "Mi colección dinámica" });
+  await collections
+    .getByRole("combobox", { name: "Colección guardada" })
+    .selectOption({ label: "Mi colección dinámica" });
   await collections.getByText("Administrar colección", { exact: true }).click();
   await page.getByLabel("Nombre de colección", { exact: true }).fill("Colección renombrada");
   await button("Renombrar colección").click();
   await closeCollections();
   await page.locator(".search-field input").fill("Otra búsqueda");
   await openCollections();
-  await collections.getByRole("combobox", { name: "Colección guardada" }).selectOption({ label: "Colección renombrada" });
+  await collections
+    .getByRole("combobox", { name: "Colección guardada" })
+    .selectOption({ label: "Colección renombrada" });
   await collections.getByText("Administrar colección", { exact: true }).click();
   await button("Actualizar con filtros actuales").click();
   await page.waitForFunction(

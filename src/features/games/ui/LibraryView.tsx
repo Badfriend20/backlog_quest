@@ -55,21 +55,37 @@ export function LibraryView({
             onChange={setLayout}
           />
           {onCollectionsChange && (
-            <Button size="compact" aria-label="Colecciones inteligentes" aria-haspopup="dialog" onClick={() => setCollectionsOpen(true)}>
+            <Button
+              size="compact"
+              aria-label="Colecciones inteligentes"
+              aria-haspopup="dialog"
+              onClick={() => setCollectionsOpen(true)}
+            >
               <Icon name="library" size={16} /> Colecciones
-              {Boolean(data.preferences.smartCollections?.length) && <span className="collection-count">{data.preferences.smartCollections?.length}</span>}
+              {Boolean(data.preferences.smartCollections?.length) && (
+                <span className="collection-count">
+                  {data.preferences.smartCollections?.length}
+                </span>
+              )}
             </Button>
           )}
         </div>
         {collectionsOpen && onCollectionsChange && (
-          <Modal size="sheet" eyebrow="BIBLIOTECA" title="Colecciones inteligentes" onClose={() => setCollectionsOpen(false)}>
+          <Modal
+            size="sheet"
+            eyebrow="BIBLIOTECA"
+            title="Colecciones inteligentes"
+            onClose={() => setCollectionsOpen(false)}
+          >
             <SmartCollections
               items={data.preferences.smartCollections ?? []}
               filters={filters.snapshot}
               onApply={filters.applyFilters}
               onChange={onCollectionsChange}
             />
-            <Button fullWidth variant="primary" onClick={() => window.history.back()}>Listo</Button>
+            <Button fullWidth variant="primary" onClick={() => window.history.back()}>
+              Listo
+            </Button>
           </Modal>
         )}
         <LibraryResults

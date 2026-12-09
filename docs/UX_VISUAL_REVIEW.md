@@ -85,6 +85,7 @@ Las pantallas restantes conservan sus etiquetas y acciones, con el mismo layout 
 - Validación específica en 360, 384, 412 y 1280 px, incluyendo paneles y ambas distribuciones.
 
 ## Siguientes pantallas (no iniciar sin solicitud)
+
 - [ ] Detalle de actividad
 - [ ] Plan
 - [ ] Historial

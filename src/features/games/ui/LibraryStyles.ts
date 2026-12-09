@@ -91,6 +91,9 @@ export const LibraryScope = styled.div`
     gap: 8px;
     min-height: 0;
   }
+  .library-activity-card:hover {
+    transform: none;
+  }
   .library-activity-card[data-selected="true"] {
     border-color: var(--cyan);
     background: var(--panel-2);
@@ -103,6 +106,15 @@ export const LibraryScope = styled.div`
   }
   .library-card-open:active {
     opacity: 0.8;
+  }
+  .library-list-mode .library-card-open:has(.library-cover) {
+    grid-template-columns: minmax(80px, 120px) minmax(0, 1fr);
+    align-items: start;
+  }
+  .library-list-mode .library-cover {
+    grid-row: 1 / span 4;
+    max-width: 120px;
+    aspect-ratio: 3 / 4;
   }
   .library-card-open h3 {
     font-size: 0.96rem;

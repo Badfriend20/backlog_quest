@@ -516,7 +516,10 @@ try {
     assert.ok(first && second);
     assert.equal(first.y === second.y, width >= 384);
     await inspect(page, width + "-library-grid");
-    await page.getByRole("button", { name: "Lista", exact: true }).click();
+    await page
+      .locator(".library-view-tools")
+      .getByRole("button", { name: "Lista", exact: true })
+      .click();
     assert.equal(await page.locator(".library-list-mode").count(), 1);
     assert.ok((await cards.nth(1).boundingBox()).y > (await cards.first().boundingBox()).y);
     await inspect(page, width + "-library-list");
@@ -536,9 +539,13 @@ try {
     await panel.waitFor({ state: "hidden" });
     await page.getByRole("button", { name: "Colecciones inteligentes" }).click();
     await inspect(page, width + "-library-collections");
-    await page.getByRole("dialog", { name: "Colecciones inteligentes" })
-      .getByRole("button", { name: "Listo", exact: true }).click();
-    await page.getByRole("dialog", { name: "Colecciones inteligentes" }).waitFor({ state: "hidden" });
+    await page
+      .getByRole("dialog", { name: "Colecciones inteligentes" })
+      .getByRole("button", { name: "Listo", exact: true })
+      .click();
+    await page
+      .getByRole("dialog", { name: "Colecciones inteligentes" })
+      .waitFor({ state: "hidden" });
     await page.getByRole("button", { name: "Edición múltiple", exact: true }).click();
     await cards.first().locator('input[type="checkbox"]').check();
     await page.getByRole("button", { name: "Editar selección", exact: true }).click();
