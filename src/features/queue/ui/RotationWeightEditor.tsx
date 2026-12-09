@@ -61,7 +61,9 @@ export function RotationWeightEditor({
                   inputMode="decimal"
                   value={weights[key]}
                   onChange={e =>
-                    onChange(normalizeRotationWeights({ ...weights, [key]: Number(e.target.value) }))
+                    onChange(
+                      normalizeRotationWeights({ ...weights, [key]: Number(e.target.value) })
+                    )
                   }
                 />
               </div>
