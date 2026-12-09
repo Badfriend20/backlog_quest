@@ -51,19 +51,40 @@ try {
   await page.goto(base);
   await page.locator(".search-field input").fill(target.title);
   const count = (await state()).games.length;
+  const collections = page.getByRole("dialog", { name: "Colecciones inteligentes" });
+  const openCollections = () => button("Colecciones inteligentes").click();
+  const closeCollections = async () => {
+    await collections.getByRole("button", { name: "Listo", exact: true }).click();
+    await collections.waitFor({ state: "hidden" });
+  };
+  await openCollections();
   await page.getByLabel("Nombre de colección", { exact: true }).fill("Mi colección dinámica");
   await button("Guardar filtros como colección").click();
   await waitPrefs();
+  await closeCollections();
   await page.locator(".search-field input").fill("");
   await page.reload();
+  await openCollections();
   await page
     .getByRole("combobox", { name: "Colección guardada", exact: true })
     .selectOption({ label: "Mi colección dinámica" });
   await button("Aplicar colección").click();
+  await closeCollections();
   assert.equal(await page.locator(".search-field input").inputValue(), target.title);
+  await openCollections();
+  await collections
+    .getByRole("combobox", { name: "Colección guardada" })
+    .selectOption({ label: "Mi colección dinámica" });
+  await collections.getByText("Administrar colección", { exact: true }).click();
   await page.getByLabel("Nombre de colección", { exact: true }).fill("Colección renombrada");
   await button("Renombrar colección").click();
+  await closeCollections();
   await page.locator(".search-field input").fill("Otra búsqueda");
+  await openCollections();
+  await collections
+    .getByRole("combobox", { name: "Colección guardada" })
+    .selectOption({ label: "Colección renombrada" });
+  await collections.getByText("Administrar colección", { exact: true }).click();
   await button("Actualizar con filtros actuales").click();
   await page.waitForFunction(
     () =>
@@ -77,6 +98,7 @@ try {
       JSON.parse(localStorage.getItem("backlog-quest:data:v2")).preferences.smartCollections
         .length === 0
   );
+  await closeCollections();
   await go(4);
   await page.getByPlaceholder("Buscar en el historial").fill(target.title);
   await page

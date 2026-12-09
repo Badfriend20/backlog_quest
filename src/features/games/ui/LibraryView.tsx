@@ -1,7 +1,8 @@
 import type { ActivityBulkPatch } from "../../../shared/kernel/activityTools";
 import type { QuestData, SmartCollection } from "../../../shared/kernel/quest";
-import { SegmentedControl, Stack } from "../../../shared/ui";
-import { GamesScope } from "./GamesStyles";
+import { Button, Icon, Modal, SegmentedControl } from "../../../shared/ui";
+import { useState } from "react";
+import { LibraryScope } from "./LibraryStyles";
 import { SmartCollections } from "./SmartCollections";
 import { LibraryResults } from "./LibraryResults";
 import { LibraryFiltersPanel } from "./LibraryFiltersPanel";
@@ -23,6 +24,7 @@ export function LibraryView({
   onCollectionsChange?(items: SmartCollection[]): void;
   onBulkEdit?: (ids: string[], patch: ActivityBulkPatch) => void;
 }) {
+  const [collectionsOpen, setCollectionsOpen] = useState(false);
   const filters = useLibraryFilters(data);
   const { filtered, layout, setLayout } = filters;
   const scope = JSON.stringify([
@@ -39,18 +41,10 @@ export function LibraryView({
     filters.order,
   ]);
   return (
-    <GamesScope>
-      <Stack>
+    <LibraryScope>
+      <div className="library-layout">
         <LibraryFiltersPanel data={data} filters={filters} />
-        {onCollectionsChange && (
-          <SmartCollections
-            items={data.preferences.smartCollections ?? []}
-            filters={filters.snapshot}
-            onApply={filters.applyFilters}
-            onChange={onCollectionsChange}
-          />
-        )}
-        <div className="library-tools">
+        <div className="library-view-tools">
           <SegmentedControl<"grid" | "list">
             label="Distribución de colección"
             value={layout}
@@ -60,7 +54,40 @@ export function LibraryView({
             ]}
             onChange={setLayout}
           />
+          {onCollectionsChange && (
+            <Button
+              size="compact"
+              aria-label="Colecciones inteligentes"
+              aria-haspopup="dialog"
+              onClick={() => setCollectionsOpen(true)}
+            >
+              <Icon name="library" size={16} /> Colecciones
+              {Boolean(data.preferences.smartCollections?.length) && (
+                <span className="collection-count">
+                  {data.preferences.smartCollections?.length}
+                </span>
+              )}
+            </Button>
+          )}
         </div>
+        {collectionsOpen && onCollectionsChange && (
+          <Modal
+            size="sheet"
+            eyebrow="BIBLIOTECA"
+            title="Colecciones inteligentes"
+            onClose={() => setCollectionsOpen(false)}
+          >
+            <SmartCollections
+              items={data.preferences.smartCollections ?? []}
+              filters={filters.snapshot}
+              onApply={filters.applyFilters}
+              onChange={onCollectionsChange}
+            />
+            <Button fullWidth variant="primary" onClick={() => window.history.back()}>
+              Listo
+            </Button>
+          </Modal>
+        )}
         <LibraryResults
           key={scope}
           data={data}
@@ -72,7 +99,7 @@ export function LibraryView({
           onChangePriority={onChangePriority}
           onBulkEdit={onBulkEdit}
         />
-      </Stack>
-    </GamesScope>
+      </div>
+    </LibraryScope>
   );
 }

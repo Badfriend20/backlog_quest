@@ -155,9 +155,18 @@ try {
   await page.keyboard.press("Escape");
   await search.waitFor({ state: "hidden" });
   await page.locator(".search-field input").fill(game.title);
-  await page.getByLabel("Mostrar privados", { exact: true }).check();
+  await page.getByRole("button", { name: /^Filtros/ }).click();
+  const libraryFilter = page.getByRole("dialog", { name: "Filtros" });
+  await libraryFilter.getByText("Filtros avanzados", { exact: true }).click();
+  await libraryFilter.getByLabel("Mostrar privados", { exact: true }).check();
+  await libraryFilter.getByRole("button", { name: "Ver resultados" }).click();
+  await libraryFilter.waitFor({ state: "hidden" });
   await page.getByRole("button", { name: "Abrir " + game.title, exact: true }).waitFor();
-  await page.getByLabel("Mostrar privados", { exact: true }).uncheck();
+  await page.getByRole("button", { name: /^Filtros/ }).click();
+  await libraryFilter.getByText("Filtros avanzados", { exact: true }).click();
+  await libraryFilter.getByLabel("Mostrar privados", { exact: true }).uncheck();
+  await libraryFilter.getByRole("button", { name: "Ver resultados" }).click();
+  await libraryFilter.waitFor({ state: "hidden" });
   await page.locator(".search-field input").fill("");
   await assertHidden(page);
   await navigate(page, 4);
@@ -487,6 +496,63 @@ try {
     await page
       .getByRole("dialog", { name: "Simular y ajustar rotación" })
       .waitFor({ state: "hidden" });
+    assert.deepEqual(errors, []);
+    await ctx.close();
+  }
+  for (const width of [360, 384, 412, 1280]) {
+    const data = await read("videojuegos");
+    data.preferences.activeView = "library";
+    const { ctx, page, errors } = await context(data, {
+      viewport: { width, height: 780 },
+      hasTouch: width < 760,
+      isMobile: width < 760,
+      reducedMotion: "reduce",
+    });
+    const cards = page.locator(".library-activity-card");
+    await cards.first().waitFor();
+    const first = await cards.first().boundingBox();
+    const second = await cards.nth(1).boundingBox();
+    assert.ok(first && first.y < 420);
+    assert.ok(first && second);
+    assert.equal(first.y === second.y, width >= 384);
+    await inspect(page, width + "-library-grid");
+    await page
+      .locator(".library-view-tools")
+      .getByRole("button", { name: "Lista", exact: true })
+      .click();
+    assert.equal(await page.locator(".library-list-mode").count(), 1);
+    assert.ok((await cards.nth(1).boundingBox()).y > (await cards.first().boundingBox()).y);
+    await inspect(page, width + "-library-list");
+    await page.getByRole("button", { name: "Cuadrícula", exact: true }).click();
+    await page.getByRole("button", { name: "Filtros", exact: true }).click();
+    const panel = page.getByRole("dialog", { name: "Filtros" });
+    const main = panel.getByRole("region", { name: "Filtros principales" });
+    assert.equal(await main.locator("select").count(), 5);
+    assert.equal(
+      (await main.locator("select").nth(0).boundingBox()).y,
+      (await main.locator("select").nth(1).boundingBox()).y
+    );
+    await inspect(page, width + "-library-filters");
+    await panel.getByText("Filtros avanzados", { exact: true }).click();
+    await inspect(page, width + "-library-filters-advanced");
+    await panel.getByRole("button", { name: "Ver resultados" }).click();
+    await panel.waitFor({ state: "hidden" });
+    await page.getByRole("button", { name: "Colecciones inteligentes" }).click();
+    await inspect(page, width + "-library-collections");
+    await page
+      .getByRole("dialog", { name: "Colecciones inteligentes" })
+      .getByRole("button", { name: "Listo", exact: true })
+      .click();
+    await page
+      .getByRole("dialog", { name: "Colecciones inteligentes" })
+      .waitFor({ state: "hidden" });
+    await page.getByRole("button", { name: "Edición múltiple", exact: true }).click();
+    await cards.first().locator('input[type="checkbox"]').check();
+    await page.getByRole("button", { name: "Editar selección", exact: true }).click();
+    await inspect(page, width + "-library-bulk");
+    await page.keyboard.press("Escape");
+    await page.getByRole("dialog", { name: "Editar selección" }).waitFor({ state: "hidden" });
+    await page.getByRole("button", { name: "Cancelar selección" }).click();
     assert.deepEqual(errors, []);
     await ctx.close();
   }
