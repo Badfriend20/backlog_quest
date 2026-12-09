@@ -1,6 +1,7 @@
 import type { QuestData, CrossCopyProgress, ActivityVariant } from "../../../shared/kernel/quest";
 import {
   accessMethodOptions,
+  compatibleResourceIds,
   copyDeviceIds,
   copyDeviceLabel,
   CROSS_COPY_PROGRESS_HELP,
@@ -8,11 +9,18 @@ import {
   crossCopyProgressLabel,
   getSlotLabel,
 } from "../../../shared/kernel/questSelectors";
-import { FormGrid, HelpTooltip, InlineCreateField, RelationSummaryGrid } from "../../../shared/ui";
+import {
+  Button,
+  FormGrid,
+  HelpTooltip,
+  InlineCreateField,
+  RelationSummaryGrid,
+  ReorderControls,
+} from "../../../shared/ui";
 import { DeviceMultiSelect } from "../../devices";
 import { EditableRelationCard } from "./EditableRelationCard";
 import type { GameEditorController } from "./useGameEditor";
-import { capitalizeTerm, useVocabulary } from "../../../shared/vocabulary";
+import { activityStatusLabel, capitalizeTerm, useVocabulary } from "../../../shared/vocabulary";
 
 export function GameCopyCard({
   data,
@@ -37,8 +45,11 @@ export function GameCopyCard({
     addCopyPlatform,
     updateCopyDevices,
     removeCopy,
+    duplicateCopy,
+    moveCopy,
   } = editor;
   const editing = editingCopyId === copy.id;
+  const index = draft.copies.findIndex(item => item.id === copy.id);
   const usedByMission = missionCopyIds.has(copy.id);
   const linked = draft.playthroughs.filter(play => play.copyId === copy.id).length;
   const selectedDeviceIds = copyDeviceIds(data, copy);
@@ -46,6 +57,7 @@ export function GameCopyCard({
   return (
     <EditableRelationCard
       editing={editing}
+      editDisabled={Boolean(editingCopyId) && !editing}
       identifier={copy.id}
       title={copy.library || `${capitalizeTerm(terms.variant)} sin ${terms.channel}`}
       badges={
@@ -53,16 +65,17 @@ export function GameCopyCard({
           {usedByMission && <span>EN MISIÓN</span>}
           {linked > 0 && (
             <span>
-              {linked} {terms.journeys.toUpperCase()}
+              {linked} {(linked === 1 ? terms.journey : terms.journeys).toUpperCase()}
             </span>
           )}
         </>
       }
       itemLabel={terms.variant}
-      deleteMessage={`Se eliminará la ${terms.variant} ${copy.library || copy.id}. Las ${terms.missions} y ${terms.journeys} vinculados se conservarán sin ${terms.variant}.`}
+      deleteMessage={`Se eliminará: ${terms.variant} ${copy.library || copy.id}. Se conservará el historial de ${terms.missions} y ${terms.journeys}.`}
       onEdit={() => beginCopyEdit(copy.id)}
       onRemove={() => removeCopy(copy.id)}
       onSave={saveCopyEdit}
+      saveDisabled={!copy.platformId || !copy.library.trim()}
       onDiscard={discardCopyEdit}
       summary={
         <>
@@ -77,7 +90,7 @@ export function GameCopyCard({
             </div>
             <div>
               <dt>Estado</dt>
-              <dd>{copy.status}</dd>
+              <dd>{activityStatusLabel(copy.status, terms)}</dd>
             </div>
             <div>
               <dt>Prioridad</dt>
@@ -93,6 +106,19 @@ export function GameCopyCard({
             </div>
           </RelationSummaryGrid>
           {copy.notes && <p className="copy-summary-notes">{copy.notes}</p>}
+          <ReorderControls
+            upDisabled={index === 0 || Boolean(editingCopyId)}
+            downDisabled={index === draft.copies.length - 1 || Boolean(editingCopyId)}
+            onMoveUp={() => moveCopy(copy.id, -1)}
+            onMoveDown={() => moveCopy(copy.id, 1)}
+          />
+          <Button
+            size="compact"
+            disabled={Boolean(editingCopyId)}
+            onClick={() => duplicateCopy(copy.id)}
+          >
+            Duplicar {terms.variant}
+          </Button>
         </>
       }
       editor={
@@ -103,7 +129,7 @@ export function GameCopyCard({
               value={copy.platformId ?? ""}
               onChange={event => updateCopyPlatform(copy.id, event.target.value)}
             >
-              <option value="">Selecciona un {terms.channel}</option>
+              <option value="">Selecciona {terms.channel}</option>
               {copyPlatforms.map(platform => (
                 <option key={platform.id} value={platform.id}>
                   {platform.name}
@@ -113,8 +139,8 @@ export function GameCopyCard({
           </label>
           <InlineCreateField
             buttonLabel={`+ Crear ${terms.channel}`}
-            inputLabel={`Nombre del ${terms.channel}`}
-            placeholder="Ej. Steam, Xbox, físico…"
+            inputLabel={`Nombre · ${terms.channel}`}
+            placeholder={`Nombre de ${terms.channel}`}
             onCreate={name => addCopyPlatform(copy.id, name)}
           />
           <div className="field-block wide-field">
@@ -122,9 +148,13 @@ export function GameCopyCard({
             <DeviceMultiSelect
               data={data}
               selectedIds={selectedDeviceIds}
+              allowedIds={compatibleResourceIds(data, copy.platformId)}
               onChange={ids => updateCopyDevices(copy.id, ids)}
             />
-            <small>Las opciones provienen de la vista {capitalizeTerm(terms.resources)}.</small>
+            <small>
+              Las opciones dependen de la compatibilidad configurada. Las relaciones anteriores se
+              conservan hasta que las edites.
+            </small>
           </div>
           <label>
             <span>{capitalizeTerm(terms.accessMethod)}</span>
@@ -143,7 +173,7 @@ export function GameCopyCard({
             </select>
           </label>
           <label>
-            <span>Estado de la {terms.variant}</span>
+            <span>Estado · {terms.variant}</span>
             <input
               value={copy.status}
               onChange={event => updateCopy(copy.id, { status: event.target.value })}

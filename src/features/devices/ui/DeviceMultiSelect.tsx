@@ -4,14 +4,18 @@ import { DevicesScope } from "./DevicesStyles";
 export function DeviceMultiSelect({
   data,
   selectedIds,
+  allowedIds,
   onChange,
 }: {
   data: QuestData;
   selectedIds: string[];
+  allowedIds?: string[];
   onChange: (ids: string[]) => void;
 }) {
   const platforms = data.platforms.filter(
-    platform => platform.active || selectedIds.includes(platform.id)
+    platform =>
+      selectedIds.includes(platform.id) ||
+      (platform.active && (allowedIds === undefined || allowedIds.includes(platform.id)))
   );
   return (
     <DevicesScope>
@@ -35,10 +39,13 @@ export function DeviceMultiSelect({
                 )
               }
             />
-            <span>{platform.name}</span>
+            <span>
+              {platform.name}
+              {allowedIds && !allowedIds.includes(platform.id) ? " · No compatible" : ""}
+            </span>
           </label>
         ))}
-        {!platforms.length && <small>No hay recursos activos en Configuración.</small>}
+        {!platforms.length && <small>No hay recursos compatibles disponibles.</small>}
       </fieldset>
     </DevicesScope>
   );

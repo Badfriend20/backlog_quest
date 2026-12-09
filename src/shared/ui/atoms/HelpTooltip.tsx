@@ -1,5 +1,6 @@
 import styled from "styled-components";
 import { tooltipAnchorStyles } from "./Tooltip";
+import { Icon } from "./Icon";
 
 const Label = styled.span`
   display: inline-flex;
@@ -10,8 +11,8 @@ const Label = styled.span`
 const HelpButton = styled.button`
   ${tooltipAnchorStyles}
 
-  width: 18px;
-  height: 18px;
+  width: 44px;
+  height: 44px;
   display: inline-grid;
   place-items: center;
   padding: 0;
@@ -31,7 +32,7 @@ export function HelpTooltip({ label, tooltip }: { label: string; tooltip: string
     <Label>
       {label}
       <HelpButton type="button" data-tooltip={tooltip} aria-label={`${label}: ${tooltip}`}>
-        ?
+        <Icon name="info" size={18} />
       </HelpButton>
     </Label>
   );

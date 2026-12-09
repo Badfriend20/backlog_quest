@@ -15,6 +15,7 @@ import {
   quickCopyKey,
   resolveCopyPlatform,
 } from "../../../shared/kernel/questSelectors";
+import { wouldCreateDependencyCycle } from "../../../shared/kernel/activityTools";
 import type { OwnershipDisplayRules } from "../../../shared/kernel/quest";
 
 const UNKNOWN_DEVICE = "Por confirmar";
@@ -145,6 +146,15 @@ export function linkMissionRelation(
 }
 
 export function replaceGame(data: QuestData, updated: Activity): QuestData {
+  const previous = data.games.find(g => g.id === updated.id);
+  if (
+    updated.dependencies.some(
+      id =>
+        !previous?.dependencies.includes(id) &&
+        wouldCreateDependencyCycle(data.games, updated.id, id)
+    )
+  )
+    return data;
   const firstCopy = updated.copies[0];
   const fallback = preferredDevice(data, firstCopy);
   const validCopyIds = new Set(updated.copies.map(copy => copy.id));
@@ -165,6 +175,11 @@ export function replaceGame(data: QuestData, updated: Activity): QuestData {
         ? {
             ...updated,
             playthroughs: updated.playthroughs.map(playthrough => {
+              if (
+                playthrough.finishedAt ||
+                ["Terminado", "Completado", "Abandonado"].includes(playthrough.status)
+              )
+                return playthrough;
               const content = updated.contents.find(item => item.id === playthrough.contentId);
               return content
                 ? {
@@ -178,7 +193,12 @@ export function replaceGame(data: QuestData, updated: Activity): QuestData {
         : game
     ),
     missions: data.missions.map(mission => {
-      if (mission.gameId !== updated.id) return mission;
+      if (
+        mission.gameId !== updated.id ||
+        mission.status === "finished" ||
+        mission.status === "abandoned"
+      )
+        return mission;
       const content = updated.contents.find(item => item.id === mission.contentId);
       return content
         ? {
@@ -202,6 +222,11 @@ export function replaceGame(data: QuestData, updated: Activity): QuestData {
 }
 
 export function appendGame(data: QuestData, game: Activity): QuestData {
+  if (
+    data.games.some(g => g.id === game.id) ||
+    game.dependencies.some(id => wouldCreateDependencyCycle(data.games, game.id, id))
+  )
+    return data;
   const firstCopy = game.copies[0];
   const fallback = preferredDevice(data, firstCopy);
   return {
@@ -310,9 +335,9 @@ export function replacePlatforms(data: QuestData, platforms: Resource[]): QuestD
       ...game,
       copies,
       playthroughs: game.playthroughs.map(play => {
-        const selectedCopy = copies.find(copy => copy.id === play.copyId);
-        const allowed = selectedCopy?.deviceIds ?? [];
-        const deviceId = play.deviceId && validIds.has(play.deviceId) ? play.deviceId : allowed[0];
+        if (play.finishedAt || ["Terminado", "Completado", "Abandonado"].includes(play.status))
+          return play;
+        const deviceId = play.deviceId && validIds.has(play.deviceId) ? play.deviceId : undefined;
         return {
           ...play,
           deviceId,
@@ -322,12 +347,11 @@ export function replacePlatforms(data: QuestData, platforms: Resource[]): QuestD
     };
   });
   const missions = data.missions.map(mission => {
-    const game = games.find(item => item.id === mission.gameId);
-    const copy = game?.copies.find(item => item.id === mission.copyId);
+    if (mission.status === "finished" || mission.status === "abandoned") return mission;
     const deviceId =
       mission.activeDeviceId && validIds.has(mission.activeDeviceId)
         ? mission.activeDeviceId
-        : copy?.deviceIds?.[0];
+        : undefined;
     return {
       ...mission,
       activeDeviceId: deviceId,
@@ -350,6 +374,13 @@ export function replacePlatforms(data: QuestData, platforms: Resource[]): QuestD
   return {
     ...data,
     platforms,
+    catalogs: {
+      ...data.catalogs,
+      platforms: data.catalogs.platforms.map(channel => ({
+        ...channel,
+        compatibleResourceIds: channel.compatibleResourceIds?.filter(id => validIds.has(id)),
+      })),
+    },
     games,
     missions,
     queue,
@@ -387,6 +418,10 @@ export function replaceCopyPlatforms(data: QuestData, platformDraft: Channel[]):
     const canonical = canonicalByName.get(nameKey);
     if (canonical) {
       idMap.set(item.id, canonical.id);
+      canonical.compatibleResourceIds =
+        canonical.compatibleResourceIds === undefined || item.compatibleResourceIds === undefined
+          ? undefined
+          : [...new Set([...canonical.compatibleResourceIds, ...item.compatibleResourceIds])];
       continue;
     }
     const platform = { ...item, name };
@@ -409,7 +444,11 @@ export function replaceCopyPlatforms(data: QuestData, platformDraft: Channel[]):
       copies,
       playthroughs: game.playthroughs.map(play => {
         const copy = copies.find(item => item.id === play.copyId);
-        return copy ? { ...play, platform: copy.library } : play;
+        return copy &&
+          !play.finishedAt &&
+          !["Terminado", "Completado", "Abandonado"].includes(play.status)
+          ? { ...play, platform: copy.library }
+          : play;
       }),
     };
   });

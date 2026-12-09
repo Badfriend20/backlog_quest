@@ -8,6 +8,7 @@ import type {
   OwnershipDisplayRules,
   QueueItem,
   QuickVariantPreset,
+  ScheduleOverride,
 } from "./quest";
 
 export const ACTIVE_GAME_STATUSES = new Set([
@@ -227,7 +228,28 @@ export function copyDeviceIds(
   if (!copy) return [];
   const valid = new Set(data.platforms.map(platform => platform.id));
   const saved = (copy.deviceIds ?? []).filter(id => valid.has(id));
-  return saved.length ? saved : inferDeviceIds(data, copy.device);
+  return copy.deviceIds !== undefined ? saved : inferDeviceIds(data, copy.device);
+}
+
+export function compatibleResourceIds(
+  data: Pick<QuestData, "catalogs" | "platforms">,
+  channelId: string | undefined
+): string[] {
+  const channel = data.catalogs.platforms.find(item => item.id === channelId);
+  const allowed = channel?.compatibleResourceIds;
+  return data.platforms
+    .filter(resource => resource.active && (allowed === undefined || allowed.includes(resource.id)))
+    .map(resource => resource.id);
+}
+
+export function selectableCopyDeviceIds(
+  data: Pick<QuestData, "catalogs" | "platforms">,
+  copy: ActivityVariant | null | undefined
+): string[] {
+  if (!copy) return [];
+  const channel = resolveCopyPlatform(data.catalogs.platforms, copy.platformId, copy.library);
+  const allowed = new Set(compatibleResourceIds(data, channel?.id));
+  return copyDeviceIds(data, copy).filter(id => allowed.has(id));
 }
 
 export function deviceLabels(data: Pick<QuestData, "platforms">, ids: string[]): string[] {
@@ -450,6 +472,9 @@ export interface GeneratedScheduleItem {
     slotId: string;
     label: string;
     duration: string;
+    durationMin: number;
+    durationMax: number;
+    overrideId?: string;
   }>;
 }
 
@@ -458,44 +483,85 @@ function durationLabel(min: number, max: number): string {
   return `${min}–${max} min`;
 }
 
-export function generateSchedule(data: QuestData): GeneratedScheduleItem[] {
-  const days = Math.max(1, data.preferences.scheduleWeeks) * 7;
-  const today = new Date();
+function projectMissionSlots(
+  data: QuestData,
+  mission: Mission,
+  game: Activity,
+  weekday: number,
+  dayOverrides: ScheduleOverride[]
+) {
+  const rule = data.scheduleRules.find(item => item.missionId === mission.id && item.enabled);
+  const changes = dayOverrides.filter(override => override.missionId === mission.id);
+  const slots = new Map<string, GeneratedScheduleItem["missions"][number]>();
+  for (const session of rule?.sessions ?? []) {
+    if (
+      session.weekday !== weekday ||
+      changes.some(
+        change => change.action === "skip" && (!change.slotId || change.slotId === session.slotId)
+      )
+    )
+      continue;
+    slots.set(session.slotId, {
+      mission,
+      game,
+      slotId: session.slotId,
+      label: getSlotLabel(data, session.slotId),
+      durationMin: rule!.durationMin,
+      durationMax: rule!.durationMax,
+      duration: durationLabel(rule!.durationMin, rule!.durationMax),
+    });
+  }
+  for (const change of changes.filter(item => item.action === "add")) {
+    const slotId = change.slotId ?? mission.slotId;
+    const durationMin = change.durationMin ?? rule?.durationMin ?? 30;
+    const durationMax = change.durationMax ?? rule?.durationMax ?? 60;
+    slots.set(slotId, {
+      mission,
+      game,
+      slotId,
+      label: getSlotLabel(data, slotId),
+      durationMin,
+      durationMax,
+      duration: durationLabel(durationMin, durationMax),
+      overrideId: change.id,
+    });
+  }
+
+  return [...slots.values()];
+}
+function projectDay(data: QuestData, dateKey: string, weekday: number) {
+  const dayOverrides = data.scheduleOverrides.filter(override => override.date === dateKey);
+  const missions: GeneratedScheduleItem["missions"] = [];
+  for (const mission of data.missions) {
+    if (mission.status !== "active" || mission.startedAt.slice(0, 10) > dateKey) continue;
+    const game = data.games.find(item => item.id === mission.gameId);
+    if (!game || game.archived) continue;
+    missions.push(...projectMissionSlots(data, mission, game, weekday, dayOverrides));
+  }
+  const slotOrder = ["first", "second", "secondary", "flexible"];
+  return missions.sort(
+    (a, b) =>
+      slotOrder.indexOf(a.slotId) - slotOrder.indexOf(b.slotId) ||
+      a.game.title.localeCompare(b.game.title, "es")
+  );
+}
+export function generateSchedule(
+  data: QuestData,
+  start = new Date(),
+  dayCount = Math.max(1, data.preferences.scheduleWeeks) * 7
+): GeneratedScheduleItem[] {
+  const days = Math.max(1, Math.min(366, dayCount));
+  const today = new Date(start);
   today.setHours(12, 0, 0, 0);
   const formatter = new Intl.DateTimeFormat("es-MX", { weekday: "long" });
-  const overrides = data.scheduleOverrides;
   const result: GeneratedScheduleItem[] = [];
 
   for (let index = 0; index < days; index += 1) {
     const date = new Date(today);
     date.setDate(today.getDate() + index);
-    const dateKey = date.toISOString().slice(0, 10);
+    const dateKey = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
     const weekday = date.getDay();
-    const missions = data.scheduleRules.flatMap(rule => {
-      if (!rule.enabled) return [];
-      const skipped = overrides.some(
-        override =>
-          override.date === dateKey &&
-          override.missionId === rule.missionId &&
-          override.action === "skip"
-      );
-      if (skipped) return [];
-      const mission = data.missions.find(
-        item => item.id === rule.missionId && item.status === "active"
-      );
-      if (!mission) return [];
-      const game = data.games.find(item => item.id === mission.gameId);
-      if (!game) return [];
-      return rule.sessions
-        .filter(session => session.weekday === weekday)
-        .map(session => ({
-          mission,
-          game,
-          slotId: session.slotId,
-          label: getSlotLabel(data, session.slotId),
-          duration: durationLabel(rule.durationMin, rule.durationMax),
-        }));
-    });
+    const missions = projectDay(data, dateKey, weekday);
     result.push({
       id: `CAL-${dateKey}`,
       date: dateKey,

@@ -1,11 +1,8 @@
 import type { QuestData, Channel } from "../../../shared/kernel/quest";
-import {
-  normalize,
-  normalizeCopyPlatforms,
-  resolveCopyPlatform,
-} from "../../../shared/kernel/questSelectors";
+import { normalize, resolveCopyPlatform } from "../../../shared/kernel/questSelectors";
 import { Callout, CheckRow, FormGrid } from "../../../shared/ui";
 import { EditableCatalogSection } from "./EditableCatalogSection";
+import { DeviceMultiSelect } from "../../devices";
 
 const PLATFORM_NAME_MAX_LENGTH = 40;
 
@@ -33,7 +30,7 @@ export function PlatformSettingsSection({
   }
 
   return (
-    <EditableCatalogSection
+    <EditableCatalogSection<Channel>
       initialItems={data.catalogs.platforms}
       createItem={() => ({
         id: `platform-${Date.now()}`,
@@ -60,7 +57,6 @@ export function PlatformSettingsSection({
           : undefined
       }
       invalid={platform => !platform.name.trim()}
-      normalizeItems={normalizeCopyPlatforms}
       onSave={onChange}
       renderEditor={(platform, { replace }) => (
         <FormGrid $compact>
@@ -83,6 +79,29 @@ export function PlatformSettingsSection({
             />
             <span>Disponible en nuevas modalidades</span>
           </CheckRow>
+          <div className="wide-field">
+            <CheckRow>
+              <input
+                type="checkbox"
+                checked={platform.compatibleResourceIds === undefined}
+                onChange={event =>
+                  replace({
+                    ...platform,
+                    compatibleResourceIds: event.target.checked ? undefined : [],
+                  })
+                }
+              />
+              <span>Permitir todos los recursos</span>
+            </CheckRow>
+            {platform.compatibleResourceIds !== undefined && (
+              <DeviceMultiSelect
+                data={data}
+                selectedIds={platform.compatibleResourceIds}
+                onChange={ids => replace({ ...platform, compatibleResourceIds: ids })}
+              />
+            )}
+            <small>Los cambios limitan nuevas selecciones sin borrar recorridos anteriores.</small>
+          </div>
         </FormGrid>
       )}
       renderNotice={(platform, items) => {

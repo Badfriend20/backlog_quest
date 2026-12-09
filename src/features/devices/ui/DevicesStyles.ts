@@ -4,7 +4,7 @@ export const DevicesScope = styled.div`
   display: contents;
 
   .status-purple {
-    color: #c6a5ff;
+    color: var(--purple);
     background: rgba(166, 115, 255, 0.1);
   }
 
@@ -83,6 +83,7 @@ export const DevicesScope = styled.div`
     margin-top: 16px;
     padding: 12px;
     border: 1px solid var(--border);
+    border-radius: var(--radius-card);
     background: var(--panel-2);
   }
   .device-reference-summary span {

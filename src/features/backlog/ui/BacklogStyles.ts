@@ -9,6 +9,54 @@ export const BacklogScope = styled.div`
     min-height: 100vh;
     background: var(--container);
   }
+  @media (min-width: 761px) {
+    .app-shell:has(.sidebar[data-collapsed="true"]) {
+      grid-template-columns: 76px minmax(0, 1fr);
+    }
+    .sidebar[data-collapsed="true"] {
+      padding-inline: 10px;
+    }
+    .sidebar[data-collapsed="true"] .brand > div,
+    .sidebar[data-collapsed="true"] .nav-button > span,
+    .sidebar[data-collapsed="true"] .sidebar-note,
+    .sidebar[data-collapsed="true"] .sidebar-toggle-label {
+      display: none;
+    }
+    .sidebar[data-collapsed="true"] .brand {
+      justify-content: center;
+      padding-inline: 0;
+    }
+    .sidebar[data-collapsed="true"] .nav-button {
+      justify-content: center;
+    }
+  }
+  @media (min-width: 761px) and (max-width: 1024px) {
+    .app-shell {
+      grid-template-columns: 76px minmax(0, 1fr);
+    }
+    .sidebar {
+      padding-inline: 10px !important;
+    }
+    .sidebar .brand > div,
+    .sidebar .nav-button > span,
+    .sidebar .sidebar-note,
+    .sidebar > button {
+      display: none;
+    }
+    .sidebar .brand,
+    .sidebar .nav-button {
+      justify-content: center;
+      padding-inline: 0;
+    }
+  }
+  .quick-action-grid,
+  .more-navigation {
+    display: grid;
+    gap: 8px;
+  }
+  .sidebar > button {
+    margin-bottom: 12px;
+  }
   .sidebar {
     position: sticky;
     top: 0;
@@ -21,7 +69,11 @@ export const BacklogScope = styled.div`
     flex-direction: column;
     z-index: 10;
   }
-  .mobile-app-header {
+  .mobile-navigation-root {
+    display: contents;
+  }
+  .mobile-app-header,
+  .mobile-bottom-nav {
     display: none;
   }
   .skip-link {
@@ -33,9 +85,11 @@ export const BacklogScope = styled.div`
     color: var(--text);
     background: var(--panel-3);
     border: 2px solid var(--cyan);
+    clip-path: inset(100%);
     transform: translateY(-160%);
   }
   .skip-link:focus {
+    clip-path: none;
     transform: translateY(0);
   }
   .brand {
@@ -45,13 +99,14 @@ export const BacklogScope = styled.div`
     padding: 8px 8px 24px;
   }
   .brand-icon {
+    border-radius: 12px;
     width: 42px;
     height: 42px;
     display: grid;
     place-items: center;
     background: var(--panel-3);
     border: 2px solid var(--purple);
-    box-shadow: 4px 4px 0 #08060e;
+    box-shadow: none;
     font-size: 1.35rem;
     image-rendering: pixelated;
   }
@@ -79,13 +134,22 @@ export const BacklogScope = styled.div`
     text-align: left;
     color: var(--muted);
   }
+  .nav-button svg {
+    flex-shrink: 0;
+  }
+  .bottom-icon svg {
+    display: block;
+  }
   .nav-button:hover {
     background: var(--panel);
     color: var(--text);
   }
   .nav-button.active {
     border-color: var(--purple-2);
-    background: linear-gradient(90deg, rgba(166, 115, 255, 0.18), rgba(166, 115, 255, 0.05));
+    background: color-mix(in srgb, var(--purple) 15%, var(--panel));
+    transition:
+      background 180ms ease,
+      color 180ms ease;
     color: var(--text);
     box-shadow: inset 3px 0 0 var(--purple);
   }
@@ -104,6 +168,19 @@ export const BacklogScope = styled.div`
     background: var(--green);
     box-shadow: 0 0 12px var(--green);
   }
+  .global-search {
+    margin-bottom: 16px;
+  }
+  .global-search label {
+    display: grid;
+    gap: 6px;
+    color: var(--muted);
+  }
+  .global-search article {
+    display: grid;
+    gap: 6px;
+    margin-top: 6px;
+  }
   .main-content {
     min-width: 0;
     padding: 0 28px 56px;
@@ -114,7 +191,7 @@ export const BacklogScope = styled.div`
     align-items: center;
     justify-content: space-between;
     gap: 16px;
-    border-bottom: 1px solid rgba(68, 55, 98, 0.65);
+    border-bottom: 1px solid var(--border);
     margin-bottom: 28px;
   }
   .topbar-actions {
@@ -128,14 +205,68 @@ export const BacklogScope = styled.div`
     bottom: 18px;
     z-index: 70;
     max-width: min(420px, calc(100vw - 36px));
-    background: #201735;
+    background: var(--panel-2);
     border: 1px solid var(--cyan);
-    box-shadow: 5px 5px 0 #050308;
+    box-shadow: var(--shadow);
+    border-radius: var(--radius-card);
     padding: 13px 16px;
   }
+  .storage-alert {
+    padding: 14px;
+    border: 1px solid var(--red);
+    border-radius: 12px;
+    background: var(--panel);
+  }
   @media (max-width: 760px) {
-    .topbar-actions button[data-variant="ghost"] {
-      display: none;
+    .mobile-bottom-nav {
+      position: fixed;
+      inset: auto 0 0;
+      z-index: 31;
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 2px;
+      padding: 6px max(4px, env(safe-area-inset-right)) calc(6px + env(safe-area-inset-bottom))
+        max(4px, env(safe-area-inset-left));
+      background: var(--sidebar);
+      border-top: 1px solid var(--border);
+    }
+    .mobile-bottom-nav button {
+      display: grid;
+      justify-items: center;
+      align-content: start;
+      gap: 3px;
+      min-height: 52px;
+      min-width: 0;
+      border: 0;
+      background: transparent;
+      font-size: 0.7rem;
+      color: var(--muted);
+      overflow-wrap: normal;
+      word-break: normal;
+      cursor: pointer;
+    }
+    .bottom-icon {
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 1rem;
+      transition: background 180ms ease;
+    }
+    .mobile-bottom-nav button[aria-current="page"] {
+      color: var(--text);
+      font-weight: 700;
+    }
+    .mobile-bottom-nav button[aria-current="page"] .bottom-icon {
+      background: color-mix(in srgb, var(--purple) 25%, var(--panel));
+    }
+    .topbar-actions {
+      gap: 6px;
+    }
+    .topbar-actions button {
+      min-width: 44px;
+    }
+    .topbar {
+      flex-wrap: wrap;
+      padding-block: 12px;
     }
     .app-shell {
       display: block;
@@ -155,7 +286,8 @@ export const BacklogScope = styled.div`
     }
     .mobile-header-bar {
       min-height: 64px;
-      padding: 8px 12px;
+      padding: calc(8px + env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 8px
+        max(12px, env(safe-area-inset-left));
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -235,7 +367,11 @@ export const BacklogScope = styled.div`
       padding: 10px;
     }
     .main-content {
-      padding: 0 14px 40px;
+      padding: 0 max(14px, env(safe-area-inset-right)) calc(92px + env(safe-area-inset-bottom))
+        max(14px, env(safe-area-inset-left));
+    }
+    .toast {
+      bottom: calc(84px + env(safe-area-inset-bottom));
     }
     .topbar {
       min-height: 88px;
@@ -258,12 +394,21 @@ export const BacklogScope = styled.div`
       transform 160ms ease,
       opacity 160ms ease;
   }
+  .toast > span:first-child {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
   .toast-actions {
+    flex-shrink: 0;
+    white-space: nowrap;
     display: flex;
     align-items: center;
     gap: 4px;
   }
   .toast button {
+    white-space: nowrap;
+    overflow-wrap: normal;
+    word-break: normal;
     border: 0;
     background: transparent;
     color: var(--cyan);

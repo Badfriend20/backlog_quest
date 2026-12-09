@@ -136,6 +136,19 @@ export const ExampleDatasetCard = styled(CardSurface)`
 `;
 
 export const SettingsScope = styled.div`
+  .settings-categories {
+    margin-top: 12px;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+  }
+  .import-review {
+    padding: 16px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-top: 12px;
+  }
   display: contents;
 
   .button-stack {
@@ -221,7 +234,7 @@ export const SettingsScope = styled.div`
     width: 25px;
     height: 25px;
     border: 1px solid var(--red);
-    background: #2b1018;
+    background: color-mix(in srgb, var(--red) 12%, var(--panel));
     color: var(--red);
     cursor: pointer;
   }
@@ -239,7 +252,7 @@ export const SettingsScope = styled.div`
     color: var(--muted);
     font-size: 0.8rem;
   }
-  .settings-form label {
+  .settings-form label:not(:has(input[type="checkbox"])) {
     display: grid;
     gap: 6px;
     color: var(--muted);

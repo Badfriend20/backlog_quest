@@ -5,7 +5,10 @@ import type {
   Channel,
   OwnershipDisplayRules,
   Resource,
+  QueueFilters,
+  RotationWeights,
 } from "../../../shared/kernel/quest";
+import type { CalendarChange } from "../../../shared/kernel/calendarOverrides";
 import { DashboardView } from "../../dashboard";
 import { PlatformsView } from "../../devices";
 import { HistoryView } from "../../history";
@@ -14,6 +17,7 @@ import type { MissionActions } from "../../missions";
 import { QueueView, type RecommendationMoveTarget } from "../../queue";
 import { ScheduleView } from "../../schedule";
 import { SettingsView } from "../../settings";
+import type { ActivityBulkPatch } from "../../../shared/kernel/activityTools";
 import type { BacklogStorage } from "../application/ports";
 
 interface BacklogViewProps {
@@ -21,17 +25,24 @@ interface BacklogViewProps {
   data: QuestData;
   storage: BacklogStorage;
   onOpenView(view: AppView): void;
+  onOpenCollection(filter: { channel?: string; resource?: string }): void;
   onSelectGame(id: string): void;
   onCreateGame(): void;
+  onBulkEdit(ids: string[], patch: ActivityBulkPatch): void;
   onEditMission(id: string): void;
   onActivate(gameId: string): void;
   onMove(id: string, direction: -1 | 1): void;
+  onMovePosition(id: string, position: number): void;
+  onGroupMove(ids: string[], target: "start" | "end"): void;
+  onQueueFiltersChange(filters: QueueFilters): void;
+  onCalendarChange(change: CalendarChange): string | undefined;
+  onRemoveCalendarChange(id: string): string | undefined;
   onMoveRecommendation(id: string, target: RecommendationMoveTarget): void;
   onPreferencesChange(patch: Partial<AppPreferences>, message: string): void;
-  onPlatformsChange(platforms: Resource[]): void;
+  onPlatformsChange(platforms: Resource[], channels?: Channel[]): void;
   onCopyPlatformsChange(platforms: Channel[]): void;
   onOwnershipCatalogChange(ownership: string[], rules: OwnershipDisplayRules): void;
-  onReplaceData(data: QuestData): void;
+  onReplaceData(data: QuestData): boolean | void;
   demoActive: boolean;
   onStartDemo(data: QuestData): void;
   onRestoreDemo(): void;
@@ -49,7 +60,13 @@ export function BacklogView(props: BacklogViewProps) {
           data={data}
           onActivate={props.onActivate}
           onMove={props.onMove}
+          onMovePosition={props.onMovePosition}
           onMoveRecommendation={props.onMoveRecommendation}
+          onGroupMove={props.onGroupMove}
+          onFiltersChange={props.onQueueFiltersChange}
+          onWeightsChange={(rotationWeights: RotationWeights) =>
+            props.onPreferencesChange({ rotationWeights }, "Pesos de rotación guardados.")
+          }
           onChangePriority={props.missionActions.onChangePriority}
         />
       );
@@ -59,6 +76,13 @@ export function BacklogView(props: BacklogViewProps) {
           data={data}
           onSelectGame={props.onSelectGame}
           onCreateGame={props.onCreateGame}
+          onBulkEdit={props.onBulkEdit}
+          onCollectionsChange={smartCollections =>
+            props.onPreferencesChange(
+              { smartCollections },
+              "Colecciones inteligentes actualizadas."
+            )
+          }
           onActivate={props.onActivate}
           onChangePriority={props.missionActions.onChangePriority}
         />
@@ -67,6 +91,8 @@ export function BacklogView(props: BacklogViewProps) {
       return (
         <ScheduleView
           data={data}
+          onCalendarChange={props.onCalendarChange}
+          onRemoveCalendarChange={props.onRemoveCalendarChange}
           onEditMission={props.onEditMission}
           onManageContentsForMission={props.missionActions.onManageContentsForMission}
           onAddCopyForMission={props.missionActions.onAddCopyForMission}
@@ -80,6 +106,7 @@ export function BacklogView(props: BacklogViewProps) {
       return (
         <PlatformsView
           data={data}
+          onOpenCollection={props.onOpenCollection}
           onSelectGame={props.onSelectGame}
           onEditMission={props.onEditMission}
           onPlatformsChange={props.onPlatformsChange}
@@ -107,6 +134,7 @@ export function BacklogView(props: BacklogViewProps) {
         <DashboardView
           data={data}
           onOpenView={props.onOpenView}
+          onPreferencesChange={props.onPreferencesChange}
           onActivate={props.onActivate}
           onMoveRecommendation={props.onMoveRecommendation}
           {...props.missionActions}

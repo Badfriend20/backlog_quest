@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 import type { QuestData } from "../../../shared/kernel/quest";
 import { createBacklogFixture } from "../../../shared/testing/backlogFixture";
+import { editActivities, duplicateActivity } from "../../../shared/kernel/activityTools";
 import { buildRotationPlan } from "../../queue";
 import {
   activateMission,
+  abandonMission,
   deferMission,
   finishMission,
   pauseMission,
@@ -31,6 +33,75 @@ function linkedState(action: typeof pauseMission) {
 }
 
 describe("acciones coherentes de misión", () => {
+  it("archiva y restaura sin modificar la cola ni el historial y bloquea activación", () => {
+    const data = referenceData();
+    const game = data.games[1];
+    const copy = game.copies[0];
+    const archived = editActivities(data, [game.id], { archived: true });
+    expect(archived.queue).toBe(data.queue);
+    expect(archived.missions).toBe(data.missions);
+    expect(buildRotationPlan(archived).candidates.some(item => item.game.id === game.id)).toBe(
+      false
+    );
+    expect(
+      activateMission(archived, {
+        gameId: game.id,
+        contentId: game.contents[0].id,
+        copyId: copy.id,
+        activeDevice: copy.device,
+        activeDeviceId: copy.deviceIds![0],
+        slotId: "first",
+        sessions: [],
+        durationMin: 30,
+        durationMax: 60,
+        notes: "",
+        replaceOccupied: false,
+      })
+    ).toBe(archived);
+    const restored = editActivities(archived, [game.id], { archived: false });
+    expect(restored.queue).toBe(data.queue);
+    expect(restored.games[1].playthroughs).toBe(game.playthroughs);
+  });
+  it("duplica relaciones y campos con identidad nueva sin heredar historial", () => {
+    const data = referenceData();
+    const game = data.games[0];
+    game.customFields = [{ id: "field", label: "Nivel", value: "3" }];
+    game.goals = [{ id: "goal", title: "Objetivo", done: true }];
+    const copy = duplicateActivity(data, game);
+    expect(copy.copies[0].id).not.toBe(game.copies[0].id);
+    expect(copy.contents[0].id).not.toBe(game.contents[0].id);
+    expect(copy.customFields?.[0]).toMatchObject({ label: "Nivel", value: "3" });
+    expect(copy.customFields?.[0].id).not.toBe("field");
+    expect(copy.goals?.[0].done).toBe(false);
+    expect(copy.playthroughs).toEqual([]);
+  });
+  it("rechaza una duración inválida sin aplazar misiones ni modificar el catálogo", () => {
+    const data = referenceData();
+    const game = data.games[1];
+    const copy = game.copies[0];
+    const result = activateMission(data, {
+      gameId: game.id,
+      contentId: game.contents[0].id,
+      copyId: copy.id,
+      activeDevice: copy.device,
+      activeDeviceId: copy.deviceIds![0],
+      slotId: "first",
+      sessions: [{ weekday: 1, slotId: "first" }],
+      durationMin: 80,
+      durationMax: 10,
+      notes: "",
+      replaceOccupied: true,
+    });
+    expect(result).toBe(data);
+  });
+  it("abandona el recorrido y retira su regla sin borrar el historial", () => {
+    const data = referenceData();
+    const mission = data.missions[0];
+    const next = abandonMission(data, mission.id);
+    expect(next.missions.find(item => item.id === mission.id)?.status).toBe("abandoned");
+    expect(next.scheduleRules.some(rule => rule.missionId === mission.id)).toBe(false);
+    expect(next.games[0].playthroughs.some(item => item.id === mission.playthroughId)).toBe(true);
+  });
   it.each([
     ["pausar", pauseMission, "paused", "paused"],
     ["aplazar", deferMission, "deferred", "deferred"],

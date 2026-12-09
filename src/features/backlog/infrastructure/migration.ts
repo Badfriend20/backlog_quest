@@ -1,3 +1,21 @@
+import {
+  DASHBOARD_MODULES,
+  normalizedActivityTemplates,
+  normalizedMissionTemplates,
+} from "../../../shared/kernel/activityTools";
+import {
+  normalizeRotationWeights,
+  normalizeQueueFilters,
+} from "../../../shared/kernel/rotationPreferences";
+import { normalizeCalendarOverrides } from "../../../shared/kernel/calendarOverrides";
+import {
+  normalizeSavedThemes,
+  normalizeFontScale,
+  isThemeColors,
+} from "../../../shared/kernel/themePreferences";
+import { normalizeSmartCollections } from "../../../shared/kernel/smartCollections";
+import { normalizeActivityExtras } from "../../../shared/kernel/activityExtras";
+import { normalizePeriodGoals } from "../../../shared/kernel/periodGoals";
 import type {
   QuestData,
   Activity,
@@ -233,7 +251,28 @@ export function normalizeBacklog(value: unknown): QuestData {
     throw new Error("Este respaldo utiliza un formato anterior que ya no es compatible.");
   if (!isCurrentBacklog(value))
     throw new Error("El archivo no corresponde a un respaldo compatible de Backlog Quest.");
+  validatePrimaryIds(value);
   return normalizeCurrentBacklog(value);
+}
+
+function validatePrimaryIds(data: QuestData) {
+  const groups = [
+    data.games,
+    data.platforms ?? [],
+    data.missions ?? [],
+    data.scheduleRules ?? [],
+    data.games.flatMap(game => game.copies ?? []),
+    data.games.flatMap(game => game.playthroughs ?? []),
+  ];
+  for (const group of groups) {
+    const ids = new Set(group.map(item => item.id));
+    if (ids.size !== group.length || ids.has(""))
+      throw new Error(
+        "El respaldo contiene identificadores duplicados o vacíos. Se conserva el original."
+      );
+  }
+  if (new Set(data.queue.map(item => item.gameId)).size !== data.queue.length)
+    throw new Error("El respaldo contiene actividades repetidas en la lista.");
 }
 
 function ownershipSuffixCandidates(ownership: string): string[][] {
@@ -295,9 +334,7 @@ export function normalizeCurrentBacklog(data: QuestData): QuestData {
     const copies = (game.copies ?? []).map(copy => {
       const platformName = platformNameWithoutOwnership(copy.library, copy.ownership);
       const copyPlatform = resolveCopyPlatform(copyPlatforms, copy.platformId, platformName);
-      const deviceIds = (
-        copy.deviceIds?.length ? copy.deviceIds : inferDeviceIds(platformData, copy.device)
-      ).filter(
+      const deviceIds = (copy.deviceIds ?? inferDeviceIds(platformData, copy.device)).filter(
         (id, index, all) =>
           platforms.some(platform => platform.id === id) && all.indexOf(id) === index
       );
@@ -323,20 +360,27 @@ export function normalizeCurrentBacklog(data: QuestData): QuestData {
       const selectedCopy = copies.find(copy => copy.id === play.copyId);
       const selectedContent = contents.find(content => content.id === play.contentId);
       const allowed = selectedCopy?.deviceIds ?? [];
+      const historical =
+        play.finishedAt || ["Terminado", "Completado", "Abandonado"].includes(play.status);
+      const fallbackDevice = historical ? undefined : allowed[0];
       const inferred =
         play.deviceId && platforms.some(platform => platform.id === play.deviceId)
           ? play.deviceId
-          : (inferDeviceIds(platformData, play.device)[0] ?? allowed[0]);
+          : (inferDeviceIds(platformData, play.device)[0] ?? fallbackDevice);
+      const resolvedDevice = inferred
+        ? deviceLabel(platformData, [inferred])
+        : play.device || "Por confirmar";
       return {
         ...play,
         contentTitle: play.contentTitle ?? selectedContent?.title,
         contentType: play.contentType ?? selectedContent?.type,
-        deviceId: inferred,
-        device: inferred ? deviceLabel(platformData, [inferred]) : play.device || "Por confirmar",
+        deviceId: historical ? (play.deviceId ?? inferred) : inferred,
+        device: historical && play.device ? play.device : resolvedDevice,
       };
     });
     return {
       ...game,
+      ...normalizeActivityExtras(game),
       progress: {
         chapter: game.progress?.chapter ?? "",
         completions: game.progress?.completions ?? 0,
@@ -392,6 +436,7 @@ export function normalizeCurrentBacklog(data: QuestData): QuestData {
       };
     });
   const missions = (data.missions ?? []).map(mission => {
+    if (mission.status === "finished" || mission.status === "abandoned") return mission;
     const activeDeviceId =
       mission.activeDeviceId && platforms.some(platform => platform.id === mission.activeDeviceId)
         ? mission.activeDeviceId
@@ -471,10 +516,38 @@ export function normalizeCurrentBacklog(data: QuestData): QuestData {
     schemaVersion: 2,
     meta: normalizeMeta(data.meta),
     preferences: {
-      theme: ["midnight", "graphite", "forest", "light", "custom"].includes(data.preferences.theme)
+      periodGoals: normalizePeriodGoals(data.preferences.periodGoals),
+      smartCollections: normalizeSmartCollections(data.preferences.smartCollections),
+      savedThemes: normalizeSavedThemes(data.preferences.savedThemes),
+      activeSavedThemeId: normalizeSavedThemes(data.preferences.savedThemes).find(
+        item => item.id === data.preferences.activeSavedThemeId
+      )?.id,
+      fontScale: normalizeFontScale(data.preferences.fontScale),
+      motionPreference: data.preferences.motionPreference === "reduced" ? "reduced" : "system",
+      rotationWeights: data.preferences.rotationWeights
+        ? normalizeRotationWeights(data.preferences.rotationWeights)
+        : undefined,
+      queueFilters: data.preferences.queueFilters
+        ? normalizeQueueFilters(
+            data.preferences.queueFilters,
+            !data.preferences.hidePrivateByDefault
+          )
+        : undefined,
+      dashboardModules: Array.isArray(data.preferences.dashboardModules)
+        ? data.preferences.dashboardModules.filter(
+            (id, index, list) => DASHBOARD_MODULES.includes(id) && list.indexOf(id) === index
+          )
+        : undefined,
+      activityTemplates: normalizedActivityTemplates(data.preferences.activityTemplates),
+      missionTemplates: normalizedMissionTemplates(data.preferences.missionTemplates),
+      theme: ["midnight", "graphite", "forest", "light", "custom", "system"].includes(
+        data.preferences.theme
+      )
         ? data.preferences.theme
         : "midnight",
-      customTheme: { ...DEFAULT_CUSTOM_THEME, ...data.preferences.customTheme },
+      customTheme: isThemeColors({ ...DEFAULT_CUSTOM_THEME, ...data.preferences.customTheme })
+        ? { ...DEFAULT_CUSTOM_THEME, ...data.preferences.customTheme }
+        : DEFAULT_CUSTOM_THEME,
       vocabularyProfile: [
         "generic",
         "gaming",
@@ -523,7 +596,14 @@ export function normalizeCurrentBacklog(data: QuestData): QuestData {
                 }
             )
           : data.catalogs.priorities,
-      platforms: copyPlatforms,
+      platforms: copyPlatforms.map(channel => ({
+        ...channel,
+        compatibleResourceIds: Array.isArray(channel.compatibleResourceIds)
+          ? [...new Set(channel.compatibleResourceIds)].filter(id =>
+              platforms.some(resource => resource.id === id)
+            )
+          : undefined,
+      })),
       ownership: data.catalogs.ownership ?? [],
       deviceKinds: data.catalogs.deviceKinds ?? [],
       queueStates: data.catalogs.queueStates?.length
@@ -535,7 +615,7 @@ export function normalizeCurrentBacklog(data: QuestData): QuestData {
     queue,
     missions,
     scheduleRules,
-    scheduleOverrides: data.scheduleOverrides ?? [],
+    scheduleOverrides: normalizeCalendarOverrides(data.scheduleOverrides),
     activityLog: data.activityLog ?? [],
   };
 }

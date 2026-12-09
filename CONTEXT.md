@@ -4,6 +4,14 @@ Backlog Quest organiza una colección personal de actividades, sus formas de acc
 misiones y planificación. Conserva una identidad de aventura sin asumir que las actividades son
 videojuegos.
 
+## Continuidad de la renovación 3.0
+
+Mientras exista la rama `v3-renovacion`, consultar primero [el checklist maestro](docs/V3_CHECKLIST.md)
+para retomar tareas, verificar el último commit/CI y actualizar los criterios al cerrar cada fase.
+No depender del historial de un chat para reconstruir el alcance. No hacer merge ni publicar sin
+aprobación expresa. La fase 9 cierra la versión; la aceptación física se hace en Pages después de
+publicar, y cualquier incidencia se registra como corrección posterior.
+
 ## Language
 
 **Actividad**:

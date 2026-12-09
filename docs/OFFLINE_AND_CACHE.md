@@ -36,3 +36,15 @@ No existe un paso de generación separado: ejecutar Vite es suficiente y evita p
 ## Verificación
 
 Después de `npm run build` deben existir los artefactos indicados arriba. `index.html` debe enlazar el manifiesto y el JavaScript compilado debe incluir el registro controlado por `PwaUpdatePrompt`.
+
+## Actualización a 3.0.0
+
+Se mantienen el mismo origen, alcance relativo y claves de almacenamiento del espacio principal.
+La actualización no borra los datos locales; una escritura rechazada o un borrador abierto debe
+resolverse antes de aceptar la recarga. Workbox precachea también `version.json`, manifiesto e
+iconos. El nombre de instalación no cambia para conservar la identidad de la PWA.
+
+La publicación valida el build antes de enviar el artefacto a Pages. El archivo
+`version.json` permite comprobar la versión servida sin depender del caché de una PWA instalada.
+La prueba del service worker en Chromium no sustituye la instalación física: seguir el
+[guion de Android](V3_FASE_7.md) después del despliegue.

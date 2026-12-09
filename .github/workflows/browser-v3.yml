@@ -1,0 +1,42 @@
+name: Browser renovation
+on:
+  push:
+    branches: [v3-renovacion]
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm install --prefix /tmp/bq-browser --no-save --package-lock=false playwright@1.58.2 axe-core@4.10.3
+      - run: |
+          ln -s /tmp/bq-browser/node_modules/playwright node_modules/playwright
+          ln -s /tmp/bq-browser/node_modules/axe-core node_modules/axe-core
+      - run: /tmp/bq-browser/node_modules/.bin/playwright install --with-deps chromium
+      - name: Browser smoke
+        run: |
+          npm run preview -- --host 127.0.0.1 --port 4173 &
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
+          node scripts/smoke-v3.mjs
+          node scripts/smoke-phase4.mjs
+          node scripts/smoke-phase5.mjs
+          node scripts/smoke-phase6.mjs
+          status=0
+          node scripts/smoke-phase7.mjs || status=$?
+          node scripts/smoke-phase7-pwa.mjs || status=$?
+          node scripts/smoke-phase8.mjs || status=$?
+          exit "$status"
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: v3-browser-screenshots
+          path: artifacts/v3

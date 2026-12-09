@@ -23,6 +23,8 @@ export function EditableRelationCard({
   onRemove,
   onSave,
   onDiscard,
+  saveDisabled = false,
+  editDisabled = false,
 }: {
   editing: boolean;
   identifier: string;
@@ -36,6 +38,8 @@ export function EditableRelationCard({
   onRemove(): void;
   onSave(): void;
   onDiscard(): void;
+  saveDisabled?: boolean;
+  editDisabled?: boolean;
 }) {
   const [confirmingRemoval, setConfirmingRemoval] = useState(false);
 
@@ -67,13 +71,13 @@ export function EditableRelationCard({
                 <Button size="compact" onClick={onDiscard}>
                   Cerrar sin guardar
                 </Button>
-                <Button variant="primary" size="compact" onClick={onSave}>
+                <Button variant="primary" size="compact" disabled={saveDisabled} onClick={onSave}>
                   Guardar y cerrar
                 </Button>
               </div>
             </>
           ) : (
-            <Button size="compact" onClick={onEdit}>
+            <Button size="compact" disabled={editDisabled} onClick={onEdit}>
               Editar {itemLabel}
             </Button>
           )}

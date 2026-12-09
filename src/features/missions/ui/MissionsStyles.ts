@@ -49,7 +49,8 @@ export const MissionsScope = styled.div`
     display: grid;
     background: var(--panel);
     border: 1px solid var(--border);
-    box-shadow: 5px 5px 0 var(--bg);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow);
     padding: 6px;
   }
   .action-menu > div button {
@@ -58,6 +59,8 @@ export const MissionsScope = styled.div`
     color: var(--text);
     text-align: left;
     padding: 9px;
+    min-height: 44px;
+    border-radius: 8px;
     cursor: pointer;
   }
   .action-menu > div button:hover,
@@ -71,14 +74,14 @@ export const MissionsScope = styled.div`
     padding: 10px 12px;
     background: rgba(255, 164, 94, 0.09);
     border: 1px solid var(--orange);
-    color: #ffe4cc;
+    color: var(--text);
     font-size: 0.8rem;
   }
   .dependency-warning {
     padding: 10px 12px;
     border: 1px solid var(--orange);
     background: rgba(255, 164, 94, 0.09);
-    color: #ffe4cc;
+    color: var(--text);
     font-size: 0.8rem;
   }
   .occupied-warning ${CheckRow} {
@@ -102,6 +105,7 @@ export const MissionsScope = styled.div`
     gap: 12px;
     padding: 12px;
     border: 1px solid var(--border);
+    border-radius: var(--radius-card);
     background: var(--panel-alt);
   }
   .mission-schedule-heading {
@@ -136,8 +140,8 @@ export const MissionsScope = styled.div`
   .weekday-toggle.active {
     border-color: var(--purple);
     background: var(--purple);
-    color: #140b22;
-    box-shadow: 2px 2px 0 #3d236d;
+    color: var(--primary-text);
+    box-shadow: none;
   }
   @media (max-width: 560px) {
     .mission-schedule-heading {
@@ -161,7 +165,7 @@ export const MissionsScope = styled.div`
       position: fixed;
       left: 14px;
       right: 14px;
-      bottom: 18px;
+      bottom: calc(76px + env(safe-area-inset-bottom));
       width: auto;
     }
   }

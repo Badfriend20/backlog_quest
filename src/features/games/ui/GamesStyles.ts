@@ -1,11 +1,25 @@
 import styled from "styled-components";
 
 export const GamesScope = styled.div`
+  .library-tools {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .library-list-mode {
+    grid-template-columns: 1fr;
+  }
+  .library-list-mode article {
+    min-height: 0;
+  }
+
   display: contents;
 
   .filter-panel {
     display: grid;
-    grid-template-columns: minmax(220px, 1.5fr) repeat(4, minmax(140px, 0.75fr)) auto;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    border-radius: 16px;
     gap: 12px;
     padding: 15px;
     border: 1px solid var(--border);
@@ -26,6 +40,9 @@ export const GamesScope = styled.div`
   @media (max-width: 760px) {
     .filter-panel {
       grid-template-columns: 1fr;
+      border: 0;
+      padding: 0 0 16px;
+      background: transparent;
     }
     .relation-toolbar {
       flex-direction: column;
@@ -68,6 +85,14 @@ export const GamesScope = styled.div`
     width: 100%;
     margin-top: 8px;
   }
+  .editor-save-bar {
+    position: sticky;
+    bottom: 0;
+    z-index: 3;
+    background: var(--panel);
+    padding: 12px 0;
+    border-top: 1px solid var(--border);
+  }
   .editor-tabs {
     display: flex;
     gap: 7px;
@@ -77,6 +102,10 @@ export const GamesScope = styled.div`
     border-bottom: 1px solid var(--border);
   }
   .editor-tabs button {
+    transition:
+      color 180ms ease,
+      border-color 180ms ease,
+      background 180ms ease;
     border: 1px solid var(--border);
     background: var(--panel-2);
     color: var(--muted);
@@ -87,7 +116,7 @@ export const GamesScope = styled.div`
   }
   .editor-tabs button.active {
     border-color: var(--cyan);
-    background: rgba(97, 231, 255, 0.08);
+    background: color-mix(in srgb, var(--purple) 14%, var(--panel));
     color: var(--cyan);
   }
   .editor-panel {
@@ -133,6 +162,7 @@ export const GamesScope = styled.div`
     gap: 14px;
     padding: 14px;
     border: 1px solid var(--border);
+    border-radius: var(--radius-card);
     background: var(--panel-2);
   }
   .playthrough-link-summary {

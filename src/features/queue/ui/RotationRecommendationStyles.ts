@@ -9,6 +9,29 @@ export const RotationRecommendationRow = styled.li`
   background: var(--panel);
   border: 1px solid var(--border);
 
+  border-radius: var(--radius-card);
+  details {
+    margin-top: 8px;
+  }
+  summary {
+    cursor: pointer;
+    color: var(--muted);
+  }
+  dl {
+    margin: 8px 0;
+    display: grid;
+    gap: 4px;
+  }
+  dl > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    font-size: 0.8rem;
+  }
+  dd {
+    margin: 0;
+    font-variant-numeric: tabular-nums;
+  }
   .rotation-number {
     width: 30px;
     height: 30px;

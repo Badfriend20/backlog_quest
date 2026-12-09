@@ -1,90 +1,105 @@
+import { useState } from "react";
+import { useSessionViewState, Button, Stack } from "../../../shared/ui";
 import type { QuestData } from "../../../shared/kernel/quest";
-import { deviceName, formatDate, statusClass } from "../../../shared/kernel/questSelectors";
-import { Button, StatusChip } from "../../../shared/ui";
+import { useVocabulary } from "../../../shared/vocabulary";
+import {
+  defaultHistoryFilters,
+  filterHistory,
+  groupHistory,
+  historyCsv,
+  historyStats,
+  type HistoryRow,
+} from "../domain/history";
 import { HistoryScope } from "./HistoryStyles";
-import { activityStatusLabel, capitalizeTerm, useVocabulary } from "../../../shared/vocabulary";
-
+import { HistoryStatistics } from "./HistoryStatistics";
+import { HistoryFiltersPanel } from "./HistoryFiltersPanel";
+import { HistoryRows } from "./HistoryRows";
+import { HistoryJourneyModal } from "./HistoryJourneyModal";
 export function HistoryView({
   data,
   onSelectGame,
 }: {
   data: QuestData;
-  onSelectGame: (id: string) => void;
+  onSelectGame(id: string): void;
 }) {
   const terms = useVocabulary();
-  const rows = data.games
-    .flatMap(game => game.playthroughs.map(play => ({ game, play })))
-    .sort(
-      (a, b) =>
-        (b.play.finishedAt ?? b.play.startedAt ?? "").localeCompare(
-          a.play.finishedAt ?? a.play.startedAt ?? ""
-        ) || a.game.title.localeCompare(b.game.title, "es")
+  const [filters, setFilters] = useSessionViewState(
+    "history:filters:v2",
+    defaultHistoryFilters(!data.preferences.hidePrivateByDefault)
+  );
+  const [selected, setSelected] = useState<HistoryRow | null>(null);
+  const rows = filterHistory(data, filters);
+  const stats = historyStats(data, filters, rows);
+  const [page, setPage] = useState(1);
+  const pages = Math.max(1, Math.ceil(rows.length / 60));
+  const currentPage = Math.min(page, pages);
+  const pageRows = rows.slice((currentPage - 1) * 60, currentPage * 60);
+  function download() {
+    const url = URL.createObjectURL(
+      new Blob([historyCsv(rows)], { type: "text/csv;charset=utf-8" })
     );
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "backlog-quest-historial.csv";
+    link.click();
+    URL.revokeObjectURL(url);
+  }
   return (
     <HistoryScope>
-      <p className="mobile-scroll-hint">Desliza horizontalmente para ver todas las columnas.</p>
-      <section className="table-wrap" aria-label="Historial desplazable">
-        <table>
-          <thead>
-            <tr>
-              <th>{capitalizeTerm(terms.activity)}</th>
-              <th>{capitalizeTerm(terms.journey)}</th>
-              <th>{capitalizeTerm(terms.content)}</th>
-              <th>{capitalizeTerm(terms.variant)}</th>
-              <th>Estado</th>
-              <th>{capitalizeTerm(terms.resource)}</th>
-              <th>Final</th>
-              <th>Notas</th>
-              <th />
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map(({ game, play }) => {
-              const copy = game.copies.find(item => item.id === play.copyId);
-              return (
-                <tr key={play.id}>
-                  <td>
-                    <button
-                      type="button"
-                      className="table-link"
-                      onClick={() => onSelectGame(game.id)}
-                    >
-                      {game.title}
-                    </button>
-                  </td>
-                  <td>#{play.number}</td>
-                  <td>
-                    {game.contents.find(content => content.id === play.contentId)?.title ??
-                      "Principal"}
-                  </td>
-                  <td>
-                    {copy
-                      ? `${copy.library} · ${copy.ownership}`
-                      : play.platform || "Por confirmar"}
-                  </td>
-                  <td>
-                    <StatusChip tone={statusClass(play.status)}>
-                      {activityStatusLabel(play.status, terms)}
-                    </StatusChip>
-                  </td>
-                  <td>
-                    {play.deviceId
-                      ? deviceName(data, play.deviceId)
-                      : play.device || "Por confirmar"}
-                  </td>
-                  <td>{formatDate(play.finishedAt)}</td>
-                  <td>{play.notes || "—"}</td>
-                  <td>
-                    <Button size="compact" onClick={() => onSelectGame(game.id)}>
-                      Editar
-                    </Button>
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </section>
+      <Stack>
+        <HistoryFiltersPanel
+          data={data}
+          filters={filters}
+          onChange={next => {
+            setPage(1);
+            setFilters(next);
+          }}
+        />
+        <HistoryStatistics stats={stats} rows={rows} filters={filters} />
+        <div className="history-toolbar">
+          <output>
+            {rows.length} {rows.length === 1 ? terms.journey : terms.journeys}
+          </output>
+          <Button disabled={!rows.length} onClick={download}>
+            Exportar historial CSV
+          </Button>
+        </div>
+        {groupHistory(pageRows, filters.group).map(([period, entries]) => (
+          <section key={period}>
+            <h2>{period}</h2>
+            <HistoryRows
+              rows={entries}
+              onSelectGame={onSelectGame}
+              onSelectJourney={(id, journey) =>
+                setSelected(
+                  entries.find(row => row.game.id === id && row.play.id === journey) ?? null
+                )
+              }
+            />
+          </section>
+        ))}
+        {pages > 1 && (
+          <nav aria-label="Páginas de historial" className="history-toolbar">
+            <Button disabled={currentPage === 1} onClick={() => setPage(currentPage - 1)}>
+              Anterior
+            </Button>
+            <span>
+              Página {currentPage} de {pages}
+            </span>
+            <Button disabled={currentPage === pages} onClick={() => setPage(currentPage + 1)}>
+              Siguiente
+            </Button>
+          </nav>
+        )}
+        {!rows.length && <p>No hay resultados con estos filtros.</p>}
+        {selected && (
+          <HistoryJourneyModal
+            row={selected}
+            onClose={() => setSelected(null)}
+            onOpenActivity={onSelectGame}
+          />
+        )}
+      </Stack>
     </HistoryScope>
   );
 }

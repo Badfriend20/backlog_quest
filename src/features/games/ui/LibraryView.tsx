@@ -1,206 +1,77 @@
-import { useMemo, useState } from "react";
-import type { QuestData } from "../../../shared/kernel/quest";
-import {
-  Button,
-  CardOpenButton,
-  CardTopline,
-  CheckRow,
-  ChipList,
-  Eyebrow,
-  LibraryCard,
-  LibraryGrid,
-  PrioritySelectChip,
-  ProgressRow,
-  SectionHeading,
-  Stack,
-  StatusChip,
-} from "../../../shared/ui";
-import {
-  copyDeviceIds,
-  deviceName,
-  gameSearchText,
-  normalize,
-  statusClass,
-} from "../../../shared/kernel/questSelectors";
-import { sortLibraryGames, type LibrarySort } from "../domain/librarySort";
+import type { ActivityBulkPatch } from "../../../shared/kernel/activityTools";
+import type { QuestData, SmartCollection } from "../../../shared/kernel/quest";
+import { SegmentedControl, Stack } from "../../../shared/ui";
 import { GamesScope } from "./GamesStyles";
-import { activityStatusLabel, capitalizeTerm, useVocabulary } from "../../../shared/vocabulary";
-
+import { SmartCollections } from "./SmartCollections";
+import { LibraryResults } from "./LibraryResults";
+import { LibraryFiltersPanel } from "./LibraryFiltersPanel";
+import { useLibraryFilters } from "./useLibraryFilters";
 export function LibraryView({
   data,
   onSelectGame,
   onCreateGame,
   onActivate,
   onChangePriority,
+  onBulkEdit,
+  onCollectionsChange,
 }: {
   data: QuestData;
   onSelectGame: (id: string) => void;
   onCreateGame: () => void;
   onActivate: (id: string) => void;
   onChangePriority: (id: string, priority: string) => void;
+  onCollectionsChange?(items: SmartCollection[]): void;
+  onBulkEdit?: (ids: string[], patch: ActivityBulkPatch) => void;
 }) {
-  const terms = useVocabulary();
-  const [query, setQuery] = useState("");
-  const [status, setStatus] = useState("Todos");
-  const [priority, setPriority] = useState("Todas");
-  const [device, setDevice] = useState("Todos");
-  const [order, setOrder] = useState<LibrarySort>("unfinished-title");
-  const [showPrivate, setShowPrivate] = useState(!data.preferences.hidePrivateByDefault);
-  const statuses = useMemo(
-    () => [...new Set(data.games.map(game => game.status))].sort(),
-    [data.games]
-  );
-  const devices = useMemo(
-    () =>
-      data.platforms
-        .filter(platform => platform.active)
-        .map(platform => platform.name)
-        .sort((a, b) => a.localeCompare(b, "es")),
-    [data.platforms]
-  );
-  const normalizedQuery = normalize(query);
-  const filtered = useMemo(
-    () =>
-      sortLibraryGames(
-        data.games
-          .filter(game => showPrivate || !game.private)
-          .filter(game => !normalizedQuery || gameSearchText(game).includes(normalizedQuery))
-          .filter(game => status === "Todos" || game.status === status)
-          .filter(game => priority === "Todas" || game.priority === priority)
-          .filter(
-            game =>
-              device === "Todos" ||
-              game.copies.some(copy =>
-                copyDeviceIds(data, copy).some(id => deviceName(data, id) === device)
-              )
-          ),
-        order
-      ),
-    [data, device, normalizedQuery, order, priority, showPrivate, status]
-  );
+  const filters = useLibraryFilters(data);
+  const { filtered, layout, setLayout } = filters;
+  const scope = JSON.stringify([
+    filters.query,
+    filters.status,
+    filters.priority,
+    filters.device,
+    filters.channel,
+    filters.favoriteOnly,
+    filters.showArchived,
+    filters.showPrivate,
+    filters.tag,
+    filters.content,
+    filters.order,
+  ]);
   return (
     <GamesScope>
       <Stack>
-        <section className="filter-panel">
-          <label className="search-field">
-            <span>Buscar</span>
-            <input
-              value={query}
-              onChange={event => setQuery(event.target.value)}
-              placeholder={`${capitalizeTerm(terms.activity)}, ${terms.content}, ${terms.resource}…`}
-            />
-          </label>
-          <label>
-            <span>Estado</span>
-            <select value={status} onChange={event => setStatus(event.target.value)}>
-              <option>Todos</option>
-              {statuses.map(item => (
-                <option key={item} value={item}>
-                  {activityStatusLabel(item, terms)}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label>
-            <span>Prioridad</span>
-            <select value={priority} onChange={event => setPriority(event.target.value)}>
-              <option>Todas</option>
-              {data.catalogs.priorities.map(item => (
-                <option key={item.id} value={item.label}>
-                  {item.label}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label>
-            <span>{capitalizeTerm(terms.resource)}</span>
-            <select value={device} onChange={event => setDevice(event.target.value)}>
-              <option>Todos</option>
-              {devices.map(item => (
-                <option key={item}>{item}</option>
-              ))}
-            </select>
-          </label>
-          <label>
-            <span>Orden de {capitalizeTerm(terms.collection)}</span>
-            <select value={order} onChange={event => setOrder(event.target.value as LibrarySort)}>
-              <option value="unfinished-title">Pendientes primero · A–Z</option>
-              <option value="title">Alfabético · A–Z</option>
-              <option value="priority">Prioridad</option>
-              <option value="recent">Actividad reciente</option>
-            </select>
-          </label>
-          <CheckRow>
-            <input
-              type="checkbox"
-              checked={showPrivate}
-              onChange={event => setShowPrivate(event.target.checked)}
-            />
-            <span>Mostrar privados</span>
-          </CheckRow>
-        </section>
-        <SectionHeading>
-          <div>
-            <Eyebrow>CATÁLOGO</Eyebrow>
-            <h2>{filtered.length} resultados</h2>
-          </div>
-          <Button variant="primary" onClick={onCreateGame}>
-            + Agregar {terms.activity}
-          </Button>
-        </SectionHeading>
-        <LibraryGrid>
-          {filtered.map(game => {
-            const active = data.missions.some(
-              mission => mission.gameId === game.id && mission.status === "active"
-            );
-            return (
-              <LibraryCard key={game.id}>
-                <CardTopline>
-                  <StatusChip tone={statusClass(game.status)}>
-                    {activityStatusLabel(game.status, terms)}
-                  </StatusChip>
-                  <PrioritySelectChip
-                    value={game.priority}
-                    options={data.catalogs.priorities}
-                    onChange={nextPriority => onChangePriority(game.id, nextPriority)}
-                  />
-                </CardTopline>
-                <CardOpenButton
-                  type="button"
-                  aria-label={`Abrir ${game.title}`}
-                  onClick={() => onSelectGame(game.id)}
-                >
-                  <h3>
-                    {game.private ? "🔒 " : ""}
-                    {game.title}
-                  </h3>
-                  <p>
-                    {game.progress.chapter
-                      ? `Punto actual: ${game.progress.chapter}`
-                      : game.notes || "Sin notas."}
-                  </p>
-                  <ProgressRow>
-                    <span>{game.progress.completions} terminaciones</span>
-                    <span>
-                      {game.progress.replays} {terms.repetitions}
-                    </span>
-                  </ProgressRow>
-                  <ChipList>
-                    {game.copies.slice(0, 3).map(copy => (
-                      <span key={copy.id}>{copy.library}</span>
-                    ))}
-                    {game.copies.length > 3 && <span>+{game.copies.length - 3}</span>}
-                  </ChipList>
-                </CardOpenButton>
-                {!active && (
-                  <Button size="compact" fullWidth onClick={() => onActivate(game.id)}>
-                    Activar misión
-                  </Button>
-                )}
-              </LibraryCard>
-            );
-          })}
-        </LibraryGrid>
+        <LibraryFiltersPanel data={data} filters={filters} />
+        {onCollectionsChange && (
+          <SmartCollections
+            items={data.preferences.smartCollections ?? []}
+            filters={filters.snapshot}
+            onApply={filters.applyFilters}
+            onChange={onCollectionsChange}
+          />
+        )}
+        <div className="library-tools">
+          <SegmentedControl<"grid" | "list">
+            label="Distribución de colección"
+            value={layout}
+            options={[
+              { value: "grid", label: "Cuadrícula" },
+              { value: "list", label: "Lista" },
+            ]}
+            onChange={setLayout}
+          />
+        </div>
+        <LibraryResults
+          key={scope}
+          data={data}
+          filtered={filtered}
+          layout={layout}
+          onCreateGame={onCreateGame}
+          onSelectGame={onSelectGame}
+          onActivate={onActivate}
+          onChangePriority={onChangePriority}
+          onBulkEdit={onBulkEdit}
+        />
       </Stack>
     </GamesScope>
   );

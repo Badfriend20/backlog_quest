@@ -121,7 +121,34 @@ export function useGameEditor({
 
   function submit(event: React.FormEvent) {
     event.preventDefault();
-    if (draft.title.trim()) onSave({ ...draft, title: draft.title.trim() }, true);
+    if (
+      draft.title.trim() &&
+      !contents.editingContentId &&
+      !copies.editingCopyId &&
+      !playthroughs.editingPlaythroughId
+    ) {
+      const contents =
+        isNew && !draft.contents.length
+          ? [
+              {
+                id: "main-campaign",
+                title: "Contenido principal",
+                type: "campaign" as const,
+                status: "not-started" as const,
+                notes: "",
+              },
+            ]
+          : draft.contents;
+      onSave(
+        {
+          ...draft,
+          contents,
+          title: draft.title.trim(),
+          tags: [...new Set(draft.tags.map(tag => tag.trim()).filter(Boolean))],
+        },
+        true
+      );
+    }
   }
 
   return {

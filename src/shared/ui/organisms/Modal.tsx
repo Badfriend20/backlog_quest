@@ -1,7 +1,15 @@
 import type React from "react";
-import { useEffect, useId } from "react";
-import styled from "styled-components";
+import { useEffect, useId, useRef } from "react";
+import styled, { keyframes } from "styled-components";
+
+const reveal = keyframes`
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+`;
 import { Eyebrow } from "../layout";
+import { useUnsavedChanges } from "../hooks/useUnsavedChanges";
+import { useModalFocus } from "./useModalFocus";
+import { Icon } from "../atoms/Icon";
 
 const MODAL_HISTORY_KEY = "backlogQuestModal";
 
@@ -9,6 +17,7 @@ interface ModalHistoryEntry {
   id: string;
   marker: string;
   close(): void;
+  canClose?: () => boolean;
   cleanupTimer?: number;
 }
 
@@ -30,6 +39,10 @@ function stopModalHistoryListeners() {
 function closeTopModalFromHistory() {
   const entry = modalHistoryStack.at(-1);
   if (!entry || currentModalMarker() === entry.marker) return;
+  if (entry.canClose && !entry.canClose()) {
+    window.history.pushState({ ...window.history.state, [MODAL_HISTORY_KEY]: entry.marker }, "");
+    return;
+  }
   modalHistoryStack.pop();
   entry.close();
   stopModalHistoryListeners();
@@ -42,23 +55,25 @@ function requestModalClose(id: string) {
     window.history.back();
     return;
   }
+  if (entry.canClose && !entry.canClose()) return;
   modalHistoryStack.splice(modalHistoryStack.indexOf(entry), 1);
   entry.close();
   stopModalHistoryListeners();
 }
 
 function closeTopModalWithEscape(event: KeyboardEvent) {
-  if (event.key !== "Escape") return;
+  if (event.key !== "Escape" || event.defaultPrevented) return;
   const entry = modalHistoryStack.at(-1);
   if (entry) requestModalClose(entry.id);
 }
 
-function registerModalHistory(id: string, close: () => void) {
+function registerModalHistory(id: string, close: () => void, canClose?: () => boolean) {
   const existing = modalHistoryStack.find(entry => entry.id === id);
   if (existing) {
     if (existing.cleanupTimer) window.clearTimeout(existing.cleanupTimer);
     existing.cleanupTimer = undefined;
     existing.close = close;
+    existing.canClose = canClose;
     return;
   }
 
@@ -69,7 +84,7 @@ function registerModalHistory(id: string, close: () => void) {
       ? (previousState as Record<string, unknown>)
       : {};
   window.history.pushState({ ...safeState, [MODAL_HISTORY_KEY]: marker }, "");
-  modalHistoryStack.push({ id, marker, close });
+  modalHistoryStack.push({ id, marker, close, canClose });
 
   if (!modalHistoryListening) {
     window.addEventListener("popstate", closeTopModalFromHistory);
@@ -90,7 +105,7 @@ function unregisterModalHistory(id: string) {
   }, 0);
 }
 
-const Backdrop = styled.div`
+const Backdrop = styled.div<{ $sheet: boolean }>`
   position: fixed;
   inset: 0;
   z-index: 50;
@@ -100,7 +115,8 @@ const Backdrop = styled.div`
   background: rgba(4, 2, 8, 0.78);
 
   @media (max-width: 760px) {
-    padding: 8px;
+    padding: 0;
+    align-items: ${({ $sheet }) => ($sheet ? "end" : "center")};
   }
 `;
 
@@ -115,7 +131,7 @@ const DismissLayer = styled.button`
   cursor: default;
 `;
 
-const Dialog = styled.dialog<{ $large: boolean }>`
+const Dialog = styled.dialog<{ $large: boolean; $sheet: boolean }>`
   position: relative;
   z-index: 1;
   width: ${({ $large }) => ($large ? "min(1400px, calc(100vw - 36px))" : "min(820px, 100%)")};
@@ -123,15 +139,21 @@ const Dialog = styled.dialog<{ $large: boolean }>`
   margin: 0;
   padding: 22px;
   overflow-y: auto;
-  border: 2px solid var(--purple);
-  background: #100b1b;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background: var(--panel);
   color: var(--text);
-  box-shadow: 8px 8px 0 #050308;
+  box-shadow: var(--shadow);
+  animation: ${reveal} 220ms ease-out;
 
   @media (max-width: 760px) {
     width: 100%;
-    max-height: calc(100dvh - 16px);
-    padding: 16px;
+    height: ${({ $sheet }) => ($sheet ? "auto" : "100dvh")};
+    max-height: ${({ $sheet }) => ($sheet ? "85dvh" : "100dvh")};
+    border: 0;
+    border-radius: ${({ $sheet }) => ($sheet ? "24px 24px 0 0" : "0")};
+    padding: 16px max(16px, env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom))
+      max(16px, env(safe-area-inset-left));
   }
 `;
 
@@ -151,13 +173,15 @@ const Header = styled.div`
   @media (max-width: 760px) {
     top: -16px;
     margin: -16px -16px 18px;
-    padding: 16px;
+    padding: calc(16px + env(safe-area-inset-top)) 16px 16px;
   }
 `;
 
 const CloseButton = styled.button`
-  width: 38px;
-  height: 38px;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
   flex: 0 0 auto;
   border: 0;
   border-radius: 8px;
@@ -172,37 +196,55 @@ export function Modal({
   title,
   eyebrow,
   onClose,
+  canClose,
+  dirty = false,
   children,
   size = "default",
 }: Readonly<{
   title: string;
   eyebrow: string;
   onClose: () => void;
+  canClose?: () => boolean;
+  dirty?: boolean;
   children: React.ReactNode;
-  size?: "default" | "large";
+  size?: "default" | "large" | "sheet";
 }>) {
   const modalId = useId();
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  useModalFocus(dialogRef);
+  useUnsavedChanges(dirty);
 
   useEffect(() => {
-    registerModalHistory(modalId, onClose);
+    registerModalHistory(modalId, onClose, canClose);
     return () => unregisterModalHistory(modalId);
-  }, [modalId, onClose]);
+  }, [modalId, onClose, canClose]);
 
   return (
-    <Backdrop>
+    <Backdrop $sheet={size === "sheet"}>
       <DismissLayer
         type="button"
         aria-label="Cerrar modal"
+        data-modal-dismiss
+        tabIndex={-1}
+        aria-hidden="true"
         onClick={() => requestModalClose(modalId)}
       />
-      <Dialog open $large={size === "large"} aria-modal="true" aria-label={title}>
+      <Dialog
+        ref={dialogRef}
+        tabIndex={-1}
+        open
+        $large={size === "large"}
+        $sheet={size === "sheet"}
+        aria-modal="true"
+        aria-label={title}
+      >
         <Header>
           <div>
             <Eyebrow>{eyebrow}</Eyebrow>
             <h2>{title}</h2>
           </div>
           <CloseButton type="button" onClick={() => requestModalClose(modalId)} aria-label="Cerrar">
-            X
+            <Icon name="close" size={24} />
           </CloseButton>
         </Header>
         {children}

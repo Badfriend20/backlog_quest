@@ -106,3 +106,25 @@ snapshots de recorridos a partir del contenido referenciado cuando todavía exis
 Los respaldos compatibles que todavía contienen `weekdays` se normalizan a `sessions` usando
 `mission.slotId` como franja de cada día. La exportación elimina `weekdays` para evitar dos fuentes
 de verdad.
+
+## Contrato de datos 3.0
+
+La versión de la aplicación es 3.0.0, pero el contrato de respaldo sigue siendo
+`schemaVersion: 2`. Los campos opcionales de actividad incluyen favoritos, archivo, portada,
+objetivos, campos personalizados, sesiones y progreso cuantificable. El progreso no se deduce del
+historial. Los campos anteriores sin tipo mantienen su valor textual. Los objetivos por periodo
+pertenecen a las preferencias de cada espacio.
+
+El espacio principal conserva `backlog-quest:data:v2`. Los secundarios usan la misma clave con
+sufijo de identificador, además de sus respaldos anteriores y snapshots de demostración. El registro
+local conserva nombres y estado archivado. Una importación de conjunto crea espacios nuevos, no
+reemplaza el principal. El archivo conjunto `backlog-quest-workspaces` versión 1 puede incluir datos
+privados, archivos y respaldos.
+
+El formato `backlog-quest-partial` versión 1 identifica actividades y sus dependencias transitivas,
+catálogos o preferencias generales. Se revisa antes de aplicar y no equivale a un respaldo completo.
+Los conflictos se rechazan o se resuelven explícitamente por campo. No se importan automáticamente
+misiones ni agenda en una importación selectiva. Exportar los datos guardados permite recuperar
+información aun cuando una escritura nueva no sea posible.
+
+Ver [auditoría de fase 8](V3_FASE_8.md) para los resultados agregados sin datos personales.

@@ -1,0 +1,49 @@
+name: Validate renovation
+
+on:
+  push:
+    branches: [v3-renovacion]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm run check:pages
+      - run: npm test
+        if: ${{ !cancelled() }}
+      - run: npm run check:architecture
+        if: ${{ !cancelled() }}
+      - run: npm run check:text
+        if: ${{ !cancelled() }}
+      - run: npm run lint
+        if: ${{ !cancelled() }}
+      - run: npm run format:check
+        if: ${{ !cancelled() }}
+      - name: Report formatting differences (read-only)
+        if: ${{ failure() }}
+        run: |
+          while IFS= read -r file; do
+            [ -f "$file" ] || continue
+            printf 'FORMAT_DIFF %s\n' "$file"
+            npx prettier "$file" | diff -u "$file" - || true
+          done < <(npx prettier --list-different . 2>/dev/null || true)
+      - name: Compile local audit package
+        run: |
+          npx tsc --target ES2022 --module commonjs --outDir artifacts/private-audit --rootDir src --skipLibCheck src/features/backlog/infrastructure/migration.ts src/shared/kernel/integrity.ts
+      - uses: actions/upload-artifact@v6
+        with:
+          name: v3-local-audit-code
+          path: artifacts/private-audit
+          retention-days: 3

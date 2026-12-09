@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 import type { Activity, QuestData, QueueItem } from "../../../shared/kernel/quest";
 import { createBacklogFixture } from "../../../shared/testing/backlogFixture";
+import {
+  DEFAULT_ROTATION_WEIGHTS,
+  normalizeRotationWeights,
+} from "../../../shared/kernel/rotationPreferences";
 import { buildRotationPlan } from "./rotation";
 
 const REFERENCE_DATE = "2026-06-15T12:00:00.000Z";
@@ -53,6 +57,77 @@ function withCandidates(...entries: Array<{ game: Activity; item: QueueItem }>):
 }
 
 describe("buildRotationPlan", () => {
+  it("conserva los pesos históricos y la suma de factores cuando no hay personalización", () => {
+    const data = withCandidates(candidate("a", "A", "Alta", 1), candidate("b", "B", "Media", 2));
+    const base = buildRotationPlan(data, { referenceDate: REFERENCE_DATE });
+    expect(
+      buildRotationPlan(data, { referenceDate: REFERENCE_DATE, weights: DEFAULT_ROTATION_WEIGHTS })
+    ).toEqual(base);
+    const weighted = buildRotationPlan(data, {
+      referenceDate: REFERENCE_DATE,
+      weights: {
+        priority: 0.7,
+        manualOrder: 2,
+        rotationDebt: 0.3,
+        devicePriority: 0,
+        activeDevicePenalty: 0.8,
+        diversityAdjustment: 1.1,
+      },
+    });
+    for (const { score, breakdown: b } of weighted.candidates)
+      expect(score).toBeCloseTo(
+        b.priority +
+          b.manualOrder +
+          b.rotationDebt +
+          b.devicePriority -
+          b.activeDevicePenalty +
+          b.diversityAdjustment,
+        2
+      );
+    expect(data.preferences.rotationWeights).toBeUndefined();
+  });
+  it("simula una fecha y un subconjunto sin modificar orden ni preferencias", () => {
+    const future = candidate("future", "Futuro", "S", 1);
+    future.item.availableFrom = "2026-06-16";
+    const data = withCandidates(future, candidate("other", "Otro", "Media", 2));
+    const before = structuredClone(data);
+    expect(
+      buildRotationPlan(data, { referenceDate: REFERENCE_DATE, eligibleIds: new Set(["future"]) })
+        .candidates
+    ).toHaveLength(0);
+    expect(
+      buildRotationPlan(data, {
+        referenceDate: "2026-06-17T12:00:00",
+        eligibleIds: new Set(["future"]),
+        weights: { priority: 3 },
+      }).candidates[0].game.id
+    ).toBe("future");
+    expect(data).toEqual(before);
+  });
+  it("desactiva diversidad con multiplicador cero sin cambiar orden manual", () => {
+    const data = withCandidates(
+      candidate("one", "Uno", "Media", 1, PRIMARY_DEVICE_ID),
+      candidate("two", "Dos", "Media", 2, PRIMARY_DEVICE_ID),
+      candidate("three", "Tres", "Media", 3, PRIMARY_DEVICE_ID),
+      candidate("four", "Cuatro", "Media", 4, SECONDARY_DEVICE_ID)
+    );
+    const plan = buildRotationPlan(data, {
+      referenceDate: REFERENCE_DATE,
+      weights: { diversityAdjustment: 0 },
+    });
+    expect(plan.candidates.slice(0, 3).map(item => item.deviceId)).toEqual([
+      PRIMARY_DEVICE_ID,
+      PRIMARY_DEVICE_ID,
+      PRIMARY_DEVICE_ID,
+    ]);
+    expect(plan.candidates.every(item => item.breakdown.diversityAdjustment === 0)).toBe(true);
+    expect(data.queue.map(item => item.position)).toEqual([1, 2, 3, 4]);
+  });
+  it("normaliza los límites de pesos", () => {
+    expect(
+      normalizeRotationWeights({ priority: 99, manualOrder: -1, rotationDebt: NaN })
+    ).toMatchObject({ priority: 3, manualOrder: 0, rotationDebt: 1 });
+  });
   it("respeta la prioridad cuando el resto de factores es equivalente", () => {
     const medium = candidate("medium", "Prioridad media", "Media", 1);
     const top = candidate("top", "Prioridad S", "S", 1);

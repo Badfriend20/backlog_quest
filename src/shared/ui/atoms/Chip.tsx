@@ -15,7 +15,10 @@ export const chipBaseStyles = css`
   align-items: center;
   width: fit-content;
   padding: 4px 7px;
-  border: 1px solid currentColor;
+  border: 1px solid color-mix(in srgb, currentColor 48%, transparent);
+  border-radius: 999px;
+  max-width: 100%;
+  overflow-wrap: anywhere;
   font:
     700 0.68rem/1.2 ui-monospace,
     SFMono-Regular,
@@ -34,13 +37,13 @@ export const chipToneStyles = css<{ $tone?: ChipTone | string }>`
     return "var(--purple)";
   }};
   background: ${({ $tone }) => {
-    if ($tone === "status-green") return "rgba(126, 255, 162, 0.08)";
-    if ($tone === "status-cyan") return "rgba(97, 231, 255, 0.08)";
-    if ($tone === "status-orange") return "rgba(255, 164, 94, 0.08)";
-    if ($tone === "status-red") return "rgba(255, 111, 125, 0.08)";
-    if ($tone === "status-pink") return "rgba(255, 114, 198, 0.08)";
-    if ($tone === "status-yellow") return "rgba(255, 213, 106, 0.08)";
-    return "rgba(166, 115, 255, 0.08)";
+    if ($tone === "status-green") return "color-mix(in srgb, var(--green) 9%, var(--panel))";
+    if ($tone === "status-cyan") return "color-mix(in srgb, var(--cyan) 9%, var(--panel))";
+    if ($tone === "status-orange") return "color-mix(in srgb, var(--orange) 9%, var(--panel))";
+    if ($tone === "status-red") return "color-mix(in srgb, var(--red) 9%, var(--panel))";
+    if ($tone === "status-pink") return "color-mix(in srgb, var(--pink) 9%, var(--panel))";
+    if ($tone === "status-yellow") return "color-mix(in srgb, var(--yellow) 9%, var(--panel))";
+    return "color-mix(in srgb, var(--purple) 9%, var(--panel))";
   }};
 `;
 
@@ -59,5 +62,5 @@ export function StatusChip({
 export const PriorityChip = styled.span`
   ${chipBaseStyles}
   color: var(--yellow);
-  background: rgba(255, 213, 106, 0.08);
+  background: color-mix(in srgb, var(--yellow) 9%, var(--panel));
 `;

@@ -163,3 +163,18 @@ persistencia: coordina estado y llama a Application.
 ## Public exports
 
 Los consumidores externos importan desde el `index.ts` de una feature. Los módulos internos de la misma feature pueden usar rutas relativas. Un barrel vacío es un error, no un marcador de posición.
+
+## Extensiones de arquitectura en 3.0
+
+El kernel mantiene contratos y transformaciones puras de compatibilidad, privacidad, progreso,
+objetivos por periodo, colecciones inteligentes y portabilidad parcial. La infraestructura de
+backlog concentra el registro de espacios, claves locales y recuperación; la aplicación consume
+el puerto de almacenamiento. La presentación usa componentes de feature y controles de
+`shared/ui`, sin dependencias directas entre capas de infraestructura y UI.
+
+Las rutas de navegación y el estado de sesión se identifican por espacio. Las mutaciones de
+datos usan la fachada de comandos, con protección de persistencia y deshacer cuando corresponde.
+La matriz canal/recurso conserva el significado de compatibilidad ausente frente a lista vacía.
+
+Consultar [renovación 3.0](V3_RENOVACION.md) y [checklist](V3_CHECKLIST.md) para el alcance y
+las evidencias de aceptación.

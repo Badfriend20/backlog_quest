@@ -93,19 +93,22 @@ export const CheckRow = styled.label`
   align-items: center;
   gap: 8px !important;
   padding-bottom: 10px;
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: anywhere;
 
   input {
-    width: 18px;
-    height: 18px;
+    flex: 0 0 20px;
+    width: 20px;
+    height: 20px;
   }
 `;
 
 export const Callout = styled.section<{ $compact?: boolean }>`
-  border: 1px solid var(--purple-2);
-  border-left: 5px solid var(--purple);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  border-left: 3px solid var(--purple);
   padding: ${({ $compact }) => ($compact ? "10px 12px" : "16px 18px")};
-  background: rgba(166, 115, 255, 0.08);
+  background: color-mix(in srgb, var(--purple) 8%, var(--panel));
   ${({ $compact }) => $compact && "margin-top: 15px; font-size: 0.84rem;"}
 
   p {
@@ -117,6 +120,7 @@ export const Callout = styled.section<{ $compact?: boolean }>`
 
 export const EmptyState = styled.div`
   border: 1px dashed var(--border);
+  border-radius: 16px;
   padding: 22px;
   color: var(--muted);
   text-align: center;
@@ -135,6 +139,7 @@ export const CardSurface = styled.article`
   padding: 17px;
   border: 1px solid var(--border);
   background: ${CARD_SURFACE_BACKGROUND};
+  border-radius: var(--radius-card, 16px);
   color: inherit;
   transition:
     border-color 150ms ease,
@@ -230,7 +235,7 @@ export const ChipList = styled.div`
   span,
   button {
     padding: 4px 7px;
-    border-radius: 4px;
+    border-radius: 999px;
     background: var(--panel-3);
     color: var(--muted);
     font-size: 0.72rem;
@@ -245,7 +250,7 @@ export const DependencyWarning = styled.div`
   padding: 10px 12px;
   border: 1px solid var(--orange);
   background: rgba(255, 164, 94, 0.09);
-  color: #ffe4cc;
+  color: var(--text);
   font-size: 0.8rem;
 `;
 
@@ -316,7 +321,7 @@ export const RelationBadges = styled.div`
     padding: 4px 6px;
     border: 1px solid var(--purple);
     background: rgba(173, 111, 255, 0.08);
-    color: #e4cdfd;
+    color: var(--text);
     font:
       800 0.62rem ui-monospace,
       SFMono-Regular,

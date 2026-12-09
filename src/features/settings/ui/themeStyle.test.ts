@@ -21,7 +21,45 @@ function contrastRatio(left: string, right: string): number {
   return (luminances[0] + 0.05) / (luminances[1] + 0.05);
 }
 
+describe("contraste de las cuatro paletas", () => {
+  for (const theme of THEMES) {
+    it(`${theme.label}: texto normal y secundario`, () => {
+      for (const surface of [
+        theme.colors.panel,
+        theme.colors.panelAlt,
+        theme.colors.sidebar,
+        theme.colors.container,
+      ]) {
+        expect(contrastRatio(theme.colors.text, surface)).toBeGreaterThanOrEqual(4.5);
+        expect(contrastRatio(theme.colors.muted, surface)).toBeGreaterThanOrEqual(4.5);
+      }
+      for (const color of [
+        theme.colors.primary,
+        theme.colors.accent,
+        theme.colors.success,
+        theme.colors.warning,
+        theme.colors.danger,
+      ]) {
+        expect(contrastRatio(color, theme.colors.panel)).toBeGreaterThanOrEqual(4.5);
+        expect(contrastRatio(color, theme.colors.panelAlt)).toBeGreaterThanOrEqual(4.5);
+      }
+      const style = themeStyle(theme.id, unusedCustomTheme) as Record<string, string>;
+      expect(contrastRatio(style["--primary-text"], theme.colors.primary)).toBeGreaterThanOrEqual(
+        4.5
+      );
+    });
+  }
+});
+
 describe("tema claro", () => {
+  it("resuelve el tema automático según la preferencia del dispositivo", () => {
+    expect(themeStyle("system", unusedCustomTheme, true)).toEqual(
+      themeStyle("light", unusedCustomTheme)
+    );
+    expect(themeStyle("system", unusedCustomTheme, false)).toEqual(
+      themeStyle("midnight", unusedCustomTheme)
+    );
+  });
   it("declara controles claros y el esquema nativo correcto", () => {
     const light = THEMES.find(theme => theme.id === "light")!;
     const style = themeStyle("light", unusedCustomTheme) as Record<string, string>;

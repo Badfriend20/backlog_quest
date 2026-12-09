@@ -1,4 +1,8 @@
 export { Button } from "./Button";
+export { Icon } from "./Icon";
+export type { IconName } from "./Icon";
+export { Switch } from "./Switch";
+export { SegmentedControl } from "./SegmentedControl";
 export type { ButtonProps } from "./Button";
 export { PriorityChip, StatusChip, chipBaseStyles, chipToneStyles } from "./Chip";
 export type { ChipTone } from "./Chip";

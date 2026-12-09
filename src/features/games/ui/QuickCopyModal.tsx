@@ -18,6 +18,7 @@ import {
   ModalActions,
 } from "../../../shared/ui";
 import { createQuickCopyPreset } from "../domain/quickCopy";
+import { capitalizeTerm, useVocabulary } from "../../../shared/vocabulary";
 
 export function QuickCopyModal({
   data,
@@ -32,6 +33,7 @@ export function QuickCopyModal({
   onUse: (preset: QuickVariantPreset) => void;
   onClose: () => void;
 }) {
+  const terms = useVocabulary();
   const platforms = data.catalogs.platforms.filter(platform => platform.active);
   const [platformId, setPlatformId] = useState(platforms[0]?.id ?? "");
   const library = platforms.find(platform => platform.id === platformId)?.name ?? "";
@@ -58,7 +60,11 @@ export function QuickCopyModal({
     );
   }
   return (
-    <Modal title="Opciones de agregado rápido" eyebrow="CANAL + FORMA DE ACCESO" onClose={onClose}>
+    <Modal
+      title="Opciones de agregado rápido"
+      eyebrow={`${terms.channel.toUpperCase()} + ${terms.accessMethod.toUpperCase()}`}
+      onClose={onClose}
+    >
       <div className="quick-option-list">
         {presets.map(preset => {
           const exists = existingKeys.has(preset.key);
@@ -82,15 +88,14 @@ export function QuickCopyModal({
           <Eyebrow>NUEVA COMBINACIÓN</Eyebrow>
           <h3>Configurar y agregar</h3>
           <p>
-            Al guardar la actividad, esta combinación aparecerá primero en futuros agregados
-            rápidos.
+            Al guardar cambios, esta combinación aparecerá primero en futuros agregados rápidos.
           </p>
         </div>
         <FormGrid $compact>
           <label>
-            <span>Plataforma</span>
+            <span>{capitalizeTerm(terms.channel)}</span>
             <select value={platformId} onChange={event => setPlatformId(event.target.value)}>
-              <option value="">Selecciona una plataforma</option>
+              <option value="">Selecciona {terms.channel}</option>
               {platforms.map(platform => (
                 <option key={platform.id} value={platform.id}>
                   {platform.name}
@@ -99,7 +104,7 @@ export function QuickCopyModal({
             </select>
           </label>
           <label>
-            <span>Propiedad</span>
+            <span>{capitalizeTerm(terms.accessMethod)}</span>
             <select value={ownership} onChange={event => setOwnership(event.target.value)}>
               {ownershipOptions.map(item => (
                 <option key={item}>{item}</option>
@@ -124,7 +129,10 @@ export function QuickCopyModal({
             </select>
           </label>
           <label>
-            <HelpTooltip label="Progreso entre modalidades" tooltip={CROSS_COPY_PROGRESS_HELP} />
+            <HelpTooltip
+              label={`Progreso entre ${terms.variants}`}
+              tooltip={CROSS_COPY_PROGRESS_HELP}
+            />
             <select
               value={crossCopyProgress}
               onChange={event =>
@@ -151,7 +159,7 @@ export function QuickCopyModal({
           disabled={!library || existingKeys.has(quickCopyKey(library, ownership, platformId))}
           onClick={createCustom}
         >
-          Agregar esta modalidad
+          Agregar {terms.variant}
         </Button>
       </ModalActions>
     </Modal>

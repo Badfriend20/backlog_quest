@@ -75,6 +75,7 @@ export const DashboardScope = styled.div`
     align-items: center;
     background: var(--panel);
     border: 1px solid var(--border);
+    border-radius: var(--radius-card);
     padding: 13px;
   }
   .platform-row strong {

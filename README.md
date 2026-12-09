@@ -1,4 +1,4 @@
-# Backlog Quest v2.6.0
+# Backlog Quest v3.0.0
 
 Aplicación React + TypeScript + Vite para organizar colecciones de actividades, misiones,
 recorridos y planes sin servidor ni cuenta.
@@ -32,14 +32,17 @@ La carpeta `dist` queda lista para GitHub Pages o cualquier hosting estático.
 - Perfiles de vocabulario genérico, videojuegos, lectura, aprendizaje y proyectos.
 - Vocabulario personalizado con valores genéricos de respaldo.
 - Laboratorio reversible con seis JSON y 15 ejemplos por tipo de actividad.
-- Importación y exportación de un único JSON.
+- Respaldos completos, importación selectiva y exportaciones parciales.
+- Espacios locales independientes con archivo, duplicación y recuperación.
+- Campos personalizados tipados, progreso, sesiones reales y metas por periodo.
+- Navegación móvil, filtros guardados, plantillas, rotación configurable y estadísticas.
 - Persistencia local y service worker.
 - Despliegue estático compatible con GitHub Pages.
 
 ## Datos
 
 El archivo `src/data/backlog.json` contiene el estado inicial anónimo. Los cambios del usuario se
-guardan en `localStorage` y pueden importarse o exportarse como un único respaldo JSON. La
+guardan en `localStorage` y pueden importarse o exportarse como respaldo JSON completo o como conjunto de espacios. La
 aplicación importa y normaliza respaldos compatibles con el formato actual (`schemaVersion: 2`).
 
 ## Documentación
@@ -52,6 +55,8 @@ aplicación importa y normaliza respaldos compatibles con el formato actual (`sc
 - [Modo offline y caché](docs/OFFLINE_AND_CACHE.md): PWA, Workbox y actualizaciones.
 - [Pruebas](docs/TESTING.md): validación automática y revisión manual.
 - [Changelog](docs/CHANGELOG.md): historial cronológico de versiones.
+- [Renovación 3.0](docs/V3_RENOVACION.md): alcance y decisiones.
+- [Checklist de cierre](docs/V3_CHECKLIST.md): evidencia y aceptación pendiente en dispositivo.
 - [Lenguaje del dominio](CONTEXT.md): términos funcionales compartidos.
 - Decisiones arquitectónicas: [local-first](docs/adr/0001-local-first-sin-backend.md),
   [features y kernel compartido](docs/adr/0002-features-y-kernel-compartido-minimo.md) y

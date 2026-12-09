@@ -1,4 +1,5 @@
-import type { Activity, QuestData, QueueItem } from "../../../shared/kernel/quest";
+import type { Activity, QuestData, QueueItem, RotationWeights } from "../../../shared/kernel/quest";
+import { normalizeRotationWeights, localDateKey } from "../../../shared/kernel/rotationPreferences";
 import { unresolvedDependencies } from "../../../shared/kernel/questSelectors";
 
 const PRIORITY_SCORE: Readonly<Record<string, number>> = {
@@ -53,26 +54,27 @@ export interface RotationPlan {
 export interface RotationPlanOptions {
   limit?: number;
   referenceDate?: string | Date;
+  weights?: Partial<RotationWeights>;
+  eligibleIds?: ReadonlySet<string>;
+  includePrivate?: boolean;
 }
 
 export function explainRotationCandidate(candidate: RotationCandidate): string {
   const device = candidate.item.preferredDevice || "Este recurso";
-  if (candidate.item.pinned && candidate.item.pinnedPosition) {
-    return `Posición fija #${candidate.item.pinnedPosition} ya disponible.`;
-  }
-  if (candidate.game.priority === "S" && candidate.breakdown.manualOrder >= 16) {
-    return "Prioridad S y posición manual alta.";
-  }
-  if (candidate.breakdown.activeDevicePenalty > 0) {
-    return `${device} ya tiene una misión activa; se favorece diversidad.`;
-  }
-  if (candidate.deviceId && candidate.breakdown.rotationDebt >= NEW_DEVICE_DEBT) {
-    return `${device} tiene poca actividad reciente.`;
-  }
-  if (candidate.deviceId && candidate.breakdown.rotationDebt > 0) {
-    return `${device} lleva varias terminaciones fuera de rotación.`;
-  }
-  return "Buena combinación de prioridad y posición manual.";
+  const b = candidate.breakdown;
+  if (b.diversityAdjustment < 0)
+    return "La repetición del recurso reduce la puntuación para diversificar.";
+  if (b.activeDevicePenalty > 0)
+    return `${device} ya tiene una misión activa; se aplica una penalización.`;
+  if (candidate.item.pinned && candidate.item.pinnedPosition && b.manualOrder > 0)
+    return `Posición fija #${candidate.item.pinnedPosition} disponible; se suma su influencia manual.`;
+  const factors = [
+    { value: b.priority, label: "La prioridad de la actividad aporta la mayor puntuación." },
+    { value: b.manualOrder, label: "La posición manual aporta la mayor puntuación." },
+    { value: b.rotationDebt, label: `${device} acumula deuda por rotación.` },
+    { value: b.devicePriority, label: "La prioridad del recurso aporta la mayor puntuación." },
+  ].sort((a, b) => b.value - a.value);
+  return factors[0].value > 0 ? factors[0].label : "Sin aportes positivos con estos pesos.";
 }
 
 export function isRotationEligible(
@@ -82,14 +84,23 @@ export function isRotationEligible(
 ): boolean {
   if (item.state !== "queued" && item.state !== "replay") return false;
   const game = data.games.find(candidate => candidate.id === item.gameId);
-  if (!game) return false;
-  const referenceDay = new Date(referenceDate).toISOString().slice(0, 10);
+  if (!game || game.archived) return false;
+  const referenceDay = localDateKey(new Date(referenceDate));
   const availabilityDates = [item.availableFrom, game.availableFrom].filter(
     (date): date is string => Boolean(date)
   );
   if (availabilityDates.some(date => date > referenceDay)) return false;
   if (unresolvedDependencies(data, game).length > 0) return false;
   const preferredDevice = data.platforms.find(device => device.id === item.preferredDeviceId);
+  const copy = game.copies.find(candidate => candidate.id === item.preferredCopyId);
+  const channel = data.catalogs.platforms.find(candidate => candidate.id === copy?.platformId);
+  if (channel?.active === false) return false;
+  if (
+    preferredDevice &&
+    channel?.compatibleResourceIds !== undefined &&
+    !channel.compatibleResourceIds.includes(preferredDevice.id)
+  )
+    return false;
   return preferredDevice?.active !== false;
 }
 
@@ -146,7 +157,8 @@ function compareCandidates(a: RotationCandidate, b: RotationCandidate): number {
 function applyDiversity(
   candidate: RotationCandidate,
   remaining: RotationCandidate[],
-  selected: RotationCandidate[]
+  selected: RotationCandidate[],
+  weight: number
 ): RotationCandidate {
   const previous = selected.slice(-2);
   const repeatsDevice =
@@ -156,10 +168,13 @@ function applyDiversity(
   const hasAlternative = remaining.some(
     entry => entry.deviceId && entry.deviceId !== candidate.deviceId
   );
-  const diversityAdjustment = repeatsDevice && hasAlternative ? -THIRD_DEVICE_REPEAT_PENALTY : 0;
+  const diversityAdjustment =
+    repeatsDevice && hasAlternative
+      ? Math.round(-THIRD_DEVICE_REPEAT_PENALTY * weight * 100) / 100
+      : 0;
   return {
     ...candidate,
-    score: candidate.score + diversityAdjustment,
+    score: Math.round((candidate.score + diversityAdjustment) * 100) / 100,
     breakdown: { ...candidate.breakdown, diversityAdjustment },
   };
 }
@@ -173,11 +188,27 @@ export function buildRotationPlan(
   ).toISOString();
   const referenceDate = new Date(generatedAt);
   const deviceActivity = collectRecentDeviceActivity(data);
+  const weights = normalizeRotationWeights(options.weights ?? data.preferences.rotationWeights);
+  const games = new Map(data.games.map(game => [game.id, game]));
+  const debt = new Map(
+    data.platforms.map(device => [
+      device.id,
+      calculateDeviceRotationDebt(deviceActivity, device.id, referenceDate),
+    ])
+  );
   const baseCandidates = data.queue
-    .filter(item => isRotationEligible(data, item, generatedAt))
+    .filter(
+      item =>
+        (!options.eligibleIds || options.eligibleIds.has(item.gameId)) &&
+        isRotationEligible(data, item, generatedAt)
+    )
     .map((item): RotationCandidate | null => {
-      const game = data.games.find(candidate => candidate.id === item.gameId);
-      if (!game) return null;
+      const game = games.get(item.gameId);
+      if (
+        !game ||
+        (game.private && !(options.includePrivate ?? !data.preferences.hidePrivateByDefault))
+      )
+        return null;
       const device = data.platforms.find(candidate => candidate.id === item.preferredDeviceId);
       const deviceId = device?.id;
       const breakdown: RotationScoreBreakdown = {
@@ -185,9 +216,7 @@ export function buildRotationPlan(
         manualOrder:
           Math.max(0, 26 - item.position * 2) +
           (item.pinned && item.pinnedPosition ? PINNED_MANUAL_ORDER_BONUS : 0),
-        rotationDebt: deviceId
-          ? calculateDeviceRotationDebt(deviceActivity, deviceId, referenceDate)
-          : 0,
+        rotationDebt: deviceId ? (debt.get(deviceId) ?? 0) : 0,
         devicePriority: device ? (DEVICE_PRIORITY_SCORE[device.priority] ?? 0) : 0,
         activeDevicePenalty:
           deviceId &&
@@ -198,6 +227,8 @@ export function buildRotationPlan(
             : 0,
         diversityAdjustment: 0,
       };
+      for (const key of Object.keys(weights) as (keyof RotationWeights)[])
+        breakdown[key] = Math.round(breakdown[key] * weights[key] * 100) / 100;
       return {
         item,
         game,
@@ -217,7 +248,9 @@ export function buildRotationPlan(
   const limit = Math.max(0, options.limit ?? remaining.length);
   while (remaining.length > 0 && candidates.length < limit) {
     const ranked = remaining
-      .map(candidate => applyDiversity(candidate, remaining, candidates))
+      .map(candidate =>
+        applyDiversity(candidate, remaining, candidates, weights.diversityAdjustment)
+      )
       .sort(compareCandidates);
     const selected = ranked[0];
     candidates.push(selected);

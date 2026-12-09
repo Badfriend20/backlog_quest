@@ -5,12 +5,26 @@ export const ScheduleScope = styled.div`
 
   .schedule-grid {
     display: grid;
-    grid-template-columns: repeat(7, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 165px), 1fr));
     gap: 9px;
+  }
+  .schedule-grid.agenda-list {
+    grid-template-columns: 1fr;
+  }
+  .agenda-list .schedule-date {
+    display: grid;
+    grid-template-columns: 1fr auto;
+  }
+  .agenda-list .schedule-date small {
+    grid-column: 1/-1;
+  }
+  .agenda-list .schedule-mission {
+    width: 100%;
   }
   .plan-mission-manager {
     padding: 16px;
     border: 1px solid var(--border);
+    border-radius: var(--radius-card);
     background: var(--panel);
   }
   .plan-mission-manager h2 + p {
@@ -30,6 +44,7 @@ export const ScheduleScope = styled.div`
     gap: 12px;
     padding: 10px 12px;
     border: 1px solid var(--border);
+    border-radius: var(--radius-card);
     background: var(--panel-2);
   }
   .plan-mission-row > div:first-child {
@@ -75,14 +90,24 @@ export const ScheduleScope = styled.div`
     padding: 12px;
     background: var(--panel);
     border: 1px solid var(--border);
+    border-radius: var(--radius-card);
     min-width: 0;
   }
   .schedule-date {
     display: flex;
+    flex-wrap: wrap;
+    align-items: center;
     justify-content: space-between;
     gap: 6px;
     padding-bottom: 9px;
     border-bottom: 1px solid var(--border);
+  }
+  .schedule-date small {
+    flex-basis: 100%;
+    color: var(--muted);
+  }
+  .schedule-date button {
+    width: 100%;
   }
   .schedule-date span {
     color: var(--muted);

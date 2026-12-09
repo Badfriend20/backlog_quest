@@ -1,3 +1,5 @@
+import { dependencyLabel, visibleActivity } from "../../../shared/kernel/privacy";
+import { wouldCreateDependencyCycle } from "../../../shared/kernel/activityTools";
 import type { QuestData } from "../../../shared/kernel/quest";
 import { CheckRow, FormGrid } from "../../../shared/ui";
 import { getSlotLabel } from "../../../shared/kernel/questSelectors";
@@ -15,11 +17,21 @@ export function GameGeneralPanel({
   const terms = useVocabulary();
   const { draft, setDraft, patch } = editor;
   const dependencyOptions = data.games
-    .filter(game => game.id !== draft.id)
+    .filter(
+      game =>
+        game.id !== draft.id &&
+        (visibleActivity(game, !data.preferences.hidePrivateByDefault || draft.private) ||
+          draft.dependencies.includes(game.id))
+    )
     .sort((left, right) => left.title.localeCompare(right.title, "es"));
 
   function addDependency(gameId: string) {
-    if (!gameId || draft.dependencies.includes(gameId)) return;
+    if (
+      !gameId ||
+      draft.dependencies.includes(gameId) ||
+      wouldCreateDependencyCycle(data.games, draft.id, gameId)
+    )
+      return;
     patch("dependencies", [...draft.dependencies, gameId]);
   }
 
@@ -36,6 +48,7 @@ export function GameGeneralPanel({
         <span>Nombre</span>
         <input
           required
+          placeholder={`Nombre de ${terms.activity}`}
           value={draft.title}
           onChange={event => patch("title", event.target.value)}
         />
@@ -127,8 +140,15 @@ export function GameGeneralPanel({
           checked={draft.private}
           onChange={event => patch("private", event.target.checked)}
         />
-        <span>{capitalizeTerm(terms.activity)} privada</span>
+        <span>Ocultar {terms.activity} en vistas públicas</span>
       </CheckRow>
+      <label className="wide-field">
+        <span>Etiquetas (separadas por coma)</span>
+        <input
+          value={draft.tags.join(",")}
+          onChange={e => patch("tags", e.target.value.split(","))}
+        />
+      </label>
       <label className="wide-field">
         <span>Notas</span>
         <textarea
@@ -153,25 +173,34 @@ export function GameGeneralPanel({
           <label>
             <span>Requiere completar antes</span>
             <select value="" onChange={event => addDependency(event.target.value)}>
-              <option value="">Agregar {terms.activity} previa…</option>
+              <option value="">Seleccionar dependencia…</option>
               {dependencyOptions.map(game => (
                 <option
                   key={game.id}
                   value={game.id}
-                  disabled={draft.dependencies.includes(game.id)}
+                  disabled={
+                    draft.dependencies.includes(game.id) ||
+                    wouldCreateDependencyCycle(data.games, draft.id, game.id)
+                  }
                 >
-                  {game.title}
+                  {dependencyLabel(game, !data.preferences.hidePrivateByDefault || draft.private)}
                 </option>
               ))}
             </select>
-            <small>Las dependencias pendientes bloquean la {terms.activity} en la lista.</small>
+            <small>
+              Las dependencias pendientes bloquean el acceso en la lista. Las opciones que formarían
+              un ciclo están deshabilitadas.
+            </small>
           </label>
         </FormGrid>
         {draft.dependencies.length > 0 && (
           <div className="dependency-selection">
             {draft.dependencies.map(id => (
               <span key={id}>
-                {data.games.find(game => game.id === id)?.title ?? id}
+                {dependencyLabel(
+                  data.games.find(game => game.id === id),
+                  !data.preferences.hidePrivateByDefault || draft.private
+                )}
                 <button
                   type="button"
                   aria-label={`Quitar dependencia ${id}`}

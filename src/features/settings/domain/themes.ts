@@ -1,7 +1,7 @@
 import type { ThemeColors, ThemeId } from "../../../shared/kernel/quest";
 
 export interface ThemeDefinition {
-  id: Exclude<ThemeId, "custom">;
+  id: Exclude<ThemeId, "custom" | "system">;
   label: string;
   description: string;
   colors: ThemeColors;
@@ -14,14 +14,14 @@ export const THEMES: ThemeDefinition[] = [
     description: "Oscuro con acentos violeta y cian.",
     colors: {
       background: "#0d0a17",
-      container: "#0d0a17",
-      sidebar: "#0d0a17",
-      panel: "#171126",
-      panelAlt: "#211a35",
+      container: "#100e1a",
+      sidebar: "#151121",
+      panel: "#1c182a",
+      panelAlt: "#282137",
       border: "#443762",
       text: "#f4f0ff",
       muted: "#aaa0bd",
-      primary: "#a673ff",
+      primary: "#b28aff",
       accent: "#61e7ff",
       success: "#7effa2",
       warning: "#ffd56a",
@@ -33,11 +33,11 @@ export const THEMES: ThemeDefinition[] = [
     label: "Grafito",
     description: "Neutro, sobrio y de alto contraste.",
     colors: {
-      background: "#111315",
-      container: "#111315",
-      sidebar: "#15191d",
-      panel: "#1b1f23",
-      panelAlt: "#252b31",
+      background: "#121518",
+      container: "#14181c",
+      sidebar: "#191e23",
+      panel: "#20262c",
+      panelAlt: "#2a333b",
       border: "#47515b",
       text: "#f5f7f8",
       muted: "#a8b0b7",
@@ -45,7 +45,7 @@ export const THEMES: ThemeDefinition[] = [
       accent: "#77c7d9",
       success: "#76c893",
       warning: "#e9c46a",
-      danger: "#ef767a",
+      danger: "#ff969a",
     },
   },
   {
@@ -53,11 +53,11 @@ export const THEMES: ThemeDefinition[] = [
     label: "Bosque",
     description: "Oscuro con verdes naturales.",
     colors: {
-      background: "#0b1512",
-      container: "#0b1512",
-      sidebar: "#0e1b17",
-      panel: "#12231d",
-      panelAlt: "#1a3028",
+      background: "#0d1915",
+      container: "#101f19",
+      sidebar: "#14261e",
+      panel: "#192d24",
+      panelAlt: "#243d31",
       border: "#355c4d",
       text: "#edf7f1",
       muted: "#9bb7aa",
@@ -65,7 +65,7 @@ export const THEMES: ThemeDefinition[] = [
       accent: "#83d9c2",
       success: "#8ee3a5",
       warning: "#e8c66a",
-      danger: "#f07f79",
+      danger: "#ff9c95",
     },
   },
   {
@@ -73,24 +73,29 @@ export const THEMES: ThemeDefinition[] = [
     label: "Claro",
     description: "Fondos claros y controles definidos.",
     colors: {
-      background: "#f4f6fb",
-      container: "#f4f6fb",
+      background: "#f3f5fa",
+      container: "#f3f5fa",
       sidebar: "#ffffff",
       panel: "#ffffff",
-      panelAlt: "#e9edf5",
+      panelAlt: "#edf0f7",
       border: "#b7c0d0",
       text: "#18202b",
       muted: "#5f6b7a",
-      primary: "#7357c8",
-      accent: "#076f89",
-      success: "#16834b",
-      warning: "#a76600",
-      danger: "#bd3343",
+      primary: "#6242ad",
+      accent: "#065d73",
+      success: "#0c6e3b",
+      warning: "#875000",
+      danger: "#a51f32",
     },
   },
 ];
 
-export function getThemeColors(theme: ThemeId, customTheme: ThemeColors): ThemeColors {
+export function getThemeColors(
+  theme: ThemeId,
+  customTheme: ThemeColors,
+  systemLight = false
+): ThemeColors {
+  if (theme === "system") return getThemeColors(systemLight ? "light" : "midnight", customTheme);
   return theme === "custom"
     ? { ...THEMES[0].colors, ...customTheme }
     : (THEMES.find(candidate => candidate.id === theme)?.colors ?? THEMES[0].colors);

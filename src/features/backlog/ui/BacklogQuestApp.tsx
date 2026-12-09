@@ -1,47 +1,40 @@
 import { useState } from "react";
 import { ThemeProvider } from "styled-components";
-import type {
-  AppView,
-  QuestData,
-  Channel,
-  Activity,
-  Resource,
-  OwnershipDisplayRules,
-} from "../../../shared/kernel/quest";
+import type { AppView, QuestData, Activity } from "../../../shared/kernel/quest";
+import { editActivities } from "../../../shared/kernel/activityTools";
 import { findScheduleConflicts } from "../../../shared/kernel/schedule";
-import { getThemeColors, themeStyle } from "../../settings";
+import { getThemeColors, themeStyle, useSystemTheme } from "../../settings";
 import { VocabularyProvider } from "../../../shared/vocabulary";
 import { GameEditor, type GameEditorMissionIntent, type SavedMissionRelation } from "../../games";
+import { useFontScale } from "./useFontScale";
+import { useAppRoute } from "./useAppRoute";
+import { phase5Actions } from "../application/phase5Actions";
+import { AppActivityDetail } from "./AppActivityDetail";
+import { AppToolbar } from "./AppToolbar";
 import { CompletionModal, MissionEditor } from "../../missions";
 import { recommendationMoveMessage } from "../../queue";
 import type { BacklogStorage } from "../application/ports";
 import { moveRecommendation } from "../application/recommendationMovement";
 import { useBacklogCommands } from "../application/useBacklogCommands";
+import { createCatalogCommands } from "../application/catalogCommands";
+import { createMissionActions } from "../application/missionActions";
 import {
   appendGame,
   linkMissionRelation,
   removeCopy,
   removeGameContent,
   removePlaythrough,
-  replaceCopyPlatforms,
-  replaceOwnershipCatalog,
   replaceGame,
-  replacePlatforms,
-  updateActivityPriority,
 } from "../application/backlogMutations";
 import { BacklogView } from "./BacklogView";
 import {
-  abandonMission,
   activateMission,
-  deferMission,
   finishMission,
   moveQueueOneStep,
-  pauseMission,
-  sendMissionToEnd,
+  moveQueueToPosition,
   updatePreferences,
 } from "../domain/backlog";
 import { AppNavigation } from "./AppNavigation";
-import { AppTopbar } from "./AppTopbar";
 import { BacklogScope } from "./BacklogStyles";
 import { UndoToast } from "./UndoToast";
 
@@ -56,7 +49,15 @@ export function BacklogQuestApp({
 }) {
   const commands = useBacklogCommands(initialData, storage);
   const { data } = commands;
-  const [view, setView] = useState<AppView>(data.preferences.activeView || "dashboard");
+  const systemLight = useSystemTheme();
+  useFontScale(data.preferences.fontScale);
+  const [initialView] = useState<AppView>(data.preferences.activeView || "dashboard");
+  const { route, setView, openDetail, closeDetail } = useAppRoute(
+    initialView,
+    storage.activeWorkspace?.() ?? "default"
+  );
+  const view = route.view;
+  const detail = data.games.find(game => game.id === route.gameId);
   const [selectedGameId, setSelectedGameId] = useState<string | null>(null);
   const [gameEditorIntent, setGameEditorIntent] = useState<GameEditorMissionIntent>();
   const [creatingGame, setCreatingGame] = useState(false);
@@ -92,28 +93,9 @@ export function BacklogQuestApp({
     setSelectedGameId(closeEditor ? null : game.id);
   }
 
-  function updatePlatforms(platforms: Resource[]) {
-    commands.commit(
-      current => replacePlatforms(current, platforms),
-      "Recursos guardados y referencias actualizadas."
-    );
-  }
-
-  function updateCopyPlatforms(platforms: Channel[]) {
-    commands.commit(
-      current => replaceCopyPlatforms(current, platforms),
-      "Canales guardados y modalidades actualizadas.",
-      false
-    );
-  }
-
-  function updateOwnershipCatalog(ownership: string[], rules: OwnershipDisplayRules) {
-    commands.commit(
-      current => replaceOwnershipCatalog(current, ownership, rules),
-      "Formas de acceso guardadas; los valores históricos permanecen intactos.",
-      false
-    );
-  }
+  const { updatePlatforms, updateCopyPlatforms, updateOwnershipCatalog } = createCatalogCommands(
+    commands.commit
+  );
 
   function openMissionRelation(missionId: string, kind: GameEditorMissionIntent["kind"]) {
     const mission = data.missions.find(item => item.id === missionId);
@@ -155,113 +137,116 @@ export function BacklogQuestApp({
     setSelectedGameId(null);
   }
 
-  function destructiveAllowed(message: string): boolean {
-    return !data.preferences.confirmDestructiveActions || window.confirm(message);
-  }
-
-  const sharedActions = {
-    onEditGame: setSelectedGameId,
+  const sharedActions = createMissionActions(data, commands.commit, {
+    onEditGame: openDetail,
     onFinish: setCompletionMissionId,
-    onDefer: (missionId: string) =>
-      commands.commit(
-        current => deferMission(current, missionId),
-        `Misión aplazada a la posición ${data.preferences.deferPosition}.`
-      ),
-    onPause: (missionId: string) =>
-      commands.commit(
-        current => pauseMission(current, missionId),
-        "Misión pausada; conserva su lugar en la lista."
-      ),
-    onSendEnd: (missionId: string) => {
-      if (!destructiveAllowed("¿Enviar esta misión al final de la lista?")) return;
-      commands.commit(
-        current => sendMissionToEnd(current, missionId),
-        "Misión enviada al final de la lista."
-      );
-    },
-    onAbandon: (missionId: string) => {
-      if (!destructiveAllowed("¿Abandonar este recorrido? El progreso seguirá en el historial."))
-        return;
-      commands.commit(
-        current => abandonMission(current, missionId),
-        "Misión abandonada y archivada."
-      );
-    },
-    onEditMission: (missionId: string) => setMissionEditor({ missionId, gameId: null }),
-    onAddCopyForMission: (missionId: string) => openMissionRelation(missionId, "copy"),
-    onAddPlaythroughForMission: (missionId: string) =>
-      openMissionRelation(missionId, "playthrough"),
+    onEditMission: missionId => setMissionEditor({ missionId, gameId: null }),
+    onAddCopyForMission: missionId => openMissionRelation(missionId, "copy"),
+    onAddPlaythroughForMission: missionId => openMissionRelation(missionId, "playthrough"),
     onManageContentsForMission: manageMissionContents,
-    onChangePriority: (gameId: string, priority: string) =>
-      commands.commit(
-        current => updateActivityPriority(current, gameId, priority),
-        `Prioridad de ${data.games.find(game => game.id === gameId)?.title ?? "la actividad"} cambiada a ${priority}.`
-      ),
-  };
+  });
 
   return (
-    <ThemeProvider theme={getThemeColors(data.preferences.theme, data.preferences.customTheme)}>
+    <ThemeProvider
+      theme={getThemeColors(data.preferences.theme, data.preferences.customTheme, systemLight)}
+    >
       <VocabularyProvider preferences={data.preferences}>
         <BacklogScope>
           <div
-            className={`app-shell ${data.preferences.compactCards ? "compact-mode" : ""}`}
-            style={themeStyle(data.preferences.theme, data.preferences.customTheme)}
+            className={`app-shell ${data.preferences.compactCards ? "compact-mode" : ""} ${data.preferences.motionPreference === "reduced" ? "reduce-motion" : ""}`}
+            style={themeStyle(data.preferences.theme, data.preferences.customTheme, systemLight)}
           >
             <AppNavigation activeView={view} onNavigate={changeView} />
 
             <main className="main-content" id="main-content">
-              <AppTopbar
+              {commands.storageError && (
+                <p role="alert" className="storage-alert">
+                  {commands.storageError} Los cambios actuales no están guardados.
+                </p>
+              )}
+              <AppToolbar
+                data={data}
+                onSelect={openDetail}
+                onNavigate={changeView}
                 view={view}
+                workspaceName={
+                  storage.workspaces?.().find(item => item.id === storage.activeWorkspace?.())?.name
+                }
                 onExport={commands.exportData}
                 onCreateGame={() => setCreatingGame(true)}
               />
-              <BacklogView
-                view={view}
-                data={data}
-                storage={storage}
-                onOpenView={changeView}
-                onSelectGame={setSelectedGameId}
-                onCreateGame={() => setCreatingGame(true)}
-                onEditMission={missionId => setMissionEditor({ missionId, gameId: null })}
-                onActivate={gameId => setMissionEditor({ missionId: null, gameId })}
-                onMove={(id, direction) =>
-                  commands.commit(
-                    current => moveQueueOneStep(current, id, direction),
-                    "Posición de lista actualizada."
-                  )
-                }
-                onMoveRecommendation={(id, target) =>
-                  commands.commit(
-                    current => moveRecommendation(current, id, target),
-                    recommendationMoveMessage(target)
-                  )
-                }
-                onPreferencesChange={(patch, message) =>
-                  commands.commit(current => updatePreferences(current, patch), message, false)
-                }
-                onPlatformsChange={updatePlatforms}
-                onCopyPlatformsChange={updateCopyPlatforms}
-                onOwnershipCatalogChange={updateOwnershipCatalog}
-                onReplaceData={imported => {
-                  commands.replace(imported);
-                  setView(imported.preferences.activeView || "dashboard");
-                }}
-                demoActive={commands.demoActive}
-                onStartDemo={example => {
-                  const demo = commands.startDemo(example);
-                  setView(demo.preferences.activeView || "dashboard");
-                }}
-                onRestoreDemo={() => {
-                  const restored = commands.restoreDemo();
-                  if (restored) setView(restored.preferences.activeView || "dashboard");
-                }}
-                onKeepDemo={commands.keepDemo}
-                onReset={() => {
-                  commands.reset();
-                  setView("dashboard");
-                }}
-                missionActions={sharedActions}
-              />
+              {detail && (
+                <AppActivityDetail
+                  key={detail.id}
+                  game={detail}
+                  commands={commands}
+                  onBack={closeDetail}
+                  onEdit={() => setSelectedGameId(detail.id)}
+                  onActivate={() => setMissionEditor({ missionId: null, gameId: detail.id })}
+                />
+              )}
+              <div hidden={Boolean(detail)}>
+                <BacklogView
+                  view={view}
+                  data={data}
+                  storage={storage}
+                  onOpenView={changeView}
+                  onSelectGame={openDetail}
+                  onCreateGame={() => setCreatingGame(true)}
+                  onBulkEdit={(ids, patch) =>
+                    commands.commit(
+                      current => editActivities(current, ids, patch),
+                      "Selección actualizada."
+                    )
+                  }
+                  onEditMission={missionId => setMissionEditor({ missionId, gameId: null })}
+                  onActivate={gameId => setMissionEditor({ missionId: null, gameId })}
+                  onMove={(id, direction) =>
+                    commands.commit(
+                      current => moveQueueOneStep(current, id, direction),
+                      "Posición de lista actualizada."
+                    )
+                  }
+                  onMovePosition={(id, position) =>
+                    commands.commit(
+                      current => moveQueueToPosition(current, id, position),
+                      "Posición de lista actualizada."
+                    )
+                  }
+                  {...phase5Actions(commands, changeView)}
+                  onMoveRecommendation={(id, target) =>
+                    commands.commit(
+                      current => moveRecommendation(current, id, target),
+                      recommendationMoveMessage(target)
+                    )
+                  }
+                  onPreferencesChange={(patch, message) =>
+                    commands.commit(current => updatePreferences(current, patch), message, false)
+                  }
+                  onPlatformsChange={updatePlatforms}
+                  onCopyPlatformsChange={updateCopyPlatforms}
+                  onOwnershipCatalogChange={updateOwnershipCatalog}
+                  onReplaceData={imported => {
+                    const saved = commands.replace(imported);
+                    if (saved) setView(imported.preferences.activeView || "dashboard");
+                    return saved;
+                  }}
+                  demoActive={commands.demoActive}
+                  onStartDemo={example => {
+                    const demo = commands.startDemo(example);
+                    setView(demo.preferences.activeView || "dashboard");
+                  }}
+                  onRestoreDemo={() => {
+                    const restored = commands.restoreDemo();
+                    if (restored) setView(restored.preferences.activeView || "dashboard");
+                  }}
+                  onKeepDemo={commands.keepDemo}
+                  onReset={() => {
+                    if (commands.reset()) setView("dashboard");
+                  }}
+                  missionActions={sharedActions}
+                />
+              </div>
             </main>
 
             {(selectedGame || creatingGame) && (
@@ -269,6 +254,9 @@ export function BacklogQuestApp({
                 game={selectedGame}
                 data={data}
                 missionIntent={gameEditorIntent}
+                onPreferencesChange={(patch, message) =>
+                  commands.commit(current => updatePreferences(current, patch), message, false)
+                }
                 onClose={() => {
                   setSelectedGameId(null);
                   setCreatingGame(false);
@@ -319,6 +307,9 @@ export function BacklogQuestApp({
                 initialGameId={missionEditor.gameId}
                 onClose={() => setMissionEditor(null)}
                 onManageContents={openContentManager}
+                onPreferencesChange={(patch, message) =>
+                  commands.commit(current => updatePreferences(current, patch), message, false)
+                }
                 onSave={form => {
                   const conflicts = findScheduleConflicts(data, form.sessions, editingMission?.id);
                   if (conflicts.length && !form.replaceOccupied) return;

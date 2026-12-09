@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { QuestData, CompletionFormValue, Mission } from "../../../shared/kernel/quest";
 import {
-  copyDeviceIds,
+  selectableCopyDeviceIds,
   copyDeviceLabel,
   deviceName,
   inferDeviceIds,
@@ -33,19 +33,17 @@ export function CompletionModal({
   const [replayIntent, setReplayIntent] = useState<CompletionFormValue["replayIntent"]>("maybe");
   const [copyId, setCopyId] = useState(mission.copyId);
   const selectedCopy = game.copies.find(copy => copy.id === copyId) ?? game.copies[0];
-  const allowedDeviceIds = copyDeviceIds(data, selectedCopy);
-  const [deviceId, setDeviceId] = useState(
-    mission.activeDeviceId ??
-      inferDeviceIds(data, mission.activeDevice)[0] ??
-      allowedDeviceIds[0] ??
-      ""
-  );
+  const allowedDeviceIds = selectableCopyDeviceIds(data, selectedCopy);
+  const [deviceId, setDeviceId] = useState(() => {
+    const previous = mission.activeDeviceId ?? inferDeviceIds(data, mission.activeDevice)[0];
+    return previous && allowedDeviceIds.includes(previous) ? previous : "";
+  });
   const device = deviceId ? deviceName(data, deviceId) : "Por confirmar";
   const [notes, setNotes] = useState("");
   function selectCopy(nextCopyId: string) {
     setCopyId(nextCopyId);
     const nextCopy = game.copies.find(copy => copy.id === nextCopyId);
-    const nextDeviceIds = copyDeviceIds(data, nextCopy);
+    const nextDeviceIds = selectableCopyDeviceIds(data, nextCopy);
     setDeviceId(current => (nextDeviceIds.includes(current) ? current : (nextDeviceIds[0] ?? "")));
   }
   return (
@@ -57,7 +55,7 @@ export function CompletionModal({
       >
         <RelationSummary>
           <div>
-            <span>{capitalizeTerm(terms.journey)} vinculado</span>
+            <span>{capitalizeTerm(terms.journey)}</span>
             <strong>
               {linkedPlaythrough
                 ? `#${linkedPlaythrough.number} · ${activityStatusLabel(linkedPlaythrough.status, terms)}`
@@ -101,11 +99,11 @@ export function CompletionModal({
               onChange={event => setScope(event.target.value as CompletionFormValue["scope"])}
             >
               <option value="content">Solo {mission.contentTitle}</option>
-              <option value="game">Toda la {terms.activity}</option>
+              <option value="game">Registro completo · {terms.activity}</option>
             </select>
           </label>
           <label>
-            <span>¿Quieres repetir esta {terms.activity}?</span>
+            <span>¿Quieres repetir {terms.activity}?</span>
             <select
               value={replayIntent}
               onChange={event =>
@@ -118,19 +116,16 @@ export function CompletionModal({
             </select>
           </label>
           <label>
-            <span>{capitalizeTerm(terms.variant)} utilizada</span>
+            <span>{capitalizeTerm(terms.variant)}</span>
             <select value={copyId} onChange={event => selectCopy(event.target.value)}>
-              <option value="">Sin {terms.variant} vinculada</option>
+              <option value="">Sin vínculo de {terms.variant}</option>
               {game.copies.map(copy => (
                 <option key={copy.id} value={copy.id}>
                   {copy.library} · {copyDeviceLabel(data, copy)} · {copy.ownership}
                 </option>
               ))}
             </select>
-            <small>
-              Si eliges una {terms.variant}, quedará registrada en el {terms.journey} y en el
-              historial.
-            </small>
+            <small>La selección quedará registrada en {terms.journey} y en el historial.</small>
           </label>
           <label htmlFor="completion-device">
             <span>{capitalizeTerm(terms.resource)} final</span>
@@ -156,6 +151,7 @@ export function CompletionModal({
           <Button onClick={onClose}>Cancelar</Button>
           <Button
             variant="primary"
+            disabled={Boolean(deviceId && !allowedDeviceIds.includes(deviceId))}
             onClick={() =>
               onComplete({ result, scope, replayIntent, copyId, device, deviceId, notes })
             }

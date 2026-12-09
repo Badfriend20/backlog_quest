@@ -1,8 +1,10 @@
-import { useId } from "react";
+import { useId, useRef, useState } from "react";
 import type { AppView } from "../../../shared/kernel/quest";
-import { useDismissiblePopover } from "../../../shared/ui";
+import { Button, Modal, useSessionViewState } from "../../../shared/ui";
 import { useVocabulary } from "../../../shared/vocabulary";
 import { NavigationItems, navigationItems } from "./NavigationItems";
+import { NavigationIcon } from "./NavigationIcon";
+import { Icon } from "../../../shared/ui";
 
 interface AppNavigationProps {
   activeView: AppView;
@@ -11,36 +13,47 @@ interface AppNavigationProps {
 
 export function AppNavigation({ activeView, onNavigate }: Readonly<AppNavigationProps>) {
   const terms = useVocabulary();
-  const {
-    open: mobileMenuOpen,
-    rootRef: headerRef,
-    triggerRef,
-    toggle,
-    close,
-  } = useDismissiblePopover<HTMLElement>();
+  const [collapsed, setCollapsed] = useSessionViewState("sidebar:collapsed", false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const pending = useRef<AppView | null>(null);
   const navigationId = useId();
-
   function navigate(view: AppView) {
     onNavigate(view);
-    close();
   }
-
+  function choose(view: AppView) {
+    pending.current = view;
+    window.history.back();
+  }
+  function close() {
+    setMobileMenuOpen(false);
+    const next = pending.current;
+    pending.current = null;
+    if (next) onNavigate(next);
+  }
   return (
     <>
       <a className="skip-link" href="#main-content">
         Saltar al contenido
       </a>
 
-      <aside className="sidebar">
+      <aside className="sidebar" data-collapsed={collapsed}>
         <div className="brand">
           <span className="brand-icon" aria-hidden="true">
-            👾
+            <NavigationIcon view="library" />
           </span>
           <div>
             <strong>Backlog Quest</strong>
-            <small>Guardado local · v2.6.0</small>
+            <small>Guardado local · v3.0.0</small>
           </div>
         </div>
+        <Button
+          aria-label={collapsed ? "Expandir navegación" : "Contraer navegación"}
+          aria-expanded={!collapsed}
+          onClick={() => setCollapsed(value => !value)}
+        >
+          <Icon name={collapsed ? "right" : "left"} />
+          <span className="sidebar-toggle-label">{collapsed ? "Expandir" : "Contraer"}</span>
+        </Button>
         <nav aria-label="Navegación principal">
           <NavigationItems activeView={activeView} onNavigate={navigate} />
         </nav>
@@ -50,44 +63,73 @@ export function AppNavigation({ activeView, onNavigate }: Readonly<AppNavigation
         </div>
       </aside>
 
-      <header className="mobile-app-header" ref={headerRef}>
-        <div className="mobile-header-bar">
-          <div className="mobile-brand">
-            <span className="brand-icon" aria-hidden="true">
-              👾
-            </span>
-            <div>
-              <strong>Backlog Quest</strong>
-              <small>{navigationItems(terms).find(item => item.id === activeView)?.label}</small>
+      <div className="mobile-navigation-root">
+        <header className="mobile-app-header">
+          <div className="mobile-header-bar">
+            <div className="mobile-brand">
+              <span className="brand-icon" aria-hidden="true">
+                <NavigationIcon view="library" />
+              </span>
+              <div>
+                <strong>Backlog Quest</strong>
+                <small>
+                  v3.0.0 · {navigationItems(terms).find(item => item.id === activeView)?.label}
+                </small>
+              </div>
             </div>
-          </div>
-          <button
-            ref={triggerRef}
-            type="button"
-            className="mobile-menu-button"
-            aria-expanded={mobileMenuOpen}
-            aria-controls={navigationId}
-            aria-label={mobileMenuOpen ? "Cerrar navegación" : "Abrir navegación"}
-            onClick={toggle}
-          >
-            <span aria-hidden="true">{mobileMenuOpen ? "×" : "☰"}</span>
-          </button>
-        </div>
-        {mobileMenuOpen && (
-          <>
             <button
               type="button"
-              className="mobile-navigation-overlay"
-              data-navigation-overlay
-              aria-label="Cerrar navegación"
-              onClick={() => close()}
-            />
-            <nav id={navigationId} className="mobile-navigation" aria-label="Navegación principal">
-              <NavigationItems activeView={activeView} onNavigate={navigate} />
-            </nav>
-          </>
-        )}
-      </header>
+              className="mobile-menu-button"
+              aria-expanded={mobileMenuOpen}
+              aria-controls={mobileMenuOpen ? navigationId : undefined}
+              aria-label={mobileMenuOpen ? "Cerrar navegación" : "Abrir navegación"}
+              onClick={() => setMobileMenuOpen(true)}
+            >
+              <span aria-hidden="true">
+                <Icon name={mobileMenuOpen ? "close" : "menu"} size={24} />
+              </span>
+            </button>
+          </div>
+        </header>
+        <nav className="mobile-bottom-nav" aria-label="Accesos principales">
+          {navigationItems(terms)
+            .slice(0, 4)
+            .map(item => (
+              <button
+                type="button"
+                key={item.id}
+                aria-current={activeView === item.id ? "page" : undefined}
+                onClick={() => navigate(item.id)}
+              >
+                <span aria-hidden="true" className="bottom-icon">
+                  <NavigationIcon view={item.id} />
+                </span>
+                <span>{item.label}</span>
+              </button>
+            ))}
+          <button
+            type="button"
+            aria-current={
+              ["history", "platforms", "settings"].includes(activeView) ? "page" : undefined
+            }
+            aria-expanded={mobileMenuOpen}
+            aria-controls={mobileMenuOpen ? navigationId : undefined}
+            onClick={() => setMobileMenuOpen(true)}
+          >
+            <span aria-hidden="true" className="bottom-icon">
+              <Icon name="more" size={22} />
+            </span>
+            <span>Más</span>
+          </button>
+        </nav>
+      </div>
+      {mobileMenuOpen && (
+        <Modal size="sheet" eyebrow="NAVEGACIÓN" title="Más secciones" onClose={close}>
+          <nav id={navigationId} aria-label="Secciones adicionales" className="more-navigation">
+            <NavigationItems activeView={activeView} onNavigate={choose} secondaryOnly />
+          </nav>
+        </Modal>
+      )}
     </>
   );
 }

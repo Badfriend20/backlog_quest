@@ -214,3 +214,23 @@ El control **Editar misión** permite seleccionar otro contenido existente, camb
 - Importar o normalizar nunca borra datos existentes para reconstruirlos artificialmente.
 - Solo se importan respaldos del formato actual con `schemaVersion: 2`; los formatos anteriores o
   desconocidos se rechazan.
+
+## Ampliaciones funcionales de 3.0
+
+- Inicio configurable y objetivos de periodo calculados desde sesiones y recorridos reales.
+- Colección con portadas locales, favoritos, archivo, duplicación, filtros guardados, plantillas,
+  edición masiva y detalle independiente. El progreso cuantificable es un registro manual separado.
+- Lista y rotación con filtros persistentes, pesos por factor, simulación, movimiento por grupos y
+  arrastre de posiciones visibles. La simulación no modifica la lista real.
+- Recursos y canales con compatibilidad explícita: sin propiedad significa sin restricciones;
+  una lista vacía significa ningún recurso compatible.
+- Plan con excepciones individuales y exportación ICS; historial con filtros, estadísticas y CSV.
+- Campos tipados, objetivos por actividad, sesiones manuales y temporizador de sesión.
+- Configuración con temas guardados, apariencia automática, tamaño de texto, búsqueda, espacios
+  independientes y portabilidad parcial. Las preferencias de vocabulario son propias del espacio.
+- El espacio principal y el activo no pueden vaciarse ni archivarse desde el administrador de
+  espacios. Solo un espacio archivado puede eliminarse definitivamente allí.
+- La navegación por teclado, Back y modales protege formularios y datos no guardados en los
+  escenarios que admite el navegador. La privacidad no convierte un respaldo completo en anónimo.
+
+Los límites y evidencias están en [renovación 3.0](V3_RENOVACION.md).

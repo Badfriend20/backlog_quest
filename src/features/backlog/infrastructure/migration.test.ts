@@ -2,9 +2,134 @@ import { describe, expect, it } from "vitest";
 import defaultBacklogJson from "../../../data/backlog.json";
 import { quickCopyKey } from "../../../shared/kernel/questSelectors";
 import { withBacklogFixture } from "../../../shared/testing/backlogFixture";
+import { createActivityTemplate } from "../../../shared/kernel/activityTools";
+import { defaultCollectionFilters } from "../../../shared/kernel/smartCollections";
 import { normalizeBacklog } from "./migration";
 
 describe("normalización del formato actual", () => {
+  it("conserva las preferencias nuevas de fase seis en JSON 2", () => {
+    const data = withBacklogFixture(normalizeBacklog(defaultBacklogJson));
+    data.preferences.smartCollections = [
+      {
+        id: "collection",
+        name: "Favoritos",
+        filters: { ...defaultCollectionFilters(), favoriteOnly: true },
+      },
+    ];
+    data.preferences.savedThemes = [
+      { id: "palette", name: "Paleta", colors: { ...data.preferences.customTheme } },
+    ];
+    data.preferences.activeSavedThemeId = "palette";
+    data.preferences.theme = "custom";
+    data.preferences.fontScale = 1.2;
+    data.preferences.motionPreference = "reduced";
+    const restored = normalizeBacklog(JSON.parse(JSON.stringify(data)));
+    expect(restored.preferences).toMatchObject({
+      smartCollections: data.preferences.smartCollections,
+      savedThemes: data.preferences.savedThemes,
+      activeSavedThemeId: "palette",
+      theme: "custom",
+      fontScale: 1.2,
+      motionPreference: "reduced",
+    });
+    expect(restored.games.map(g => g.id)).toEqual(data.games.map(g => g.id));
+    data.preferences.theme = "system";
+    expect(normalizeBacklog(data).preferences.theme).toBe("system");
+  });
+  it("normaliza preferencias inválidas y mantiene compatibilidad con respaldos anteriores", () => {
+    const data = withBacklogFixture(normalizeBacklog(defaultBacklogJson));
+    delete data.preferences.smartCollections;
+    delete data.preferences.savedThemes;
+    delete data.preferences.fontScale;
+    delete data.preferences.motionPreference;
+    expect(normalizeBacklog(data).preferences).toMatchObject({
+      smartCollections: [],
+      savedThemes: [],
+      fontScale: 1,
+      motionPreference: "system",
+    });
+    data.preferences.fontScale = 9;
+    data.preferences.savedThemes = [
+      {
+        id: "invalid",
+        name: "Inválido",
+        colors: { ...data.preferences.customTheme, text: "url(foo)" },
+      },
+    ];
+    expect(normalizeBacklog(data).preferences).toMatchObject({ savedThemes: [], fontScale: 1 });
+  });
+  it("conserva pesos, filtros y excepciones de calendario de fase 5", () => {
+    const data = withBacklogFixture(normalizeBacklog(defaultBacklogJson));
+    data.preferences.rotationWeights = {
+      priority: 2,
+      manualOrder: 1,
+      rotationDebt: 1,
+      devicePriority: 1,
+      activeDevicePenalty: 1,
+      diversityAdjustment: 0.5,
+    };
+    data.preferences.queueFilters = {
+      query: "prueba",
+      state: "queued",
+      priority: "",
+      channel: "",
+      resource: "",
+      tag: "",
+      dependency: "all",
+      availability: "future",
+      showArchived: false,
+      showPrivate: false,
+    };
+    data.scheduleOverrides = [
+      {
+        id: "one",
+        missionId: data.missions[0].id,
+        date: "2030-02-04",
+        action: "add",
+        slotId: "first",
+        durationMin: 45,
+        durationMax: 75,
+        notes: "",
+        changeId: "group",
+      },
+    ];
+    const restored = normalizeBacklog(JSON.parse(JSON.stringify(data)));
+    expect(restored.preferences.rotationWeights).toEqual(data.preferences.rotationWeights);
+    expect(restored.preferences.queueFilters).toEqual(data.preferences.queueFilters);
+    expect(restored.scheduleOverrides).toEqual(data.scheduleOverrides);
+  });
+  it("conserva las extensiones de catálogo de fase cuatro al serializar e importar", () => {
+    const data = withBacklogFixture(normalizeBacklog(defaultBacklogJson));
+    const game = data.games[1];
+    game.favorite = true;
+    game.archived = true;
+    game.cover = "data:image/png;base64,abcd";
+    game.tags = ["prueba"];
+    game.sessions = [{ id: "s", date: "2026-12-08", minutes: 35, notes: "real" }];
+    data.preferences.dashboardModules = ["today", "metrics"];
+    data.preferences.activityTemplates = [createActivityTemplate("Modelo", game)];
+    data.preferences.missionTemplates = [
+      {
+        id: "template",
+        name: "Plan",
+        sessions: [{ weekday: 1, slotId: "first" }],
+        durationMin: 30,
+        durationMax: 60,
+        notes: "",
+      },
+    ];
+    const restored = normalizeBacklog(JSON.parse(JSON.stringify(data)));
+    expect(restored.games[1]).toMatchObject({
+      favorite: true,
+      archived: true,
+      cover: game.cover,
+      tags: game.tags,
+      sessions: game.sessions,
+    });
+    expect(restored.preferences.dashboardModules).toEqual(data.preferences.dashboardModules);
+    expect(restored.preferences.activityTemplates).toEqual(data.preferences.activityTemplates);
+    expect(restored.preferences.missionTemplates).toEqual(data.preferences.missionTemplates);
+  });
   it("importa un respaldo válido con schemaVersion 2", () => {
     const normalized = normalizeBacklog(defaultBacklogJson);
 
@@ -30,6 +155,12 @@ describe("normalización del formato actual", () => {
     expect(normalized.games[0].contents[0].id).toBe("main-campaign");
   });
 
+  it("rechaza identificadores duplicados sin modificar el respaldo", () => {
+    const backup = withBacklogFixture(normalizeBacklog(defaultBacklogJson));
+    backup.games.push(structuredClone(backup.games[0]));
+    expect(() => normalizeBacklog(backup)).toThrow("identificadores duplicados");
+    expect(backup.games[0].id).toBe(backup.games.at(-1)?.id);
+  });
   it("rechaza explícitamente schemaVersion 1", () => {
     expect(() => normalizeBacklog({ schemaVersion: 1, games: [] })).toThrow(
       "formato anterior que ya no es compatible"

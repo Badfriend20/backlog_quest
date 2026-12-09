@@ -1,5 +1,6 @@
 import styled from "styled-components";
 import { IconButton } from "./IconButton";
+import { Icon } from "./Icon";
 
 export interface ReorderControlsProps {
   onMoveUp(): void;
@@ -30,10 +31,10 @@ export function ReorderControls({
   return (
     <ReorderGroup aria-label="Controles de orden">
       <IconButton aria-label="Subir" disabled={upDisabled} onClick={onMoveUp}>
-        ↑
+        <Icon name="up" />
       </IconButton>
       <IconButton aria-label="Bajar" disabled={downDisabled} onClick={onMoveDown}>
-        ↓
+        <Icon name="down" />
       </IconButton>
     </ReorderGroup>
   );

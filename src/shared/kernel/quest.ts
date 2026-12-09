@@ -61,7 +61,42 @@ export interface ActivityContent {
   notes: string;
 }
 
+export interface ActualSession {
+  id: string;
+  date: string;
+  minutes: number;
+  notes: string;
+}
+
+export interface ActivityGoal {
+  id: string;
+  title: string;
+  done: boolean;
+}
+export type ActivityFieldType = "text" | "number" | "date" | "boolean" | "select";
+
+export interface ActivityField {
+  id: string;
+  label: string;
+  value: string;
+  type?: ActivityFieldType;
+  options?: string[];
+}
+
+export interface MeasuredProgress {
+  unit: string;
+  current?: number;
+  target?: number;
+}
+
 export interface Activity {
+  favorite?: boolean;
+  archived?: boolean;
+  cover?: string;
+  sessions?: ActualSession[];
+  goals?: ActivityGoal[];
+  customFields?: ActivityField[];
+  measuredProgress?: MeasuredProgress;
   id: string;
   title: string;
   type: string;
@@ -156,6 +191,10 @@ export interface ScheduleOverride {
   missionId: string;
   action: "skip" | "add";
   notes: string;
+  slotId?: string;
+  durationMin?: number;
+  durationMax?: number;
+  changeId?: string;
 }
 
 export interface ActivityItem {
@@ -184,6 +223,8 @@ export interface Channel {
   id: string;
   name: string;
   active: boolean;
+  /** Undefined: unrestricted (legacy); an empty array: no compatible resources. */
+  compatibleResourceIds?: string[];
 }
 
 export interface SlotDefinition {
@@ -198,7 +239,7 @@ export interface SlotProfile {
   slots: [SlotDefinition, SlotDefinition];
 }
 
-export type ThemeId = "midnight" | "graphite" | "forest" | "light" | "custom";
+export type ThemeId = "midnight" | "graphite" | "forest" | "light" | "custom" | "system";
 export type VocabularyProfileId =
   "generic" | "gaming" | "reading" | "learning" | "projects" | "custom";
 
@@ -254,7 +295,88 @@ export interface ThemeColors {
   danger: string;
 }
 
+export type DashboardModule = "metrics" | "missions" | "today" | "rotation" | "resources" | "log";
+export interface ActivityTemplate {
+  id: string;
+  name: string;
+  activity: Pick<
+    Activity,
+    "type" | "priority" | "suggestedSession" | "notes" | "tags" | "contents" | "copies"
+  >;
+}
+export interface MissionTemplate {
+  id: string;
+  name: string;
+  sessions: ScheduleSession[];
+  durationMin: number;
+  durationMax: number;
+  notes: string;
+}
+export interface RotationWeights {
+  priority: number;
+  manualOrder: number;
+  rotationDebt: number;
+  devicePriority: number;
+  activeDevicePenalty: number;
+  diversityAdjustment: number;
+}
+export interface QueueFilters {
+  query: string;
+  state: string;
+  priority: string;
+  channel: string;
+  resource: string;
+  tag: string;
+  dateFrom?: string;
+  dateTo?: string;
+  dependency: "all" | "ready" | "blocked";
+  availability: "all" | "ready" | "future";
+  showArchived: boolean;
+  showPrivate: boolean;
+}
+export interface SmartCollectionFilters {
+  query: string;
+  status: string;
+  priority: string;
+  device: string;
+  channel: string;
+  favoriteOnly: boolean;
+  showArchived: boolean;
+  showPrivate: boolean;
+  tag: string;
+  content: string;
+  order: "unfinished-title" | "title" | "priority" | "recent";
+}
+export interface SmartCollection {
+  id: string;
+  name: string;
+  filters: SmartCollectionFilters;
+}
+export interface SavedTheme {
+  id: string;
+  name: string;
+  colors: ThemeColors;
+}
+export type PeriodGoalMetric = "minutes" | "sessions" | "completed";
+export interface PeriodGoal {
+  id: string;
+  period: string;
+  metric: PeriodGoalMetric;
+  target: number;
+}
+
 export interface AppPreferences {
+  periodGoals?: PeriodGoal[];
+  smartCollections?: SmartCollection[];
+  savedThemes?: SavedTheme[];
+  activeSavedThemeId?: string;
+  fontScale?: number;
+  motionPreference?: "system" | "reduced";
+  rotationWeights?: RotationWeights;
+  queueFilters?: QueueFilters;
+  dashboardModules?: DashboardModule[];
+  activityTemplates?: ActivityTemplate[];
+  missionTemplates?: MissionTemplate[];
   theme: ThemeId;
   customTheme: ThemeColors;
   vocabularyProfile: VocabularyProfileId;

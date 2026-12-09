@@ -1,5 +1,5 @@
 import type { QuestData } from "../../../shared/kernel/quest";
-import { CheckRow, Eyebrow } from "../../../shared/ui";
+import { Switch, Eyebrow } from "../../../shared/ui";
 import type { SettingsChangeHandler } from "./settingsTypes";
 import { SettingsCard } from "./SettingsStyles";
 
@@ -16,60 +16,81 @@ export function InterfaceSettingsSection({
       <h2>Presentación</h2>
       <div className="settings-form">
         <div className="setting-with-description">
-          <CheckRow>
-            <input
-              type="checkbox"
-              checked={data.preferences.compactCards}
-              onChange={event =>
-                onChange(
-                  { compactCards: event.target.checked },
-                  "Densidad de tarjetas actualizada."
-                )
-              }
-            />
-            <span>Vista compacta de tarjetas y lista</span>
-          </CheckRow>
+          <Switch
+            checked={data.preferences.compactCards}
+            onChange={event =>
+              onChange({ compactCards: event.target.checked }, "Densidad de tarjetas actualizada.")
+            }
+          >
+            Vista compacta de tarjetas y lista
+          </Switch>
           <small>
             Reduce el relleno y los espacios verticales en Inicio, Colección y Lista; no oculta
             información.
           </small>
         </div>
-        <CheckRow>
-          <input
-            type="checkbox"
-            checked={data.preferences.showTooltips}
+        <label>
+          Tamaño de texto
+          <select
+            value={data.preferences.fontScale ?? 1}
             onChange={event =>
-              onChange({ showTooltips: event.target.checked }, "Tooltips actualizados.")
+              onChange({ fontScale: Number(event.target.value) }, "Tamaño de texto actualizado.")
             }
-          />
-          <span>Mostrar explicaciones en chips</span>
-        </CheckRow>
-        <CheckRow>
-          <input
-            type="checkbox"
-            checked={data.preferences.hidePrivateByDefault}
-            onChange={event =>
-              onChange(
-                { hidePrivateByDefault: event.target.checked },
-                "Privacidad predeterminada actualizada."
-              )
-            }
-          />
-          <span>Ocultar actividades privadas por defecto</span>
-        </CheckRow>
-        <CheckRow>
-          <input
-            type="checkbox"
-            checked={data.preferences.confirmDestructiveActions}
+          >
+            <option value={1}>Normal (100%)</option>
+            <option value={1.1}>Grande (110%)</option>
+            <option value={1.2}>Muy grande (120%)</option>
+          </select>
+        </label>
+        <label>
+          Movimiento
+          <select
+            value={data.preferences.motionPreference ?? "system"}
             onChange={event =>
               onChange(
-                { confirmDestructiveActions: event.target.checked },
-                "Confirmaciones destructivas actualizadas."
+                { motionPreference: event.target.value === "reduced" ? "reduced" : "system" },
+                "Preferencia de movimiento actualizada."
               )
             }
-          />
-          <span>Confirmar abandonar o enviar al final</span>
-        </CheckRow>
+          >
+            <option value="system">Según el sistema</option>
+            <option value="reduced">Reducir animaciones</option>
+          </select>
+        </label>
+        <Switch
+          checked={data.preferences.showTooltips}
+          onChange={event =>
+            onChange({ showTooltips: event.target.checked }, "Tooltips actualizados.")
+          }
+        >
+          Mostrar explicaciones en chips
+        </Switch>
+        <Switch
+          checked={data.preferences.hidePrivateByDefault}
+          onChange={event =>
+            onChange(
+              { hidePrivateByDefault: event.target.checked },
+              "Privacidad predeterminada actualizada."
+            )
+          }
+        >
+          Ocultar actividades privadas por defecto
+        </Switch>
+        <small>
+          Los filtros explícitos pueden mostrar privados. El respaldo completo siempre conserva
+          todos los datos.
+        </small>
+        <Switch
+          checked={data.preferences.confirmDestructiveActions}
+          onChange={event =>
+            onChange(
+              { confirmDestructiveActions: event.target.checked },
+              "Confirmaciones destructivas actualizadas."
+            )
+          }
+        >
+          Confirmar abandonar o enviar al final
+        </Switch>
       </div>
     </SettingsCard>
   );
