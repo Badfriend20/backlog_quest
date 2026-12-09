@@ -23,7 +23,7 @@ Se inspeccionaron 28 capturas de siete vistas a 360, 390, 768 y 1280 píxeles de
 
 ## Guion manual Android físico y PWA instalada (pendiente)
 
-Usar una compilación de prueba servida por HTTPS en un origen separado del productivo; no importar datos personales hasta verificar recuperación. Empezar con un ejemplo sintético y exportar un respaldo antes de realizar acciones destructivas. Registrar dispositivo, versión Android/Chrome, ancho/orientación, resultado observado y evidencia sin datos privados.
+El usuario prueba la aplicación publicada en Pages. Para acciones destructivas, cuota/denegación y recuperación, usar un origen de prueba separado y no importar datos personales hasta verificar recuperación. Empezar con un ejemplo sintético y exportar un respaldo antes de realizar acciones destructivas. Registrar dispositivo, versión Android/Chrome, ancho/orientación, resultado observado y evidencia sin datos privados.
 
 1. Instalar desde Chrome, abrir desde launcher y verificar icono, pantalla inicial, modo standalone, safe areas y navegación inferior. Cerrar y reabrir; comprobar estado persistido.
 2. Cambiar entre las siete vistas; probar Back desde detalle, desde dos modales anidados, desde menú Más y desde formularios limpios y sucios. Rechazar y aceptar confirmación de descarte. Confirmar retorno de foco y que no se cierre la app prematuramente.
@@ -33,4 +33,4 @@ Usar una compilación de prueba servida por HTTPS en un origen separado del prod
 6. Publicar un segundo build únicamente en el origen de prueba; comprobar aviso de actualización con formulario abierto y con datos guardados, confirmar actualización y comprobar que persisten los datos y que se puede abrir offline.
 7. Simular almacenamiento lleno/denegado únicamente en entorno de prueba y comprobar aviso, exportación de cambios, recuperación del respaldo y que la actualización no descarte cambios.
 
-No sustituir esta prueba por emulación. El cierre integral requiere la fase 8, regresión definitiva, auditoría final local y autorización de publicación.
+No sustituir esta prueba por emulación. El desarrollo de la renovación y la publicación ya terminaron; la aceptación física permanece pendiente y se registra por separado.

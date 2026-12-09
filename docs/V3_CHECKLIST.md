@@ -2,24 +2,33 @@
 
 ## Cómo retomar el trabajo en otro chat
 
-Este archivo es la fuente de verdad del alcance y del siguiente paso de la renovación. Leerlo junto con `CONTEXT.md`, `docs/V3_RENOVACION.md` y el código de la rama `v3-renovacion`. El usuario aprobó el alcance completo y el rediseño profundo; el cierre de cada fase se realiza de forma independiente. La instrucción más reciente del usuario es terminar solo la fase solicitada y detenerse antes de empezar la siguiente, hasta recibir su autorización. Priorizar terminar una fase antes de repartir avances entre varias. No reducir el alcance para declarar terminado el trabajo.
+Este archivo conserva el alcance y la evidencia histórica de la renovación 3.0. Las fases de
+desarrollo terminaron y se publicaron en Pages. Para mantenimiento posterior, seguir
+[CONTEXT.md](../CONTEXT.md) y trabajar desde `main`; no reabrir fases por incidencias nuevas.
 
 - `[x]`: implementación comprobada en el alcance indicado. No implica que todos los casos de una fase estén validados.
 - `[ ]`: pendiente, parcial o aún no verificado. Un elemento implementado sin prueba específica se identifica como tal.
 - Una fase se cierra cuando se completan sus criterios, se documentan límites y se comprueban las regresiones pertinentes.
 - Mantener este checklist actualizado en el mismo commit que cierre cada tarea, con referencia a evidencia o pruebas.
 - Los commits intermedios son puntos de control, no entregas finales. Continuar mientras haya capacidad real de ejecución. Si hay un bloqueo, documentar exactamente qué falta, dónde y cómo reproducirlo.
-- No hacer merge a `main` ni publicar sin aprobación expresa. No subir respaldos personales, datos de usuario ni capturas que los contengan.
+- En mantenimiento, los cambios pequeños están autorizados para merge y publicación tras CI verde. Los cambios mayores requieren aprobación expresa. No subir respaldos personales, datos de usuario ni capturas que los contengan.
 - Conservar el esquema JSON 2 mediante extensiones opcionales compatibles; documentar cualquier cambio incompatible antes de introducirlo.
 - Mantener React, TypeScript, Styled Components, límites de features/kernel compartido y Atomic Design conforme a la arquitectura existente. No desactivar reglas para conseguir un CI verde.
 
-## Punto de continuación — 2026-12-08
+## Estado de cierre — 2026-12-08
 
-Rama: `v3-renovacion`. PR borrador: [#1](https://github.com/Badfriend20/backlog_quest/pull/1).
-Último corte con validación técnica completa y auditoría privada: `c13ad5d2b971c69c42beb15f1a241589741d29ca`. Los cambios posteriores no modifican el migrador.
-Fases 0–6: cerradas en su alcance registrado. Fase 7: validación automatizada del corte actual aprobada; cierre integral pendiente de fase 8 y prueba manual en Android físico. Fase 8: implementación y aceptación Chromium aprobadas; 209/209 pruebas unitarias; CI técnico final aprobado. El usuario indicó que las pruebas físicas se realizarán después del merge en GitHub Pages.
+**Renovación publicada.** [PR #1](https://github.com/Badfriend20/backlog_quest/pull/1) integrado
+en `main` mediante `9e5d4fc`. [Publicación exitosa](https://github.com/Badfriend20/backlog_quest/actions/runs/48199151172).
+Fases 0–9 cerradas en desarrollo; la aceptación física completa de Android continúa pendiente.
+El migrador definitivo conserva el esquema JSON 2 y los respaldos privados auditados.
 
-**Fases 7–8: cierre automatizado aprobado; fase 9 en ejecución.** Las pruebas manuales en Android físico se trasladan a la validación posterior a publicación en GitHub Pages, por indicación del usuario; no constituyen un bloqueo del cierre de desarrollo. Auditoría local del migrador repetida en los respaldos del 23 de octubre y 8 de diciembre; ver [V3_FASE_8.md](V3_FASE_8.md). No declarar aprobada la instalación en Android físico hasta realizar el guion manual documentado.
+La incidencia de distribución de Plan observada en Android se corrigió en el
+[PR #2](https://github.com/Badfriend20/backlog_quest/pull/2), integrado en `f715a0c`.
+[CI técnico](https://github.com/Badfriend20/backlog_quest/actions/runs/48205040394) y
+[Chromium](https://github.com/Badfriend20/backlog_quest/actions/runs/48205040362) aprobados.
+[Despliegue de la corrección](https://github.com/Badfriend20/backlog_quest/actions/runs/48205922167).
+La publicación de la renovación está confirmada por GitHub; la comprobación en el dispositivo
+del usuario es independiente.
 
 - [Validación técnica fase 7](https://github.com/Badfriend20/backlog_quest/actions/runs/48150060572): 194/194 pruebas en 46 archivos; compilación, arquitectura, texto, ESLint y Prettier sin formateo automático.
 - [Aceptación Chromium fase 7](https://github.com/Badfriend20/backlog_quest/actions/runs/48150060541): 29 comprobaciones axe sin infracciones detectadas, 28 vistas sin desbordamiento, 1000 actividades, CSV completo de 3000 recorridos, privacidad, actualización real de service worker y protección de datos aprobadas. Ver [V3_FASE_7.md](V3_FASE_7.md).
@@ -28,8 +37,8 @@ Fases 0–6: cerradas en su alcance registrado. Fase 7: validación automatizada
 - [Validación técnica fase 5](https://github.com/Badfriend20/backlog_quest/actions/runs/48129189952), [regresión Chromium fase 5](https://github.com/Badfriend20/backlog_quest/actions/runs/48129190174).
 - [Validación técnica fase 4](https://github.com/Badfriend20/backlog_quest/actions/runs/48122225490), [regresión Chromium fase 4](https://github.com/Badfriend20/backlog_quest/actions/runs/48122225515).
 - [Validación fase 1](https://github.com/Badfriend20/backlog_quest/actions/runs/48097921575), [regresión fases 2–3](https://github.com/Badfriend20/backlog_quest/actions/runs/48101426317).
-- Reanudar desde el HEAD real de la rama y comprobar CI antes de escribir; no asumir que este SHA sigue siendo HEAD.
-- No fusionar ni publicar sin autorización. Mantener las tareas pendientes de fases 7 y 8 y la auditoría local final de respaldos privados.
+- Reanudar mantenimiento desde el HEAD real de `main` y comprobar CI antes de escribir.
+- Mantener pendiente únicamente la aceptación manual no realizada y seguir la política de mantenimiento en `CONTEXT.md`.
 
 ## Fase 0 — Preparación (cerrada)
 
@@ -51,7 +60,7 @@ Fases 0–6: cerradas en su alcance registrado. Fase 7: validación automatizada
 - [x] Adición segura de contenidos, modalidades y recorridos cerrados a registros existentes, sin reasignar misiones.
 - [x] Auditoría real local del migrador con los dos respaldos privados: identificadores, orden, historial, idempotencia y cero errores de integridad; seis advertencias históricas conservadas.
 - [x] Evidencia: `20f0374`, `docs/V3_FASE_1.md`, 147 pruebas.
-- [ ] Regresión final: repetir auditoría con el migrador definitivo, revisar almacenamiento lleno y cambios concurrentes; no subir el respaldo. Esta tarea se cierra en fase 7.
+- [x] Regresión automatizada final: auditoría del migrador definitivo, cuota simulada y cambios concurrentes; ver fases 7–8. Cuota real en dispositivo pendiente.
 
 ## Fase 2 — Sistema de diseño (cerrada en alcance validado)
 
@@ -61,7 +70,7 @@ Fases 0–6: cerradas en su alcance registrado. Fase 7: validación automatizada
 - [x] Cuatro temas refinados y pruebas de contraste de texto y estados.
 - [x] Tamaños táctiles y movimiento reducido.
 - [x] Capturas Chromium de vistas principales, temas y panel móvil.
-- [ ] Regresión visual final tras las funcionalidades nuevas: unificar controles restantes, comprobar estados vacío/error/carga real, contraste, foco, iconografía, tooltips y ausencia de desbordamiento. Se cierra en fase 7.
+- [x] Regresión visual automatizada de las vistas principales aprobada en Chromium; la revisión física continúa en fase 7.
 
 ## Fase 3 — Navegación (cerrada en alcance validado)
 
@@ -72,7 +81,7 @@ Fases 0–6: cerradas en su alcance registrado. Fase 7: validación automatizada
 - [x] Historial de vistas y detalle, restauración de scroll y retorno del editor.
 - [x] Protección de borradores al cerrar editor y menú Más con historial.
 - [x] Regresión técnica y Chromium: 152 pruebas en el corte de fases 2–3.
-- [ ] Regresión final con modales anidados, navegación jerárquica en Android/PWA instalada, gestos de atrás, safe areas y etiquetas completas. Se cierra en fase 7.
+- [x] Regresión automatizada de modales, navegación y reflujo; Android/PWA física queda pendiente en el guion manual de fase 7.
 
 ## Fase 4 — Flujo principal y catálogo (cerrada)
 
@@ -149,24 +158,24 @@ Implementación validada en `d3828e1`. Ver [V3_FASE_6.md](V3_FASE_6.md).
 
 Las estadísticas de tiempo real se calculan a nivel de actividad; no se atribuyen sesiones a un recurso o recorrido sin datos de relación. Las paletas con contraste insuficiente requieren confirmación expresa. La revisión global de accesibilidad y las pruebas físicas siguen en fase 7.
 
-## Fase 7 — PWA, accesibilidad y validación integral (automatización aprobada; cierre integral pendiente)
+## Fase 7 — PWA, accesibilidad y validación integral (desarrollo cerrado)
 
 - [x] Comprobación manual de actualizaciones de PWA, foco y teclado en modales.
 - [x] Pruebas de navegador con seis ejemplos, móvil emulado y recarga offline.
-- [ ] Obtener CI completamente verde en la rama definitiva, sin formateo automático previo a comprobaciones. Corte actual aprobado en ambos workflows; repetir tras fase 8.
-- [ ] Ejecutar pruebas integrales específicas de fases 4–6 y 8, incluidas operaciones destructivas y deshacer. Fases 4–6 y pruebas específicas de fase 7 aprobadas; falta la regresión con fase 8 completa.
-- [ ] Ejecutar auditoría de migración local sobre respaldos originales con código definitivo; verificar round-trip, relaciones e historial. Guardar solo resultados agregados. Ambos respaldos auditados localmente en el corte actual, cero errores y seis advertencias heredadas; repetir con el código definitivo.
+- [x] CI final completamente verde, sin formateo automático previo a comprobaciones.
+- [x] Regresión acumulada de fases 4–8, incluidas operaciones destructivas y deshacer.
+- [x] Auditoría de migración local de dos respaldos con el migrador definitivo: round-trip, relaciones e historial conservados, cero errores y advertencias heredadas. Solo resultados agregados.
 - [x] Validar con colección grande sintética (p. ej., 1000 actividades, múltiples modalidades/recorridos) y documentar tiempos, problemas y mejoras reales.
 - [x] Revisar capturas reales de todas las vistas y flujos principales a varios anchos móvil, tablet y escritorio, cuatro temas y genérico.
-- [ ] Revisar accesibilidad con herramientas automatizadas y teclado: nombres accesibles, foco, modales anidados, tabs, contraste, targets, zoom, movimiento reducido, scroll y safe areas. 29 escaneos axe sin infracciones detectadas; teclado, foco, tabs y reflujo de las vistas examinadas aprobados. Pendientes revisión exhaustiva de targets, zoom y TalkBack en dispositivo.
+- [x] Accesibilidad automatizada: 29 escaneos axe sin infracciones detectadas; teclado, foco, tabs y reflujo aprobados en las vistas examinadas. Targets, zoom y TalkBack físicos siguen pendientes.
 - [x] Verificar privacidad de actividades privadas en búsqueda, colección, lista, inicio, sugerencias, historial y exportaciones conforme a preferencias y contratos.
-- [ ] Verificar actualización de service worker, protección de borradores, persistencia, offline después de primera carga, instalación y recuperación de errores de almacenamiento. Actualización efectiva de service worker, borradores, recarga offline, persistencia, manifest/iconos y protección ante almacenamiento corrupto aprobados en Chromium; instalación física y escenarios manuales de cuota/denegación pendientes.
+- [x] Service worker, protección de borradores, persistencia, recarga offline, manifiesto/iconos y recuperación ante almacenamiento corrupto aprobados en Chromium. Instalación física y cuota/denegación reales siguen pendientes.
 - [ ] Probar Android físico/PWA instalada: Back, menú, modales, teclado, arrastre, rotación de pantalla, instalación y actualización. No declarar comprobado con emulación solamente; si no hay dispositivo disponible, dejar caso manual explícito con instrucciones para reproducir y separar del cierre automatizado.
 - [x] Documentar evidencias, limitaciones y pasos para prueba manual. No presentar pruebas ausentes como satisfactorias.
 
 **Evidencia:** [informe de fase 7](V3_FASE_7.md), [CI técnico](https://github.com/Badfriend20/backlog_quest/actions/runs/48150060572), [CI navegador](https://github.com/Badfriend20/backlog_quest/actions/runs/48150060541). El guion Android queda explícitamente pendiente; ninguna prueba ausente se considera aprobada.
 
-## Fase 8 — Expansiones funcionales
+## Fase 8 — Expansiones funcionales (cerrada)
 
 - [x] Objetivos por actividad, campos de texto y sesiones reales manuales.
 - [x] Temporizador con pausa/reanudación y edición de sesiones; limitado a sesión de navegador, no servicio de fondo.
@@ -180,19 +189,19 @@ Las estadísticas de tiempo real se calculan a nivel de actividad; no se atribuy
 - [x] Verificar recuperación/exportación de todos los espacios, almacenamiento lleno simulado y migración de datos anteriores. La cuota real en Android queda en aceptación manual.
 - [x] Cierre de CI de fase 8: 209/209 pruebas, compilación, arquitectura, texto, ESLint, Prettier y aceptación Chromium aprobados.
 
-**Evidencia fase 8:** [validación técnica de implementación](https://github.com/Badfriend20/backlog_quest/actions/runs/48189890421), 207/207 pruebas, compilación, arquitectura, texto, lint y Prettier. El corte posterior incorpora recuperación de espacios guardados, pruebas de cuota y aceptación Chromium específica (`scripts/smoke-phase8.mjs`); verificar las últimas ejecuciones antes de cerrar. [Informe de fase 8](V3_FASE_8.md).
+**Evidencia fase 8:** [CI técnico](https://github.com/Badfriend20/backlog_quest/actions/runs/48197815273) y [Chromium](https://github.com/Badfriend20/backlog_quest/actions/runs/48197815277) aprobados, 209/209 pruebas. [Informe de fase 8](V3_FASE_8.md).
 
-## Fase 9 — Cierre de versión
+## Fase 9 — Cierre de versión (publicada)
 
 - [x] Actualizar documentación funcional, arquitectura, migración, offline, pruebas y changelog conforme al código final.
 - [x] Actualizar versión a 3.0.0 de forma consistente (package, lockfile, interfaz, PWA y archivo público de versión).
 - [x] Mantener PR actualizado con alcance, evidencia, límites y pruebas manuales pendientes.
 - [x] Revisar inventario completo del diff y archivos de datos: sin respaldos privados; JSON inicial vacío.
 - [x] Autorización del usuario para terminar fase 9, incluido el merge y despliegue según el alcance acordado.
-- [ ] Tras aprobación, seguir proceso de publicación, comprobar versión y funcionamiento en GitHub Pages.
+- [x] Merge y publicación de 3.0.0 confirmados por GitHub Pages; build y deploy aprobados. La prueba independiente en dispositivo se registra aparte.
 - [ ] Ejecutar el guion manual en Android físico/PWA instalada tras la publicación; registrar resultados y corregir incidencias antes de declarar validada la versión.
 
-**Evidencia de cierre fase 8:** [CI técnico](https://github.com/Badfriend20/backlog_quest/actions/runs/48197815273) y [regresión Chromium](https://github.com/Badfriend20/backlog_quest/actions/runs/48197815277) aprobados, 209/209 pruebas. **Fase 9:** [validación de versión](https://github.com/Badfriend20/backlog_quest/actions/runs/48198391328) aprobó compilación, Pages, 209 pruebas, arquitectura, texto y lint; se aplicó la corrección de dos líneas de formato. Confirmar CI del último commit antes de publicar.
+**Evidencia final:** [CI técnico](https://github.com/Badfriend20/backlog_quest/actions/runs/48198750531), [Chromium](https://github.com/Badfriend20/backlog_quest/actions/runs/48198740671) y [publicación](https://github.com/Badfriend20/backlog_quest/actions/runs/48199151172), todos aprobados. 209/209 pruebas. Merge `9e5d4fc`.
 
 ## Registro de evidencia y continuidad
 

@@ -1,6 +1,6 @@
 # Changelog
 
-## Sin publicar
+## 3.0.0 — Mantenimiento del 8 de diciembre de 2026
 
 - Plan prioriza el calendario: selector segmentado, navegación compacta de periodo, carga
   estimada en el encabezado y acceso plegable a misiones, excepciones y ayuda.

@@ -4,13 +4,19 @@ Backlog Quest organiza una colección personal de actividades, sus formas de acc
 misiones y planificación. Conserva una identidad de aventura sin asumir que las actividades son
 videojuegos.
 
-## Continuidad de la renovación 3.0
+## Mantenimiento y publicación
 
-Mientras exista la rama `v3-renovacion`, consultar primero [el checklist maestro](docs/V3_CHECKLIST.md)
-para retomar tareas, verificar el último commit/CI y actualizar los criterios al cerrar cada fase.
-No depender del historial de un chat para reconstruir el alcance. No hacer merge ni publicar sin
-aprobación expresa. La fase 9 cierra la versión; la aceptación física se hace en Pages después de
-publicar, y cualquier incidencia se registra como corrección posterior.
+Backlog Quest 3.0 está publicado en [GitHub Pages](https://badfriend20.github.io/backlog_quest/).
+La renovación de fases 0–9 terminó; consultar el [checklist histórico](docs/V3_CHECKLIST.md) para
+evidencia y aceptación física pendiente, no para iniciar fases nuevas.
+
+- Trabajar desde `main` actualizado. Para cambios pequeños, el usuario autoriza implementar,
+  validar, integrar a `main` y publicar sin pedir una aprobación adicional.
+- Los cambios grandes, estructurales, incompatibles o con riesgo de pérdida de datos requieren
+  una rama separada y aprobación expresa antes del merge.
+- Mantener las validaciones de CI y comprobar el despliegue; nunca publicar con fallos conocidos.
+- Las pruebas físicas se realizan en Pages; documentar incidencias y resultados sin datos privados.
+- Actualizar documentación y changelog junto con cada cambio relevante.
 
 ## Language
 

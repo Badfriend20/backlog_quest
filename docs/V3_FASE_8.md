@@ -31,8 +31,8 @@ En el corte `9fcf8b8`, [CI de navegador](https://github.com/Badfriend20/backlog_
 
 El usuario indicó que la validación manual se realizará en GitHub Pages tras el merge a main, por lo que Android físico queda como aceptación posterior al despliegue, sin bloquear el desarrollo de la fase 9.
 
-## Pendientes de cierre
+## Cierre automatizado y aceptación física
 
 - Cierre automatizado confirmado: [CI técnico](https://github.com/Badfriend20/backlog_quest/actions/runs/48197815273) y [Chromium](https://github.com/Badfriend20/backlog_quest/actions/runs/48197815277) aprobados, 209/209 pruebas. La aceptación física se mantiene en fase 9.
 - Verificar errores de cuota/denegación y recuperación en Android físico, navegación Back, instalación PWA, TalkBack, zoom, teclado, rotación y actualización. Seguir el [guion manual de fase 7](V3_FASE_7.md).
-- No iniciar publicación ni fusionar a producción hasta aprobación del usuario.
+- Fase 9 publicada con aprobación del usuario: [PR #1](https://github.com/Badfriend20/backlog_quest/pull/1) y [despliegue](https://github.com/Badfriend20/backlog_quest/actions/runs/48199151172) aprobados.
