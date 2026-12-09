@@ -274,6 +274,14 @@ try {
     assert.ok(
       buttons.every(button => button.left >= 0 && button.right <= width && button.height >= 44)
     );
+    const labelLines = await toolbar.locator(".home-customize").evaluate(element => {
+      const range = globalThis.document.createRange();
+      const text = Array.from(element.childNodes).find(node => node.nodeType === 3);
+      if (!text) return 0;
+      range.selectNodeContents(text);
+      return new Set(Array.from(range.getClientRects()).map(rect => Math.round(rect.top))).size;
+    });
+    assert.equal(labelLines, 1, "Personalizar debe conservar su texto en una sola línea");
     await page.screenshot({
       path: out + "/home-toolbar-" + width + ".png",
       animations: "disabled",
