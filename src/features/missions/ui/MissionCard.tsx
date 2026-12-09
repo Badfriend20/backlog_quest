@@ -24,8 +24,9 @@ import { activityStatusLabel, useVocabulary } from "../../../shared/vocabulary";
 export function MissionCard({
   data,
   mission,
+  dashboard = false,
   ...actions
-}: { data: QuestData; mission: Mission } & MissionActions) {
+}: { data: QuestData; mission: Mission; dashboard?: boolean } & MissionActions) {
   const terms = useVocabulary();
   const game = data.games.find(item => item.id === mission.gameId);
   if (!game) return null;
@@ -34,7 +35,11 @@ export function MissionCard({
   const links = missionLinkState(data, mission);
   return (
     <MissionsScope>
-      <GameCard $featured $warning={!links.complete}>
+      <GameCard
+        className={dashboard ? "dashboard-mission-card" : undefined}
+        $featured
+        $warning={!links.complete}
+      >
         <CardTopline>
           <TooltipChip
             enabled={data.preferences.showTooltips}
@@ -49,10 +54,10 @@ export function MissionCard({
             onChange={priority => actions.onChangePriority(game.id, priority)}
           />
         </CardTopline>
+        <h3>{game.title}</h3>
         <div className="mission-content-line">
           <span>{mission.contentTitle}</span>
         </div>
-        <h3>{game.title}</h3>
         <MissionLinkActions
           hasContent={links.hasContent}
           hasCopy={links.hasCopy}
@@ -102,7 +107,12 @@ export function MissionCard({
           <Button size="compact" onClick={() => actions.onEditMission(mission.id)}>
             Editar misión
           </Button>
-          <MissionActionMenu missionId={mission.id} gameId={game.id} actions={actions} />
+          <MissionActionMenu
+            missionId={mission.id}
+            gameId={game.id}
+            actions={actions}
+            dashboard={dashboard}
+          />
         </CardActions>
       </GameCard>
     </MissionsScope>

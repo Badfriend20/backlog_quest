@@ -1,6 +1,6 @@
 import styled from "styled-components";
 
-export const RotationRecommendationRow = styled.li`
+export const RotationRecommendationRow = styled.li<{ $dashboard?: boolean }>`
   display: grid;
   grid-template-columns: 36px minmax(0, 1fr) auto;
   align-items: center;
@@ -12,10 +12,6 @@ export const RotationRecommendationRow = styled.li`
   border-radius: var(--radius-card);
   details {
     margin-top: 8px;
-  }
-  summary {
-    cursor: pointer;
-    color: var(--muted);
   }
   dl {
     margin: 8px 0;
@@ -37,7 +33,10 @@ export const RotationRecommendationRow = styled.li`
     height: 30px;
     display: grid;
     place-items: center;
-    background: var(--purple-2);
+    background: color-mix(in srgb, var(--purple) 13%, var(--panel));
+    color: var(--text);
+    border: 1px solid var(--purple);
+    border-radius: 10px;
     font:
       800 0.8rem ui-monospace,
       SFMono-Regular,
@@ -77,7 +76,8 @@ export const RotationRecommendationRow = styled.li`
     padding: 6px;
     border: 1px solid var(--border);
     background: var(--panel);
-    box-shadow: 5px 5px 0 rgba(4, 2, 7, 0.8);
+    box-shadow: var(--shadow);
+    border-radius: var(--radius-control);
   }
   .rotation-move-menu strong {
     padding: 7px 9px 5px;
@@ -91,6 +91,8 @@ export const RotationRecommendationRow = styled.li`
     color: var(--text);
     text-align: left;
     padding: 9px;
+    min-height: 44px;
+    border-radius: 8px;
     cursor: pointer;
   }
   .rotation-move-menu > div button:hover:not(:disabled) {
@@ -100,6 +102,17 @@ export const RotationRecommendationRow = styled.li`
     cursor: not-allowed;
     opacity: 0.4;
   }
+  ${({ $dashboard }) =>
+    $dashboard &&
+    `
+    grid-template-columns: 30px minmax(0, 1fr);
+    align-items: start;
+    gap: 8px 10px;
+    .rotation-copy > strong { margin-top: 5px; overflow-wrap: anywhere; }
+    .rotation-actions { grid-column: 2; justify-self: stretch; }
+    .rotation-actions > button:first-child { flex: 1; }
+    .rotation-copy .quest-disclosure { margin-top: 8px; }
+  `}
   @media (max-width: 520px) {
     grid-template-columns: 36px minmax(0, 1fr);
 

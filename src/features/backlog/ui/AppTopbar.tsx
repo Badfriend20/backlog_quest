@@ -18,7 +18,7 @@ export function AppTopbar({
 }) {
   const terms = useVocabulary();
   return (
-    <header className="topbar">
+    <header className="topbar" data-view={view}>
       <div>
         <Eyebrow>{workspaceName ? `ESPACIO · ${workspaceName}` : "PROGRESO LOCAL"}</Eyebrow>
         <h1>{navigationItems(terms).find(item => item.id === view)?.label}</h1>
@@ -29,7 +29,7 @@ export function AppTopbar({
         </Button>
         <Button aria-label="Acciones rápidas" onClick={onQuick}>
           <Icon name="settings" size={18} />
-          <span>Acciones rápidas</span>
+          <span>{view === "dashboard" ? "Acciones" : "Acciones rápidas"}</span>
         </Button>
         <Button variant={view === "settings" ? "ghost" : "primary"} onClick={onCreateGame}>
           + {capitalizeTerm(terms.activity)}

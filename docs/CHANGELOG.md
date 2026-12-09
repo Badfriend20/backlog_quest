@@ -2,6 +2,9 @@
 
 ## 3.0.0 — Mantenimiento del 8 de diciembre de 2026
 
+- Inicio refinado: métricas, misiones, metas, sugerencias, recursos y actividad reciente.
+- Desplegables explícitos y animados para personalizar Inicio, puntuación y plantillas de misión.
+
 - Configuración compacta con categorías legibles y acciones rápidas identificadas mediante texto.
 - Controles compartidos con estados de interacción más sobrios y transiciones; reordenamiento
   animado de lista, sugerencias y contenidos, respetando movimiento reducido.

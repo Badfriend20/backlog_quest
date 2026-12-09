@@ -20,6 +20,11 @@ evidencia y aceptación física pendiente, no para iniciar fases nuevas.
 - Las pruebas físicas se realizan en Pages; documentar incidencias y resultados sin datos privados.
 - Actualizar documentación y changelog junto con cada cambio relevante.
 
+## Refinamiento visual
+
+Consultar [UX_VISUAL_REVIEW.md](docs/UX_VISUAL_REVIEW.md). Evaluar alternativas internamente y
+aplicar la mejor; trabajar solo la pantalla solicitada y publicar cada entrega validada.
+
 ## Language
 
 **Actividad**:

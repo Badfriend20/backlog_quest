@@ -203,6 +203,13 @@ export const BacklogScope = styled.div`
   .topbar-actions button {
     font-size: 0.86rem;
   }
+  .topbar[data-view="dashboard"] .topbar-actions button:nth-child(2) {
+    flex: 0 1 auto;
+  }
+  .topbar[data-view="dashboard"] {
+    gap: 8px;
+    margin-bottom: 12px;
+  }
   .toast {
     position: fixed;
     right: 18px;
