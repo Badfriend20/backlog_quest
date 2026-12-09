@@ -42,6 +42,31 @@ export const LibraryScope = styled.div`
     font-size: 1.05rem;
     margin: 0;
   }
+  .library-selection-count {
+    margin: 0 0 8px;
+    color: var(--cyan);
+    font-weight: 650;
+  }
+  .bulk-edit-panel {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .bulk-edit-panel > p {
+    grid-column: 1 / -1;
+    margin: 0;
+    color: var(--muted);
+  }
+  .bulk-edit-panel label {
+    display: grid;
+    gap: 4px;
+    min-width: 0;
+    color: var(--muted);
+    font-size: 0.8rem;
+  }
+  .bulk-edit-panel > button {
+    align-self: end;
+  }
   .library-result-heading > article {
     flex-basis: 100%;
     padding: 10px;
@@ -75,6 +100,9 @@ export const LibraryScope = styled.div`
     align-content: start;
     gap: 7px;
     min-width: 0;
+  }
+  .library-card-open:active {
+    opacity: 0.8;
   }
   .library-card-open h3 {
     font-size: 0.96rem;

@@ -72,9 +72,19 @@ vista de BacklogStyles. La cuarta posición es una acción contextual reutilizab
 Sugerida/Manual en Lista.
 Las pantallas restantes conservan sus etiquetas y acciones, con el mismo layout base.
 
-## Siguientes pantallas (no iniciar sin solicitud)
+## Biblioteca — tercera entrega
 
-- [ ] Biblioteca
+- Búsqueda local visible para explorar el catálogo, con filtros compactos compartidos con Lista;
+  la lupa global sigue abriendo fichas directamente.
+- Colecciones inteligentes en un panel bajo demanda, con administración desplegable.
+- Selector de distribución junto al acceso a colecciones, contador y edición múltiple compactos.
+- Cuadrícula de dos columnas desde 384 px en móvil; lista de una columna con contexto adicional.
+  Portadas existentes, títulos y métricas legibles; no se inventan imágenes ni se ocultan acciones.
+- Edición múltiple separa selección y aplicación de cambios; conserva privacidad y deshacer.
+- Se mantiene la paginación, persistencia y semántica de filtros y colecciones.
+- Validación específica en 360, 384, 412 y 1280 px, incluyendo paneles y ambas distribuciones.
+
+## Siguientes pantallas (no iniciar sin solicitud)
 - [ ] Detalle de actividad
 - [ ] Plan
 - [ ] Historial

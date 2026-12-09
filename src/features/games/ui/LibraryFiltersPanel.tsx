@@ -39,6 +39,7 @@ export function LibraryFiltersPanel({
     content,
     setContent,
   } = filters;
+  const advancedCount = [Boolean(tag), Boolean(content), favoriteOnly, showArchived, showPrivate === data.preferences.hidePrivateByDefault].filter(Boolean).length;
   const tags = [
     ...new Set(data.games.filter(game => showPrivate || !game.private).flatMap(game => game.tags)),
   ].sort((a, b) => a.localeCompare(b, "es"));
@@ -64,7 +65,7 @@ export function LibraryFiltersPanel({
         <FilterGrid aria-label="Filtros principales">
         <label>
           <span>Estado</span>
-          <select value={status} onChange={event => setStatus(event.target.value)}>
+          <select aria-label="Estado" value={status} onChange={event => setStatus(event.target.value)}>
             <option>Todos</option>
             {statuses.map(item => (
               <option key={item} value={item}>
@@ -75,7 +76,7 @@ export function LibraryFiltersPanel({
         </label>
         <label>
           <span>Prioridad</span>
-          <select value={priority} onChange={event => setPriority(event.target.value)}>
+          <select aria-label="Prioridad" value={priority} onChange={event => setPriority(event.target.value)}>
             <option>Todas</option>
             {data.catalogs.priorities.map(item => (
               <option key={item.id} value={item.label}>
@@ -87,6 +88,7 @@ export function LibraryFiltersPanel({
         <label>
           <span>{capitalizeTerm(terms.channel)}</span>
           <select
+            aria-label={capitalizeTerm(terms.channel)}
             value={channel}
             onChange={event => {
               setChannel(event.target.value);
@@ -105,7 +107,7 @@ export function LibraryFiltersPanel({
         </label>
         <label>
           <span>{capitalizeTerm(terms.resource)}</span>
-          <select value={device} onChange={event => setDevice(event.target.value)}>
+          <select aria-label={capitalizeTerm(terms.resource)} value={device} onChange={event => setDevice(event.target.value)}>
             <option>Todos</option>
             {devices.map(item => (
               <option key={item.id} value={item.id}>
@@ -116,7 +118,7 @@ export function LibraryFiltersPanel({
         </label>
         <label className="wide-field">
           <span>Orden de {capitalizeTerm(terms.collection)}</span>
-          <select value={order} onChange={event => setOrder(event.target.value as LibrarySort)}>
+          <select aria-label={`Orden de ${capitalizeTerm(terms.collection)}`} value={order} onChange={event => setOrder(event.target.value as LibrarySort)}>
             <option value="unfinished-title">Pendientes primero · A–Z</option>
             <option value="title">Alfabético · A–Z</option>
             <option value="priority">Prioridad</option>
@@ -127,13 +129,13 @@ export function LibraryFiltersPanel({
         <Disclosure
           label="Filtros avanzados"
           description="Etiquetas, contenido y visibilidad"
-          value={Number(Boolean(tag)) + Number(Boolean(content)) + Number(favoriteOnly) + Number(showArchived) + Number(showPrivate === data.preferences.hidePrivateByDefault) || undefined}
+          value={advancedCount || undefined}
           icon="settings"
         >
         <FilterGrid aria-label="Filtros avanzados">
         <label className="wide-field">
           Etiqueta
-          <select value={tag} onChange={e => setTag(e.target.value)}>
+          <select aria-label="Etiqueta" value={tag} onChange={e => setTag(e.target.value)}>
             <option value="">Todas</option>
             {tags.map(value => (
               <option key={value}>{value}</option>
