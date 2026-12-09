@@ -49,7 +49,19 @@ const waitPrefs = () =>
   );
 try {
   await page.goto(base);
-  await page.locator(".search-field input").fill(target.title);
+  const filterPanel = page.getByRole("dialog", { name: "Filtros" });
+  const openFilters = () => page.getByRole("button", { name: /^Filtros/ }).click();
+  const closeFilters = async () => {
+    await filterPanel.getByRole("button", { name: "Ver resultados" }).click();
+    await filterPanel.waitFor({ state: "hidden" });
+  };
+  const search = filterPanel.getByRole("textbox", { name: "Buscar en biblioteca" });
+  const fillSearch = async value => {
+    await openFilters();
+    await search.fill(value);
+    await closeFilters();
+  };
+  await fillSearch(target.title);
   const count = (await state()).games.length;
   const collections = page.getByRole("dialog", { name: "Colecciones inteligentes" });
   const openCollections = () => button("Colecciones inteligentes").click();
@@ -62,7 +74,7 @@ try {
   await button("Guardar filtros como colección").click();
   await waitPrefs();
   await closeCollections();
-  await page.locator(".search-field input").fill("");
+  await fillSearch("");
   await page.reload();
   await openCollections();
   await page
@@ -70,7 +82,9 @@ try {
     .selectOption({ label: "Mi colección dinámica" });
   await button("Aplicar colección").click();
   await closeCollections();
-  assert.equal(await page.locator(".search-field input").inputValue(), target.title);
+  await openFilters();
+  assert.equal(await search.inputValue(), target.title);
+  await closeFilters();
   await openCollections();
   await collections
     .getByRole("combobox", { name: "Colección guardada" })
@@ -79,7 +93,7 @@ try {
   await page.getByLabel("Nombre de colección", { exact: true }).fill("Colección renombrada");
   await button("Renombrar colección").click();
   await closeCollections();
-  await page.locator(".search-field input").fill("Otra búsqueda");
+  await fillSearch("Otra búsqueda");
   await openCollections();
   await collections
     .getByRole("combobox", { name: "Colección guardada" })

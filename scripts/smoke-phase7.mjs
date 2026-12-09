@@ -154,9 +154,9 @@ try {
   await search.getByText("Sin coincidencias.", { exact: true }).waitFor();
   await page.keyboard.press("Escape");
   await search.waitFor({ state: "hidden" });
-  await page.locator(".search-field input").fill(game.title);
   await page.getByRole("button", { name: /^Filtros/ }).click();
   const libraryFilter = page.getByRole("dialog", { name: "Filtros" });
+  await libraryFilter.getByRole("textbox", { name: "Buscar en biblioteca" }).fill(game.title);
   await libraryFilter.getByText("Filtros avanzados", { exact: true }).click();
   await libraryFilter.getByLabel("Mostrar privados", { exact: true }).check();
   await libraryFilter.getByRole("button", { name: "Ver resultados" }).click();
@@ -167,7 +167,10 @@ try {
   await libraryFilter.getByLabel("Mostrar privados", { exact: true }).uncheck();
   await libraryFilter.getByRole("button", { name: "Ver resultados" }).click();
   await libraryFilter.waitFor({ state: "hidden" });
-  await page.locator(".search-field input").fill("");
+  await page.getByRole("button", { name: /^Filtros/ }).click();
+  await libraryFilter.getByRole("textbox", { name: "Buscar en biblioteca" }).fill("");
+  await libraryFilter.getByRole("button", { name: "Ver resultados" }).click();
+  await libraryFilter.waitFor({ state: "hidden" });
   await assertHidden(page);
   await navigate(page, 4);
   await page.getByPlaceholder("Buscar en el historial").fill(game.title);
@@ -515,6 +518,7 @@ try {
     assert.ok(first && first.y < 420);
     assert.ok(first && second);
     assert.equal(first.y === second.y, width >= 384);
+    assert.equal(await page.getByRole("textbox", { name: "Buscar en biblioteca" }).count(), 0);
     await inspect(page, width + "-library-grid");
     await page
       .locator(".library-view-tools")
@@ -526,6 +530,7 @@ try {
     await page.getByRole("button", { name: "Cuadrícula", exact: true }).click();
     await page.getByRole("button", { name: "Filtros", exact: true }).click();
     const panel = page.getByRole("dialog", { name: "Filtros" });
+    await panel.getByRole("textbox", { name: "Buscar en biblioteca" }).waitFor();
     const main = panel.getByRole("region", { name: "Filtros principales" });
     assert.equal(await main.locator("select").count(), 5);
     assert.equal(
@@ -605,10 +610,17 @@ try {
   await big.page.getByRole("heading", { name: "1000 resultados", exact: true }).waitFor();
   assert.equal(await big.page.getByRole("button", { name: /^Abrir Registro / }).count(), 60);
   let stamp = Date.now();
-  await big.page.locator(".search-field input").fill("Registro 0999");
+  const bigFilters = big.page.getByRole("dialog", { name: "Filtros" });
+  await big.page.getByRole("button", { name: /^Filtros/ }).click();
+  await bigFilters.getByRole("textbox", { name: "Buscar en biblioteca" }).fill("Registro 0999");
+  await bigFilters.getByRole("button", { name: "Ver resultados" }).click();
+  await bigFilters.waitFor({ state: "hidden" });
   await big.page.getByRole("button", { name: "Abrir Registro 0999", exact: true }).waitFor();
   timings.searchMs = Date.now() - stamp;
-  await big.page.locator(".search-field input").fill("");
+  await big.page.getByRole("button", { name: /^Filtros/ }).click();
+  await bigFilters.getByRole("textbox", { name: "Buscar en biblioteca" }).fill("");
+  await bigFilters.getByRole("button", { name: "Ver resultados" }).click();
+  await bigFilters.waitFor({ state: "hidden" });
   stamp = Date.now();
   await navigate(big.page, 1);
   await big.page.getByRole("button", { name: "Vista de lista", exact: true }).click();

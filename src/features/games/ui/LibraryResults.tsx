@@ -8,6 +8,7 @@ import { LibraryActivityCard } from "./LibraryActivityCard";
 export function LibraryResults({
   data,
   filtered,
+  query,
   layout,
   onCreateGame,
   onSelectGame,
@@ -17,6 +18,7 @@ export function LibraryResults({
 }: {
   data: QuestData;
   filtered: Activity[];
+  query: string;
   layout: "grid" | "list";
   onCreateGame(): void;
   onSelectGame(id: string): void;
@@ -44,7 +46,10 @@ export function LibraryResults({
   return (
     <div className="library-results">
       <div className="library-result-heading">
-        <h2>{filtered.length} resultados</h2>
+        <div className="library-result-summary">
+          <h2>{filtered.length} resultados</h2>
+          {query && <small className="library-active-query">«{query}»</small>}
+        </div>
         {onBulkEdit && (
           <BulkActivityActions
             data={data}

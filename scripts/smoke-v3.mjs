@@ -48,12 +48,26 @@ try {
       await page.getByRole("button", { name: "Contraer navegación" }).click();
       assert.equal(await page.locator(".sidebar").getAttribute("data-collapsed"), "true");
       await page.getByRole("button", { name: "Expandir navegación" }).click();
-      const search = page.locator(".search-field input");
+      const filterButton = page.getByRole("button", { name: /^Filtros/ });
+      const filters = page.getByRole("dialog", { name: "Filtros" });
+      const search = filters.getByRole("textbox", { name: "Buscar en biblioteca" });
+      const closeFilters = async () => {
+        await filters.getByRole("button", { name: "Ver resultados" }).click();
+        await filters.waitFor({ state: "hidden" });
+      };
+      await filterButton.click();
       await search.fill(activity.title);
+      await closeFilters();
+      assert.equal(
+        await page.locator(".library-active-query").textContent(),
+        `«${activity.title}»`
+      );
       await nav.locator("button").nth(1).click();
       await nav.locator("button").nth(2).click();
+      await filterButton.click();
       assert.equal(await search.inputValue(), activity.title);
       await search.fill("");
+      await closeFilters();
       await page.keyboard.press("Control+k");
       const global = page.getByRole("dialog", { name: "Buscar en biblioteca" });
       await global.waitFor();
