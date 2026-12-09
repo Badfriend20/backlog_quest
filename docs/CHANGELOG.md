@@ -2,6 +2,8 @@
 
 ## 3.0.0 — Mantenimiento del 8 de diciembre de 2026
 
+- Barra superior unificada: estilos en AppTopbar y distribución compacta compartida.
+- Lista refinada: resultados prioritarios, búsqueda compacta, herramientas bajo demanda y tarjetas más claras.
 - Personalizar Inicio integrado en la barra responsive: una fila desde 384 px, dos por debajo.
 - Inicio refinado: métricas, misiones, metas, sugerencias, recursos y actividad reciente.
 - Desplegables explícitos y animados para personalizar Inicio, puntuación y plantillas de misión.

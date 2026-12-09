@@ -48,11 +48,15 @@ export function RotationRecommendationItem({
         </Disclosure>
       </div>
       <div className="rotation-actions">
-        <Button size="compact" onClick={() => onActivate(candidate.game.id)}>
+        <Button
+          variant={dashboard ? "ghost" : "primary"}
+          size="compact"
+          onClick={() => onActivate(candidate.game.id)}
+        >
           Activar
         </Button>
         <RotationMoveMenu
-          dashboard={dashboard}
+          dashboard
           item={candidate.item}
           queueLength={data.queue.length}
           onMove={target => onMove(candidate.game.id, target)}

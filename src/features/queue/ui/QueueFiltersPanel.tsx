@@ -1,6 +1,6 @@
 import type { QuestData, QueueFilters } from "../../../shared/kernel/quest";
 import { defaultQueueFilters } from "../../../shared/kernel/rotationPreferences";
-import { ResponsiveFilters, CheckRow, FormGrid } from "../../../shared/ui";
+import { ResponsiveFilters, CheckRow, FormGrid, Icon } from "../../../shared/ui";
 import { useVocabulary, capitalizeTerm } from "../../../shared/vocabulary";
 export function QueueFiltersPanel({
   data,
@@ -44,12 +44,14 @@ export function QueueFiltersPanel({
   ] as const;
   return (
     <ResponsiveFilters
+      compact
       count={count}
       onClear={() => onChange(defaults)}
       search={
         <label className="search-field">
-          Buscar
+          <Icon name="search" size={18} />
           <input
+            aria-label="Buscar en la lista"
             value={filters.query}
             onChange={e => patch({ query: e.target.value })}
             placeholder="Buscar en la lista"

@@ -292,6 +292,74 @@ try {
     await inspect(page, width + "-home-customize");
     await page.keyboard.press("Escape");
     await picker.waitFor({ state: "hidden" });
+    for (const index of [1, 2, 3]) {
+      await navigate(page, index, true);
+      const actions = toolbar.locator(":scope > button");
+      assert.equal(await actions.count(), 3);
+      assert.equal(await actions.nth(1).innerText(), "Acciones");
+      const rows = await actions.evaluateAll(elements =>
+        elements.map(element => {
+          const rect = element.getBoundingClientRect();
+          return {
+            top: Math.round(rect.top),
+            height: rect.height,
+            left: rect.left,
+            right: rect.right,
+          };
+        })
+      );
+      assert.equal(new Set(rows.map(row => row.top)).size, 1);
+      assert.ok(rows.every(row => row.height >= 44 && row.left >= 0 && row.right <= width));
+      await page.screenshot({
+        path: out + "/shared-toolbar-" + width + "-" + index + ".png",
+        animations: "disabled",
+      });
+    }
+    assert.deepEqual(errors, []);
+    await ctx.close();
+  }
+  for (const width of [360, 384, 412]) {
+    const data = await read("videojuegos");
+    data.preferences.activeView = "queue";
+    const { ctx, page, errors } = await context(data, {
+      viewport: { width, height: 780 },
+      hasTouch: true,
+      isMobile: true,
+      reducedMotion: "reduce",
+    });
+    for (const mode of ["Ambas", "Sugerida", "Manual"]) {
+      await page.getByRole("button", { name: mode, exact: true }).click();
+      await page.evaluate(() => globalThis.scrollTo(0, 0));
+      const card = page.locator(mode === "Manual" ? ".queue-row" : ".rotation-list > li").first();
+      await card.waitFor();
+      const bounds = await card.boundingBox();
+      assert.ok(
+        bounds && bounds.y < 420,
+        "La primera actividad debe aparecer antes de 420 px: " +
+          JSON.stringify({ width, mode, bounds })
+      );
+      assert.ok(bounds && bounds.y + 80 < 700, "El título debe verse en la primera pantalla");
+      await inspect(page, width + "-queue-" + mode);
+    }
+    await page.getByRole("button", { name: "Cómo funciona la lista" }).click();
+    await inspect(page, width + "-queue-help");
+    await page.keyboard.press("Escape");
+    await page.getByRole("dialog", { name: "Cómo funciona la lista" }).waitFor({ state: "hidden" });
+    await page.getByRole("button", { name: "Filtros", exact: true }).click();
+    await inspect(page, width + "-queue-filters");
+    await page.keyboard.press("Escape");
+    await page.getByRole("dialog", { name: "Filtros" }).waitFor({ state: "hidden" });
+    await page.getByRole("button", { name: "Organizar selección" }).click();
+    await inspect(page, width + "-queue-organize");
+    await page.keyboard.press("Escape");
+    await page.getByRole("dialog", { name: "Organizar selección" }).waitFor({ state: "hidden" });
+    await page.getByRole("button", { name: "Sugerida", exact: true }).click();
+    await page.getByRole("button", { name: "Simular y ajustar rotación" }).click();
+    await inspect(page, width + "-queue-simulator");
+    await page.keyboard.press("Escape");
+    await page
+      .getByRole("dialog", { name: "Simular y ajustar rotación" })
+      .waitFor({ state: "hidden" });
     assert.deepEqual(errors, []);
     await ctx.close();
   }
