@@ -467,7 +467,9 @@ try {
     assert.ok((await simRows.count()) > 0);
     assert.equal(
       await simRows.count(),
-      await simRows.evaluateAll(elements => new Set(elements.map(element => element.dataset.reorderId)).size)
+      await simRows.evaluateAll(
+        elements => new Set(elements.map(element => element.dataset.reorderId)).size
+      )
     );
     await comparison.getByRole("button", { name: "Actual", exact: true }).click();
     await comparison.getByRole("button", { name: "Simulado", exact: true }).click();

@@ -81,8 +81,8 @@ export function RotationSimulator({
               <input type="date" value={date} onChange={e => setDate(e.target.value)} />
             </label>
             <p className="sim-hint">
-              La fecha proyecta disponibilidad y deuda al final del día con el historial actual;
-              no predice futuras terminaciones.
+              La fecha proyecta disponibilidad y deuda al final del día con el historial actual; no
+              predice futuras terminaciones.
             </p>
             <div className="sim-filters">
               <h3>Filtros temporales</h3>

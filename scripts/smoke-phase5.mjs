@@ -113,7 +113,9 @@ try {
   assert.ok((await rows.count()) >= 1);
   await comparison.getByRole("button", { name: "Actual", exact: true }).click();
   assert.equal(
-    await comparison.getByRole("button", { name: "Actual", exact: true }).getAttribute("aria-pressed"),
+    await comparison
+      .getByRole("button", { name: "Actual", exact: true })
+      .getAttribute("aria-pressed"),
     "true"
   );
   await comparison.getByRole("button", { name: "Simulado", exact: true }).click();
