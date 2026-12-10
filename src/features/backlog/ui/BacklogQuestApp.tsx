@@ -5,13 +5,9 @@ import { editActivities } from "../../../shared/kernel/activityTools";
 import { findScheduleConflicts } from "../../../shared/kernel/schedule";
 import { getThemeColors, themeStyle, useSystemTheme } from "../../settings";
 import { VocabularyProvider } from "../../../shared/vocabulary";
-import {
-  GameEditor,
-  useLibraryLayout,
-  type GameEditorMissionIntent,
-  type SavedMissionRelation,
-} from "../../games";
+import { GameEditor, type GameEditorMissionIntent, type SavedMissionRelation } from "../../games";
 import { useFontScale } from "./useFontScale";
+import { useLibraryPresentation } from "./useLibraryPresentation";
 import { useAppRoute } from "./useAppRoute";
 import { phase5Actions } from "../application/phase5Actions";
 import { AppActivityDetail } from "./AppActivityDetail";
@@ -63,9 +59,8 @@ export function BacklogQuestApp({
   );
   const view = route.view;
   const [queueMode, setQueueMode] = useQueueMode();
-  const [libraryLayout, setLibraryLayout] = useLibraryLayout();
-  const [librarySelectionRequest, setLibrarySelectionRequest] = useState(0);
   const detail = data.games.find(game => game.id === route.gameId);
+  const library = useLibraryPresentation(Boolean(detail));
   const [selectedGameId, setSelectedGameId] = useState<string | null>(null);
   const [gameEditorIntent, setGameEditorIntent] = useState<GameEditorMissionIntent>();
   const [creatingGame, setCreatingGame] = useState(false);
@@ -80,7 +75,6 @@ export function BacklogQuestApp({
     setView(nextView);
     commands.update(current => updatePreferences(current, { activeView: nextView }));
   }
-
   function updateGame(updated: Activity, closeEditor: boolean) {
     commands.commit(
       current => replaceGame(current, updated),
@@ -91,7 +85,6 @@ export function BacklogQuestApp({
       setCreatingGame(false);
     }
   }
-
   function addGame(game: Activity, closeEditor: boolean) {
     commands.commit(
       current => appendGame(current, game),
@@ -104,7 +97,6 @@ export function BacklogQuestApp({
   const { updatePlatforms, updateCopyPlatforms, updateOwnershipCatalog } = createCatalogCommands(
     commands.commit
   );
-
   function openMissionRelation(missionId: string, kind: GameEditorMissionIntent["kind"]) {
     const mission = data.missions.find(item => item.id === missionId);
     const game = data.games.find(item => item.id === mission?.gameId);
@@ -179,11 +171,7 @@ export function BacklogQuestApp({
                 view={view}
                 queueMode={queueMode}
                 onQueueModeChange={setQueueMode}
-                libraryLayout={libraryLayout}
-                onLibraryLayoutChange={setLibraryLayout}
-                onStartLibrarySelection={
-                  detail ? undefined : () => setLibrarySelectionRequest(value => value + 1)
-                }
+                {...library.toolbar}
                 workspaceName={
                   storage.workspaces?.().find(item => item.id === storage.activeWorkspace?.())?.name
                 }
@@ -207,8 +195,7 @@ export function BacklogQuestApp({
                 <BacklogView
                   view={view}
                   queueMode={queueMode}
-                  libraryLayout={libraryLayout}
-                  librarySelectionRequest={librarySelectionRequest}
+                  {...library.view}
                   data={data}
                   storage={storage}
                   onOpenView={changeView}
