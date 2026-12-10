@@ -93,7 +93,6 @@ export function BacklogQuestApp({
     setCreatingGame(false);
     setSelectedGameId(closeEditor ? null : game.id);
   }
-
   const { updatePlatforms, updateCopyPlatforms, updateOwnershipCatalog } = createCatalogCommands(
     commands.commit
   );
@@ -237,7 +236,8 @@ export function BacklogQuestApp({
                   onOwnershipCatalogChange={updateOwnershipCatalog}
                   onReplaceData={imported => {
                     const saved = commands.replace(imported);
-                    if (saved) setView(imported.preferences.activeView || "dashboard");
+                    if (saved && view !== (imported.preferences.activeView || "dashboard"))
+                      setView(imported.preferences.activeView || "dashboard");
                     return saved;
                   }}
                   demoActive={commands.demoActive}
