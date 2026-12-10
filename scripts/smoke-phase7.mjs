@@ -614,9 +614,16 @@ try {
     await panel.getByRole("textbox", { name: "Buscar en biblioteca" }).waitFor();
     const main = panel.getByRole("region", { name: "Filtros principales" });
     assert.equal(await main.locator("select").count(), 5);
-    assert.equal(
-      (await main.locator("select").nth(0).boundingBox()).y,
-      (await main.locator("select").nth(1).boundingBox()).y
+    const filterPositions = await main.locator("select").evaluateAll(elements =>
+      elements.slice(0, 2).map(element => {
+        const { x, y } = element.getBoundingClientRect();
+        return { x, y };
+      })
+    );
+    assert.ok(
+      Math.abs(filterPositions[0].y - filterPositions[1].y) < 1 &&
+        filterPositions[1].x > filterPositions[0].x,
+      "Estado y Prioridad deben compartir fila"
     );
     await inspect(page, width + "-library-filters");
     await panel.getByText("Filtros avanzados", { exact: true }).click();
