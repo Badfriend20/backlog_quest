@@ -517,14 +517,21 @@ try {
     const second = await cards.nth(1).boundingBox();
     assert.ok(first && first.y < 420);
     assert.ok(first && second);
-    assert.equal(first.y === second.y, width >= 384);
+    const grid = page.locator(".library-grid-mode");
+    const columns = await grid.evaluate(el => globalThis.getComputedStyle(el).gridTemplateColumns);
+    const sameRow = Math.abs(first.y - second.y) < 1 && second.x > first.x;
+    assert.equal(
+      sameRow,
+      width >= 384,
+      `Cuadrícula ${width}px: ${columns}; ${JSON.stringify({ first, second })}`
+    );
     const toolbar = page.locator(".topbar-actions");
     const searchAction = await toolbar
       .getByRole("button", { name: "Buscar globalmente" })
       .boundingBox();
     const layoutAction = await toolbar.getByRole("button", { name: "Cuadrícula" }).boundingBox();
     assert.ok(searchAction && layoutAction);
-    assert.equal(searchAction.y === layoutAction.y, width >= 384);
+    assert.equal(Math.abs(searchAction.y - layoutAction.y) < 1, width >= 384);
     assert.equal(await page.getByRole("textbox", { name: "Buscar en biblioteca" }).count(), 0);
     await inspect(page, width + "-library-grid");
     await page

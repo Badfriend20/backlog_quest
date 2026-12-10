@@ -408,17 +408,24 @@ export const RelationSummary = styled.div`
   }
 `;
 
-export const LibraryGrid = styled.section`
+export const LibraryGrid = styled.section<{ $layout?: "grid" | "list" }>`
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: ${({ $layout }) =>
+    $layout === "list" ? "minmax(0, 1fr)" : "repeat(4, minmax(0, 1fr))"};
   gap: 13px;
 
   @media (max-width: 1180px) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: ${({ $layout }) =>
+      $layout === "list" ? "minmax(0, 1fr)" : "repeat(2, minmax(0, 1fr))"};
   }
 
   @media (max-width: 760px) {
-    grid-template-columns: 1fr;
+    grid-template-columns: ${({ $layout }) =>
+      $layout === "grid" ? "repeat(2, minmax(0, 1fr))" : "minmax(0, 1fr)"};
+  }
+
+  @media (max-width: 383px) {
+    grid-template-columns: minmax(0, 1fr);
   }
 `;
 

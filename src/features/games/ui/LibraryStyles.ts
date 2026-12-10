@@ -73,9 +73,6 @@ export const LibraryScope = styled.div`
     gap: 8px;
     animation: ${reveal} var(--duration-normal) ease-out;
   }
-  .library-list-mode {
-    grid-template-columns: minmax(0, 1fr);
-  }
   .library-activity-card {
     padding: 11px;
     gap: 8px;
@@ -161,10 +158,5 @@ export const LibraryScope = styled.div`
     color: var(--green);
     font-size: 0.76rem;
     font-weight: 650;
-  }
-  @media (min-width: 384px) and (max-width: 760px) {
-    .library-grid-mode {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
   }
 `;

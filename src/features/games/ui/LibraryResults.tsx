@@ -86,7 +86,10 @@ export function LibraryResults({
           </Button>
         </EmptyState>
       )}
-      <LibraryGrid className={layout === "list" ? "library-list-mode" : "library-grid-mode"}>
+      <LibraryGrid
+        $layout={layout}
+        className={layout === "list" ? "library-list-mode" : "library-grid-mode"}
+      >
         {pageItems.map(game => (
           <LibraryActivityCard
             key={game.id}
