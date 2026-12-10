@@ -247,7 +247,8 @@ try {
         const buttonBounds = await update.boundingBox();
         assert.ok(bounds && buttonBounds);
         assert.ok(
-          buttonBounds.x >= bounds.x && buttonBounds.x + buttonBounds.width <= bounds.x + bounds.width
+          buttonBounds.x >= bounds.x &&
+            buttonBounds.x + buttonBounds.width <= bounds.x + bounds.width
         );
         await update.click();
         await card

@@ -119,7 +119,9 @@ export function searchSettings(query: string) {
   const words = normalize(query).split(/\s+/).filter(Boolean);
   return words.length
     ? SETTINGS_OPTIONS.filter(option =>
-        words.every(word => normalize(option.label + " " + option.description + " " + option.keywords).includes(word))
+        words.every(word =>
+          normalize(option.label + " " + option.description + " " + option.keywords).includes(word)
+        )
       )
     : [];
 }

@@ -59,7 +59,7 @@ export function SettingsIndex({ onNavigate }: { onNavigate(id: string): void }) 
           );
         })}
       </div>
-      {!results.length && <p role="status">No se encontraron opciones.</p>}
+      {!results.length && <output>No se encontraron opciones.</output>}
     </SettingsIndexScope>
   );
 }
