@@ -7,6 +7,23 @@ import { defaultCollectionFilters } from "../../../shared/kernel/smartCollection
 import { normalizeBacklog } from "./migration";
 
 describe("normalización del formato actual", () => {
+  it("repara referencias huérfanas de misiones inactivas sin tocar el historial activo", () => {
+    const data = withBacklogFixture(normalizeBacklog(defaultBacklogJson));
+    const active = data.missions[0];
+    const finished = {
+      ...active,
+      id: "historical-mission",
+      status: "finished" as const,
+      scheduleRuleId: active.scheduleRuleId,
+      finishedAt: "2026-01-01",
+    };
+    data.missions.push(finished);
+    const restored = normalizeBacklog(data);
+    expect(restored.missions[0].scheduleRuleId).toBe(active.scheduleRuleId);
+    expect(restored.missions[1]).toEqual({ ...finished, scheduleRuleId: null });
+    expect(restored.scheduleRules).toEqual(data.scheduleRules);
+    expect(normalizeBacklog(restored).missions).toEqual(restored.missions);
+  });
   it("conserva las preferencias nuevas de fase seis en JSON 2", () => {
     const data = withBacklogFixture(normalizeBacklog(defaultBacklogJson));
     data.preferences.smartCollections = [

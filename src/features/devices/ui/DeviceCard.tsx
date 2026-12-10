@@ -71,33 +71,33 @@ export function DeviceCard({
         >
           {device.name}
         </button>
-        <p className="platform-card-notes">{device.notes}</p>
+        {device.notes && <p className="platform-card-notes">{device.notes}</p>}
         <small>
           Último uso registrado:{" "}
           {formatDate(lastCatalogUse(data, "resource", device.id, device.name))}
         </small>
-        <small>
-          {device.active ? "Disponible" : "No disponible"} · {capitalizeTerm(terms.channels)}{" "}
-          compatibles
-        </small>
-        <p>
-          {data.catalogs.platforms
-            .filter(
-              channel =>
-                channel.active &&
-                (channel.compatibleResourceIds === undefined ||
-                  channel.compatibleResourceIds.includes(device.id))
-            )
-            .map(channel => channel.name)
-            .join(" · ") || "Ninguno configurado"}
-        </p>
+        <small>{device.active ? "Disponible" : "No disponible"}</small>
+        <div className="platform-compatible">
+          <small>{capitalizeTerm(terms.channels)} compatibles</small>
+          <p>
+            {data.catalogs.platforms
+              .filter(
+                channel =>
+                  channel.active &&
+                  (channel.compatibleResourceIds === undefined ||
+                    channel.compatibleResourceIds.includes(device.id))
+              )
+              .map(channel => channel.name)
+              .join(" · ") || "Ninguno configurado"}
+          </p>
+        </div>
 
         <div className="platform-metrics">
           <button type="button" aria-haspopup="dialog" onClick={() => setRelationView("games")}>
             <strong>{games.length}</strong> {terms.activities}
           </button>
           <button type="button" aria-haspopup="dialog" onClick={() => setRelationView("missions")}>
-            <strong>{missions.length}</strong> {terms.missions}
+            <strong>{missions.length}</strong> {terms.missions} activas
           </button>
         </div>
 
@@ -105,7 +105,7 @@ export function DeviceCard({
           <Button onClick={onEdit}>Editar</Button>
           {onOpenCollection && (
             <Button onClick={onOpenCollection}>
-              Ver {terms.activities} de {device.name}
+              Ver {terms.activities}
             </Button>
           )}
         </div>

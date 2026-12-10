@@ -2,6 +2,8 @@
 
 ## 3.0.0 — Mantenimiento del 8 de diciembre de 2026
 
+- Misiones: limpia referencias de calendario al retirar reglas y repara referencias históricas huérfanas al normalizar; evita reutilizar reglas ajenas al reactivar.
+- Dispositivos: mejora espaciado, metadatos y botones; distingue misiones activas de juegos vinculados.
 - Biblioteca: portadas HTTPS y raster Base64; edición con vista previa y manejo de errores.
 - Configuración: espaciado compartido de tarjetas, separación de respaldos y formularios internos.
 - Configuración: índice agrupado y buscable, detalle con regreso, actualizaciones alineadas y herramientas avanzadas separadas.
