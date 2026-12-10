@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import type React from "react";
 import type { Activity } from "../../../shared/kernel/quest";
+import { validCover } from "../../../shared/kernel/activityTools";
 import { nextGeneratedId } from "../../../shared/kernel/questSelectors";
 import { createPlaythroughDraft } from "../domain/playthroughDraft";
 import type { GameEditorTab } from "./gameEditorControllerTypes";
@@ -123,6 +124,7 @@ export function useGameEditor({
     event.preventDefault();
     if (
       draft.title.trim() &&
+      (!draft.cover || validCover(draft.cover)) &&
       !contents.editingContentId &&
       !copies.editingCopyId &&
       !playthroughs.editingPlaythroughId

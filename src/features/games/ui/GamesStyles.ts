@@ -38,6 +38,21 @@ export const GamesScope = styled.div`
       justify-content: flex-start;
     }
   }
+  .cover-field {
+    display: grid;
+    gap: 8px;
+    min-width: 0;
+  }
+  .cover-field img {
+    display: block;
+    width: min(100%, 280px);
+    max-height: 180px;
+    object-fit: contain;
+    border-radius: 8px;
+  }
+  .cover-field > button {
+    justify-self: start;
+  }
   .planning-fields {
     padding: 14px;
     border: 1px solid var(--border);

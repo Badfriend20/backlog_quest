@@ -29,7 +29,7 @@ export function PartialExportSettings({ data }: { data: QuestData }) {
     }
   }
   return (
-    <section>
+    <section className="settings-block">
       <h3>Exportaciones parciales</h3>
       <p>Solo se incluye la información necesaria para el tipo de archivo elegido.</p>
       <label>
@@ -85,7 +85,7 @@ export function PartialExportSettings({ data }: { data: QuestData }) {
         Preparar exportación parcial
       </Button>
       {preview && (
-        <section aria-label="Vista previa de exportación parcial">
+        <section className="settings-inset" aria-label="Vista previa de exportación parcial">
           <h4>Vista previa de exportación</h4>
           {preview.kind === "activities" && (
             <>

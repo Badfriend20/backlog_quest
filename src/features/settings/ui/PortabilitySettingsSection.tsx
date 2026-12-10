@@ -36,83 +36,89 @@ export function PortabilitySettingsSection({
   }
   return (
     <SettingsCard>
-      <Eyebrow>PORTABILIDAD</Eyebrow>
-      <h2>Importar y exportar</h2>
-      <p>
-        El navegador guarda tus datos localmente. Puedes exportar un respaldo completo o importar
-        uno previamente generado por Backlog Quest. El respaldo JSON completo incluye actividades
-        privadas: guárdalo en un lugar seguro.
-      </p>
-      <div className="button-stack">
-        <Button variant="primary" onClick={() => storage.export(data)}>
-          Exportar JSON
-        </Button>
-        <Button onClick={() => inputRef.current?.click()}>Importar JSON</Button>
-        {storage.exportRecovery && (
-          <Button
-            onClick={() => {
-              try {
-                storage.exportRecovery?.();
-                setError("");
-              } catch (reason) {
-                setError(reason instanceof Error ? reason.message : "No hay respaldo disponible.");
-              }
-            }}
-          >
-            Descargar respaldo anterior
-          </Button>
-        )}
-        <input
-          ref={inputRef}
-          data-testid="full-backup-input"
-          hidden
-          type="file"
-          accept="application/json,.json"
-          onChange={event => importFile(event.target.files?.[0])}
-        />
+      <div className="settings-block settings-card-header">
+        <Eyebrow>PORTABILIDAD</Eyebrow>
+        <h2>Importar y exportar</h2>
+        <p>
+          Guarda un respaldo completo de tus datos locales o importa uno existente. El JSON completo
+          incluye actividades privadas.
+        </p>
       </div>
-      {pending && (
-        <section className="import-review" aria-label="Revisar respaldo">
-          <h3>{pending.name}</h3>
-          <p>
-            {pending.data.games.length} actividades · {pending.data.platforms.length} recursos ·{" "}
-            {pending.data.missions.length} misiones
-          </p>
-          <IntegrityReport data={pending.data} />
-          <p>Importar reemplaza la colección actual. Exporta un respaldo antes de continuar.</p>
-          <SelectiveImport
-            current={data}
-            incoming={pending.data}
-            onMerge={merged => {
-              const saved = onReplaceData(merged);
-              if (saved !== false) setPending(undefined);
-              return saved;
-            }}
-          />
-          <ExistingActivityMerge
-            current={data}
-            incoming={pending.data}
-            onMerge={merged => {
-              const saved = onReplaceData(merged);
-              if (saved !== false) setPending(undefined);
-              return saved;
-            }}
-          />
-          <div className="button-stack">
-            <Button onClick={() => storage.export(data)}>Respaldar datos actuales</Button>
-            <Button onClick={() => setPending(undefined)}>Cancelar</Button>
+      <section className="settings-block" aria-label="Respaldo completo">
+        <h3>Respaldo completo</h3>
+        <div className="button-stack">
+          <Button variant="primary" onClick={() => storage.export(data)}>
+            Exportar JSON
+          </Button>
+          <Button onClick={() => inputRef.current?.click()}>Importar JSON</Button>
+          {storage.exportRecovery && (
             <Button
-              variant="danger"
-              disabled={inspectIntegrity(pending.data).some(issue => issue.severity === "error")}
               onClick={() => {
-                if (onReplaceData(pending.data) !== false) setPending(undefined);
+                try {
+                  storage.exportRecovery?.();
+                  setError("");
+                } catch (reason) {
+                  setError(
+                    reason instanceof Error ? reason.message : "No hay respaldo disponible."
+                  );
+                }
               }}
             >
-              Reemplazar datos
+              Descargar respaldo anterior
             </Button>
-          </div>
-        </section>
-      )}
+          )}
+          <input
+            ref={inputRef}
+            data-testid="full-backup-input"
+            hidden
+            type="file"
+            accept="application/json,.json"
+            onChange={event => importFile(event.target.files?.[0])}
+          />
+        </div>
+        {pending && (
+          <section className="import-review settings-inset" aria-label="Revisar respaldo">
+            <h3>{pending.name}</h3>
+            <p>
+              {pending.data.games.length} actividades · {pending.data.platforms.length} recursos ·{" "}
+              {pending.data.missions.length} misiones
+            </p>
+            <IntegrityReport data={pending.data} />
+            <p>Importar reemplaza la colección actual. Exporta un respaldo antes de continuar.</p>
+            <SelectiveImport
+              current={data}
+              incoming={pending.data}
+              onMerge={merged => {
+                const saved = onReplaceData(merged);
+                if (saved !== false) setPending(undefined);
+                return saved;
+              }}
+            />
+            <ExistingActivityMerge
+              current={data}
+              incoming={pending.data}
+              onMerge={merged => {
+                const saved = onReplaceData(merged);
+                if (saved !== false) setPending(undefined);
+                return saved;
+              }}
+            />
+            <div className="button-stack">
+              <Button onClick={() => storage.export(data)}>Respaldar datos actuales</Button>
+              <Button onClick={() => setPending(undefined)}>Cancelar</Button>
+              <Button
+                variant="danger"
+                disabled={inspectIntegrity(pending.data).some(issue => issue.severity === "error")}
+                onClick={() => {
+                  if (onReplaceData(pending.data) !== false) setPending(undefined);
+                }}
+              >
+                Reemplazar datos
+              </Button>
+            </div>
+          </section>
+        )}
+      </section>
       <PartialExportSettings data={data} />
       <PartialImportSettings data={data} storage={storage} onReplaceData={onReplaceData} />
       {error && (

@@ -63,7 +63,7 @@ export function PartialImportSettings({
   }
 
   return (
-    <section>
+    <section className="settings-block">
       <h3>Importar exportación parcial</h3>
       <label>
         Archivo parcial JSON
@@ -86,7 +86,7 @@ export function PartialImportSettings({
         />
       </label>
       {pending && (
-        <section aria-label="Vista previa de importación parcial">
+        <section className="settings-inset" aria-label="Vista previa de importación parcial">
           <h4>Revisar exportación parcial</h4>
           {pending.bundle.kind === "activities" ? (
             <>

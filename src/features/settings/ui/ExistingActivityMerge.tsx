@@ -40,7 +40,7 @@ export function ExistingActivityMerge({
   const destination = current.games.find(item => item.id === id);
   if (!matches.length) return null;
   return (
-    <details>
+    <details className="settings-disclosure">
       <summary>Combinar datos de una actividad existente ({matches.length})</summary>
       <p>
         Elige por campo. Las relaciones existentes no se reemplazan; puedes agregar modalidades,

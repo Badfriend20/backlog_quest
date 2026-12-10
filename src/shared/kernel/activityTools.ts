@@ -14,10 +14,17 @@ export const DASHBOARD_MODULES: readonly DashboardModule[] = [
   "resources",
   "log",
 ];
-export const validCover = (value: unknown): value is string =>
-  typeof value === "string" &&
-  value.length <= 240000 &&
-  /^data:image\/(?:webp|png|jpeg);base64,[A-Za-z0-9+/=]+$/.test(value);
+export function validCover(value: unknown): value is string {
+  if (typeof value !== "string" || value.length > 240000) return false;
+  if (/^data:image\/(?:webp|png|jpeg);base64,[A-Za-z0-9+/=]+$/.test(value)) return true;
+  if (value.length > 4096 || !/^https:\/\//i.test(value) || /\s/.test(value)) return false;
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" && !!url.hostname && !url.username && !url.password;
+  } catch {
+    return false;
+  }
+}
 export function wouldCreateDependencyCycle(
   games: Activity[],
   id: string,

@@ -36,7 +36,7 @@ export function RecoverySettings({
         </Button>
       )}
       {previous && (
-        <section>
+        <section className="settings-inset">
           <p>
             {previous.meta.updatedAt} · {previous.games.length} actividades
           </p>

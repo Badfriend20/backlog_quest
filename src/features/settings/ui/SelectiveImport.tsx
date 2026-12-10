@@ -20,7 +20,7 @@ export function SelectiveImport({
       !incoming.missions.some(mission => mission.gameId === game.id && mission.status === "active")
   );
   return (
-    <details>
+    <details className="settings-disclosure">
       <summary>Importar solo actividades nuevas ({options.length})</summary>
       <p>
         Se agregan al final de la lista. No se importan misiones, agenda ni bitácora. Los conflictos
