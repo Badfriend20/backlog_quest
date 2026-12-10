@@ -551,11 +551,15 @@ try {
     assert.ok(first && second);
     const grid = page.locator(".library-grid-mode");
     const columns = await grid.evaluate(el => globalThis.getComputedStyle(el).gridTemplateColumns);
-    const sameRow = Math.abs(first.y - second.y) < 1 && second.x > first.x;
+    const positions = await cards.evaluateAll(elements =>
+      elements.slice(0, 2).map(element => ({ x: element.offsetLeft, y: element.offsetTop }))
+    );
+    const [firstPosition, secondPosition] = positions;
+    const sameRow = firstPosition.y === secondPosition.y && secondPosition.x > firstPosition.x;
     assert.equal(
       sameRow,
       width >= 384,
-      `Cuadrícula ${width}px: ${columns}; ${JSON.stringify({ first, second })}`
+      `Cuadrícula ${width}px: ${columns}; ${JSON.stringify(positions)}`
     );
     const toolbar = page.locator(".topbar-actions");
     const searchAction = await toolbar
