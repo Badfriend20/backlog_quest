@@ -6,7 +6,25 @@ const base = "http://127.0.0.1:4173/";
 const file = profile => "public/examples/backlog-quest-ejemplo-" + profile + ".json";
 const seed = JSON.parse(await fs.readFile(file("videojuegos"), "utf8"));
 seed.preferences.activeView = "library";
-seed.preferences.smartCollections = [{ id: "legacy", name: "Colección anterior", filters: { query: "histórica" } }];
+seed.preferences.smartCollections = [
+  {
+    id: "legacy",
+    name: "Colección anterior",
+    filters: {
+      query: "histórica",
+      status: "Todos",
+      priority: "Todas",
+      device: "Todos",
+      channel: "Todos",
+      favoriteOnly: false,
+      showArchived: false,
+      showPrivate: false,
+      tag: "",
+      content: "",
+      order: "unfinished-title",
+    },
+  },
+];
 const target = seed.games.find(g => !g.private && g.playthroughs.length);
 const secret = seed.games.find(g => g.private);
 secret.playthroughs = [

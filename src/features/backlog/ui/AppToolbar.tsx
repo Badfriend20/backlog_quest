@@ -159,12 +159,12 @@ export function AppToolbar({
       {panel === "quick" && (
         <Modal size="sheet" eyebrow="ACCESOS" title="Acciones rápidas" onClose={close}>
           {view === "library" && onStartLibrarySelection && (
-            <div className="quick-action-grid">
-              <h3>Biblioteca</h3>
+            <section aria-label={capitalizeTerm(terms.collection)}>
+              <h3>{capitalizeTerm(terms.collection)}</h3>
               <Button fullWidth onClick={() => choose(onStartLibrarySelection)}>
                 <Icon name="check" size={16} /> Edición múltiple
               </Button>
-            </div>
+            </section>
           )}
           <div className="quick-action-grid">
             <Button variant="primary" onClick={() => choose(onCreateGame)}>

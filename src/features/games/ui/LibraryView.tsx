@@ -42,7 +42,7 @@ export function LibraryView({
     <LibraryScope>
       <div className="library-layout">
         <LibraryResults
-          key={scope}
+          scope={scope}
           data={data}
           filtered={filtered}
           query={filters.query}

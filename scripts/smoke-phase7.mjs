@@ -519,7 +519,9 @@ try {
     assert.ok(first && second);
     assert.equal(first.y === second.y, width >= 384);
     const toolbar = page.locator(".topbar-actions");
-    const searchAction = await toolbar.getByRole("button", { name: "Buscar globalmente" }).boundingBox();
+    const searchAction = await toolbar
+      .getByRole("button", { name: "Buscar globalmente" })
+      .boundingBox();
     const layoutAction = await toolbar.getByRole("button", { name: "Cuadrícula" }).boundingBox();
     assert.ok(searchAction && layoutAction);
     assert.equal(searchAction.y === layoutAction.y, width >= 384);
@@ -532,7 +534,10 @@ try {
     assert.equal(await page.locator(".library-list-mode").count(), 1);
     assert.ok((await cards.nth(1).boundingBox()).y > (await cards.first().boundingBox()).y);
     await inspect(page, width + "-library-list");
-    await page.locator(".topbar-actions").getByRole("button", { name: "Cuadrícula", exact: true }).click();
+    await page
+      .locator(".topbar-actions")
+      .getByRole("button", { name: "Cuadrícula", exact: true })
+      .click();
     await page.getByRole("button", { name: "Filtros", exact: true }).click();
     const panel = page.getByRole("dialog", { name: "Filtros" });
     await panel.getByRole("textbox", { name: "Buscar en biblioteca" }).waitFor();
@@ -548,7 +553,10 @@ try {
     await panel.getByRole("button", { name: "Ver resultados" }).click();
     await panel.waitFor({ state: "hidden" });
     assert.equal(await page.getByRole("button", { name: "Colecciones inteligentes" }).count(), 0);
-    assert.equal(await page.getByRole("button", { name: "Edición múltiple", exact: true }).count(), 0);
+    assert.equal(
+      await page.getByRole("button", { name: "Edición múltiple", exact: true }).count(),
+      0
+    );
     await page.getByRole("button", { name: "Acciones rápidas", exact: true }).click();
     const actions = page.getByRole("dialog", { name: "Acciones rápidas" });
     await actions.getByRole("button", { name: "Edición múltiple", exact: true }).click();

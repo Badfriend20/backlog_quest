@@ -1,8 +1,5 @@
 import { describe, it, expect } from "vitest";
-import {
-  defaultCollectionFilters,
-  normalizeSmartCollections,
-} from "./smartCollections";
+import { defaultCollectionFilters, normalizeSmartCollections } from "./smartCollections";
 describe("colecciones inteligentes", () => {
   it("conserva filtros históricos al normalizar respaldos", () => {
     const filters = { ...defaultCollectionFilters(), tag: "favoritos", query: "x" };

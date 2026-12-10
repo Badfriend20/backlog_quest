@@ -11,6 +11,7 @@ export function LibraryResults({
   query,
   layout,
   selectionRequest,
+  scope,
   filtersControl,
   onCreateGame,
   onSelectGame,
@@ -23,6 +24,7 @@ export function LibraryResults({
   query: string;
   layout: "grid" | "list";
   selectionRequest: number;
+  scope: string;
   filtersControl: ReactNode;
   onCreateGame(): void;
   onSelectGame(id: string): void;
@@ -33,11 +35,17 @@ export function LibraryResults({
   const terms = useVocabulary();
   const [selection, setSelection] = useState<string[] | null>(null);
   const [handledRequest, setHandledRequest] = useState(selectionRequest);
+  const [previousScope, setPreviousScope] = useState(scope);
+  const [page, setPage] = useState(1);
+  if (previousScope !== scope) {
+    setPreviousScope(scope);
+    setSelection(null);
+    setPage(1);
+  }
   if (handledRequest !== selectionRequest) {
     setHandledRequest(selectionRequest);
     setSelection([]);
   }
-  const [page, setPage] = useState(1);
   const visibleIds = new Set(filtered.map(g => g.id));
   const selected = selection === null ? null : selection.filter(id => visibleIds.has(id));
   const activeIds = new Set(data.missions.filter(m => m.status === "active").map(m => m.gameId));
