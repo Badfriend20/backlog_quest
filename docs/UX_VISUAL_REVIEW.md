@@ -124,6 +124,12 @@ Las pantallas restantes conservan sus etiquetas y acciones, con el mismo layout 
   histórico para compatibilidad de datos.
 - Se conserva el AppTopbar común y el acceso a los ajustes sin modificar el esquema.
 
+### Pulido de tarjetas de configuración
+
+- Ritmo vertical común, controles sin desbordamiento y grupos separados en Portabilidad.
+- Espacios, temas guardados, objetivos y recuperación reutilizan bloques internos.
+- Comprobación de los 16 apartados en cuatro resoluciones, sin tocar datos ni esquema.
+
 ## Siguientes pantallas (no iniciar sin solicitud)
 
 - [ ] Detalle de actividad

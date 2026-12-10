@@ -88,7 +88,7 @@ export function SavedThemes({ preferences, onChange }: Props) {
     }
   }
   return (
-    <CardSurface>
+    <CardSurface className="settings-inset">
       <h3>Mis temas</h3>
       <p>
         Guarda paletas independientes. Cambiar un color crea una edición del tema actual sin

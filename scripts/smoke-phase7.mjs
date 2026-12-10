@@ -263,6 +263,35 @@ try {
         assert.equal(await page.getByText("Semanas visibles", { exact: true }).count(), 0);
         await page.getByRole("button", { name: "Volver a configuración", exact: true }).click();
         await entries.first().waitFor();
+        const labels = await entries.evaluateAll(elements =>
+          elements.map(element => element.getAttribute("aria-label"))
+        );
+        for (const name of labels.filter(
+          label => label !== "Actualizaciones" && label !== "Calendario"
+        )) {
+          await page.getByRole("button", { name, exact: true }).click();
+          const panel = page.locator(".settings-detail-panel > section");
+          await panel.waitFor();
+          const layout = await panel.evaluate(element => {
+            const rect = element.getBoundingClientRect();
+            const controls = Array.from(
+              element.querySelectorAll("button, input:not([type=hidden]), select, textarea")
+            ).filter(control => control.getClientRects().length);
+            return {
+              gap: parseFloat(globalThis.getComputedStyle(element).rowGap),
+              contained: controls.every(control => {
+                const bounds = control.getBoundingClientRect();
+                return bounds.left >= rect.left - 1 && bounds.right <= rect.right + 1;
+              }),
+              overflow:
+                globalThis.document.documentElement.scrollWidth > globalThis.innerWidth + 1,
+            };
+          });
+          assert.ok(layout.gap >= 10, name + ": separación vertical");
+          assert.ok(layout.contained && !layout.overflow, name + ": desbordamiento de controles");
+          await page.getByRole("button", { name: "Volver a configuración", exact: true }).click();
+          await entries.first().waitFor();
+        }
       }
       if (i === 0) {
         await page.getByRole("button", { name: "Personalizar inicio", exact: true }).click();

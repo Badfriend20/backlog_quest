@@ -2,6 +2,7 @@
 
 ## 3.0.0 — Mantenimiento del 8 de diciembre de 2026
 
+- Configuración: espaciado compartido de tarjetas, separación de respaldos y formularios internos.
 - Configuración: índice agrupado y buscable, detalle con regreso, actualizaciones alineadas y herramientas avanzadas separadas.
 - Plan: calendario mensual único, detalle diario y excepciones contextuales; se retiran vistas y gestor de misiones duplicados.
 - Biblioteca: selector de vista en AppTopbar, edición múltiple en Acciones y retiro de colecciones inteligentes sin borrar datos históricos.

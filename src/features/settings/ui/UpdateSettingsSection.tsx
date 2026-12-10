@@ -37,7 +37,7 @@ export function UpdateSettingsSection() {
         <Icon name="repeat" size={18} />
         {checking ? "Comprobando…" : "Buscar actualizaciones"}
       </Button>
-      <output aria-live="polite">{status}</output>
+      {status && <output aria-live="polite">{status}</output>}
     </SettingsCard>
   );
 }

@@ -37,7 +37,7 @@ export function PeriodGoalSettings({
         se conservan. La privacidad actual determina qué actividades cuentan.
       </p>
       {goals.map(goal => (
-        <div key={goal.id}>
+        <div className="settings-inset" key={goal.id}>
           <strong>
             {goal.period} · {PERIOD_GOAL_METRICS.find(item => item.id === goal.metric)?.label}
           </strong>

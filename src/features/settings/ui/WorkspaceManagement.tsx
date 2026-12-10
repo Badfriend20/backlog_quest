@@ -22,7 +22,7 @@ export function WorkspaceManagement({
   const protectedSpace = item.id === "default" || item.id === storage.activeWorkspace?.();
   const locked = demoActive || protectedSpace;
   return (
-    <section>
+    <section className="settings-block">
       <h3>Administrar espacios</h3>
       <p>
         El principal y el activo están protegidos. Cambia a otro espacio antes de vaciar, archivar o

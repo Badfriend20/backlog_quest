@@ -1,5 +1,6 @@
 import styled from "styled-components";
 import { CardSurface, CheckRow } from "../../../shared/ui";
+import { settingsCardSpacing } from "./SettingsCardSpacing";
 
 export const SettingsCard = styled(CardSurface).attrs({ as: "section" })<{
   $wide?: boolean;
@@ -9,10 +10,7 @@ export const SettingsCard = styled(CardSurface).attrs({ as: "section" })<{
   padding: 20px;
   border-color: ${({ $danger }) => ($danger ? "rgba(255, 111, 125, 0.45)" : "var(--border)")};
 
-  > p {
-    color: var(--muted);
-    line-height: 1.6;
-  }
+  ${settingsCardSpacing}
 
   @media (max-width: 760px) {
     grid-column: auto;
@@ -25,7 +23,7 @@ export const SettingsSectionHeading = styled.div`
   align-items: flex-start;
   justify-content: space-between;
   gap: 16px;
-  margin-bottom: 12px;
+  margin-bottom: 0;
 
   h2 {
     margin: 2px 0 5px;
@@ -138,32 +136,9 @@ export const SettingsScope = styled.div`
   .settings-detail-panel {
     min-width: 0;
   }
-  .update-settings {
-    display: grid;
-    gap: 10px;
-  }
-  .update-settings h2,
-  .update-settings p {
-    margin: 0;
-  }
   .update-settings output {
     overflow-wrap: anywhere;
     color: var(--muted);
-  }
-  .settings-detail-panel > section > label {
-    display: grid;
-    gap: 6px;
-    margin-block: 12px;
-    color: var(--muted);
-  }
-  .settings-detail-panel > section > label + button {
-    margin-bottom: 8px;
-  }
-  .import-review {
-    padding: 16px;
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    margin-top: 12px;
   }
   display: contents;
 
@@ -171,7 +146,6 @@ export const SettingsScope = styled.div`
     display: flex;
     gap: 8px;
     flex-wrap: wrap;
-    margin-top: 12px;
   }
   .data-list {
     display: grid;
@@ -206,7 +180,6 @@ export const SettingsScope = styled.div`
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 9px;
-    margin: 17px 0;
   }
   .profile-option {
     position: relative;
@@ -268,13 +241,9 @@ export const SettingsScope = styled.div`
     color: var(--muted);
     font-size: 0.8rem;
   }
-  .setting-subgrid {
-    margin-top: 16px;
-  }
   .settings-form {
     display: grid;
     gap: 13px;
-    margin-top: 16px;
   }
   .setting-with-description {
     display: grid;
@@ -307,7 +276,6 @@ export const SettingsScope = styled.div`
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 11px;
-    margin: 16px 0;
   }
   .catalog-settings-card {
     background: var(--panel-2);
