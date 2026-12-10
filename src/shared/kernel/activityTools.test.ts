@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import type { Activity, QuestData } from "./quest";
+import { normalizeActivityExtras } from "./activityExtras";
 import {
   duplicateActivity,
   editActivities,
@@ -78,5 +79,10 @@ describe("gestión del catálogo", () => {
     expect(validCover("https://example.com/" + "a".repeat(4096))).toBe(false);
     expect(validCover("data:image/svg+xml;base64,abc")).toBe(false);
     expect(validCover("data:image/png;base64,abcd")).toBe(true);
+    const cover = "https://example.com/cover.jpg";
+    expect(normalizeActivityExtras({ ...item("G001"), cover }).cover).toBe(cover);
+    expect(normalizeActivityExtras({ ...item("G001"), cover: "http://example.com" }).cover).toBe(
+      undefined
+    );
   });
 });

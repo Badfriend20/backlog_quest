@@ -53,7 +53,9 @@ export function LibraryActivityCard({
         aria-label={`Abrir ${game.title}`}
         onClick={() => onSelectGame(game.id)}
       >
-        {game.cover && <ActivityCover key={game.cover} src={game.cover} className="library-cover" />}
+        {game.cover && (
+          <ActivityCover key={game.cover} src={game.cover} className="library-cover" />
+        )}
         <h3>
           {game.favorite ? "★ " : ""}
           {game.archived ? "[Archivado] " : ""}

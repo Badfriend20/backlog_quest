@@ -101,7 +101,7 @@ export const LibraryScope = styled.div`
   .library-list-mode .library-cover {
     grid-row: 1 / span 4;
     max-width: 120px;
-    aspect-ratio: 3 / 4;
+    aspect-ratio: 16 / 9;
   }
   .library-card-open h3 {
     font-size: 0.96rem;
@@ -113,7 +113,7 @@ export const LibraryScope = styled.div`
     display: block;
     width: 100%;
     aspect-ratio: 16 / 9;
-    object-fit: cover;
+    object-fit: contain;
     border-radius: 8px;
   }
   .library-copy-summary {
