@@ -307,7 +307,7 @@ try {
     for (const index of [1, 2, 3]) {
       await navigate(page, index, true);
       const actions = toolbar.locator(":scope > button");
-      assert.equal(await actions.count(), index === 1 ? 4 : 3);
+      assert.equal(await actions.count(), index === 2 ? 3 : 4);
       assert.equal(await actions.nth(1).innerText(), "Acciones");
       const rows = await actions.evaluateAll(elements =>
         elements.map(element => {
@@ -320,7 +320,7 @@ try {
           };
         })
       );
-      assert.equal(new Set(rows.map(row => row.top)).size, index === 1 && width < 384 ? 2 : 1);
+      assert.equal(new Set(rows.map(row => row.top)).size, index !== 2 && width < 384 ? 2 : 1);
       assert.ok(rows.every(row => row.height >= 44 && row.left >= 0 && row.right <= width));
       await page.screenshot({
         path: out + "/shared-toolbar-" + width + "-" + index + ".png",

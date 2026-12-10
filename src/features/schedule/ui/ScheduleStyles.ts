@@ -1,342 +1,203 @@
-import styled, { keyframes } from "styled-components";
-
-const expand = keyframes`
-  from { opacity: 0; }
-  to { opacity: 1; }
-`;
+import styled from "styled-components";
 
 export const ScheduleScope = styled.div`
-  display: contents;
-
-  .plan-layout,
-  .plan-month {
+  min-width: 0;
+  .plan-layout {
     display: grid;
-    gap: 12px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
     min-width: 0;
   }
-  .plan-mode fieldset {
+  .plan-calendar-surface,
+  .plan-day-detail {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-  .plan-mode button {
+    gap: 10px;
     min-width: 0;
-    padding-inline: 5px;
-    overflow-wrap: anywhere;
+    padding: 12px;
+    align-content: start;
   }
   .plan-toolbar {
     display: grid;
-    gap: 8px;
-    min-width: 0;
-    padding: 10px;
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-card);
-  }
-  .plan-period {
-    display: grid;
     grid-template-columns: 44px minmax(0, 1fr) 44px;
-    gap: 8px;
-    align-items: center;
-  }
-  .plan-period h2 {
-    margin: 0;
-    text-align: center;
-    font-size: 1rem;
-    line-height: 1.3;
-    overflow-wrap: anywhere;
-  }
-  .plan-period button {
-    padding: 0;
-  }
-  .plan-toolbar-actions {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-  .plan-toolbar-actions > button {
-    padding-inline: 10px;
-    font-size: 0.85rem;
-  }
-  .plan-date-picker {
-    display: flex;
-    flex: 1 1 150px;
-    min-width: 0;
-    align-items: center;
     gap: 6px;
-    color: var(--muted);
-    font-size: 0.78rem;
+    align-items: center;
   }
-  .plan-date-picker input {
-    flex: 1;
-    width: 100%;
-    min-width: 0;
-    padding-inline: 7px;
-  }
-  .plan-load {
-    margin: 0;
-    color: var(--muted);
-    font-size: 0.85rem;
-  }
-  .plan-layout summary {
-    min-height: 44px;
-    padding: 10px 12px;
-    color: var(--text);
-    cursor: pointer;
-    font-weight: 650;
+  .plan-toolbar h2 {
+    font-size: 1.1rem;
+    text-align: center;
+    text-transform: capitalize;
     overflow-wrap: anywhere;
+    margin: 0;
   }
-  .plan-layout summary small {
-    margin-inline-start: 8px;
-    color: var(--muted);
-    font-weight: 400;
-  }
-  .plan-layout details {
-    min-width: 0;
-    scroll-margin-top: 90px;
-  }
-  .plan-layout details[open] > :not(summary) {
-    animation: ${expand} var(--duration-normal) ease-out;
-  }
-  .plan-layout details > p {
-    margin: 0 12px 10px;
-    color: var(--muted);
-  }
-  .plan-exceptions,
-  .plan-help {
-    border: 1px solid var(--border);
-    border-radius: var(--radius-card);
-    background: var(--panel);
-  }
-  .plan-exceptions > article {
-    margin: 0 8px 8px;
-  }
-  .plan-layout .plan-mission-manager {
+  .plan-toolbar button {
     padding: 0;
   }
-  .plan-mission-manager[open] .plan-mission-list {
-    padding: 0 10px 10px;
-  }
-  @media (max-width: 430px) {
-    .plan-toolbar-actions .plan-date-picker {
-      flex-basis: 100%;
-      order: 1;
-    }
-    .plan-toolbar-actions > button {
-      flex: 1;
-    }
-  }
-
-  .schedule-grid {
+  .plan-calendar-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 165px), 1fr));
-    gap: 9px;
-  }
-  .schedule-grid.agenda-list {
-    grid-template-columns: 1fr;
-  }
-  .agenda-list .schedule-date {
-    display: grid;
-    grid-template-columns: 1fr auto;
-  }
-  .agenda-list .schedule-date small {
-    grid-column: 1/-1;
-  }
-  .agenda-list .schedule-mission {
-    width: 100%;
-  }
-  .plan-mission-manager {
-    padding: 16px;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-card);
-    background: var(--panel);
-  }
-  .plan-mission-list {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
-    gap: 8px;
-  }
-  .plan-mission-row {
-    display: flex;
-    min-width: 0;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 12px;
-    padding: 10px 12px;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-card);
-    background: var(--panel-2);
-  }
-  .plan-mission-row > div:first-child {
-    display: grid;
-    min-width: 0;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
     gap: 3px;
   }
-  .plan-mission-row > div:first-child strong {
-    overflow-wrap: anywhere;
-  }
-  .plan-mission-row > div:first-child span {
-    overflow-wrap: anywhere;
+  .plan-weekday {
+    text-align: center;
     color: var(--muted);
-    font-size: 0.78rem;
+    font-size: 0.73rem;
+    padding-block: 3px;
   }
-  .plan-mission-meta {
-    color: var(--muted);
-    font-size: 0.78rem;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-  }
-  .plan-mission-meta span {
-    padding: 4px 6px;
-    border: 1px solid var(--border);
-  }
-  .plan-mission-meta .unscheduled-label {
-    border-color: var(--orange);
-    color: var(--orange);
-  }
-  .plan-mission-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    align-self: flex-start;
-    margin-top: auto;
-  }
-  .schedule-card {
-    padding: 12px;
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-card);
+  .plan-calendar-grid button {
+    display: grid;
+    grid-template-rows: auto 12px;
+    justify-items: center;
+    align-content: center;
     min-width: 0;
+    min-height: 44px;
+    gap: 2px;
+    padding: 2px;
+    border: 1px solid transparent;
+    background: transparent;
+    font-size: 0.88rem;
   }
-  .schedule-date {
+  .plan-calendar-grid button[data-scheduled="true"] {
+    background: var(--panel-2);
+    border-color: var(--border);
+  }
+  .plan-calendar-grid button[aria-current="date"] {
+    border-color: var(--cyan);
+  }
+  .plan-calendar-grid button[aria-pressed="true"] {
+    background: var(--purple);
+    border-color: var(--purple);
+    color: var(--primary-text, #140b22);
+  }
+  .plan-calendar-grid button:disabled {
+    opacity: 0.42;
+  }
+  .plan-day-count {
+    display: grid;
+    place-items: center;
+    min-width: 13px;
+    height: 12px;
+    padding-inline: 2px;
+    border-radius: 4px;
+    background: var(--cyan);
+    color: var(--primary-text, #140b22);
+    font-size: 0.65rem;
+    font-weight: 700;
+    line-height: 1;
+  }
+  button[aria-pressed="true"] .plan-day-count {
+    background: var(--primary-text, #140b22);
+    color: var(--purple);
+  }
+  .plan-empty-dot {
+    color: inherit;
+    line-height: 12px;
+    opacity: 0.5;
+  }
+  .plan-calendar-summary {
+    border-top: 1px solid var(--border);
+    padding-top: 8px;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 6px;
-    padding-bottom: 9px;
-    border-bottom: 1px solid var(--border);
   }
-  .schedule-date small {
-    flex-basis: 100%;
-    color: var(--muted);
-  }
-  .schedule-date button {
-    min-height: 44px;
-  }
-  .schedule-date span {
-    color: var(--muted);
-    font-size: 0.72rem;
-  }
-  .schedule-card > small {
-    display: block;
-    margin-top: 11px;
-  }
-  .schedule-card > p {
-    margin: 8px 0 0;
-    color: var(--muted);
-    font-size: 0.76rem;
-  }
-  .schedule-slot {
-    margin-top: 11px;
-  }
-  .schedule-slot span,
-  .schedule-slot strong {
-    display: block;
-  }
-  .schedule-slot span {
-    color: var(--cyan);
-    font:
-      700 0.67rem ui-monospace,
-      SFMono-Regular,
-      Menlo,
-      monospace;
-    text-transform: uppercase;
-  }
-  .schedule-slot strong {
-    margin-top: 3px;
-    overflow-wrap: anywhere;
-    font-size: 0.83rem;
-  }
-  @media (max-width: 1180px) {
-    .schedule-grid {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-    }
-  }
-  @media (max-width: 760px) {
-    .schedule-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-  @media (max-width: 430px) {
-    .schedule-grid {
-      grid-template-columns: 1fr;
-    }
-  }
-
-  .schedule-mission {
+  .plan-calendar-summary > div,
+  .plan-day-heading > div {
     display: grid;
-    gap: 3px;
-    width: 100%;
-    margin-top: 10px;
+    gap: 4px;
+    min-width: 0;
+  }
+  .plan-calendar-summary small,
+  .plan-day-heading small,
+  .plan-footer small,
+  .plan-empty-day {
+    color: var(--muted);
+    font-size: 0.78rem;
+    margin: 0;
+  }
+  .plan-day-heading h2 {
+    font-size: 1rem;
+    margin: 0;
+  }
+  .plan-session {
+    justify-content: space-between;
+    text-align: left;
     padding: 9px;
-    border: 1px solid var(--border);
-    background: var(--panel-2);
-    color: var(--text);
-    text-align: left;
   }
-  .schedule-mission:hover {
-    border-color: var(--cyan);
-  }
-  .schedule-mission-open {
+  .plan-session > span {
     display: grid;
     gap: 3px;
-    width: 100%;
-    padding: 0;
-    border: 0;
-    background: transparent;
-    color: inherit;
-    text-align: left;
-    cursor: pointer;
+    min-width: 0;
   }
-  .schedule-mission span {
-    color: var(--cyan);
-    font:
-      700 0.65rem ui-monospace,
-      SFMono-Regular,
-      Menlo,
-      monospace;
-    text-transform: uppercase;
+  .plan-session small {
+    color: var(--muted);
+    font-size: 0.74rem;
+    font-weight: 400;
   }
-  .schedule-mission strong {
-    font-size: 0.8rem;
+  .plan-session strong {
+    font-size: 0.85rem;
     overflow-wrap: anywhere;
   }
-  .schedule-mission small {
-    font-size: 0.68rem;
+  .plan-session svg {
+    flex-shrink: 0;
   }
-  .schedule-mission-finish {
-    justify-self: start;
-    margin-top: 5px;
-    padding: 5px 7px;
-    border: 1px solid var(--purple);
-    background: var(--panel-3);
-    color: var(--text);
-    font:
-      700 0.68rem ui-monospace,
-      SFMono-Regular,
-      Menlo,
-      monospace;
+  .plan-exceptions {
+    border-top: 1px solid var(--border);
+    min-width: 0;
+  }
+  .plan-exceptions summary {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
     cursor: pointer;
+    list-style: none;
+    color: var(--cyan);
+    font-size: 0.85rem;
+    font-weight: 650;
   }
-  .schedule-rest {
-    display: grid;
-    gap: 3px;
-    margin-top: 12px;
+  .plan-exceptions summary::-webkit-details-marker {
+    display: none;
+  }
+  .plan-exceptions[open] summary svg {
+    transform: rotate(180deg);
+  }
+  .plan-exceptions > p {
     color: var(--muted);
+    font-size: 0.78rem;
   }
-  .schedule-rest span {
-    font-size: 0.8rem;
+  .plan-exceptions > article {
+    display: grid;
+    gap: 8px;
+    padding: 10px;
+  }
+  .plan-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+  }
+  @media (min-width: 1100px) {
+    .plan-layout {
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      align-items: start;
+    }
+    .plan-footer {
+      grid-column: 1 / -1;
+    }
+    .plan-calendar-grid button {
+      min-height: 58px;
+    }
+  }
+  @media (max-width: 383px) {
+    .plan-calendar-surface {
+      padding: 8px;
+    }
+    .plan-calendar-grid {
+      gap: 2px;
+    }
   }
 `;

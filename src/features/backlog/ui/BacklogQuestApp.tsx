@@ -7,7 +7,7 @@ import { getThemeColors, themeStyle, useSystemTheme } from "../../settings";
 import { VocabularyProvider } from "../../../shared/vocabulary";
 import { GameEditor, type GameEditorMissionIntent, type SavedMissionRelation } from "../../games";
 import { useFontScale } from "./useFontScale";
-import { useLibraryPresentation } from "./useLibraryPresentation";
+import { useViewPresentation } from "./useViewPresentation";
 import { useAppRoute } from "./useAppRoute";
 import { phase5Actions } from "../application/phase5Actions";
 import { AppActivityDetail } from "./AppActivityDetail";
@@ -60,7 +60,7 @@ export function BacklogQuestApp({
   const view = route.view;
   const [queueMode, setQueueMode] = useQueueMode();
   const detail = data.games.find(game => game.id === route.gameId);
-  const library = useLibraryPresentation(Boolean(detail));
+  const presentation = useViewPresentation(Boolean(detail));
   const [selectedGameId, setSelectedGameId] = useState<string | null>(null);
   const [gameEditorIntent, setGameEditorIntent] = useState<GameEditorMissionIntent>();
   const [creatingGame, setCreatingGame] = useState(false);
@@ -171,7 +171,7 @@ export function BacklogQuestApp({
                 view={view}
                 queueMode={queueMode}
                 onQueueModeChange={setQueueMode}
-                {...library.toolbar}
+                {...presentation.toolbar}
                 workspaceName={
                   storage.workspaces?.().find(item => item.id === storage.activeWorkspace?.())?.name
                 }
@@ -195,7 +195,7 @@ export function BacklogQuestApp({
                 <BacklogView
                   view={view}
                   queueMode={queueMode}
-                  {...library.view}
+                  {...presentation.view}
                   data={data}
                   storage={storage}
                   onOpenView={changeView}

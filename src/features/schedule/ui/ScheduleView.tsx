@@ -1,162 +1,208 @@
-import { useRef, useState } from "react";
 import type { QuestData } from "../../../shared/kernel/quest";
 import type { CalendarChange } from "../../../shared/kernel/calendarOverrides";
 import { scheduleLoad } from "../../../shared/kernel/calendarOverrides";
 import { calendarIcs } from "../../../shared/kernel/calendarExport";
 import { localDateKey } from "../../../shared/kernel/rotationPreferences";
-import {
-  generateSchedule,
-  formatDate,
-  getActiveSlotProfile,
-} from "../../../shared/kernel/questSelectors";
-import { SegmentedControl } from "../../../shared/ui";
-import { PlanToolbar } from "./PlanToolbar";
-import { ActiveMissionList } from "./ActiveMissionList";
-import { ScheduleScope } from "./ScheduleStyles";
-import { MonthlyCalendar } from "./MonthlyCalendar";
+import { generateSchedule, formatDate } from "../../../shared/kernel/questSelectors";
+import { Button, CardSurface, Icon } from "../../../shared/ui";
 import { CalendarDayActions } from "./CalendarDayActions";
-import { ScheduleDayCard } from "./ScheduleDayCard";
+import { ScheduleScope } from "./ScheduleStyles";
+
 type Props = {
   data: QuestData;
+  selectedDate: string;
+  onDateChange(date: string): void;
   onEditMission(id: string): void;
-  onManageContentsForMission(id: string): void;
-  onAddCopyForMission(id: string): void;
-  onAddPlaythroughForMission(id: string): void;
-  onFinish(id: string): void;
+  onOpenMissions(): void;
   onCalendarChange?(change: CalendarChange): string | undefined;
   onRemoveCalendarChange?(id: string): string | undefined;
 };
-export function ScheduleView(props: Props) {
-  const { data, onEditMission, onCalendarChange, onRemoveCalendarChange } = props;
-  const [mode, setMode] = useState<"week" | "month" | "agenda">("week");
-  const [start, setStart] = useState(localDateKey);
-  const [selected, setSelected] = useState(localDateKey);
-  const exceptionRef = useRef<HTMLDetailsElement>(null);
-  const date = new Date(start + "T12:00:00");
-  const weekLength = 7 - ((date.getDay() - data.preferences.weekStartsOn + 7) % 7);
-  const periodCount =
-    mode === "agenda" ? Math.max(1, data.preferences.scheduleWeeks) * 7 : weekLength;
-  const days = generateSchedule(data, date, periodCount).map(day => ({
+
+function durationLabel(minutes: number) {
+  const hours = Math.floor(minutes / 60);
+  const remainder = minutes % 60;
+  return (
+    [hours && `${hours} h`, remainder && `${remainder} min`].filter(Boolean).join(" ") || "0 min"
+  );
+}
+
+function loadLabel(min: number, max: number) {
+  return min === max ? durationLabel(min) : `${durationLabel(min)} a ${durationLabel(max)}`;
+}
+
+export function ScheduleView({
+  data,
+  selectedDate,
+  onDateChange,
+  onEditMission,
+  onOpenMissions,
+  onCalendarChange,
+  onRemoveCalendarChange,
+}: Props) {
+  const today = localDateKey();
+  const selected = selectedDate < today ? today : selectedDate;
+  const date = new Date(selected + "T12:00:00");
+  const month = new Date(date.getFullYear(), date.getMonth(), 1, 12);
+  const days = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate();
+  const items = generateSchedule(data, month, days).map(day => ({
     ...day,
     missions: day.missions.filter(
       item => !item.game.private || !data.preferences.hidePrivateByDefault
     ),
   }));
-  const load = scheduleLoad(days);
-  const profile = getActiveSlotProfile(data);
+  const future = items.filter(item => item.date >= today);
+  const day = future.find(item => item.date === selected) ?? future[0];
+  const offset = (month.getDay() - data.preferences.weekStartsOn + 7) % 7;
+  const monthLoad = scheduleLoad(future);
+  const dayLoad = scheduleLoad([day]);
+  const sessions = future.reduce((count, item) => count + item.missions.length, 0);
+  const monthTitle = month.toLocaleDateString("es-MX", { month: "long", year: "numeric" });
+
   function move(amount: number) {
-    const next = new Date(date);
-    next.setDate(next.getDate() + amount);
-    const key = localDateKey(next);
-    setStart(key < localDateKey() ? localDateKey() : key);
-    setSelected(key < localDateKey() ? localDateKey() : key);
+    const next = localDateKey(new Date(month.getFullYear(), month.getMonth() + amount, 1, 12));
+    onDateChange(next < today ? today : next);
   }
+
   function download() {
-    const count = periodCount;
-    const blob = new Blob([calendarIcs(data, date, count)], {
-      type: "text/calendar;charset=utf-8",
-    });
-    const url = URL.createObjectURL(blob);
+    const start = new Date(future[0].date + "T12:00:00");
+    const url = URL.createObjectURL(
+      new Blob([calendarIcs(data, start, future.length)], { type: "text/calendar;charset=utf-8" })
+    );
     const link = document.createElement("a");
     link.href = url;
-    link.download = "backlog-quest-plan.ics";
+    link.download = "backlog-quest-mes.ics";
     link.click();
     URL.revokeObjectURL(url);
   }
+
   return (
     <ScheduleScope>
       <div className="plan-layout">
-        <div className="plan-mode">
-          <SegmentedControl<"week" | "month" | "agenda">
-            label="Vista del calendario"
-            value={mode}
-            options={[
-              { value: "week", label: "Semanal" },
-              { value: "month", label: "Mensual" },
-              { value: "agenda", label: "Agenda" },
-            ]}
-            onChange={setMode}
-          />
-        </div>
-        {mode === "month" ? (
-          <>
-            <MonthlyCalendar
-              data={data}
-              onEditMission={onEditMission}
-              onCalendarChange={onCalendarChange}
-              onRemoveCalendarChange={onRemoveCalendarChange}
-            />
-            <ActiveMissionList {...props} />
-          </>
-        ) : (
-          <>
-            <PlanToolbar
-              title={`${formatDate(days[0].date)} – ${formatDate(days.at(-1)!.date)}`}
-              loadLabel={`Carga estimada del periodo: ${load.min}–${load.max} min`}
-              previousDisabled={start <= localDateKey()}
-              onPrevious={() => move(mode === "agenda" ? -periodCount : -7)}
-              onNext={() => move(mode === "agenda" ? periodCount : weekLength)}
-              onToday={() => {
-                setStart(localDateKey());
-                setSelected(localDateKey());
-              }}
-              onExport={download}
-              exportLabel="Exportar calendario ICS"
-              date={start}
-              onDate={value => {
-                if (value >= localDateKey()) {
-                  setStart(value);
-                  setSelected(value);
+        <CardSurface className="plan-calendar-surface">
+          <section className="plan-toolbar" aria-label="Navegación del calendario">
+            <Button
+              aria-label="Anterior"
+              disabled={localDateKey(month) <= today}
+              onClick={() => move(-1)}
+            >
+              <Icon name="left" />
+            </Button>
+            <h2 aria-live="polite">{monthTitle}</h2>
+            <Button aria-label="Siguiente" onClick={() => move(1)}>
+              <Icon name="right" />
+            </Button>
+          </section>
+          <section className="plan-calendar-grid" aria-label={monthTitle}>
+            {Array.from({ length: 7 }, (_, i) => (
+              <span className="plan-weekday" key={i}>
+                {
+                  ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"][
+                    (i + data.preferences.weekStartsOn) % 7
+                  ]
                 }
-              }}
-            />
-            <ActiveMissionList {...props} />
-            <details className="plan-exceptions" ref={exceptionRef}>
-              <summary>Gestionar excepciones · {formatDate(selected)}</summary>
-              {onCalendarChange && onRemoveCalendarChange && (
-                <CalendarDayActions
-                  key={selected}
-                  data={data}
-                  date={selected}
-                  onChange={onCalendarChange}
-                  onRemove={onRemoveCalendarChange}
-                />
-              )}
-            </details>
-            <div className={mode === "agenda" ? "schedule-grid agenda-list" : "schedule-grid"}>
-              {days.map(day => (
-                <ScheduleDayCard
-                  key={day.id}
-                  data={data}
-                  day={day}
-                  selected={selected === day.date}
-                  onSelect={() => {
-                    setSelected(day.date);
-                    if (exceptionRef.current) {
-                      exceptionRef.current.open = true;
-                      exceptionRef.current.scrollIntoView({ block: "start" });
-                    }
-                  }}
-                  onEditMission={props.onEditMission}
-                  onFinish={props.onFinish}
-                  onManageContentsForMission={props.onManageContentsForMission}
-                  onAddCopyForMission={props.onAddCopyForMission}
-                  onAddPlaythroughForMission={props.onAddPlaythroughForMission}
-                />
-              ))}
+              </span>
+            ))}
+            {Array.from({ length: offset }, (_, i) => (
+              <span key={`pad-${i}`} aria-hidden="true" />
+            ))}
+            {items.map(item => {
+              const past = item.date < today;
+              const count = past ? 0 : item.missions.length;
+              const dayLabel = past ? "fecha pasada" : `${count} sesiones`;
+              return (
+                <Button
+                  key={item.id}
+                  size="compact"
+                  disabled={past}
+                  aria-current={item.date === today ? "date" : undefined}
+                  aria-pressed={day.date === item.date}
+                  aria-label={`${formatDate(item.date)}, ${dayLabel}`}
+                  data-scheduled={count > 0}
+                  onClick={() => onDateChange(item.date)}
+                >
+                  <strong>{Number(item.date.slice(-2))}</strong>
+                  {count > 0 ? (
+                    <span className="plan-day-count">{count}</span>
+                  ) : (
+                    <span className="plan-empty-dot" aria-hidden="true">
+                      ·
+                    </span>
+                  )}
+                </Button>
+              );
+            })}
+          </section>
+          <div className="plan-calendar-summary">
+            <div>
+              <strong>
+                {sessions} {sessions === 1 ? "sesión" : "sesiones"}
+              </strong>
+              <small>Carga estimada del mes: {loadLabel(monthLoad.min, monthLoad.max)}</small>
             </div>
-          </>
-        )}
-        <details className="plan-help">
-          <summary>Cómo funciona el plan</summary>
-          <p>
-            Franjas activas: {profile.slots[0].label} / {profile.slots[1].label}.
-          </p>
-          <p>
-            El plan proyecta reglas de misión activas. Las excepciones cambian una sesión puntual,
-            no la recurrencia. Las fechas pasadas no se reconstruyen.
-          </p>
-        </details>
+            <Button
+              variant="text"
+              size="compact"
+              aria-label="Exportar calendario ICS"
+              onClick={download}
+            >
+              Exportar ICS
+            </Button>
+          </div>
+        </CardSurface>
+
+        <CardSurface className="plan-day-detail">
+          <div className="plan-day-heading">
+            <div>
+              <h2>
+                {day.day}, {formatDate(day.date)}
+              </h2>
+              <small>
+                {day.date === today ? "Hoy · " : ""}
+                {loadLabel(dayLoad.min, dayLoad.max)} estimados
+              </small>
+            </div>
+          </div>
+          {day.missions.map(({ mission, game, slotId, label, duration, overrideId }) => (
+            <Button
+              className="plan-session"
+              key={`${mission.id}-${slotId}`}
+              onClick={() => onEditMission(mission.id)}
+            >
+              <span>
+                <small>
+                  {label}
+                  {overrideId ? " · Excepción" : ""}
+                </small>
+                <strong>{game.title}</strong>
+                <small>{duration}</small>
+              </span>
+              <Icon name="right" size={16} />
+            </Button>
+          ))}
+          {!day.missions.length && (
+            <p className="plan-empty-day">Sin sesiones programadas para este día.</p>
+          )}
+          {onCalendarChange && onRemoveCalendarChange && (
+            <details className="plan-exceptions" key={day.date}>
+              <summary>
+                Modificar este día <Icon name="down" size={16} />
+              </summary>
+              <p>Agrega, mueve u omite una sesión sin cambiar su programación habitual.</p>
+              <CalendarDayActions
+                data={data}
+                date={day.date}
+                onChange={onCalendarChange}
+                onRemove={onRemoveCalendarChange}
+              />
+            </details>
+          )}
+        </CardSurface>
+        <div className="plan-footer">
+          <small>El calendario muestra sesiones previstas, no tiempo de juego registrado.</small>
+          <Button variant="text" onClick={onOpenMissions}>
+            Ir a misiones en Inicio <Icon name="right" size={16} />
+          </Button>
+        </div>
       </div>
     </ScheduleScope>
   );

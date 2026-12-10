@@ -84,7 +84,7 @@ try {
       await page.getByRole("button", { name: `Abrir ${activity.title}`, exact: true }).waitFor();
     }
     await nav.locator("button").nth(3).click();
-    await page.getByRole("button", { name: "Mensual", exact: true }).click();
+    await page.locator(".plan-calendar-grid").waitFor();
     await page.getByRole("button", { name: "Siguiente", exact: true }).click();
     await page.screenshot({ path: `artifacts/v3/${profile}-desktop.png`, fullPage: true });
     assert.deepEqual(errors, [], `Errores de navegador en ${profile}`);
