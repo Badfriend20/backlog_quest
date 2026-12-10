@@ -283,8 +283,7 @@ try {
                 const bounds = control.getBoundingClientRect();
                 return bounds.left >= rect.left - 1 && bounds.right <= rect.right + 1;
               }),
-              overflow:
-                globalThis.document.documentElement.scrollWidth > globalThis.innerWidth + 1,
+              overflow: globalThis.document.documentElement.scrollWidth > globalThis.innerWidth + 1,
             };
           });
           assert.ok(layout.gap >= 10, name + ": separación vertical");

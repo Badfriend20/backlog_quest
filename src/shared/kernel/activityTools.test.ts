@@ -68,8 +68,14 @@ describe("gestión del catálogo", () => {
     expect(next.games[2]).toBe(data.games[2]);
     expect(next.games[1].progress).toBe(data.games[1].progress);
   });
-  it("rechaza enlaces externos y portadas que no son imágenes raster", () => {
-    expect(validCover("https://example.com/cover.png")).toBe(false);
+  it("acepta portadas HTTPS y raster incrustado, y rechaza protocolos inseguros", () => {
+    expect(validCover("https://example.com/cover.png")).toBe(true);
+    expect(validCover("https://example.com/image?id=1")).toBe(true);
+    expect(validCover("http://example.com/cover.png")).toBe(false);
+    expect(validCover("javascript:alert(1)")).toBe(false);
+    expect(validCover("https://user:password@example.com/cover.png")).toBe(false);
+    expect(validCover("https://")).toBe(false);
+    expect(validCover("https://example.com/" + "a".repeat(4096))).toBe(false);
     expect(validCover("data:image/svg+xml;base64,abc")).toBe(false);
     expect(validCover("data:image/png;base64,abcd")).toBe(true);
   });

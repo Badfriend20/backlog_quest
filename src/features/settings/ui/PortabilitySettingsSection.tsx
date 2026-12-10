@@ -58,7 +58,9 @@ export function PortabilitySettingsSection({
                   storage.exportRecovery?.();
                   setError("");
                 } catch (reason) {
-                  setError(reason instanceof Error ? reason.message : "No hay respaldo disponible.");
+                  setError(
+                    reason instanceof Error ? reason.message : "No hay respaldo disponible."
+                  );
                 }
               }}
             >

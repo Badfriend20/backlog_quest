@@ -9,6 +9,7 @@ import {
   Icon,
   StatusChip,
 } from "../../../shared/ui";
+import { ActivityCover } from "./ActivityCover";
 import { statusClass } from "../../../shared/kernel/questSelectors";
 import { activityStatusLabel, useVocabulary } from "../../../shared/vocabulary";
 export function LibraryActivityCard({
@@ -52,7 +53,7 @@ export function LibraryActivityCard({
         aria-label={`Abrir ${game.title}`}
         onClick={() => onSelectGame(game.id)}
       >
-        {game.cover && <img src={game.cover} alt="" loading="lazy" className="library-cover" />}
+        {game.cover && <ActivityCover key={game.cover} src={game.cover} className="library-cover" />}
         <h3>
           {game.favorite ? "★ " : ""}
           {game.archived ? "[Archivado] " : ""}

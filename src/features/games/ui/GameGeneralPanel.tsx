@@ -5,6 +5,7 @@ import { CheckRow, FormGrid } from "../../../shared/ui";
 import { getSlotLabel } from "../../../shared/kernel/questSelectors";
 import type { GameEditorController } from "./useGameEditor";
 import { GameContentsSection } from "./GameContentsSection";
+import { CoverField } from "./CoverField";
 import { activityStatusLabel, capitalizeTerm, useVocabulary } from "../../../shared/vocabulary";
 
 export function GameGeneralPanel({
@@ -53,6 +54,7 @@ export function GameGeneralPanel({
           onChange={event => patch("title", event.target.value)}
         />
       </label>
+      <CoverField cover={draft.cover} onChange={value => patch("cover", value)} />
       <label>
         <span>Estado</span>
         <select value={draft.status} onChange={event => patch("status", event.target.value)}>
