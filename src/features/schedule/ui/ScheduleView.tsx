@@ -21,7 +21,9 @@ type Props = {
 function durationLabel(minutes: number) {
   const hours = Math.floor(minutes / 60);
   const remainder = minutes % 60;
-  return [hours && `${hours} h`, remainder && `${remainder} min`].filter(Boolean).join(" ") || "0 min";
+  return (
+    [hours && `${hours} h`, remainder && `${remainder} min`].filter(Boolean).join(" ") || "0 min"
+  );
 }
 
 function loadLabel(min: number, max: number) {
@@ -78,7 +80,11 @@ export function ScheduleView({
       <div className="plan-layout">
         <CardSurface className="plan-calendar-surface">
           <section className="plan-toolbar" aria-label="Navegación del calendario">
-            <Button aria-label="Anterior" disabled={localDateKey(month) <= today} onClick={() => move(-1)}>
+            <Button
+              aria-label="Anterior"
+              disabled={localDateKey(month) <= today}
+              onClick={() => move(-1)}
+            >
               <Icon name="left" />
             </Button>
             <h2 aria-live="polite">{monthTitle}</h2>
@@ -86,12 +92,14 @@ export function ScheduleView({
               <Icon name="right" />
             </Button>
           </section>
-          <div className="plan-calendar-grid" role="group" aria-label={monthTitle}>
+          <section className="plan-calendar-grid" aria-label={monthTitle}>
             {Array.from({ length: 7 }, (_, i) => (
               <span className="plan-weekday" key={i}>
-                {["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"][
-                  (i + data.preferences.weekStartsOn) % 7
-                ]}
+                {
+                  ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"][
+                    (i + data.preferences.weekStartsOn) % 7
+                  ]
+                }
               </span>
             ))}
             {Array.from({ length: offset }, (_, i) => (
@@ -100,6 +108,7 @@ export function ScheduleView({
             {items.map(item => {
               const past = item.date < today;
               const count = past ? 0 : item.missions.length;
+              const dayLabel = past ? "fecha pasada" : `${count} sesiones`;
               return (
                 <Button
                   key={item.id}
@@ -107,22 +116,35 @@ export function ScheduleView({
                   disabled={past}
                   aria-current={item.date === today ? "date" : undefined}
                   aria-pressed={day.date === item.date}
-                  aria-label={`${formatDate(item.date)}, ${past ? "fecha pasada" : `${count} sesiones`}`}
+                  aria-label={`${formatDate(item.date)}, ${dayLabel}`}
                   data-scheduled={count > 0}
                   onClick={() => onDateChange(item.date)}
                 >
                   <strong>{Number(item.date.slice(-2))}</strong>
-                  {count > 0 ? <span className="plan-day-count">{count}</span> : <span className="plan-empty-dot" aria-hidden="true">·</span>}
+                  {count > 0 ? (
+                    <span className="plan-day-count">{count}</span>
+                  ) : (
+                    <span className="plan-empty-dot" aria-hidden="true">
+                      ·
+                    </span>
+                  )}
                 </Button>
               );
             })}
-          </div>
+          </section>
           <div className="plan-calendar-summary">
             <div>
-              <strong>{sessions} {sessions === 1 ? "sesión" : "sesiones"}</strong>
+              <strong>
+                {sessions} {sessions === 1 ? "sesión" : "sesiones"}
+              </strong>
               <small>Carga estimada del mes: {loadLabel(monthLoad.min, monthLoad.max)}</small>
             </div>
-            <Button variant="text" size="compact" aria-label="Exportar calendario ICS" onClick={download}>
+            <Button
+              variant="text"
+              size="compact"
+              aria-label="Exportar calendario ICS"
+              onClick={download}
+            >
               Exportar ICS
             </Button>
           </div>
@@ -131,26 +153,47 @@ export function ScheduleView({
         <CardSurface className="plan-day-detail">
           <div className="plan-day-heading">
             <div>
-              <h2>{day.day}, {formatDate(day.date)}</h2>
-              <small>{day.date === today ? "Hoy · " : ""}{loadLabel(dayLoad.min, dayLoad.max)} estimados</small>
+              <h2>
+                {day.day}, {formatDate(day.date)}
+              </h2>
+              <small>
+                {day.date === today ? "Hoy · " : ""}
+                {loadLabel(dayLoad.min, dayLoad.max)} estimados
+              </small>
             </div>
           </div>
           {day.missions.map(({ mission, game, slotId, label, duration, overrideId }) => (
-            <Button className="plan-session" key={`${mission.id}-${slotId}`} onClick={() => onEditMission(mission.id)}>
+            <Button
+              className="plan-session"
+              key={`${mission.id}-${slotId}`}
+              onClick={() => onEditMission(mission.id)}
+            >
               <span>
-                <small>{label}{overrideId ? " · Excepción" : ""}</small>
+                <small>
+                  {label}
+                  {overrideId ? " · Excepción" : ""}
+                </small>
                 <strong>{game.title}</strong>
                 <small>{duration}</small>
               </span>
               <Icon name="right" size={16} />
             </Button>
           ))}
-          {!day.missions.length && <p className="plan-empty-day">Sin sesiones programadas para este día.</p>}
+          {!day.missions.length && (
+            <p className="plan-empty-day">Sin sesiones programadas para este día.</p>
+          )}
           {onCalendarChange && onRemoveCalendarChange && (
             <details className="plan-exceptions" key={day.date}>
-              <summary>Modificar este día <Icon name="down" size={16} /></summary>
+              <summary>
+                Modificar este día <Icon name="down" size={16} />
+              </summary>
               <p>Agrega, mueve u omite una sesión sin cambiar su programación habitual.</p>
-              <CalendarDayActions data={data} date={day.date} onChange={onCalendarChange} onRemove={onRemoveCalendarChange} />
+              <CalendarDayActions
+                data={data}
+                date={day.date}
+                onChange={onCalendarChange}
+                onRemove={onRemoveCalendarChange}
+              />
             </details>
           )}
         </CardSurface>
