@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import type { Activity, QuestData } from "../../../shared/kernel/quest";
 import type { ActivityBulkPatch } from "../../../shared/kernel/activityTools";
 import { Button, EmptyState, LibraryGrid } from "../../../shared/ui";
@@ -10,6 +10,9 @@ export function LibraryResults({
   filtered,
   query,
   layout,
+  selectionRequest,
+  scope,
+  filtersControl,
   onCreateGame,
   onSelectGame,
   onActivate,
@@ -20,6 +23,9 @@ export function LibraryResults({
   filtered: Activity[];
   query: string;
   layout: "grid" | "list";
+  selectionRequest: number;
+  scope: string;
+  filtersControl: ReactNode;
   onCreateGame(): void;
   onSelectGame(id: string): void;
   onActivate(id: string): void;
@@ -28,7 +34,18 @@ export function LibraryResults({
 }) {
   const terms = useVocabulary();
   const [selection, setSelection] = useState<string[] | null>(null);
+  const [handledRequest, setHandledRequest] = useState(selectionRequest);
+  const [previousScope, setPreviousScope] = useState(scope);
   const [page, setPage] = useState(1);
+  if (previousScope !== scope) {
+    setPreviousScope(scope);
+    setSelection(null);
+    setPage(1);
+  }
+  if (handledRequest !== selectionRequest) {
+    setHandledRequest(selectionRequest);
+    setSelection([]);
+  }
   const visibleIds = new Set(filtered.map(g => g.id));
   const selected = selection === null ? null : selection.filter(id => visibleIds.has(id));
   const activeIds = new Set(data.missions.filter(m => m.status === "active").map(m => m.gameId));
@@ -50,7 +67,8 @@ export function LibraryResults({
           <h2>{filtered.length} resultados</h2>
           {query && <small className="library-active-query">«{query}»</small>}
         </div>
-        {onBulkEdit && (
+        {filtersControl}
+        {onBulkEdit && selected !== null && (
           <BulkActivityActions
             data={data}
             visibleIds={pageItems.map(g => g.id)}
@@ -68,7 +86,10 @@ export function LibraryResults({
           </Button>
         </EmptyState>
       )}
-      <LibraryGrid className={layout === "list" ? "library-list-mode" : "library-grid-mode"}>
+      <LibraryGrid
+        $layout={layout}
+        className={layout === "list" ? "library-list-mode" : "library-grid-mode"}
+      >
         {pageItems.map(game => (
           <LibraryActivityCard
             key={game.id}

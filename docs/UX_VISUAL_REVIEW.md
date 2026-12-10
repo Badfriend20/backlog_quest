@@ -92,6 +92,15 @@ Las pantallas restantes conservan sus etiquetas y acciones, con el mismo layout 
 - Se mantienen las acciones de edición múltiple y la lupa global.
 - Pruebas de humo adaptadas al panel de búsqueda; pendiente comprobar CI y revisión física.
 
+### Biblioteca: simplificación funcional
+
+- Cuadrícula/Lista utiliza la cuarta posición contextual del mismo AppTopbar de Inicio y Lista.
+- Una sola fila de resultados y filtros; la edición múltiple se inicia desde Acciones y conserva
+  selección, cancelación, cambios y deshacer.
+- Se retira la interfaz de colecciones inteligentes y su código exclusivo. Los respaldos anteriores
+  conservan sus colecciones como datos de compatibilidad, sin aplicarlas al catálogo.
+- Se mantienen búsqueda, filtros, orden, paginación, privacidad y tarjetas. No se modifican portadas.
+
 ## Siguientes pantallas (no iniciar sin solicitud)
 
 - [ ] Detalle de actividad

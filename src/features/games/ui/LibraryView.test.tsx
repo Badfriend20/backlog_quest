@@ -19,6 +19,8 @@ describe("LibraryView", () => {
     const markup = renderToStaticMarkup(
       <LibraryView
         data={data}
+        layout="grid"
+        selectionRequest={0}
         onSelectGame={vi.fn()}
         onCreateGame={vi.fn()}
         onActivate={vi.fn()}
@@ -26,6 +28,8 @@ describe("LibraryView", () => {
       />
     );
     expect(markup).toContain("148 resultados");
+    expect(markup).not.toContain("Colecciones inteligentes");
+    expect(markup).not.toContain("Edición múltiple");
     expect(markup).toContain("Página 1 de 3");
     expect(markup.match(/aria-label="Abrir Registro /g)).toHaveLength(60);
     expect(markup).not.toContain('aria-label="Abrir Registro 0"');
@@ -37,6 +41,8 @@ describe("LibraryView", () => {
     const markup = renderToStaticMarkup(
       <LibraryView
         data={data}
+        layout="grid"
+        selectionRequest={0}
         onSelectGame={vi.fn()}
         onCreateGame={vi.fn()}
         onActivate={vi.fn()}

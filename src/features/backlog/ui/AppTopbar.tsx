@@ -25,6 +25,19 @@ const Topbar = styled.header`
     min-height: 44px;
   }
 
+  .topbar-actions > fieldset {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(44px, 1fr));
+    gap: 2px;
+    padding: 0;
+    border: 0;
+  }
+  .topbar-actions > fieldset > button {
+    padding-inline: 0;
+    display: grid;
+    place-items: center;
+  }
+
   .queue-mode-action {
     white-space: nowrap;
   }
@@ -82,7 +95,7 @@ const Topbar = styled.header`
     &[data-extra-action="true"] .topbar-actions {
       grid-template-columns: 44px minmax(0, 1fr) minmax(0, 1fr);
     }
-    &[data-extra-action="true"] .topbar-actions > button:last-child {
+    &[data-extra-action="true"] .topbar-actions > :last-child {
       grid-column: 1 / -1;
     }
   }

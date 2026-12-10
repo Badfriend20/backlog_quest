@@ -25,6 +25,12 @@ await page.addInitScript(value => {
 const state = () => page.evaluate(() => JSON.parse(localStorage.getItem("backlog-quest:data:v2")));
 const button = name => page.getByRole("button", { name, exact: true });
 const dialog = () => page.getByRole("dialog").last();
+const startBulk = async () => {
+  await button("Acciones rápidas").click();
+  const actions = page.getByRole("dialog", { name: "Acciones rápidas" });
+  await actions.getByRole("button", { name: "Edición múltiple" }).click();
+  await actions.waitFor({ state: "hidden" });
+};
 const filterButton = page.getByRole("button", { name: /^Filtros/ });
 const search = {
   async fill(value) {
@@ -103,12 +109,12 @@ try {
   await page.screenshot({ path: "artifacts/v3/phase4-detail.png", animations: "disabled" });
   await back();
   await search.fill(target.title);
-  await button("Edición múltiple").click();
+  await startBulk();
   await page.getByLabel("Seleccionar " + target.title, { exact: true }).check();
   await search.fill(duplicate.title);
-  await button("Edición múltiple").waitFor();
+  await button("Cancelar selección").waitFor({ state: "hidden" });
   await search.fill(target.title);
-  await button("Edición múltiple").click();
+  await startBulk();
   await page.getByLabel("Seleccionar " + target.title, { exact: true }).check();
   await button("Editar selección").click();
   await page

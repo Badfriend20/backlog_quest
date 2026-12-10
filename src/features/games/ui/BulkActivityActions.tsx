@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { QuestData } from "../../../shared/kernel/quest";
 import type { ActivityBulkPatch } from "../../../shared/kernel/activityTools";
-import { Button, CardSurface, Icon, Modal } from "../../../shared/ui";
+import { Button, CardSurface, Modal } from "../../../shared/ui";
 type Props = {
   data: QuestData;
   visibleIds: string[];
@@ -13,12 +13,7 @@ export function BulkActivityActions({ data, visibleIds, selection, setSelection,
   const [open, setOpen] = useState(false);
   const [priority, setPriority] = useState("");
   const [tag, setTag] = useState("");
-  if (selection === null)
-    return (
-      <Button size="compact" onClick={() => setSelection([])}>
-        <Icon name="check" size={16} /> Edición múltiple
-      </Button>
-    );
+  if (selection === null) return null;
   const active = data.missions.some(m => m.status === "active" && selection.includes(m.gameId));
   function apply(patch: ActivityBulkPatch) {
     onApply(selection!, patch);
