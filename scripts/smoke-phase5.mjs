@@ -276,13 +276,12 @@ try {
   assert.ok(text.includes("45–75 min"));
   assert.ok(!text.includes("TZID="));
   await page.screenshot({ path: "artifacts/v3/phase5-plan.png", animations: "disabled" });
-  await button("Mensual").click();
   await button("Siguiente").click();
   await button("Hoy").click();
+  assert.equal(await page.locator(".plan-calendar-grid button[aria-pressed=true]").count(), 1);
   await page.locator(".plan-exceptions > summary").click();
   await page.getByRole("heading", { name: "Excepciones del día" }).waitFor();
-  await button("Agenda").click();
-  await page.getByText(/Carga estimada del periodo:/).waitFor();
+  await page.getByText(/Carga estimada del mes/).waitFor();
   assert.deepEqual(errors, []);
   // Real touch events in emulated mobile Chromium, not only synthetic click handlers.
   const mobile = await browser.newContext({
@@ -357,52 +356,52 @@ try {
   );
   assert.equal(await reducedPage.locator("[data-reorder-animated]").count(), 0);
   await reduced.close();
-  const planMobile = await browser.newContext({
-    viewport: { width: 360, height: 780 },
-    isMobile: true,
-    hasTouch: true,
-    deviceScaleFactor: 1,
-  });
-  const planPage = await planMobile.newPage();
-  await install(planPage, {
-    ...seed,
-    preferences: { ...seed.preferences, activeView: "schedule" },
-  });
-  await planPage.goto(base);
-  await planPage.locator(".mobile-bottom-nav button").nth(3).click();
-  const toolbar = planPage.locator(".plan-toolbar");
-  await toolbar.waitFor();
-  const firstDay = planPage.locator(".schedule-card").first();
-  const firstDayBox = await firstDay.boundingBox();
-  assert.ok(
-    firstDayBox && firstDayBox.y < 700,
-    "El calendario debe comenzar en la primera pantalla"
-  );
-  assert.equal(await planPage.locator(".plan-mission-manager").getAttribute("open"), null);
-  assert.equal(await planPage.locator(".plan-exceptions").getAttribute("open"), null);
-  await planPage.locator(".plan-mission-manager > summary").click();
-  await planPage.getByRole("button", { name: "Editar misión", exact: true }).first().waitFor();
-  await planPage.locator(".plan-mission-manager > summary").click();
-  await firstDay.getByRole("button", { name: "Excepciones", exact: true }).click();
-  await planPage.getByRole("heading", { name: "Excepciones del día" }).waitFor();
-  await planPage.locator(".plan-exceptions > summary").click();
-  await planPage.getByRole("button", { name: "Siguiente", exact: true }).click();
-  await planPage.getByRole("button", { name: "Hoy", exact: true }).click();
-  assert.equal(
-    await planPage.getByRole("button", { name: "Anterior", exact: true }).isDisabled(),
-    true
-  );
-  await planPage.screenshot({ path: "artifacts/v3/plan-compact-week.png", animations: "disabled" });
-  for (const mode of ["Mensual", "Agenda", "Semanal"]) {
-    await planPage.getByRole("button", { name: mode, exact: true }).click();
+  for (const width of [360, 384, 412, 1280]) {
+    const planMobile = await browser.newContext({
+      viewport: { width, height: 780 },
+      isMobile: width < 760,
+      hasTouch: width < 760,
+      deviceScaleFactor: 1,
+    });
+    const planPage = await planMobile.newPage();
+    await install(planPage, {
+      ...seed,
+      preferences: { ...seed.preferences, activeView: "schedule" },
+    });
+    await planPage.goto(base);
+    const toolbar = planPage.locator(".plan-toolbar");
+    await toolbar.waitFor();
+    const calendar = planPage.locator(".plan-calendar-grid");
+    const calendarBox = await calendar.boundingBox();
+    assert.ok(calendarBox && calendarBox.y < 420, "El calendario debe ser el contenido principal");
+    assert.equal(await planPage.locator(".plan-mode, .plan-mission-manager").count(), 0);
+    assert.equal(await planPage.locator(".plan-exceptions").getAttribute("open"), null);
+    const todayButton = planPage.locator(".topbar-actions").getByRole("button", { name: "Hoy" });
+    const currentDay = calendar.locator("button[aria-current=date]");
+    assert.equal(await currentDay.getAttribute("aria-pressed"), "true");
+    await planPage.locator(".plan-exceptions > summary").click();
+    await planPage.getByRole("heading", { name: "Excepciones del día" }).waitFor();
+    await planPage.locator(".plan-exceptions > summary").click();
+    await planPage.getByRole("button", { name: "Siguiente", exact: true }).click();
+    assert.equal(await currentDay.count(), 0);
+    await todayButton.click();
+    assert.equal(await currentDay.getAttribute("aria-pressed"), "true");
+    assert.equal(
+      await planPage.getByRole("button", { name: "Anterior", exact: true }).isDisabled(),
+      true
+    );
     assert.ok(
       await planPage.evaluate(
         () => globalThis.document.documentElement.scrollWidth <= globalThis.innerWidth + 1
       ),
-      "Plan no debe desbordar en " + mode
+      "Plan no debe desbordar en " + width
     );
+    await planPage.screenshot({
+      path: `artifacts/v3/plan-calendar-${width}.png`,
+      animations: "disabled",
+    });
+    await planMobile.close();
   }
-  await planMobile.close();
   console.log(
     "Fase 5: filtros, simulación, pesos, grupos, teclado, toque, recursos, calendario y exportación aprobados."
   );

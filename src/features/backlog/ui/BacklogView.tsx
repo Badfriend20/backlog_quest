@@ -25,6 +25,8 @@ interface BacklogViewProps {
   queueMode: QueueMode;
   libraryLayout: "grid" | "list";
   librarySelectionRequest: number;
+  planDate: string;
+  onPlanDateChange(date: string): void;
   data: QuestData;
   storage: BacklogStorage;
   onOpenView(view: AppView): void;
@@ -93,11 +95,10 @@ export function BacklogView(props: BacklogViewProps) {
           data={data}
           onCalendarChange={props.onCalendarChange}
           onRemoveCalendarChange={props.onRemoveCalendarChange}
+          selectedDate={props.planDate}
+          onDateChange={props.onPlanDateChange}
           onEditMission={props.onEditMission}
-          onManageContentsForMission={props.missionActions.onManageContentsForMission}
-          onAddCopyForMission={props.missionActions.onAddCopyForMission}
-          onAddPlaythroughForMission={props.missionActions.onAddPlaythroughForMission}
-          onFinish={props.missionActions.onFinish}
+          onOpenMissions={() => props.onOpenView("dashboard")}
         />
       );
     case "history":

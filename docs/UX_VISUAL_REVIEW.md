@@ -101,10 +101,20 @@ Las pantallas restantes conservan sus etiquetas y acciones, con el mismo layout 
   conservan sus colecciones como datos de compatibilidad, sin aplicarlas al catálogo.
 - Se mantienen búsqueda, filtros, orden, paginación, privacidad y tarjetas. No se modifican portadas.
 
+## Plan — calendario como vista principal
+
+- Una única vista mensual con fechas seleccionables, número de sesiones por día y detalle del día.
+- Hoy ocupa la acción contextual de AppTopbar. Navegación mensual y exportación del mes accesibles.
+- Carga estimada expresada en horas y minutos; fechas pasadas no reconstruidas.
+- Las excepciones se editan en el día seleccionado, sin saltos ni paneles duplicados.
+- Se retiran las vistas semanal/agenda y el gestor duplicado de misiones. Inicio sigue siendo
+  el lugar para editar, terminar y organizar misiones, incluidas las que no tienen agenda.
+- Se conservan reglas, excepciones, exportación ICS de fechas futuras y privacidad.
+- Pruebas de navegador en 360, 384, 412 y 1280 px.
+
 ## Siguientes pantallas (no iniciar sin solicitud)
 
 - [ ] Detalle de actividad
-- [ ] Plan
 - [ ] Historial
 - [ ] Recursos
 - [ ] Configuración

@@ -15,6 +15,7 @@ type Props = {
   libraryLayout: "grid" | "list";
   onLibraryLayoutChange(layout: "grid" | "list"): void;
   onStartLibrarySelection?(): void;
+  onPlanToday(): void;
   workspaceName?: string;
   data: QuestData;
   onExport(): void;
@@ -30,6 +31,7 @@ export function AppToolbar({
   libraryLayout,
   onLibraryLayoutChange,
   onStartLibrarySelection,
+  onPlanToday,
   workspaceName,
   data,
   onExport,
@@ -112,6 +114,12 @@ export function AppToolbar({
         ]}
         onChange={onLibraryLayoutChange}
       />
+    );
+  } else if (view === "schedule") {
+    extraAction = (
+      <Button onClick={onPlanToday}>
+        <Icon name="schedule" size={16} /> Hoy
+      </Button>
     );
   }
   return (
