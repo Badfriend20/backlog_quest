@@ -13,23 +13,9 @@ export function CalendarSettingsSection({
   return (
     <SettingsCard>
       <Eyebrow>CALENDARIO</Eyebrow>
-      <h2>Horizonte y semana</h2>
+      <h2>Inicio de semana</h2>
+      <p>Define el primer día de la cuadrícula mensual del plan.</p>
       <div className="settings-form">
-        <label>
-          <span>Semanas visibles</span>
-          <input
-            type="number"
-            min="1"
-            max="12"
-            value={data.preferences.scheduleWeeks}
-            onChange={event =>
-              onChange(
-                { scheduleWeeks: Number(event.target.value) },
-                "Horizonte del calendario actualizado."
-              )
-            }
-          />
-        </label>
         <label>
           <span>La semana comienza</span>
           <select

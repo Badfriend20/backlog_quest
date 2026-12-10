@@ -25,6 +25,9 @@ interface BacklogViewProps {
   queueMode: QueueMode;
   libraryLayout: "grid" | "list";
   librarySelectionRequest: number;
+  settingsSection?: string;
+  onOpenSettingsSection(id: string): void;
+  onCloseSettingsSection(): void;
   planDate: string;
   onPlanDateChange(date: string): void;
   data: QuestData;
@@ -117,6 +120,9 @@ export function BacklogView(props: BacklogViewProps) {
     case "settings":
       return (
         <SettingsView
+          section={props.settingsSection}
+          onOpenSection={props.onOpenSettingsSection}
+          onCloseSection={props.onCloseSettingsSection}
           data={data}
           storage={props.storage}
           onChange={props.onPreferencesChange}

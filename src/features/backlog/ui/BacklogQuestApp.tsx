@@ -53,7 +53,7 @@ export function BacklogQuestApp({
   const systemLight = useSystemTheme();
   useFontScale(data.preferences.fontScale);
   const [initialView] = useState<AppView>(data.preferences.activeView || "dashboard");
-  const { route, setView, openDetail, closeDetail } = useAppRoute(
+  const { route, setView, openDetail, closeDetail, settingsNavigation } = useAppRoute(
     initialView,
     storage.activeWorkspace?.() ?? "default"
   );
@@ -196,6 +196,7 @@ export function BacklogQuestApp({
                   view={view}
                   queueMode={queueMode}
                   {...presentation.view}
+                  {...settingsNavigation}
                   data={data}
                   storage={storage}
                   onOpenView={changeView}

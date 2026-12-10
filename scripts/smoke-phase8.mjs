@@ -102,6 +102,7 @@ try {
   await page.getByRole("heading", { name: "Campos personalizados", exact: true }).waitFor();
   assert.equal((await activity()).customFields.length, 6);
   await page.locator(".sidebar nav button").nth(6).click();
+  await button("Objetivos mensuales y anuales").click();
   await label("Periodo (AAAA o AAAA-MM)").fill("2026-04");
   await label("Métrica").selectOption("minutes");
   await label("Meta").fill("60");
@@ -114,6 +115,8 @@ try {
     key
   );
   const count = (await state()).games.length;
+  await button("Volver a configuración").click();
+  await button("Espacios independientes").click();
   await label("Nombre del duplicado").fill("Copia fase 8");
   await button("Duplicar espacio").click();
   const copy = (await spaces()).find(item => item.name === "Copia fase 8");
@@ -141,6 +144,8 @@ try {
   });
   await page.getByText("2 espacios importados sin reemplazar los actuales.").waitFor();
   assert.ok((await spaces()).some(item => item.name === copy.name && item.archived));
+  await button("Volver a configuración").click();
+  await button("Importar y exportar respaldo").click();
   await label("Actividad a exportar").selectOption(target.id);
   await button("Preparar exportación parcial").click();
   const exported = await download("Descargar exportación parcial");

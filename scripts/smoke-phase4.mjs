@@ -269,6 +269,7 @@ try {
   await page.keyboard.press("Escape");
   await dialog().waitFor({ state: "hidden" });
   await go(6);
+  await button("Importar y exportar respaldo").click();
   const dl = page.waitForEvent("download");
   await button("Exportar JSON").click();
   const download = await dl;

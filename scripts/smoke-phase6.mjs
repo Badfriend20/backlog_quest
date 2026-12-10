@@ -113,7 +113,7 @@ try {
   await page.getByRole("button", { name: "Acciones rápidas", exact: true }).waitFor();
   assert.equal(
     await page.getByRole("button", { name: "Acciones rápidas", exact: true }).innerText(),
-    "Acciones rápidas"
+    "Acciones"
   );
   await page.getByRole("button", { name: "Acciones rápidas", exact: true }).click();
   await page.getByRole("dialog", { name: "Acciones rápidas", exact: true }).waitFor();
@@ -121,13 +121,6 @@ try {
   await page
     .getByRole("dialog", { name: "Acciones rápidas", exact: true })
     .waitFor({ state: "hidden" });
-  await page.getByRole("button", { name: "Apariencia", exact: true }).click();
-  assert.equal(
-    await page
-      .getByRole("button", { name: "Apariencia", exact: true })
-      .getAttribute("aria-pressed"),
-    "true"
-  );
   await page.getByPlaceholder("Tema, respaldo, privacidad…").fill("automático");
   await button("Apariencia y temas").click();
   await page.getByRole("button", { name: /^Automático/ }).click();
@@ -183,6 +176,7 @@ try {
     () =>
       JSON.parse(localStorage.getItem("backlog-quest:data:v2")).preferences.savedThemes.length === 2
   );
+  await button("Volver a configuración").click();
   await page.getByPlaceholder("Tema, respaldo, privacidad…").fill("tamaño texto");
   await button("Presentación").click();
   await page.getByLabel("Tamaño de texto").selectOption("1.2");
