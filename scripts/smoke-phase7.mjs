@@ -232,6 +232,37 @@ try {
     for (let i = 0; i < 7; i++) {
       await navigate(page, i, mobile);
       await inspect(page, config.width + "-" + config.theme + "-" + i);
+      if (i === 6) {
+        const entries = page.locator(".settings-index-entry");
+        assert.equal(await entries.count(), 16);
+        assert.equal(await page.locator(".settings-detail-panel").count(), 0);
+        const search = page.getByRole("textbox", { name: "Buscar en configuración" });
+        await search.fill("actualización");
+        assert.equal(await entries.count(), 1);
+        await page.getByRole("button", { name: "Actualizaciones", exact: true }).click();
+        const card = page.locator(".update-settings");
+        const update = card.getByRole("button", { name: "Buscar actualizaciones", exact: true });
+        await update.waitFor();
+        const bounds = await card.boundingBox();
+        const buttonBounds = await update.boundingBox();
+        assert.ok(bounds && buttonBounds);
+        assert.ok(
+          buttonBounds.x >= bounds.x && buttonBounds.x + buttonBounds.width <= bounds.x + bounds.width
+        );
+        await update.click();
+        await card
+          .locator("output")
+          .filter({ hasText: /Comprobación realizada|Actualización lista|No se pudo|No hay/ })
+          .waitFor();
+        await inspect(page, config.width + "-settings-update");
+        await page.goBack();
+        await entries.first().waitFor();
+        assert.equal(await entries.count(), 16);
+        await page.getByRole("button", { name: "Calendario", exact: true }).click();
+        assert.equal(await page.getByText("Semanas visibles", { exact: true }).count(), 0);
+        await page.getByRole("button", { name: "Volver a configuración", exact: true }).click();
+        await entries.first().waitFor();
+      }
       if (i === 0) {
         await page.getByRole("button", { name: "Personalizar inicio", exact: true }).click();
         const picker = page.getByRole("dialog", { name: "Personalizar inicio", exact: true });

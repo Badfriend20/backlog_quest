@@ -1,14 +1,14 @@
 import { useState } from "react";
-import { Button, Icon, VisuallyHidden } from "../../../shared/ui";
+import { Button, Icon } from "../../../shared/ui";
 import { searchSettings, SETTINGS_OPTIONS } from "../domain/settingsSearch";
 import { SettingsIndexScope } from "./SettingsIndexStyles";
 
 const groups = [
   { id: "appearance", label: "Personalización" },
+  { id: "app", label: "Aplicación" },
   { id: "catalogs", label: "Juegos y catálogos" },
   { id: "plan", label: "Lista y planificación" },
   { id: "data", label: "Datos y espacios" },
-  { id: "app", label: "Aplicación" },
   { id: "advanced", label: "Herramientas avanzadas" },
 ] as const;
 
@@ -17,10 +17,10 @@ export function SettingsIndex({ onNavigate }: { onNavigate(id: string): void }) 
   const results = query.trim() ? searchSettings(query) : SETTINGS_OPTIONS;
   return (
     <SettingsIndexScope>
-      <label className="settings-index-search">
+      <div className="settings-index-search">
         <Icon name="search" size={20} />
-        <VisuallyHidden>Buscar en configuración</VisuallyHidden>
         <input
+          aria-label="Buscar en configuración"
           placeholder="Tema, respaldo, privacidad…"
           value={query}
           onChange={event => setQuery(event.target.value)}
@@ -30,7 +30,7 @@ export function SettingsIndex({ onNavigate }: { onNavigate(id: string): void }) 
             <Icon name="close" size={18} />
           </Button>
         )}
-      </label>
+      </div>
       <div className="settings-index-grid">
         {groups.map(group => {
           const entries = results.filter(option => option.category === group.id);
