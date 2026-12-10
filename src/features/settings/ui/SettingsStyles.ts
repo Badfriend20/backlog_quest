@@ -1,23 +1,5 @@
-import styled, { keyframes } from "styled-components";
+import styled from "styled-components";
 import { CardSurface, CheckRow } from "../../../shared/ui";
-
-const revealSettings = keyframes`
-  from { opacity: 0.65; }
-  to { opacity: 1; }
-`;
-
-export const SettingsGrid = styled.div`
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
-  > div > section {
-    animation: ${revealSettings} var(--duration-normal) ease-out;
-  }
-
-  @media (max-width: 760px) {
-    grid-template-columns: 1fr;
-  }
-`;
 
 export const SettingsCard = styled(CardSurface).attrs({ as: "section" })<{
   $wide?: boolean;
@@ -145,57 +127,37 @@ export const ExampleDatasetCard = styled(CardSurface)`
 `;
 
 export const SettingsScope = styled.div`
-  .settings-search {
-    min-width: 0;
-  }
-  .settings-search > label {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding-inline: 12px;
-    color: var(--muted);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-control);
-    background: var(--input);
-  }
-  .settings-search > label:focus-within {
-    border-color: var(--cyan);
-  }
-  .settings-search input {
-    border: 0;
-    padding-inline: 0;
-    background: transparent;
-  }
-  .settings-categories {
+  .settings-detail {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
     min-width: 0;
-    gap: 4px;
-    padding: 4px;
-    margin: 10px 0 14px;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-control);
-    background: var(--panel);
   }
-  .settings-categories button {
+  .settings-detail > button {
+    justify-self: start;
+  }
+  .settings-detail-panel {
     min-width: 0;
-    padding: 6px;
-    font-size: 0.8rem;
-    line-height: 1.25;
-    border-color: transparent;
-    background: transparent;
+  }
+  .update-settings {
+    display: grid;
+    gap: 10px;
+  }
+  .update-settings h2,
+  .update-settings p {
+    margin: 0;
+  }
+  .update-settings output {
+    overflow-wrap: anywhere;
     color: var(--muted);
-    overflow-wrap: normal;
   }
-  .settings-categories button[aria-pressed="true"] {
-    border-color: var(--purple);
-    background: color-mix(in srgb, var(--purple) 16%, var(--panel));
-    color: var(--text);
+  .settings-detail-panel > section > label {
+    display: grid;
+    gap: 6px;
+    margin-block: 12px;
+    color: var(--muted);
   }
-  @media (max-width: 560px) {
-    .settings-categories {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
+  .settings-detail-panel > section > label + button {
+    margin-bottom: 8px;
   }
   .import-review {
     padding: 16px;
@@ -207,12 +169,9 @@ export const SettingsScope = styled.div`
 
   .button-stack {
     display: flex;
-    gap: 10px;
+    gap: 8px;
     flex-wrap: wrap;
-  }
-
-  .button-stack {
-    margin-top: 18px;
+    margin-top: 12px;
   }
   .data-list {
     display: grid;
@@ -243,15 +202,6 @@ export const SettingsScope = styled.div`
   .error-message {
     color: var(--red) !important;
   }
-  @media (max-width: 760px) {
-    .custom-pair {
-      grid-template-columns: 1fr;
-    }
-    .profile-grid {
-      grid-template-columns: 1fr 1fr;
-    }
-  }
-
   .profile-grid {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -294,7 +244,7 @@ export const SettingsScope = styled.div`
   }
   .custom-pair {
     display: grid;
-    grid-template-columns: 1fr 1fr auto;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
     gap: 10px;
     align-items: end;
     padding-top: 14px;
@@ -338,6 +288,11 @@ export const SettingsScope = styled.div`
     color: var(--muted);
     line-height: 1.4;
   }
+  @media (max-width: 760px) {
+    .custom-pair {
+      grid-template-columns: 1fr;
+    }
+  }
   @media (max-width: 1180px) {
     .profile-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -380,6 +335,9 @@ export const SettingsScope = styled.div`
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: 10px;
+  }
+  .theme-grid button {
+    min-width: 0;
   }
   .theme-grid small {
     line-height: 1.35;

@@ -101,7 +101,7 @@ const Topbar = styled.header`
   }
 `;
 
-const compactActionViews: AppView[] = ["dashboard", "queue", "library", "schedule"];
+const compactActionViews: AppView[] = ["dashboard", "queue", "library", "schedule", "settings"];
 
 export function AppTopbar({
   view,

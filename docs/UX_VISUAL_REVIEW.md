@@ -112,11 +112,22 @@ Las pantallas restantes conservan sus etiquetas y acciones, con el mismo layout 
 - Se conservan reglas, excepciones, exportación ICS de fechas futuras y privacidad.
 - Pruebas de navegador en 360, 384, 412 y 1280 px.
 
+## Configuración — índice por propósito
+
+- Se retira Todas y la cuadrícula de formularios simultáneos. El índice agrupa accesos directos
+  a cada ajuste, con buscador integrado y descripciones; el detalle tiene regreso visible y
+  participa en el historial del navegador.
+- Actualizaciones usa SettingsCard, botón alineado, estado de comprobación y bloqueo de doble clic.
+  La instalación de la nueva versión sigue dependiendo del aviso PWA explícito.
+- Datos, recuperación y restablecimiento están separados; se conservan confirmaciones y respaldos.
+- Se retira Semanas visibles de la interfaz: Plan ahora muestra el mes. Se conserva el campo
+  histórico para compatibilidad de datos.
+- Se conserva el AppTopbar común y el acceso a los ajustes sin modificar el esquema.
+
 ## Siguientes pantallas (no iniciar sin solicitud)
 
 - [ ] Detalle de actividad
 - [ ] Historial
 - [ ] Recursos
-- [ ] Configuración
 - [ ] Modales y formularios restantes
 - [ ] Revisión de cohesión final

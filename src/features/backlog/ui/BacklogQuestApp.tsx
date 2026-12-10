@@ -53,7 +53,7 @@ export function BacklogQuestApp({
   const systemLight = useSystemTheme();
   useFontScale(data.preferences.fontScale);
   const [initialView] = useState<AppView>(data.preferences.activeView || "dashboard");
-  const { route, setView, openDetail, closeDetail } = useAppRoute(
+  const { route, setView, openDetail, closeDetail, settingsNavigation } = useAppRoute(
     initialView,
     storage.activeWorkspace?.() ?? "default"
   );
@@ -93,7 +93,6 @@ export function BacklogQuestApp({
     setCreatingGame(false);
     setSelectedGameId(closeEditor ? null : game.id);
   }
-
   const { updatePlatforms, updateCopyPlatforms, updateOwnershipCatalog } = createCatalogCommands(
     commands.commit
   );
@@ -196,6 +195,7 @@ export function BacklogQuestApp({
                   view={view}
                   queueMode={queueMode}
                   {...presentation.view}
+                  {...settingsNavigation}
                   data={data}
                   storage={storage}
                   onOpenView={changeView}
@@ -236,7 +236,8 @@ export function BacklogQuestApp({
                   onOwnershipCatalogChange={updateOwnershipCatalog}
                   onReplaceData={imported => {
                     const saved = commands.replace(imported);
-                    if (saved) setView(imported.preferences.activeView || "dashboard");
+                    if (saved && view !== (imported.preferences.activeView || "dashboard"))
+                      setView(imported.preferences.activeView || "dashboard");
                     return saved;
                   }}
                   demoActive={commands.demoActive}
