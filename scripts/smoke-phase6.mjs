@@ -6,6 +6,7 @@ const base = "http://127.0.0.1:4173/";
 const file = profile => "public/examples/backlog-quest-ejemplo-" + profile + ".json";
 const seed = JSON.parse(await fs.readFile(file("videojuegos"), "utf8"));
 seed.preferences.activeView = "library";
+seed.preferences.smartCollections = [{ id: "legacy", name: "Colección anterior", filters: { query: "histórica" } }];
 const target = seed.games.find(g => !g.private && g.playthroughs.length);
 const secret = seed.games.find(g => g.private);
 secret.playthroughs = [
@@ -41,12 +42,6 @@ await install(page, seed);
 const state = () => page.evaluate(() => JSON.parse(localStorage.getItem("backlog-quest:data:v2")));
 const button = name => page.getByRole("button", { name, exact: true });
 const go = async i => page.locator(".sidebar nav button").nth(i).click();
-const waitPrefs = () =>
-  page.waitForFunction(
-    () =>
-      JSON.parse(localStorage.getItem("backlog-quest:data:v2")).preferences.smartCollections
-        ?.length === 1
-  );
 try {
   await page.goto(base);
   const filterPanel = page.getByRole("dialog", { name: "Filtros" });
@@ -63,56 +58,14 @@ try {
   };
   await fillSearch(target.title);
   const count = (await state()).games.length;
-  const collections = page.getByRole("dialog", { name: "Colecciones inteligentes" });
-  const openCollections = () => button("Colecciones inteligentes").click();
-  const closeCollections = async () => {
-    await collections.getByRole("button", { name: "Listo", exact: true }).click();
-    await collections.waitFor({ state: "hidden" });
-  };
-  await openCollections();
-  await page.getByLabel("Nombre de colección", { exact: true }).fill("Mi colección dinámica");
-  await button("Guardar filtros como colección").click();
-  await waitPrefs();
-  await closeCollections();
+  assert.equal(await button("Colecciones inteligentes").count(), 0);
+  const legacy = (await state()).preferences.smartCollections;
+  assert.equal(legacy[0].id, "legacy");
+  assert.equal(legacy[0].filters.query, "histórica");
   await fillSearch("");
   await page.reload();
-  await openCollections();
-  await page
-    .getByRole("combobox", { name: "Colección guardada", exact: true })
-    .selectOption({ label: "Mi colección dinámica" });
-  await button("Aplicar colección").click();
-  await closeCollections();
-  await openFilters();
-  assert.equal(await search.inputValue(), target.title);
-  await closeFilters();
-  await openCollections();
-  await collections
-    .getByRole("combobox", { name: "Colección guardada" })
-    .selectOption({ label: "Mi colección dinámica" });
-  await collections.getByText("Administrar colección", { exact: true }).click();
-  await page.getByLabel("Nombre de colección", { exact: true }).fill("Colección renombrada");
-  await button("Renombrar colección").click();
-  await closeCollections();
-  await fillSearch("Otra búsqueda");
-  await openCollections();
-  await collections
-    .getByRole("combobox", { name: "Colección guardada" })
-    .selectOption({ label: "Colección renombrada" });
-  await collections.getByText("Administrar colección", { exact: true }).click();
-  await button("Actualizar con filtros actuales").click();
-  await page.waitForFunction(
-    () =>
-      JSON.parse(localStorage.getItem("backlog-quest:data:v2")).preferences.smartCollections[0]
-        .filters.query === "Otra búsqueda"
-  );
+  assert.deepEqual((await state()).preferences.smartCollections, legacy);
   assert.equal((await state()).games.length, count);
-  await button("Eliminar colección").click();
-  await page.waitForFunction(
-    () =>
-      JSON.parse(localStorage.getItem("backlog-quest:data:v2")).preferences.smartCollections
-        .length === 0
-  );
-  await closeCollections();
   await go(4);
   await page.getByPlaceholder("Buscar en el historial").fill(target.title);
   await page
@@ -223,6 +176,7 @@ try {
       globalThis.document.querySelector(".app-shell").classList.contains("reduce-motion")
   );
   assert.equal((await state()).preferences.savedThemes.length, 2);
+  assert.deepEqual((await state()).preferences.smartCollections, legacy);
   await page.screenshot({ path: "artifacts/v3/phase6-settings.png", animations: "disabled" });
   assert.deepEqual(errors, []);
   await context.close();
@@ -275,7 +229,7 @@ try {
     await ctx.close();
   }
   console.log(
-    "Fase 6: colecciones, historial, CSV, temas, preferencias y seis perfiles aprobados."
+    "Fase 6: compatibilidad de respaldos, historial, CSV, temas, preferencias y seis perfiles aprobados."
   );
 } catch (err) {
   await page

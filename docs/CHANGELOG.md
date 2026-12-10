@@ -2,6 +2,7 @@
 
 ## 3.0.0 — Mantenimiento del 8 de diciembre de 2026
 
+- Biblioteca: selector de vista en AppTopbar, edición múltiple en Acciones y retiro de colecciones inteligentes sin borrar datos históricos.
 - Cabecera de Biblioteca: búsqueda local bajo demanda, distribución por iconos y consulta activa visible.
 - Biblioteca refinada: catálogo primero, cuadrícula móvil, filtros compartidos y colecciones y edición múltiple bajo demanda.
 - Simulador de rotación: pesos compactos, ayuda por factor y comparación visual de rankings.

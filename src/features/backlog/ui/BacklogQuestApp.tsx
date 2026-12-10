@@ -5,7 +5,12 @@ import { editActivities } from "../../../shared/kernel/activityTools";
 import { findScheduleConflicts } from "../../../shared/kernel/schedule";
 import { getThemeColors, themeStyle, useSystemTheme } from "../../settings";
 import { VocabularyProvider } from "../../../shared/vocabulary";
-import { GameEditor, type GameEditorMissionIntent, type SavedMissionRelation } from "../../games";
+import {
+  GameEditor,
+  useLibraryLayout,
+  type GameEditorMissionIntent,
+  type SavedMissionRelation,
+} from "../../games";
 import { useFontScale } from "./useFontScale";
 import { useAppRoute } from "./useAppRoute";
 import { phase5Actions } from "../application/phase5Actions";
@@ -58,6 +63,8 @@ export function BacklogQuestApp({
   );
   const view = route.view;
   const [queueMode, setQueueMode] = useQueueMode();
+  const [libraryLayout, setLibraryLayout] = useLibraryLayout();
+  const [librarySelectionRequest, setLibrarySelectionRequest] = useState(0);
   const detail = data.games.find(game => game.id === route.gameId);
   const [selectedGameId, setSelectedGameId] = useState<string | null>(null);
   const [gameEditorIntent, setGameEditorIntent] = useState<GameEditorMissionIntent>();
@@ -172,6 +179,11 @@ export function BacklogQuestApp({
                 view={view}
                 queueMode={queueMode}
                 onQueueModeChange={setQueueMode}
+                libraryLayout={libraryLayout}
+                onLibraryLayoutChange={setLibraryLayout}
+                onStartLibrarySelection={
+                  detail ? undefined : () => setLibrarySelectionRequest(value => value + 1)
+                }
                 workspaceName={
                   storage.workspaces?.().find(item => item.id === storage.activeWorkspace?.())?.name
                 }
@@ -195,6 +207,8 @@ export function BacklogQuestApp({
                 <BacklogView
                   view={view}
                   queueMode={queueMode}
+                  libraryLayout={libraryLayout}
+                  librarySelectionRequest={librarySelectionRequest}
                   data={data}
                   storage={storage}
                   onOpenView={changeView}

@@ -46,21 +46,3 @@ export function normalizeSmartCollections(value: unknown): SmartCollection[] {
     return [{ id: item.id, name, filters: normalizeCollectionFilters(item.filters) }];
   });
 }
-export function saveSmartCollection(
-  items: SmartCollection[],
-  name: string,
-  filters: SmartCollectionFilters,
-  id?: string
-) {
-  const trimmed = name.trim();
-  if (
-    !trimmed ||
-    trimmed.length > 80 ||
-    items.some(
-      item => item.id !== id && item.name.toLocaleLowerCase() === trimmed.toLocaleLowerCase()
-    )
-  )
-    return null;
-  const entry = { id: id ?? crypto.randomUUID(), name: trimmed, filters: { ...filters } };
-  return id ? items.map(item => (item.id === id ? entry : item)) : [...items, entry];
-}

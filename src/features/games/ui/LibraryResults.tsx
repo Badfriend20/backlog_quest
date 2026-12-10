@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import type { Activity, QuestData } from "../../../shared/kernel/quest";
 import type { ActivityBulkPatch } from "../../../shared/kernel/activityTools";
 import { Button, EmptyState, LibraryGrid } from "../../../shared/ui";
@@ -10,6 +10,8 @@ export function LibraryResults({
   filtered,
   query,
   layout,
+  selectionRequest,
+  filtersControl,
   onCreateGame,
   onSelectGame,
   onActivate,
@@ -20,6 +22,8 @@ export function LibraryResults({
   filtered: Activity[];
   query: string;
   layout: "grid" | "list";
+  selectionRequest: number;
+  filtersControl: ReactNode;
   onCreateGame(): void;
   onSelectGame(id: string): void;
   onActivate(id: string): void;
@@ -28,6 +32,11 @@ export function LibraryResults({
 }) {
   const terms = useVocabulary();
   const [selection, setSelection] = useState<string[] | null>(null);
+  const [handledRequest, setHandledRequest] = useState(selectionRequest);
+  if (handledRequest !== selectionRequest) {
+    setHandledRequest(selectionRequest);
+    setSelection([]);
+  }
   const [page, setPage] = useState(1);
   const visibleIds = new Set(filtered.map(g => g.id));
   const selected = selection === null ? null : selection.filter(id => visibleIds.has(id));
@@ -50,7 +59,8 @@ export function LibraryResults({
           <h2>{filtered.length} resultados</h2>
           {query && <small className="library-active-query">«{query}»</small>}
         </div>
-        {onBulkEdit && (
+        {filtersControl}
+        {onBulkEdit && selected !== null && (
           <BulkActivityActions
             data={data}
             visibleIds={pageItems.map(g => g.id)}

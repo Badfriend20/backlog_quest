@@ -3,7 +3,7 @@ import type { AppPreferences, AppView, QuestData } from "../../../shared/kernel/
 import { DASHBOARD_MODULES } from "../../../shared/kernel/activityTools";
 import { DashboardModulePicker } from "../../dashboard";
 import { QueueModePicker, type QueueMode } from "../../queue";
-import { Button, Icon, Modal } from "../../../shared/ui";
+import { Button, Icon, Modal, SegmentedControl } from "../../../shared/ui";
 import { capitalizeTerm, useVocabulary } from "../../../shared/vocabulary";
 import { AppTopbar } from "./AppTopbar";
 import { GlobalSearch } from "./GlobalSearch";
@@ -12,6 +12,9 @@ type Props = {
   view: AppView;
   queueMode: QueueMode;
   onQueueModeChange(mode: QueueMode): void;
+  libraryLayout: "grid" | "list";
+  onLibraryLayoutChange(layout: "grid" | "list"): void;
+  onStartLibrarySelection?(): void;
   workspaceName?: string;
   data: QuestData;
   onExport(): void;
@@ -24,6 +27,9 @@ export function AppToolbar({
   view,
   queueMode,
   onQueueModeChange,
+  libraryLayout,
+  onLibraryLayoutChange,
+  onStartLibrarySelection,
   workspaceName,
   data,
   onExport,
@@ -95,6 +101,18 @@ export function AppToolbar({
         <Icon name="down" size={14} />
       </Button>
     );
+  } else if (view === "library") {
+    extraAction = (
+      <SegmentedControl<"grid" | "list">
+        label="Distribución de colección"
+        value={libraryLayout}
+        options={[
+          { value: "grid", label: "Cuadrícula", icon: "library" },
+          { value: "list", label: "Lista", icon: "queue" },
+        ]}
+        onChange={onLibraryLayoutChange}
+      />
+    );
   }
   return (
     <>
@@ -140,6 +158,14 @@ export function AppToolbar({
       )}
       {panel === "quick" && (
         <Modal size="sheet" eyebrow="ACCESOS" title="Acciones rápidas" onClose={close}>
+          {view === "library" && onStartLibrarySelection && (
+            <div className="quick-action-grid">
+              <h3>Biblioteca</h3>
+              <Button fullWidth onClick={() => choose(onStartLibrarySelection)}>
+                <Icon name="check" size={16} /> Edición múltiple
+              </Button>
+            </div>
+          )}
           <div className="quick-action-grid">
             <Button variant="primary" onClick={() => choose(onCreateGame)}>
               Agregar {capitalizeTerm(terms.activity)}

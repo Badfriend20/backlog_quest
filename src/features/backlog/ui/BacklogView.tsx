@@ -23,6 +23,8 @@ import type { BacklogStorage } from "../application/ports";
 interface BacklogViewProps {
   view: AppView;
   queueMode: QueueMode;
+  libraryLayout: "grid" | "list";
+  librarySelectionRequest: number;
   data: QuestData;
   storage: BacklogStorage;
   onOpenView(view: AppView): void;
@@ -79,12 +81,8 @@ export function BacklogView(props: BacklogViewProps) {
           onSelectGame={props.onSelectGame}
           onCreateGame={props.onCreateGame}
           onBulkEdit={props.onBulkEdit}
-          onCollectionsChange={smartCollections =>
-            props.onPreferencesChange(
-              { smartCollections },
-              "Colecciones inteligentes actualizadas."
-            )
-          }
+          layout={props.libraryLayout}
+          selectionRequest={props.librarySelectionRequest}
           onActivate={props.onActivate}
           onChangePriority={props.missionActions.onChangePriority}
         />

@@ -13,7 +13,6 @@ export const LibraryScope = styled.div`
     gap: 9px;
     min-width: 0;
   }
-  .library-view-tools,
   .library-result-heading {
     display: flex;
     align-items: center;
@@ -22,40 +21,12 @@ export const LibraryScope = styled.div`
     flex-wrap: wrap;
     min-width: 0;
   }
-  .library-view-tools fieldset {
-    flex: 0 0 auto;
-    display: flex;
-    flex-wrap: nowrap;
-    gap: 2px;
-    padding: 2px;
-    margin-inline-start: auto;
-  }
-  .library-view-tools > button,
-  .library-view-tools > fieldset > button,
-  .library-result-heading > button {
-    font-size: 0.8rem;
-    min-height: 44px;
-    padding-inline: 8px;
-    white-space: nowrap;
-  }
-  .library-view-tools > fieldset > button {
-    min-width: 44px;
-    display: grid;
-    place-items: center;
-  }
-  .library-view-tools {
-    justify-content: flex-start;
-  }
   .library-result-summary {
     min-width: 0;
   }
   .library-active-query {
     color: var(--muted);
     overflow-wrap: anywhere;
-  }
-  .collection-count {
-    color: var(--cyan);
-    font-variant-numeric: tabular-nums;
   }
   .library-result-heading h2 {
     font-size: 1.05rem;
@@ -190,22 +161,6 @@ export const LibraryScope = styled.div`
     color: var(--green);
     font-size: 0.76rem;
     font-weight: 650;
-  }
-  .smart-collections-panel {
-    display: grid;
-    gap: 12px;
-    margin-bottom: 12px;
-  }
-  .smart-collections-panel p {
-    color: var(--muted);
-    font-size: 0.84rem;
-    margin: 0;
-    line-height: 1.45;
-  }
-  .smart-collection-actions,
-  .smart-collection-actions .disclosure-body {
-    display: grid;
-    gap: 8px;
   }
   @media (min-width: 384px) and (max-width: 760px) {
     .library-grid-mode {
