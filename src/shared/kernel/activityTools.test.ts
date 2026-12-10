@@ -81,8 +81,8 @@ describe("gestión del catálogo", () => {
     expect(validCover("data:image/png;base64,abcd")).toBe(true);
     const cover = "https://example.com/cover.jpg";
     expect(normalizeActivityExtras({ ...item("G001"), cover }).cover).toBe(cover);
-    expect(normalizeActivityExtras({ ...item("G001"), cover: "http://example.com" }).cover).toBe(
-      undefined
-    );
+    expect(
+      normalizeActivityExtras({ ...item("G001"), cover: "http://example.com" }).cover
+    ).toBeUndefined();
   });
 });
