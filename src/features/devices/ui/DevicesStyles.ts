@@ -25,17 +25,38 @@ export const DevicesScope = styled.div`
     color: var(--muted);
   }
   .platform-card {
-    padding: 18px;
+    display: grid;
+    align-content: start;
+    gap: 10px;
+    min-width: 0;
+    padding: 14px;
+    overflow-wrap: anywhere;
+  }
+  .platform-card > :is(h3, p),
+  .platform-compatible p {
+    margin: 0;
+  }
+  .platform-card small {
+    display: block;
+    color: var(--muted);
+  }
+  .platform-compatible {
+    display: grid;
+    gap: 4px;
+  }
+  .platform-compatible p {
+    font-size: 0.85rem;
+    line-height: 1.45;
   }
   .platform-card-title {
     display: block;
     width: 100%;
-    margin: 12px 0 8px;
+    margin: 0;
     padding: 0;
     border: 0;
     background: transparent;
     color: var(--text);
-    font-size: 1.5rem;
+    font-size: 1.15rem;
     font-weight: 700;
     text-align: left;
     cursor: pointer;
@@ -53,11 +74,13 @@ export const DevicesScope = styled.div`
   }
   .platform-metrics {
     display: flex;
-    gap: 18px;
-    margin-top: 14px;
+    gap: 8px;
+    flex-wrap: wrap;
   }
   .platform-metrics button {
-    padding: 6px 8px;
+    padding: 8px 10px;
+    min-height: 44px;
+    border-radius: var(--radius-control);
     border: 1px solid var(--border);
     background: var(--panel-2);
     color: var(--muted);
@@ -73,9 +96,19 @@ export const DevicesScope = styled.div`
     color: var(--cyan);
   }
   .platform-card-actions {
-    display: flex;
-    justify-content: flex-end;
-    margin-top: 12px;
+    display: grid;
+    grid-template-columns: minmax(80px, auto) minmax(0, 1fr);
+    gap: 8px;
+  }
+  .platform-card-actions > button {
+    min-width: 0;
+    min-height: 44px;
+    padding-inline: 8px;
+    white-space: normal;
+    overflow-wrap: normal;
+  }
+  .platform-card-actions > button:first-child {
+    white-space: nowrap;
   }
   .device-reference-summary {
     display: grid;

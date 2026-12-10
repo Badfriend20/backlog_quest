@@ -435,7 +435,14 @@ export function normalizeCurrentBacklog(data: QuestData): QuestData {
           : item.preferredDevice,
       };
     });
-  const missions = (data.missions ?? []).map(mission => {
+  const missions = (data.missions ?? []).map(original => {
+    const dangling =
+      original.status !== "active" &&
+      original.scheduleRuleId !== null &&
+      !(data.scheduleRules ?? []).some(
+        rule => rule.id === original.scheduleRuleId && rule.missionId === original.id
+      );
+    const mission = dangling ? { ...original, scheduleRuleId: null } : original;
     if (mission.status === "finished" || mission.status === "abandoned") return mission;
     const activeDeviceId =
       mission.activeDeviceId && platforms.some(platform => platform.id === mission.activeDeviceId)

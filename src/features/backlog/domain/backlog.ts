@@ -137,6 +137,7 @@ function setMissionPausedState(
         ? {
             ...item,
             status: missionStatus,
+            scheduleRuleId: null,
             finishedAt: missionStatus === "abandoned" ? today() : null,
           }
         : item
@@ -276,6 +277,7 @@ export function finishMission(
         ? {
             ...item,
             status: "finished",
+            scheduleRuleId: null,
             finishedAt: today(),
             activeDevice: form.device,
             activeDeviceId: form.deviceId,
@@ -479,8 +481,9 @@ export function activateMission(
       "M",
       data.missions.map(item => item.id)
     );
+  const existingRule = data.scheduleRules.find(rule => rule.missionId === missionId);
   const ruleId = sessions.length
-    ? (existingMission?.scheduleRuleId ??
+    ? (existingRule?.id ??
       nextGeneratedId(
         "SR",
         data.scheduleRules.map(item => item.id)

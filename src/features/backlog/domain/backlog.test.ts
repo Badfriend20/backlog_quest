@@ -99,6 +99,7 @@ describe("acciones coherentes de misión", () => {
     const mission = data.missions[0];
     const next = abandonMission(data, mission.id);
     expect(next.missions.find(item => item.id === mission.id)?.status).toBe("abandoned");
+    expect(next.missions.find(item => item.id === mission.id)?.scheduleRuleId).toBeNull();
     expect(next.scheduleRules.some(rule => rule.missionId === mission.id)).toBe(false);
     expect(next.games[0].playthroughs.some(item => item.id === mission.playthroughId)).toBe(true);
   });
@@ -112,6 +113,7 @@ describe("acciones coherentes de misión", () => {
       const state = linkedState(action);
 
       expect(state.updatedMission.status).toBe(missionStatus);
+      expect(state.updatedMission.scheduleRuleId).toBeNull();
       expect(state.playthrough.status).toBe("Pausado");
       expect(state.queueItem.state).toBe(queueState);
       expect(state.result.scheduleRules.some(rule => rule.missionId === state.mission.id)).toBe(
@@ -141,11 +143,45 @@ describe("acciones coherentes de misión", () => {
     )!;
 
     expect(result.missions.find(item => item.id === mission.id)?.status).toBe("finished");
+    expect(result.missions.find(item => item.id === mission.id)?.scheduleRuleId).toBeNull();
     expect(updatedPlaythrough.status).toBe("Terminado");
     expect(updatedPlaythrough.copyId).toBe(copy.id);
     expect(result.queue.find(item => item.gameId === mission.gameId)?.state).toBe("replay-later");
     expect(result.scheduleRules.some(rule => rule.missionId === mission.id)).toBe(false);
     expect(result.activityLog.length).toBeGreaterThan(data.activityLog.length);
+  });
+
+  it("reactivar una misión no reutiliza una regla que pertenece a otra", () => {
+    const data = referenceData();
+    const mission = data.missions[0];
+    const paused = pauseMission(data, mission.id);
+    const otherRule = { ...data.scheduleRules[0], missionId: "other-mission" };
+    const legacy = {
+      ...paused,
+      missions: paused.missions.map(item => ({ ...item, scheduleRuleId: otherRule.id })),
+      scheduleRules: [otherRule],
+    };
+    const result = activateMission(
+      legacy,
+      {
+        gameId: mission.gameId,
+        contentId: mission.contentId,
+        copyId: mission.copyId,
+        activeDevice: mission.activeDevice,
+        activeDeviceId: mission.activeDeviceId!,
+        slotId: mission.slotId,
+        sessions: [{ weekday: 2, slotId: mission.slotId }],
+        durationMin: 30,
+        durationMax: 60,
+        notes: "",
+        replaceOccupied: false,
+      },
+      mission.id
+    );
+    expect(result.missions[0].status).toBe("active");
+    expect(result.missions[0].scheduleRuleId).not.toBe(otherRule.id);
+    expect(result.scheduleRules).toContainEqual(otherRule);
+    expect(new Set(result.scheduleRules.map(rule => rule.id)).size).toBe(2);
   });
 
   it("terminar una misión sin partida crea y vincula su historial", () => {
