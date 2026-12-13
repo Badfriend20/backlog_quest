@@ -5,6 +5,7 @@ import { QueueMoveButton } from "./QueueMoveButton";
 import type { QuestData, QueueFilters, RotationWeights } from "../../../shared/kernel/quest";
 import {
   Button,
+  EntityThumbnail,
   CardTopline,
   DependencyWarning,
   PriorityChip,
@@ -166,7 +167,9 @@ export function QueueView({
                       />
                     </div>
                     <div className="queue-main">
-                      <h3>{game.title}</h3>
+                      <h3>
+                        <EntityThumbnail src={game.cover} label={game.title} />
+                      </h3>
                       <CardTopline>
                         <StatusChip tone={statusClass(queueLabel(data, item.state))}>
                           {queueLabel(data, item.state)}

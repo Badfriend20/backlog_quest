@@ -1,5 +1,7 @@
 export { Button } from "./Button";
 export { Icon } from "./Icon";
+export { EntityThumbnail } from "./EntityThumbnail";
+export { CatalogCoverField } from "./CatalogCoverField";
 export type { IconName } from "./Icon";
 export { Switch } from "./Switch";
 export { SegmentedControl } from "./SegmentedControl";

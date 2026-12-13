@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { QuestData } from "../../../shared/kernel/quest";
 import { gameSearchText, normalize } from "../../../shared/kernel/questSelectors";
-import { Button, CardSurface } from "../../../shared/ui";
+import { Button, CardSurface, EntityThumbnail } from "../../../shared/ui";
 import { useVocabulary } from "../../../shared/vocabulary";
 
 export function GlobalSearch({ data, onSelect }: { data: QuestData; onSelect(id: string): void }) {
@@ -49,7 +49,7 @@ export function GlobalSearch({ data, onSelect }: { data: QuestData; onSelect(id:
                   onSelect(game.id);
                 }}
               >
-                {game.title}
+                <EntityThumbnail src={game.cover} label={game.title} size="tiny" />
               </Button>
             ))
           ) : (

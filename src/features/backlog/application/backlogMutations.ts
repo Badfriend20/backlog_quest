@@ -418,6 +418,7 @@ export function replaceCopyPlatforms(data: QuestData, platformDraft: Channel[]):
     const canonical = canonicalByName.get(nameKey);
     if (canonical) {
       idMap.set(item.id, canonical.id);
+      canonical.cover ??= item.cover;
       canonical.compatibleResourceIds =
         canonical.compatibleResourceIds === undefined || item.compatibleResourceIds === undefined
           ? undefined

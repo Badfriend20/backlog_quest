@@ -18,6 +18,7 @@ import {
   CardTopline,
   ChipList,
   EmptyState,
+  EntityThumbnail,
   LibraryCard,
   LibraryGrid,
   Modal,
@@ -76,7 +77,7 @@ export function DeviceRelationsModal({
             </CardTopline>
             <h3>
               {game.private ? "🔒 " : ""}
-              {game.title}
+              <EntityThumbnail src={game.cover} label={game.title} />
             </h3>
             <ProgressRow>
               <span>{game.progress.completions} terminaciones</span>
@@ -108,7 +109,12 @@ export function DeviceRelationsModal({
             <RelationHeader>
               <div>
                 <RelationId>{mission.id}</RelationId>
-                <strong>{game?.title ?? "Actividad no disponible"}</strong>
+                <strong>
+                  <EntityThumbnail
+                    src={game?.cover}
+                    label={game?.title ?? "Actividad no disponible"}
+                  />
+                </strong>
               </div>
               <RelationBadges>
                 <span>{mission.status}</span>

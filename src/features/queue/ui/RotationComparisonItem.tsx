@@ -1,4 +1,4 @@
-import { Icon } from "../../../shared/ui";
+import { EntityThumbnail, Icon } from "../../../shared/ui";
 import type { RotationComparisonRow } from "../domain/rotationComparison";
 
 function movementLabel(row: RotationComparisonRow) {
@@ -23,7 +23,13 @@ export function RotationComparisonItem({ row }: { row: RotationComparisonRow }) 
   return (
     <li data-reorder-id={row.id}>
       <div className="comparison-title">
-        <strong>{row.title}</strong>
+        <strong>
+          <EntityThumbnail
+            src={(row.current ?? row.simulated)?.candidate.game.cover}
+            label={row.title}
+            size="tiny"
+          />
+        </strong>
         <span className="comparison-movement" data-tone={movement.tone}>
           {movement.icon && <Icon name={movement.icon} size={15} />}
           {movement.label}

@@ -8,6 +8,7 @@ import {
 } from "../../../shared/kernel/questSelectors";
 import {
   Button,
+  EntityThumbnail,
   CardActions,
   CardTopline,
   ChipList,
@@ -54,7 +55,9 @@ export function MissionCard({
             onChange={priority => actions.onChangePriority(game.id, priority)}
           />
         </CardTopline>
-        <h3>{game.title}</h3>
+        <h3>
+          <EntityThumbnail src={game.cover} size="large" eager={dashboard} label={game.title} />
+        </h3>
         <div className="mission-content-line">
           <span>{mission.contentTitle}</span>
         </div>
@@ -75,6 +78,11 @@ export function MissionCard({
         <div className="active-version">
           <span>En uso</span>
           <strong>
+            <EntityThumbnail
+              src={data.platforms.find(item => item.id === mission.activeDeviceId)?.cover}
+              kind="resource"
+              size="tiny"
+            />{" "}
             {activeCopy?.library ?? "Modalidad por confirmar"} ·{" "}
             {mission.activeDeviceId
               ? deviceName(data, mission.activeDeviceId)

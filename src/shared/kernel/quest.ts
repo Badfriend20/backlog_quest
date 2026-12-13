@@ -115,6 +115,7 @@ export interface Activity {
 }
 
 export interface Resource {
+  cover?: string;
   id: string;
   name: string;
   kind: string;
@@ -220,6 +221,7 @@ export interface PriorityCatalogItem {
 }
 
 export interface Channel {
+  cover?: string;
   id: string;
   name: string;
   active: boolean;

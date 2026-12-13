@@ -1,6 +1,7 @@
 import type { QuestData, Channel } from "../../../shared/kernel/quest";
+import { validCover } from "../../../shared/kernel/activityTools";
 import { normalize, resolveCopyPlatform } from "../../../shared/kernel/questSelectors";
-import { Callout, CheckRow, FormGrid } from "../../../shared/ui";
+import { Callout, CatalogCoverField, CheckRow, FormGrid } from "../../../shared/ui";
 import { EditableCatalogSection } from "./EditableCatalogSection";
 import { DeviceMultiSelect } from "../../devices";
 
@@ -56,7 +57,9 @@ export function PlatformSettingsSection({
           ? "Este canal está vinculado a modalidades o agregados rápidos. Renómbralo con el nombre de otro canal y guarda para fusionarlos."
           : undefined
       }
-      invalid={platform => !platform.name.trim()}
+      invalid={platform =>
+        !platform.name.trim() || (!!platform.cover && !validCover(platform.cover))
+      }
       onSave={onChange}
       renderEditor={(platform, { replace }) => (
         <FormGrid $compact>
@@ -71,6 +74,10 @@ export function PlatformSettingsSection({
               {platform.name.length}/{PLATFORM_NAME_MAX_LENGTH}
             </small>
           </label>
+          <CatalogCoverField
+            cover={platform.cover}
+            onChange={cover => replace({ ...platform, cover })}
+          />
           <CheckRow>
             <input
               type="checkbox"

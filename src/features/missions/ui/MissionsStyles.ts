@@ -45,7 +45,7 @@ export const MissionsScope = styled.div`
     border-left: 3px solid var(--green);
     background: rgba(126, 255, 162, 0.07);
   }
-  .active-version span {
+  .active-version > span {
     color: var(--green);
     font:
       700 0.65rem ui-monospace,
