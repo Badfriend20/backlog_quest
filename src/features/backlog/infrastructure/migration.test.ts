@@ -7,6 +7,19 @@ import { defaultCollectionFilters } from "../../../shared/kernel/smartCollection
 import { normalizeBacklog } from "./migration";
 
 describe("normalización del formato actual", () => {
+  it("conserva portadas opcionales de recursos y canales en el respaldo", () => {
+    const data = withBacklogFixture(normalizeBacklog(defaultBacklogJson));
+    data.platforms[0].cover = "https://example.com/resource.png";
+    data.catalogs.platforms[0].cover = "https://example.com/channel.png";
+    const restored = normalizeBacklog(JSON.parse(JSON.stringify(data)));
+    expect(restored.platforms[0].cover).toBe(data.platforms[0].cover);
+    expect(restored.catalogs.platforms[0].cover).toBe(data.catalogs.platforms[0].cover);
+    data.platforms[0].cover = "javascript:alert(1)";
+    data.catalogs.platforms[0].cover = "http://example.com/channel.png";
+    const invalid = normalizeBacklog(data);
+    expect(invalid.platforms[0].cover).toBeUndefined();
+    expect(invalid.catalogs.platforms[0].cover).toBeUndefined();
+  });
   it("repara referencias huérfanas de misiones inactivas sin tocar el historial activo", () => {
     const data = withBacklogFixture(normalizeBacklog(defaultBacklogJson));
     const active = data.missions[0];

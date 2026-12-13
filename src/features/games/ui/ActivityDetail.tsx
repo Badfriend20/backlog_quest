@@ -3,6 +3,7 @@ import { Button, CardSurface, Stack, StatusChip, ChipList } from "../../../share
 import { formatDate, statusClass } from "../../../shared/kernel/questSelectors";
 import { activityStatusLabel, capitalizeTerm, useVocabulary } from "../../../shared/vocabulary";
 import { dependencyLabel } from "../../../shared/kernel/privacy";
+import { ActivityCover } from "./ActivityCover";
 import { ActivityManagement } from "./ActivityManagement";
 import { ActivityExtras } from "./ActivityExtras";
 import styled from "styled-components";
@@ -15,6 +16,15 @@ const contentStatuses = {
   completed: "Completado",
   abandoned: "Abandonado",
 };
+const DetailCoverSurface = styled(CardSurface)`
+  .detail-cover {
+    display: block;
+    width: 100%;
+    max-height: 260px;
+    object-fit: contain;
+    border-radius: 12px;
+  }
+`;
 const DetailGrid = styled.div`
   display: grid;
   gap: 16px;
@@ -57,13 +67,9 @@ export function ActivityDetail({
   return (
     <Stack>
       <Button onClick={onBack}>← Volver</Button>
-      <CardSurface>
+      <DetailCoverSurface>
         {game.cover && (
-          <img
-            src={game.cover}
-            alt=""
-            style={{ width: "100%", maxHeight: 260, objectFit: "contain", borderRadius: 12 }}
-          />
+          <ActivityCover key={game.cover} src={game.cover} className="detail-cover" />
         )}
         <StatusChip tone={statusClass(game.status)}>
           {activityStatusLabel(game.status, terms)}
@@ -86,7 +92,7 @@ export function ActivityDetail({
         <Button variant="primary" disabled={active || game.archived} onClick={onActivate}>
           {active ? "Misión activa" : "Activar misión"}
         </Button>
-      </CardSurface>
+      </DetailCoverSurface>
       <ActivityManagement
         game={game}
         active={active}

@@ -1,5 +1,5 @@
 import { formatDate, statusClass } from "../../../shared/kernel/questSelectors";
-import { Button, StatusChip } from "../../../shared/ui";
+import { Button, EntityThumbnail, StatusChip } from "../../../shared/ui";
 import { activityStatusLabel, capitalizeTerm, useVocabulary } from "../../../shared/vocabulary";
 import type { HistoryRow } from "../domain/history";
 const UNKNOWN_LABEL = "Por confirmar";
@@ -25,7 +25,9 @@ export function HistoryRows({
                 {activityStatusLabel(play.status, terms)}
               </StatusChip>
             </div>
-            <h3>{game.title}</h3>
+            <h3>
+              <EntityThumbnail src={game.cover} label={game.title} />
+            </h3>
             <p>
               {capitalizeTerm(terms.journey)} #{play.number} ·{" "}
               {play.contentTitle ??
@@ -70,7 +72,7 @@ export function HistoryRows({
                       className="table-link"
                       onClick={() => onSelectGame(game.id)}
                     >
-                      {game.title}
+                      <EntityThumbnail src={game.cover} label={game.title} size="tiny" />
                     </button>
                   </td>
                   <td>#{play.number}</td>
