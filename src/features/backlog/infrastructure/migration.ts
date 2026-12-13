@@ -1,5 +1,6 @@
 import {
   DASHBOARD_MODULES,
+  validCover,
   normalizedActivityTemplates,
   normalizedMissionTemplates,
 } from "../../../shared/kernel/activityTools";
@@ -319,6 +320,7 @@ export function normalizeCurrentBacklog(data: QuestData): QuestData {
     active: platform.active,
     priority: platform.priority,
     notes: platform.notes ?? "",
+    ...(validCover(platform.cover) ? { cover: platform.cover } : {}),
   }));
   const platformData = { platforms };
   const copyPlatforms = normalizeCopyPlatforms(data.catalogs.platforms ?? [], [
@@ -605,6 +607,7 @@ export function normalizeCurrentBacklog(data: QuestData): QuestData {
           : data.catalogs.priorities,
       platforms: copyPlatforms.map(channel => ({
         ...channel,
+        cover: validCover(channel.cover) ? channel.cover : undefined,
         compatibleResourceIds: Array.isArray(channel.compatibleResourceIds)
           ? [...new Set(channel.compatibleResourceIds)].filter(id =>
               platforms.some(resource => resource.id === id)
