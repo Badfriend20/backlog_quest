@@ -13,7 +13,7 @@ import {
   CardTopline,
   PriorityChip,
   StatusChip,
-  Icon,
+  EntityThumbnail,
 } from "../../../shared/ui";
 import { DeviceRelationsModal } from "./DeviceRelationsModal";
 import { capitalizeTerm, useVocabulary } from "../../../shared/vocabulary";
@@ -56,7 +56,7 @@ export function DeviceCard({
     <>
       <CardSurface className="platform-card">
         <CardTopline>
-          <Icon name="platforms" size={20} />
+          <EntityThumbnail src={device.cover} kind="resource" />
           <StatusChip tone={device.active ? "status-green" : "status-purple"}>
             {device.kind}
           </StatusChip>

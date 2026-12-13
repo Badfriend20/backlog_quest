@@ -4,7 +4,7 @@ import {
   formatDate,
   compatibleResourceIds,
 } from "../../../shared/kernel/questSelectors";
-import { Button, CardSurface, CardTopline, Icon, StatusChip } from "../../../shared/ui";
+import { Button, CardSurface, CardTopline, EntityThumbnail, StatusChip } from "../../../shared/ui";
 import { useVocabulary, capitalizeTerm } from "../../../shared/vocabulary";
 import { lastCatalogUse, visibleCatalogGames } from "../domain/catalogUsage";
 export function ChannelCards({
@@ -54,7 +54,7 @@ export function ChannelCards({
             return (
               <CardSurface key={channel.id} className="platform-card">
                 <CardTopline>
-                  <Icon name="library" size={20} />
+                  <EntityThumbnail src={channel.cover} kind="channel" />
                   <StatusChip tone={channel.active ? "status-green" : "status-purple"}>
                     {channel.active ? "Activo" : "Inactivo"}
                   </StatusChip>

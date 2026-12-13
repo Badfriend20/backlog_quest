@@ -3,6 +3,7 @@ import type { Channel, QuestData, Resource } from "../../../shared/kernel/quest"
 import { addChannel } from "../../../shared/kernel/channelCatalog";
 import {
   Button,
+  CatalogCoverField,
   CardActions,
   CheckRow,
   ConfirmationModal,
@@ -111,6 +112,7 @@ export function DeviceEditorModal({
               />
               <span>Disponible en selectores</span>
             </CheckRow>
+            <CatalogCoverField cover={draft.cover} onChange={cover => update({ cover })} />
             <label className="wide-field">
               <span>Notas</span>
               <textarea
