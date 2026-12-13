@@ -68,9 +68,7 @@ export function ActivityDetail({
     <Stack>
       <Button onClick={onBack}>← Volver</Button>
       <DetailCoverSurface>
-        {game.cover && (
-          <ActivityCover key={game.cover} src={game.cover} className="detail-cover" />
-        )}
+        {game.cover && <ActivityCover key={game.cover} src={game.cover} className="detail-cover" />}
         <StatusChip tone={statusClass(game.status)}>
           {activityStatusLabel(game.status, terms)}
         </StatusChip>

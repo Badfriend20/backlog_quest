@@ -24,9 +24,7 @@ describe("EntityThumbnail", () => {
     expect(markup).toContain('width="32"');
     expect(markup).toContain('height="24"');
     expect(markup).toContain('loading="lazy"');
-    expect(renderToStaticMarkup(<EntityThumbnail src={src} eager />)).toContain(
-      'loading="eager"'
-    );
+    expect(renderToStaticMarkup(<EntityThumbnail src={src} eager />)).toContain('loading="eager"');
   });
 
   it("muestra el icono al fallar y permite otra URL", () => {
