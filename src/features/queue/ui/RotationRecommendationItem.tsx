@@ -1,7 +1,7 @@
 import type { QuestData } from "../../../shared/kernel/quest";
 import { queueLabel, statusClass } from "../../../shared/kernel/questSelectors";
 import { ROTATION_FACTORS, ROTATION_LABELS } from "../../../shared/kernel/rotationPreferences";
-import { Button, Disclosure, StatusChip } from "../../../shared/ui";
+import { Button, Disclosure, EntityThumbnail, StatusChip } from "../../../shared/ui";
 import type { RecommendationMoveTarget } from "../domain/recommendationMove";
 import { explainRotationCandidate, type RotationCandidate } from "../domain/rotation";
 import { RotationMoveMenu } from "./RotationMoveMenu";
@@ -28,7 +28,9 @@ export function RotationRecommendationItem({
       <span className="rotation-number">{suggestionPosition}</span>
       <div className="rotation-copy">
         <StatusChip tone={statusClass(stateLabel)}>{stateLabel}</StatusChip>
-        <strong>{candidate.game.title}</strong>
+        <strong>
+          <EntityThumbnail src={candidate.game.cover} label={candidate.game.title} />
+        </strong>
         <small>{candidate.item.preferredDevice || "Recurso por elegir"}</small>
         <p className="rotation-reason">{explainRotationCandidate(candidate)}</p>
         <Disclosure label="Puntuación" value={candidate.score.toFixed(2)} compact>

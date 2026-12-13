@@ -4,7 +4,7 @@ import { scheduleLoad } from "../../../shared/kernel/calendarOverrides";
 import { calendarIcs } from "../../../shared/kernel/calendarExport";
 import { localDateKey } from "../../../shared/kernel/rotationPreferences";
 import { generateSchedule, formatDate } from "../../../shared/kernel/questSelectors";
-import { Button, CardSurface, Icon } from "../../../shared/ui";
+import { Button, CardSurface, EntityThumbnail, Icon } from "../../../shared/ui";
 import { CalendarDayActions } from "./CalendarDayActions";
 import { ScheduleScope } from "./ScheduleStyles";
 
@@ -173,7 +173,9 @@ export function ScheduleView({
                   {label}
                   {overrideId ? " · Excepción" : ""}
                 </small>
-                <strong>{game.title}</strong>
+                <strong>
+                  <EntityThumbnail src={game.cover} label={game.title} />
+                </strong>
                 <small>{duration}</small>
               </span>
               <Icon name="right" size={16} />

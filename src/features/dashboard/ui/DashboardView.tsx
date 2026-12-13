@@ -2,7 +2,7 @@ import type { AppView, QuestData, DashboardModule } from "../../../shared/kernel
 import { visibleActivityLog, visibleActivity } from "../../../shared/kernel/privacy";
 import { PeriodGoalsSummary } from "./PeriodGoalsSummary";
 import { DASHBOARD_MODULES } from "../../../shared/kernel/activityTools";
-import { Button, Icon, Stack, useReorderAnimation } from "../../../shared/ui";
+import { Button, EntityThumbnail, Icon, Stack, useReorderAnimation } from "../../../shared/ui";
 import {
   activeMissions,
   formatDateTime,
@@ -135,7 +135,9 @@ export function DashboardView({
               {todaySessions.map(({ mission, game, slotId, label, duration }) => (
                 <article className="platform-row" key={`${mission.id}-${slotId}`}>
                   <div>
-                    <strong>{game.title}</strong>
+                    <strong>
+                      <EntityThumbnail src={game.cover} label={game.title} />
+                    </strong>
                     <small>
                       {label} · {duration}
                     </small>
@@ -214,7 +216,13 @@ export function DashboardView({
                         return (
                           <article className="platform-row" key={platform.id}>
                             <div>
-                              <strong>{platform.name}</strong>
+                              <strong>
+                                <EntityThumbnail
+                                  src={platform.cover}
+                                  kind="resource"
+                                  label={platform.name}
+                                />
+                              </strong>
                               <small>{summary}</small>
                             </div>
                             <span className="count-badge">{activeCount}</span>
