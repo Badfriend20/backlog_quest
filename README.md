@@ -51,6 +51,9 @@ aplicación importa y normaliza respaldos compatibles con el formato actual (`sc
 - [Especificación funcional](docs/FUNCTIONAL_SPEC.md): comportamiento e invariantes de no regresión.
 - [Datos y migración](docs/DATA_AND_MIGRATION.md): persistencia, referencias y compatibilidad.
 - [Agregado rápido](docs/QUICK_COPY.md): identidad, deduplicación y flujo de presets.
+- [Creación y relaciones](docs/CREATION_AND_RELATIONS.md): mapa del modelo y guía de uso actual.
+- [Auditoría de creación y relaciones](docs/CREATION_UX_AUDIT.md): problemas reproducidos y prioridades.
+- [Plan de autonomía de creación](docs/CREATION_UX_ROADMAP.md): fases propuestas y casos de aceptación.
 - [Estilos y temas](docs/STYLING.md): propiedad visual, temas y comportamiento responsivo.
 - [Modo offline y caché](docs/OFFLINE_AND_CACHE.md): PWA, Workbox y actualizaciones.
 - [Pruebas](docs/TESTING.md): validación automática y revisión manual.

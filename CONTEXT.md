@@ -25,6 +25,16 @@ evidencia y aceptación física pendiente, no para iniciar fases nuevas.
 Consultar [UX_VISUAL_REVIEW.md](docs/UX_VISUAL_REVIEW.md). Evaluar alternativas internamente y
 aplicar la mejor; trabajar solo la pantalla solicitada y publicar cada entrega validada.
 
+## Autonomía de creación
+
+Al trabajar en creación, relaciones, copias, partidas o espacios, consultar primero
+[modelo y guía actual](docs/CREATION_AND_RELATIONS.md), [auditoría de autonomía](docs/CREATION_UX_AUDIT.md)
+y [plan propuesto](docs/CREATION_UX_ROADMAP.md). No confundir el contrato actual con la UX objetivo.
+Preservar el lenguaje visual; evaluar recorridos desde datos vacíos, no solo desde respaldos
+poblados. El usuario debe poder crear o resolver relaciones en contexto sin conocer IDs ni
+preparar JSON manualmente. Las decisiones abiertas del plan se deben resolver antes de cambiar
+semántica o contratos de datos.
+
 ## Language
 
 **Actividad**:

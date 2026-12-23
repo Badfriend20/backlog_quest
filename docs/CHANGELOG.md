@@ -1,5 +1,10 @@
 # Changelog
 
+## 3.0.0 — Auditoría de creación del 23 de diciembre de 2026
+
+- Documentación del modelo y los flujos actuales de creación, diagnóstico de autonomía y plan
+  de mejora por fases con casos de aceptación. Sin cambios al comportamiento de la aplicación.
+
 ## 3.0.0 — Mantenimiento del 8 de diciembre de 2026
 
 - Misiones: limpia referencias de calendario al retirar reglas y repara referencias históricas huérfanas al normalizar; evita reutilizar reglas ajenas al reactivar.
