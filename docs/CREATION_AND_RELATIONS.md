@@ -1,7 +1,9 @@
 # Creación y relaciones: cómo funciona Backlog Quest hoy
 
 Estado documentado: Backlog Quest 3.0, `main` en `5cb28d7` (23-12-2026).
-Este documento explica el comportamiento **vigente**, no las mejoras propuestas. Complementa
+Este documento explica el comportamiento **vigente**, no las mejoras propuestas. La
+[ADR 0004](adr/0004-evolucion-sin-compatibilidad-retroactiva.md) permite rediseñar el modelo
+y reemplazar el formato histórico. Complementa
 [CONTEXT.md](../CONTEXT.md), [especificación funcional](FUNCTIONAL_SPEC.md) y
 [contrato de datos](DATA_AND_MIGRATION.md). Para las deficiencias verificadas, ver
 [auditoría](CREATION_UX_AUDIT.md); para decisiones de mejora, ver [plan](CREATION_UX_ROADMAP.md).

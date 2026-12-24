@@ -62,8 +62,9 @@ aplicación importa y normaliza respaldos compatibles con el formato actual (`sc
 - [Checklist de cierre](docs/V3_CHECKLIST.md): evidencia y aceptación pendiente en dispositivo.
 - [Lenguaje del dominio](CONTEXT.md): términos funcionales compartidos.
 - Decisiones arquitectónicas: [local-first](docs/adr/0001-local-first-sin-backend.md),
-  [features y kernel compartido](docs/adr/0002-features-y-kernel-compartido-minimo.md) y
-  [preservación del historial](docs/adr/0003-preservar-historial-al-desacoplar-relaciones.md).
+  [features y kernel compartido](docs/adr/0002-features-y-kernel-compartido-minimo.md),
+  [preservación del historial](docs/adr/0003-preservar-historial-al-desacoplar-relaciones.md) y
+  [evolución sin compatibilidad retroactiva](docs/adr/0004-evolucion-sin-compatibilidad-retroactiva.md).
 
 ## Comandos principales
 

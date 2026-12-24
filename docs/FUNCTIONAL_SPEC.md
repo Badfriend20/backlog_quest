@@ -6,12 +6,17 @@ Backlog Quest administra localmente actividades, modalidades, recorridos, mision
 calendario y recursos. No usa backend, cuentas ni nube. Los textos visibles nunca son
 identificadores funcionales.
 
-## Modelo neutral y compatibilidad
+## Modelo neutral y compatibilidad actual
+
+> Las invariantes y formatos de esta especificación corresponden a la versión actual. La
+> [ADR 0004](adr/0004-evolucion-sin-compatibilidad-retroactiva.md) permite revisar el modelo y
+> reemplazar contratos; la no regresión se evalúa por capacidades e información que importan,
+> no por reproducir cada detalle de la implementación previa.
 
 El lenguaje canónico es Actividad, Modalidad, Recorrido, Contenido, Recurso y Canal. Las claves
 históricas del formato actual, como `games`, `copies` y `playthroughs`, se conservan exclusivamente como
-contrato de portabilidad; la normalización las adapta al modelo neutral sin reescribir los respaldos
-del usuario.
+formato vigente; la normalización las adapta al modelo neutral. No es necesario conservar
+estas claves ni la normalización de legado en un formato nuevo.
 
 El perfil de vocabulario es una preferencia global de presentación. Cambiarlo adapta todas las
 vistas al mismo tipo de actividad y no modifica el tipo, las relaciones ni el historial de cada

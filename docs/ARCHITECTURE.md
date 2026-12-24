@@ -8,6 +8,11 @@ La infraestructura offline se divide en dos seams: `vite.config.ts` genera el ma
 
 La arquitectura favorece localidad: cada cambio funcional debe concentrarse en su feature. Una carpeta no existe para satisfacer un diagrama; existe únicamente cuando contiene comportamiento real.
 
+**Política de evolución:** no congelar contratos anteriores por compatibilidad retroactiva.
+La [ADR 0004](adr/0004-evolucion-sin-compatibilidad-retroactiva.md) permite cambiar y simplificar
+el modelo, la estructura y la persistencia cuando el resultado sea mejor. Estas secciones describen
+la arquitectura actual; no obligan a perpetuar una implementación que ya no aporta valor.
+
 ## Estructura
 
 ```text
@@ -46,9 +51,9 @@ No todas las features necesitan todas las capas. Agregar carpetas vacías está 
 ## Política de shared
 
 El kernel transversal expone `QuestData`, `Activity`, `ActivityVariant`, `ActivityContent`,
-`ActivityProgress`, `Journey`, `Resource` y `Channel`. Las claves históricas del formato actual se
-conservan como contrato de portabilidad y la normalización actúa como adaptador; no deben volver a ser
-el lenguaje canónico del código.
+`ActivityProgress`, `Journey`, `Resource` y `Channel`. Las claves históricas se conservan
+en la implementación v3 actual y la normalización actúa como adaptador.
+Se pueden reemplazar en un modelo futuro; no constituyen una obligación de portabilidad histórica.
 
 `shared/vocabulary` es un módulo profundo compartido por las vistas. Su interfaz resuelve un perfil
 completo y aplica el vocabulario genérico cuando un término personalizado está vacío. Cambiar un

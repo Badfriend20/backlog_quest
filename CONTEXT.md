@@ -14,8 +14,13 @@ evidencia y aceptación física pendiente, no para iniciar fases nuevas.
   integrar a `main` y publicar todos los cambios solicitados, sin pedir aprobación adicional.
 - Usar ramas y PR para validar cuando convenga. No dejar cambios terminados sin integrar, salvo
   instrucción expresa del usuario o bloqueo técnico real. No publicar con pruebas fallidas.
-- Ante cambios incompatibles o riesgo de pérdida de datos, documentar y resolver el riesgo antes
-  de integrar; no ejecutar operaciones destructivas fuera del alcance solicitado.
+- Backlog Quest tiene un único usuario y un único agente desarrollador. Según la
+  [decisión de evolución del 24-12-2026](docs/adr/0004-evolucion-sin-compatibilidad-retroactiva.md),
+  no se exige compatibilidad retroactiva de esquemas, contratos internos, respaldo JSON ni
+  implementaciones anteriores. Adoptar la mejor solución, incluso si rompe el contrato.
+- Separar cambios incompatibles de pérdida de información: resguardar y convertir los datos
+  reales necesarios; validar relaciones y resultados, no mantener formatos antiguos por defecto.
+  No ejecutar operaciones destructivas fuera del alcance solicitado.
 - Mantener las validaciones de CI y comprobar el despliegue; nunca publicar con fallos conocidos.
 - Las pruebas físicas se realizan en Pages; documentar incidencias y resultados sin datos privados.
 - Actualizar documentación y changelog junto con cada cambio relevante.
@@ -32,8 +37,8 @@ Al trabajar en creación, relaciones, copias, partidas o espacios, consultar pri
 y [plan propuesto](docs/CREATION_UX_ROADMAP.md). No confundir el contrato actual con la UX objetivo.
 Preservar el lenguaje visual; evaluar recorridos desde datos vacíos, no solo desde respaldos
 poblados. El usuario debe poder crear o resolver relaciones en contexto sin conocer IDs ni
-preparar JSON manualmente. Las decisiones abiertas del plan se deben resolver antes de cambiar
-semántica o contratos de datos.
+preparar JSON manualmente. Los contratos existentes son una referencia del estado actual,
+no restricciones de diseño. Las decisiones de semántica del producto deben resolverse; la elección técnica está delegada.
 
 ## Language
 

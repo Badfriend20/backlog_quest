@@ -1,5 +1,11 @@
 # Changelog
 
+## 3.0.0 — Política de evolución del 24 de diciembre de 2026
+
+- Se acepta la evolución sin obligación de compatibilidad retroactiva de contratos y formatos.
+  Se revisa el plan de creación para evaluar simplificaciones del modelo antes de la UX.
+  Se conserva la protección de información personal. Sin cambios de ejecución.
+
 ## 3.0.0 — Auditoría de creación del 23 de diciembre de 2026
 
 - Documentación del modelo y los flujos actuales de creación, diagnóstico de autonomía y plan

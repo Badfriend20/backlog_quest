@@ -2,6 +2,16 @@
 
 **23-12-2026 · referencia `5cb28d729c5f2cd4be07288766e8f42798b1669b` en main**
 
+## Nota de revisión del 24-12-2026
+
+Alberto aclaró que no se necesita compatibilidad retroactiva: es el único usuario y hay un
+único agente desarrollador. Los hallazgos y las pruebas de esta auditoría permanecen válidos;
+ya no se considera el formato 2 ni las entidades actuales una restricción para corregirlos.
+La [ADR 0004](adr/0004-evolucion-sin-compatibilidad-retroactiva.md) establece esta política.
+En particular, la divergencia misión/partida invita a eliminar duplicaciones estructurales,
+no necesariamente a añadir más sincronización. La hoja de ruta revisada incorpora una fase
+de simplificación del modelo antes de los formularios.
+
 ## Resumen ejecutivo
 
 La estética y la estructura modular son un activo; el problema principal es de experiencia
@@ -10,8 +20,8 @@ poblado y entiende los catálogos. En un espacio vacío, le exige conocer la sec
 entidades para completar una tarea. Un formulario puede guardar una entidad que no permite
 completar la tarea siguiente y esa pantalla no ofrece resolver el requisito.
 
-La solución no es rediseñar globalmente ni pedir al usuario que aprenda el esquema de datos:
-es convertir creación y mantenimiento en acciones guiadas por intención, hacer explícitos los
+La solución no es rediseñar globalmente la estética ni pedir al usuario que aprenda el esquema
+de datos: es reconsiderar el modelo cuando aporte claridad y convertir creación y mantenimiento en acciones guiadas por intención, hacer explícitos los
 requisitos, recuperar el contexto del que se vino y corregir la coherencia de relaciones.
 El [modelo actual](CREATION_AND_RELATIONS.md) está separado del [plan propuesto](CREATION_UX_ROADMAP.md).
 
@@ -143,7 +153,7 @@ normalizando destructivamente un respaldo histórico.
 
 ## Puntos fuertes que deben permanecer
 
-- Identidad separada de actividad, modalidad y recorrido: necesaria para varias licencias,
+- Distinción conceptual entre actividad, acceso y recorrido: útil para varias licencias,
   dispositivos y ejecuciones del mismo título.
 - Catálogos reutilizables, compatibilidad explícita, instantáneas históricas y desacoplamiento
   deliberado antes que borrados en cascada.

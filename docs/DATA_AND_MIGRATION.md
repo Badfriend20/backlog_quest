@@ -1,5 +1,11 @@
 # Datos, persistencia y normalización
 
+> Estado de la implementación 3.0: las claves, el esquema y la normalización descritos aquí
+> explican el comportamiento actual, no son límites para futuras versiones. Según la
+> [ADR 0004](adr/0004-evolucion-sin-compatibilidad-retroactiva.md), se permite sustituir el formato
+> y retirar rutas de legado. Preservar los datos personales con un respaldo y conversión puntual
+> verificada, no la representación anterior.
+
 ## Estado inicial y privacidad
 
 Las preferencias incluyen `vocabularyProfile` y `customVocabulary`. Los respaldos anteriores que no
