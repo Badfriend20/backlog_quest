@@ -1,6 +1,7 @@
 # Plan de mejora: crear por intención, no por estructura de datos
 
-**Propuesta de trabajo revisada el 24-12-2026 — no implementada.** Derivada de la [auditoría de creación](CREATION_UX_AUDIT.md).
+**Plan revisado el 24-12-2026 — bloque 1 (núcleo de dominio) implementado en rama de refactorización; UI pendiente.**
+Consultar el [modelo objetivo](CREATION_DOMAIN_MODEL.md) y el [seguimiento](CREATION_PROGRESS.md). Derivada de la [auditoría de creación](CREATION_UX_AUDIT.md).
 El objetivo es poder iniciar un espacio y mantener títulos, relaciones y recorridos sin crear
 o modificar JSON a mano ni conocer el modelo técnico. Esta propuesta debe validarse por
 escenarios de usuario, no solo por el cumplimiento del diseño.
@@ -124,7 +125,7 @@ iniciar una misión.
 - Añadir casos de aceptación nuevos a la matriz. Pendiente de implementar suites permanentes
   que exijan los resultados corregidos; no usar las reproducciones del bug como resultado deseado.
 
-### Fase 0B — modelo objetivo y simplificación estructural (siguiente)
+### Fase 0B — modelo objetivo y simplificación estructural (núcleo implementado)
 
 - Comparar el agregado actual con el modelo reducido: fuentes de verdad, relaciones opcionales,
   estados, hechos históricos y responsabilidades de planificación. Definir casos de uso antes
@@ -246,7 +247,7 @@ AC11/12 sin explicación externa. La prueba no exige aprender una ruta de config
 usar importación. La captura del estado final (JSON sintético) es evidencia adicional, no una
 instrucción al usuario.
 
-## Decisiones a cerrar antes del cambio funcional
+## Decisiones del diseño inicial y su resolución
 
 - **Recurso en ejecución:** se recomienda que el recurso sea opcional cuando no aporta valor,
   de manera explícita y sin crear un registro falso. Actualmente la misión lo exige. Validar
@@ -263,7 +264,6 @@ instrucción al usuario.
   Recomendar todo lo específico de la tarea en un borrador hasta confirmar, salvo altas de
   catálogo expresamente confirmadas como reutilizables. Documentar qué hace deshacer.
 
-Son decisiones propuestas, no cambios aprobados al modelo; validar con Alberto durante las
-revisiones. La estética no es objeto de redecisión. No bloquear mejoras reversibles de acceso
+Las primeras tres decisiones se resolvieron en el [modelo objetivo](CREATION_DOMAIN_MODEL.md) y se comprobaron en pruebas de dominio. El guardado y la cancelación compuestos se resuelven durante el bloque 2; la validación práctica con Alberto sigue pendiente. La estética no es objeto de redecisión. No bloquear mejoras reversibles de acceso
 y claridad mientras se cierran las decisiones de semántica. No mantener un contrato por ser el vigente;
 se favorece la simplificación estructural si resuelve mejor una intención de usuario.

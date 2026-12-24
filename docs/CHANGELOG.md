@@ -1,5 +1,11 @@
 # Changelog
 
+## En desarrollo — refactorización de creación, bloque 1 (24-12-2026)
+
+- Núcleo objetivo con actividad mínima, accesos/contenidos opcionales, recorridos canónicos, misiones derivadas, agenda opcional, historial y comprobación de invariantes.
+- Diagnóstico de transición de datos existentes y pruebas en perfiles de ejemplo.
+- Documentados el contrato y el seguimiento en la rama independiente; todavía sin cambio de UI ni de esquema persistente publicado.
+
 ## 3.0.0 — Política de evolución del 24 de diciembre de 2026
 
 - Se acepta la evolución sin obligación de compatibilidad retroactiva de contratos y formatos.
