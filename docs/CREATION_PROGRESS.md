@@ -1,7 +1,7 @@
 # Seguimiento de la refactorización de creación
 
 **Rama de trabajo histórica:** `refactor/creation-domain`. **Base anterior:** `ea8094e7`.
-**Versión candidata para publicación:** 4.0.2, documento de espacio v5 (corte original 4.0.0). Este checkpoint acompaña el corte
+**Versión publicada y verificada:** 4.0.2, documento de espacio v5 (corte original 4.0.0). Este checkpoint acompaña el corte
 a main; la rama de refactorización no es un fork permanente.
 
 | Bloque                                  | Estado                       | Alcance                                                                                                       |
@@ -35,7 +35,7 @@ incorrecta y se corrigió antes del cierre. Una prueba privada de la ventana con
 último respaldo confirmó que aumenta la diversidad manteniendo los pesos y sin alterar
 el respaldo; no se incluyen los datos personales. Chromium
 [51866704370](https://github.com/Badfriend20/backlog_quest/actions/runs/51866704370)
-aprobado (los ocho grupos). Candidato listo para integrar a main; verificar Pages y registrar el despliegue.
+aprobado (los ocho grupos). Integrado a main en `8820e0a5f2c5b60ae95b9a78682985aa063af356`. Despliegue [51867101587](https://github.com/Badfriend20/backlog_quest/actions/runs/51867101587) aprobado; verificación directa en Pages: version.json 4.0.2/esquema 5 y HTML idéntico al build validado con `assets/index-C1_Hyaor.js`. Falta solamente la prueba de Alberto. No se necesita reimportar el JSON. Este checkpoint final solo modifica documentación.
 
 ## Refinamiento posterior al corte — 25-12-2026 (4.0.1)
 
