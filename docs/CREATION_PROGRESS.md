@@ -4,13 +4,13 @@
 **Versión de publicación:** 4.0.0, documento de espacio v5. Este checkpoint acompaña el corte
 a main; la rama de refactorización no es un fork permanente.
 
-| Bloque                                  | Estado                             | Alcance                                                                                                       |
-| --------------------------------------- | ---------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| 1. Modelo y relaciones                  | Implementado                       | Modelo canónico, comandos, proyecciones, invariantes, diagnóstico de transición                               |
-| 2. Creación de actividades y relaciones | Implementado                       | Definir frontera persistente, altas contextualizadas y borrador transaccional; integrar operaciones de modelo |
-| 3. Partidas y misiones                  | Flujo implementado                 | Nueva/continuar/registrar, proyecciones y planificación; documento de ejecuciones, retiro/restauración        |
-| 4. Espacios                             | Flujo implementado                 | Inicio limpio, catálogos selectivos, duplicación intencional, vocabulario                                     |
-| 5. Verificación y corte                 | Corte aprobado; verificación Pages | Conversión puntual del JSON real, revisión Chromium móvil/escritorio, import/export, main y Pages             |
+| Bloque                                  | Estado                       | Alcance                                                                                                       |
+| --------------------------------------- | ---------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| 1. Modelo y relaciones                  | Implementado                 | Modelo canónico, comandos, proyecciones, invariantes, diagnóstico de transición                               |
+| 2. Creación de actividades y relaciones | Implementado                 | Definir frontera persistente, altas contextualizadas y borrador transaccional; integrar operaciones de modelo |
+| 3. Partidas y misiones                  | Flujo implementado           | Nueva/continuar/registrar, proyecciones y planificación; documento de ejecuciones, retiro/restauración        |
+| 4. Espacios                             | Flujo implementado           | Inicio limpio, catálogos selectivos, duplicación intencional, vocabulario                                     |
+| 5. Verificación y corte                 | Completado; Pages verificado | Conversión puntual del JSON real, revisión Chromium móvil/escritorio, import/export, main y Pages             |
 
 ## Punto de retoma — 25-12-2026
 
@@ -27,9 +27,9 @@ a main; la rama de refactorización no es un fork permanente.
   desde los recorridos. El espacio vacío no contiene datos personales.
 - Bloque 4: `e8a768fb40716ad87536cd604dcea2574171860c`; bloque 3:
   `36a87d32a4249ad5b754cde603a77191287e6c35`; bloque 2 y 1 constan en el historial de la rama.
-- **Siguiente paso:** verificar el [workflow de publicación](https://github.com/Badfriend20/backlog_quest/actions/workflows/deploy.yml) del commit de main y confirmar `version.json` en [Pages](https://badfriend20.github.io/backlog_quest/version.json). El corte de código se aprobó por CI. El último JSON fue convertido,
+- **Siguiente paso:** prueba independiente de Alberto con la versión ya disponible en Pages. El último JSON fue convertido,
   auditado y entregado de forma privada; consultar «Cierre del bloque 5». No se versionan datos personales.
-  Una vez publicado, Alberto importará el respaldo v5 desde Configuración → Importar JSON → Reemplazar datos
+  Alberto puede importar el respaldo v5 desde Configuración → Importar JSON → Reemplazar datos
   y realizará la prueba independiente en su equipo a partir de Pages.
 - Checkpoint: actualizar este documento **antes de empezar cada bloque**, después de cada incremento
   verificable y al cerrar. Registrar commit/base, archivos clave, pruebas ejecutadas/fallidas, decisiones,
@@ -88,6 +88,14 @@ a main; la rama de refactorización no es un fork permanente.
   agenda histórica al cerrar recorrido; excepción de cambio de duración compatible con la recurrencia;
   agrupación del encabezado de orden manual y correcta densidad móvil. La aplicación muestra 4.0.0
   y `version.json` declara versión de respaldo 5.
+
+- **Corte completado:** main en `b96db41ec21e2f907fe0a5c6874c6925fa5eefd2`, despliegue
+  [51861604845](https://github.com/Badfriend20/backlog_quest/actions/runs/51861604845) exitoso
+  (build y publicación). Se verificó HTTP directamente en Pages: [version.json](https://badfriend20.github.io/backlog_quest/version.json)
+  declara 4.0.0 y esquema 5, la página referencia `assets/index-CbLU9Y7h.js` y su HTML
+  coincide byte por byte con el build local validado. Este checkpoint posterior solo modifica documentación.
+  Pendiente exclusivamente la aceptación práctica del usuario en sus equipos; si detecta una dificultad,
+  abrir un nuevo refinamiento desde main sin reintroducir contratos o migradores de legado.
 
 ## Evidencia histórica por bloques — estado antes del corte
 
