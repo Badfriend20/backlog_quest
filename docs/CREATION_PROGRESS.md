@@ -1,7 +1,7 @@
 # Seguimiento de la refactorización de creación
 
 **Rama de trabajo histórica:** `refactor/creation-domain`. **Base anterior:** `ea8094e7`.
-**Última versión publicada al iniciar el refinamiento:** 4.0.1, documento de espacio v5 (corte original 4.0.0). Este checkpoint acompaña el corte
+**Versión candidata para publicación:** 4.0.2, documento de espacio v5 (corte original 4.0.0). Este checkpoint acompaña el corte
 a main; la rama de refactorización no es un fork permanente.
 
 | Bloque                                  | Estado                       | Alcance                                                                                                       |
@@ -26,7 +26,16 @@ No se infieren sesiones sin vínculo, ni se inventan fechas. Las tarjetas muestr
 el último uso registrado y Activar abre el editor preseleccionado, sin cambiar
 preferencias ni crear registros. El esquema v5 permanece igual. No hay reimportación.
 Pruebas directas iniciales: 60 aprobadas, incluyendo interacción React con persistencia
-y preselección. Pendiente validación completa, Chromium, integración y Pages.
+y preselección. Candidato final `49c6c2d4da0745346926a0f2c5d38b01c8a8c33b`:
+validación local completa (266 pruebas en 56 archivos, lint, formato, arquitectura,
+TypeScript, build y PWA); validación remota
+[51866704372](https://github.com/Badfriend20/backlog_quest/actions/runs/51866704372)
+aprobada. En la primera validación se detectó una fixture con una unión de TypeScript
+incorrecta y se corrigió antes del cierre. Una prueba privada de la ventana con el
+último respaldo confirmó que aumenta la diversidad manteniendo los pesos y sin alterar
+el respaldo; no se incluyen los datos personales. Chromium
+[51866704370](https://github.com/Badfriend20/backlog_quest/actions/runs/51866704370)
+aprobado (los ocho grupos). Candidato listo para integrar a main; verificar Pages y registrar el despliegue.
 
 ## Refinamiento posterior al corte — 25-12-2026 (4.0.1)
 
