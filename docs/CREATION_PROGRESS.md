@@ -9,9 +9,26 @@ no se despliega un dominio a medio conectar. No es un fork permanente.
 | --------------------------------------- | -------------------- | ------------------------------------------------------------------------------------------------------------- |
 | 1. Modelo y relaciones                  | Núcleo implementado  | Modelo canónico, comandos, proyecciones, invariantes, diagnóstico de transición                               |
 | 2. Creación de actividades y relaciones | Implementado en rama | Definir frontera persistente, altas contextualizadas y borrador transaccional; integrar operaciones de modelo |
-| 3. Partidas y misiones                  | Siguiente            | Nueva/continuar/registrar, proyecciones y planificación en UI; retirar duplicación                            |
+| 3. Partidas y misiones                  | En curso             | Nueva/continuar/registrar, proyecciones y planificación en UI; retirar duplicación                            |
 | 4. Espacios                             | Pendiente            | Inicio limpio, catálogos selectivos, duplicación intencional, vocabulario                                     |
 | 5. Verificación y corte                 | Pendiente            | Conversión puntual, regresión completa, pruebas móvil/escritorio, import/export, main y Pages                 |
+
+## Punto de retoma — 25-12-2026
+
+- Último incremento completo: bloque 2, commit `1743db51dbd71d6b3e3dc2c064492da5e72d0418`.
+  Validación: 257 pruebas, compilación y arquitectura correctas. Chromium físico pendiente.
+- Bloque actual: 3. Leer la sección «Cómo retomar el bloque 3» y los documentos que enlaza.
+- Criterios de cierre: iniciar sin acceso, contenido o recurso obligatorio; crear una partida independiente,
+  elegir una existente para continuar, registrar una pasada sin misión, cambiar contexto con confirmación,
+  planificar de forma opcional, pausar/aplazar/reanudar/cerrar sin modificar otra ejecución; comprobar que
+  las proyecciones de misión/historial y agenda comparten la identidad canónica. Mantener componentes
+  visuales existentes. No convertir datos personales ni publicar una rama incompleta.
+- Checkpoint: actualizar este documento **antes de empezar cada bloque**, después de cada incremento
+  verificable y al cerrar. Registrar commit/base, archivos clave, pruebas ejecutadas/fallidas, decisiones,
+  límites, siguiente trabajo y pasos exactos de retoma. Si se interrumpe el chat, usar la rama remota como
+  fuente de verdad; no repetir bloques completados ni fusionar a main sin completar el corte.
+- Regla de evolución: no preservar contratos por compatibilidad; si se conserva una proyección temporal,
+  debe estar derivada, aislada y con fecha de eliminación en el plan. No persistir dos fuentes de ejecución.
 
 ## Evidencia de bloque 1
 
