@@ -62,8 +62,25 @@ async function verify(viewport) {
     await createOption("+ Crear plataforma", "Nombre · plataforma", "No guardar");
     await action("Descartar").click();
     await modal().waitFor({ state: "hidden" });
+    await page.getByRole("button", { name: "+ Agregar copia", exact: true }).click();
+    await createOption("+ Crear plataforma", "Nombre · plataforma", "Xbox");
+    await modal().getByLabel("Propiedad", { exact: true }).selectOption("Propio");
+    await createOption("+ Crear y vincular dispositivo", "Nombre · dispositivo", "Bazzite");
+    await action("Guardar y cerrar").click();
+    await modal().waitFor({ state: "hidden" });
+    const beforeStart = await state();
+    const steamChannel = beforeStart.catalogs.channels.find(item => item.name === "Steam");
+    const xboxChannel = beforeStart.catalogs.channels.find(item => item.name === "Xbox");
+    const steam = beforeStart.activities[0].accesses.find(
+      item => item.channelId === steamChannel.id
+    );
+    const xbox = beforeStart.activities[0].accesses.find(item => item.channelId === xboxChannel.id);
+    const ally = beforeStart.catalogs.resources.find(item => item.name === "Ally");
+    const bazzite = beforeStart.catalogs.resources.find(item => item.name === "Bazzite");
     await page.getByRole("button", { name: "Gestionar partidas", exact: true }).click();
     await page.screenshot({ path: `artifacts/v3/execution-${viewport.width}.png` });
+    await modal().getByLabel("Copia (opcional)", { exact: true }).selectOption(steam.id);
+    await modal().locator("#mission-device").selectOption(ally.id);
     await action("Iniciar").click();
     await modal().waitFor({ state: "hidden" });
     const started = await state();
@@ -71,12 +88,32 @@ async function verify(viewport) {
     assert.equal(started.activities[0].journeys[0].state, "active");
     assert.equal(started.activities[0].journeys[0].scope.kind, "activity");
     assert.ok(!("playthroughs" in started.activities[0]));
+    const nav = page.getByRole("navigation", {
+      name: viewport.width < 760 ? "Accesos principales" : "Navegación principal",
+    });
+    await nav.getByRole("button", { name: "Inicio", exact: true }).click();
+    await page.getByRole("button", { name: "Editar misión", exact: true }).click();
+    await modal().locator("#mission-device").selectOption(bazzite.id);
+    await modal()
+      .getByText("Bazzite no está habilitado para Steam. Elige cómo resolverlo.")
+      .waitFor();
+    assert.equal(await action("Guardar cambios").isDisabled(), true);
+    await page.screenshot({ path: `artifacts/v3/execution-device-conflict-${viewport.width}.png` });
+    await action("Usar Xbox · Propio").click();
+    assert.equal(await action("Guardar cambios").isEnabled(), true);
+    await action("Guardar cambios").click();
+    await modal().waitFor({ state: "hidden" });
     await page.reload();
     const persisted = await state();
     assert.equal(persisted.activities[0].contents[0].title, "Expansión");
-    assert.equal(persisted.activities[0].accesses.length, 1);
-    assert.equal(persisted.catalogs.channels.length, 1);
-    assert.equal(persisted.catalogs.resources.length, 1);
+    assert.equal(persisted.activities[0].accesses.length, 2);
+    assert.equal(persisted.catalogs.channels.length, 2);
+    assert.equal(persisted.catalogs.resources.length, 2);
+    assert.deepEqual(persisted.activities[0].journeys[0].context, {
+      accessId: xbox.id,
+      resourceId: bazzite.id,
+    });
+    assert.deepEqual(persisted.activities[0].journeys[0].previousContexts, []);
     assert.ok(!persisted.pendingConversion);
     assert.equal(persisted.activities[0].journeys.length, 1);
     assert.equal(persisted.activities[0].journeys[0].id, started.activities[0].journeys[0].id);
@@ -111,7 +148,7 @@ try {
   await verify({ width: 1280, height: 800 });
   await verify({ width: 390, height: 844 });
   console.log(
-    "Creación: alta mínima, relaciones, partida independiente, documento canónico y recarga aprobadas."
+    "Creación: alta mínima, relaciones, corrección de dispositivo, documento canónico y recarga aprobadas."
   );
 } finally {
   await browser.close();

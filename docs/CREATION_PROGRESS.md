@@ -12,6 +12,18 @@ a main; la rama de refactorización no es un fork permanente.
 | 4. Espacios                             | Flujo implementado           | Inicio limpio, catálogos selectivos, duplicación intencional, vocabulario                                     |
 | 5. Verificación y corte                 | Completado; Pages verificado | Conversión puntual del JSON real, revisión Chromium móvil/escritorio, import/export, main y Pages             |
 
+## Refinamiento posterior al corte — 25-12-2026 (4.0.1)
+
+Alberto detectó que editar el dispositivo de una partida no aclaraba por qué Guardar
+seguía deshabilitado. El caso reproducido: un dispositivo registrado en otra copia
+del mismo juego. Se resolvió en el editor de ejecución: selección de dispositivos
+activos, elección explícita de otra copia compatible o enlace a la actual cuando
+el catálogo lo permite, feedback visible junto a Guardar y distinción de corrección
+frente a transferencia real. La conexión nueva se persiste solamente con el guardado
+completo; cancelar no altera relaciones. No se modifica el esquema v5 ni se requiere
+reimportar. Pruebas DOM con roundtrip real aprobadas; validación final y publicación
+en main pendientes en este checkpoint. El respaldo personal no se versiona.
+
 ## Punto de retoma — 25-12-2026
 
 - Último incremento funcional: **bloque 5**, candidato 4.0.0 `6f0ebcee1895582e8f6427a576e9f4492cb12474`.

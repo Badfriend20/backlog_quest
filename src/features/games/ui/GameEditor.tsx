@@ -173,7 +173,7 @@ export function GameEditor(props: GameEditorProps) {
               )}
               <output>
                 {relationEditing
-                  ? "Confirma o descarta la relación para continuar."
+                  ? "Pulsa «Listo» en la relación que estás editando, o descártala, para guardar el registro."
                   : "Los cambios de este registro se guardan juntos."}
               </output>
               <Button

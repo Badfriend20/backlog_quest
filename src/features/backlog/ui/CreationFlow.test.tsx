@@ -30,13 +30,15 @@ let saved: QuestData;
 let failWrite: boolean;
 let storage: BacklogStorage;
 
-function mount(profile: "gaming" | "reading" = "gaming", workspaces = false) {
-  const data = decodeSpaceDocument(structuredClone(rawBacklog));
+function mount(profile: "gaming" | "reading" = "gaming", workspaces = false, fixture?: QuestData) {
+  const data = fixture ?? decodeSpaceDocument(structuredClone(rawBacklog));
   data.preferences.vocabularyProfile = profile;
-  data.preferences.activeView = "library";
-  data.catalogs.platforms = [];
-  data.catalogs.ownership = [];
-  data.platforms = [];
+  data.preferences.activeView = fixture ? "dashboard" : "library";
+  if (!fixture) {
+    data.catalogs.platforms = [];
+    data.catalogs.ownership = [];
+    data.platforms = [];
+  }
   if (workspaces) {
     const fixture = createBacklogFixture();
     data.platforms = fixture.platforms;
@@ -205,7 +207,7 @@ describe("creación interactiva", () => {
     input("Nombre", "Segundo juego");
     click("Copias (0)");
     click("+ Steam Propio");
-    expect(dialog().textContent).not.toContain("Confirma o descarta la relación");
+    expect(dialog().textContent).not.toContain("Pulsa «Listo»");
     click("Crear");
     expect(saved.games[1].copies[0]).toMatchObject({ library: steam, device: ally });
     expect(saved.platforms).toHaveLength(1);
@@ -301,6 +303,101 @@ describe("creación interactiva", () => {
     expect(saved.games[0].playthroughs).toHaveLength(1);
     expect(saved.games[0].playthroughs[0].id).toBe(planned.id);
     expect(saved.games[0].playthroughs[0].execution?.state).toBe("active");
+  });
+});
+
+describe("corrección de dispositivo desde una partida activa", () => {
+  const editMission = "Editar misión";
+  const deviceField = "Dispositivo (opcional)";
+  const saveChanges = "Guardar cambios";
+  function deviceFixture(restricted = false) {
+    const data = createBacklogFixture();
+    const active = data.games[0];
+    const first = data.platforms[0];
+    const second = data.platforms[1];
+    first.name = "Windows de prueba";
+    second.name = "Bazzite de prueba";
+    const other = { ...data.games[1].copies[0], id: "other-copy" };
+    active.copies.push(other);
+    if (restricted) data.catalogs.platforms[0].compatibleResourceIds = [first.id];
+    return decodeSpaceDocument(encodeSpaceDocument(data));
+  }
+  it("explica el bloqueo, propone una copia compatible y corrige sin inventar historial", () => {
+    const data = deviceFixture(true);
+    const active = data.games[0];
+    const id = data.missions[0].id;
+    const resourceId = data.platforms[1].id;
+    const originalAgenda = active.playthroughs[0].execution?.agenda;
+    mount("gaming", false, data);
+    click(editMission, container);
+    selectValue(deviceField, resourceId);
+    expect(button(saveChanges).disabled).toBe(true);
+    expect(dialog().querySelector("output.execution-blockers")?.textContent).toContain(
+      "Resuelve la relación"
+    );
+    expect(dialog().textContent).toContain("Bazzite de prueba no está habilitado");
+    expect(dialog().textContent).not.toContain("Vincular a Steam");
+    click("Usar Epic Games · Propio");
+    expect(button(saveChanges).disabled).toBe(false);
+    click(saveChanges);
+    const refreshed = saved.games[0].playthroughs.find(play => play.id === id)?.execution;
+    expect(refreshed?.context).toEqual({ accessId: "other-copy", resourceId });
+    expect(refreshed?.previousContexts).toEqual([]);
+    expect(refreshed?.agenda).toEqual(originalAgenda);
+    expect(saved.missions[0]).toMatchObject({
+      id,
+      activeDeviceId: resourceId,
+      copyId: "other-copy",
+    });
+    expect(saved.games[0].copies[0].deviceIds).toEqual(active.copies[0].deviceIds);
+  });
+  it("permite vincular el dispositivo a la copia actual como parte de un único guardado", () => {
+    const data = deviceFixture();
+    const active = data.games[0];
+    const id = data.missions[0].id;
+    const resourceId = data.platforms[1].id;
+    mount("gaming", false, data);
+    click(editMission, container);
+    selectValue(deviceField, resourceId);
+    click("Vincular a Steam");
+    expect(button(saveChanges).disabled).toBe(false);
+    expect(saved.games[0].copies[0].deviceIds).toEqual(active.copies[0].deviceIds);
+    click("Cancelar");
+    expect(saved.games[0].copies[0].deviceIds).toEqual(active.copies[0].deviceIds);
+    click(editMission, container);
+    selectValue(deviceField, resourceId);
+    click("Vincular a Steam");
+    click(saveChanges);
+    expect(saved.games[0].copies[0].deviceIds).toContain(resourceId);
+    expect(saved.missions[0]).toMatchObject({
+      id,
+      activeDeviceId: resourceId,
+      copyId: active.copies[0].id,
+    });
+    expect(
+      saved.games[0].playthroughs.find(play => play.id === id)?.execution?.previousContexts
+    ).toEqual([]);
+  });
+  it("explica cuándo hace falta confirmar continuidad si se registra un cambio real de acceso", () => {
+    const data = deviceFixture();
+    const previous = data.games[0].playthroughs[0].execution?.context;
+    mount("gaming", false, data);
+    click(editMission, container);
+    selectValue(deviceField, data.platforms[1].id);
+    click("Usar Epic Games · Propio");
+    selectValue("Tipo de modificación", "transfer");
+    expect(button(saveChanges).disabled).toBe(true);
+    expect(dialog().querySelector("output.execution-blockers")?.textContent).toContain(
+      "Confirma que se conserva"
+    );
+    const checkbox = [...dialog().querySelectorAll("label")]
+      .find(label => label.textContent?.includes("Confirmo que conservo"))
+      ?.querySelector("input");
+    expect(checkbox).toBeTruthy();
+    act(() => checkbox!.click());
+    expect(button(saveChanges).disabled).toBe(false);
+    click(saveChanges);
+    expect(saved.games[0].playthroughs[0].execution?.previousContexts[0].context).toEqual(previous);
   });
 });
 

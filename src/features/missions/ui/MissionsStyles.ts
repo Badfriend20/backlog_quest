@@ -101,6 +101,11 @@ export const MissionsScope = styled.div`
     color: var(--text);
     font-size: 0.8rem;
   }
+  .execution-blockers {
+    display: grid;
+    gap: 4px;
+    border-radius: var(--radius-control);
+  }
   .dependency-warning {
     padding: 10px 12px;
     border: 1px solid var(--orange);

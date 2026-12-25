@@ -1,23 +1,20 @@
-import { useState } from "react";
+import { useId, useState } from "react";
 import type {
   QuestData,
   Mission,
   MissionFormValue,
   AppPreferences,
 } from "../../../shared/kernel/quest";
-import {
-  selectableCopyDeviceIds,
-  copyDeviceLabel,
-  deviceName,
-} from "../../../shared/kernel/questSelectors";
+import { deviceName } from "../../../shared/kernel/questSelectors";
 import { findScheduleConflicts } from "../../../shared/kernel/schedule";
-import { DeviceSelect } from "../../devices";
-import { Button, CheckRow, FormGrid, Modal, ModalActions } from "../../../shared/ui";
+import { Button, FormGrid, Modal, ModalActions } from "../../../shared/ui";
 import { ExecutionAgendaFields } from "./ExecutionAgendaFields";
 import { ExecutionHistoryFields } from "./ExecutionHistoryFields";
 import { MissionsScope } from "./MissionsStyles";
 import { capitalizeTerm, useVocabulary } from "../../../shared/vocabulary";
 import { useExecutionDraft } from "./useExecutionDraft";
+import { ExecutionContextFields } from "./ExecutionContextFields";
+import { executionDraftBlockers } from "./executionDraftBlockers";
 
 export function MissionEditor({
   data,
@@ -40,7 +37,7 @@ export function MissionEditor({
   const {
     game,
     draft,
-    patch,
+    patch: patchDraft,
     chooseIntent,
     chooseJourney,
     chooseGame,
@@ -50,17 +47,25 @@ export function MissionEditor({
     revision,
   } = useExecutionDraft(data, mission, initialGameId);
   const [error, setError] = useState("");
+  const blockersId = useId();
+  const patch = (value: Partial<MissionFormValue>) => {
+    setError("");
+    patchDraft(value);
+  };
   const past = draft.intent === "past";
-  const copy = game?.copies.find(item => item.id === draft.copyId);
-  const resources = copy
-    ? selectableCopyDeviceIds(data, copy)
-    : data.platforms.filter(item => item.active).map(item => item.id);
+  const mayCorrect = Boolean(
+    mission && selected?.execution && selected.execution.state !== "planned"
+  );
+  const formerDevice = selected?.deviceId ?? mission?.activeDeviceId ?? "";
+  const changedContext =
+    (selected?.copyId ?? mission?.copyId ?? "") !== draft.copyId ||
+    formerDevice !== draft.activeDeviceId;
   const formerAccess = selected?.copyId ?? mission?.copyId;
   const changedAccess = Boolean(
     formerAccess &&
     formerAccess !== draft.copyId &&
-    selected?.status !== "Planificado" &&
-    selected?.status !== "Pendiente" &&
+    selected?.execution?.state !== "planned" &&
+    !(selected?.execution?.state === "deferred" && !selected.execution.startedOn) &&
     mission?.status !== "planned"
   );
   const conflicts = past
@@ -84,12 +89,14 @@ export function MissionEditor({
       setError(cause instanceof Error ? cause.message : "No se pudo guardar el recorrido.");
     }
   }
-  const valid =
-    (!game.archived || past) &&
-    (!draft.activeDeviceId || resources.includes(draft.activeDeviceId)) &&
-    (!changedAccess || draft.sameProgressConfirmed) &&
-    (draft.intent !== "continue" || Boolean(draft.journeyId || mission)) &&
-    (!conflicts.length || draft.replaceOccupied);
+  const blocking = executionDraftBlockers(data, game, draft, terms, {
+    past,
+    mayCorrect,
+    changedAccess,
+    hasMission: Boolean(mission),
+    conflicts,
+  });
+  const valid = blocking.length === 0;
   return (
     <MissionsScope>
       <Modal
@@ -177,60 +184,17 @@ export function MissionEditor({
               </Button>
             )}
           </label>
-          <label className="wide-field">
-            <span>{capitalizeTerm(terms.variant)} (opcional)</span>
-            <select
-              value={draft.copyId}
-              onChange={event => {
-                const copyId = event.target.value;
-                const next = game.copies.find(item => item.id === copyId);
-                patch({
-                  copyId,
-                  activeDeviceId:
-                    next && !selectableCopyDeviceIds(data, next).includes(draft.activeDeviceId)
-                      ? ""
-                      : draft.activeDeviceId,
-                  sameProgressConfirmed: false,
-                });
-              }}
-            >
-              <option value="">Sin registrar</option>
-              {game.copies
-                .filter(item => !item.retired || past || item.id === draft.copyId)
-                .map(item => (
-                  <option key={item.id} value={item.id}>
-                    {[
-                      item.library,
-                      item.ownership,
-                      copyDeviceLabel(data, item),
-                      item.retired ? "Retirado" : "",
-                    ]
-                      .filter(Boolean)
-                      .join(" · ")}
-                  </option>
-                ))}
-            </select>
-          </label>
-          <label htmlFor="mission-device" className="wide-field">
-            <span>{capitalizeTerm(terms.resource)} (opcional)</span>
-            <DeviceSelect
-              id="mission-device"
-              data={data}
-              selectedId={draft.activeDeviceId}
-              allowedIds={resources}
-              onChange={activeDeviceId => patch({ activeDeviceId })}
-            />
-          </label>
-          {changedAccess && (
-            <CheckRow className="wide-field">
-              <input
-                type="checkbox"
-                checked={Boolean(draft.sameProgressConfirmed)}
-                onChange={event => patch({ sameProgressConfirmed: event.target.checked })}
-              />
-              <span>Confirmo que conservo el mismo progreso; no es un recorrido distinto.</span>
-            </CheckRow>
-          )}
+          <ExecutionContextFields
+            data={data}
+            game={game}
+            draft={draft}
+            patch={patch}
+            past={past}
+            editing={Boolean(mission)}
+            changedAccess={changedAccess}
+            changedContext={changedContext}
+            mayCorrect={mayCorrect}
+          />
           {past && <ExecutionHistoryFields draft={draft} patch={patch} />}
         </FormGrid>
         {!past && (
@@ -254,6 +218,14 @@ export function MissionEditor({
             />
           </label>
         </FormGrid>
+        {blocking.length > 0 && (
+          <output id={blockersId} className="occupied-warning execution-blockers">
+            <strong>Para guardar:</strong>
+            {blocking.map(reason => (
+              <span key={reason}>{reason}</span>
+            ))}
+          </output>
+        )}
         {error && <p role="alert">{error}</p>}
         <ModalActions>
           <Button
@@ -263,7 +235,12 @@ export function MissionEditor({
           >
             Cancelar
           </Button>
-          <Button variant="primary" disabled={!valid} onClick={save}>
+          <Button
+            variant="primary"
+            disabled={!valid}
+            aria-describedby={!valid ? blockersId : undefined}
+            onClick={save}
+          >
             {saveLabel(draft.intent, mission?.status)}
           </Button>
         </ModalActions>

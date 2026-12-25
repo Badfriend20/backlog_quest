@@ -23,6 +23,7 @@ export function EditableRelationCard({
   onSave,
   onDiscard,
   saveDisabled = false,
+  saveHint,
   editDisabled = false,
   saveLabel = "Guardar y cerrar",
   discardLabel = "Cerrar sin guardar",
@@ -41,6 +42,7 @@ export function EditableRelationCard({
   onSave(): void;
   onDiscard(): void;
   saveDisabled?: boolean;
+  saveHint?: string;
   editDisabled?: boolean;
   saveLabel?: string;
   discardLabel?: string;
@@ -65,6 +67,7 @@ export function EditableRelationCard({
 
         {editing ? editor : summary}
 
+        {editing && saveDisabled && saveHint && <output>{saveHint}</output>}
         <RelationActions $split={editing}>
           {editing ? (
             <>

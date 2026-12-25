@@ -7,6 +7,7 @@ import type { Agenda, Journey, SlotId } from "../../../shared/kernel/journeyMode
 import {
   cancelPlannedJourney,
   changeJourneyContext,
+  correctJourneyContext,
   finishJourney,
   pauseJourney,
   planJourney,
@@ -22,7 +23,12 @@ import {
   requireRule,
   replaceActivity,
 } from "../domain/model/rules";
-import { nextGeneratedId } from "../../../shared/kernel/questSelectors";
+import {
+  compatibleResourceIds,
+  copyDeviceIds,
+  deviceLabel,
+  nextGeneratedId,
+} from "../../../shared/kernel/questSelectors";
 import { findScheduleConflicts } from "../../../shared/kernel/schedule";
 import { executionModel, findMissionJourney } from "./executionModel";
 import { projectExecution } from "./executionProjection";
@@ -46,12 +52,46 @@ function selectedJourney(data: QuestData, form: MissionFormValue, missionId?: st
 }
 
 function agendaFromForm(form: MissionFormValue, existing?: Journey): Agenda | undefined {
-  if (!form.sessions.length) return undefined;
+  if (!form.sessions.length && !existing?.agenda?.exceptions.some(item => item.action === "add"))
+    return undefined;
   return {
     slots: form.sessions.map(item => ({ ...item, slotId: item.slotId as SlotId })),
     durationMin: form.durationMin,
     durationMax: form.durationMax,
     exceptions: existing?.agenda?.exceptions ?? [],
+  };
+}
+
+/** The extra resource is linked only as part of the confirmed execution save. */
+function linkSelectedResource(data: QuestData, form: MissionFormValue): QuestData {
+  if (!form.linkResourceToAccess) return data;
+  const game = data.games.find(item => item.id === form.gameId);
+  const copy = game?.copies.find(item => item.id === form.copyId);
+  requireRule(
+    copy && !copy.retired,
+    "not-found",
+    "Elige una copia disponible para vincular el dispositivo."
+  );
+  requireRule(
+    compatibleResourceIds(data, copy.platformId).includes(form.activeDeviceId),
+    "incompatible",
+    "El dispositivo no es compatible con el canal de esta copia."
+  );
+  const deviceIds = [...new Set([...copyDeviceIds(data, copy), form.activeDeviceId])];
+  return {
+    ...data,
+    games: data.games.map(item =>
+      item.id === game!.id
+        ? {
+            ...item,
+            copies: item.copies.map(access =>
+              access.id === copy.id
+                ? { ...access, deviceIds, device: deviceLabel(data, deviceIds) }
+                : access
+            ),
+          }
+        : item
+    ),
   };
 }
 
@@ -73,9 +113,12 @@ export function saveExecution(
     "in-use",
     "Hay franjas ocupadas. Elige otra o aplaza las misiones en conflicto."
   );
-  const data = conflicts.reduce(
-    (current, conflict) => transitionExecution(current, conflict.id, "defer"),
-    original
+  const data = linkSelectedResource(
+    conflicts.reduce(
+      (current, conflict) => transitionExecution(current, conflict.id, "defer"),
+      original
+    ),
+    form
   );
   const model = executionModel(data);
   const activity = getActivity(model, form.gameId);
@@ -111,8 +154,10 @@ export function saveExecution(
       sameProgressConfirmed: form.sameProgressConfirmed,
     };
     next = setJourneyAgenda(next, activity.id, id, agenda, today());
-    next =
-      existing.state === "active" ? changeJourneyContext(next, input) : resumeJourney(next, input);
+    if (form.correctContext && missionId)
+      next = correctJourneyContext(next, activity.id, id, context);
+    else if (existing.state === "active") next = changeJourneyContext(next, input);
+    else next = resumeJourney(next, input);
     const updated = getActivity(next, activity.id);
     next = replaceActivity(next, {
       ...updated,

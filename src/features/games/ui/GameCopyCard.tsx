@@ -56,6 +56,7 @@ export function GameCopyCard({
       onRemove={() => removeCopy(copy.id)}
       onSave={saveCopyEdit}
       saveDisabled={!copy.platformId && !copy.ownership.trim()}
+      saveHint={`Selecciona ${terms.channel} o ${terms.accessMethod} para guardar esta ${terms.variant}.`}
       saveLabel={editor.directAdd ? "Guardar y cerrar" : "Listo"}
       discardLabel="Descartar"
       canRemove={!editor.directAdd && !usedByMission && !linked}

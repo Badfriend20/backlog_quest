@@ -189,6 +189,22 @@ export function changeJourneyContext(model: QuestModel, input: ContinueInput): Q
   return replaceJourney(model, input.activityId, { ...journey, ...changes });
 }
 
+/** Correct inaccurate current data without fabricating a transfer in the history. */
+export function correctJourneyContext(
+  model: QuestModel,
+  activityId: Id,
+  journeyId: Id,
+  context: ExecutionContext
+): QuestModel {
+  const activity = getActivity(model, activityId);
+  const journey = getJourney(activity, journeyId);
+  requireRule(!activity.archived, "retired", "La actividad está archivada.");
+  requireRule(!isClosed(journey), "transition", "El recorrido ya está cerrado.");
+  validateScope(activity, journey.scope);
+  validateContext(model, activity, context);
+  return replaceJourney(model, activityId, { ...journey, context: { ...context } });
+}
+
 export function pauseJourney(
   model: QuestModel,
   activityId: Id,

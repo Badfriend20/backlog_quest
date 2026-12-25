@@ -68,7 +68,7 @@ export function ExecutionAgendaFields({
               <span>Duración mínima (min)</span>
               <input
                 type="number"
-                min="1"
+                min="10"
                 max="600"
                 value={draft.durationMin}
                 onChange={event => patch({ durationMin: Number(event.target.value) })}

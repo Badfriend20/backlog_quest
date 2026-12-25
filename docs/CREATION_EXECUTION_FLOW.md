@@ -2,6 +2,17 @@
 
 > Documento histórico del bloque correspondiente. La frontera persistente y las decisiones de corte vigentes están en [CREATION_FINAL_SCHEMA](CREATION_FINAL_SCHEMA.md) y [CREATION_PROGRESS](CREATION_PROGRESS.md).
 
+## Refinamiento 4.0.1
+
+Editar una partida permite corregir su dispositivo o copia sin crear un recorrido
+nuevo. Los recursos ya vinculados se distinguen de los demás disponibles. Cuando se
+selecciona uno no vinculado, el formulario permite usar una copia del mismo título
+que ya lo admite o vincularlo expresamente a la copia actual si el canal es compatible.
+La vinculación y la partida se guardan en una sola transacción; cancelar descarta ambas.
+El modo **Corregir el dato registrado** no inventa una transferencia histórica. El
+modo **Registrar un cambio real** conserva el contexto anterior y verifica continuidad
+cuando cambia la copia. Los bloqueos se enumeran junto al botón Guardar.
+
 ## Flujo
 
 Desde el detalle, la biblioteca o la lista, **Gestionar partidas** (o el término del

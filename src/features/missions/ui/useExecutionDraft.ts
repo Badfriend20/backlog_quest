@@ -39,6 +39,7 @@ function continuation(
   return {
     ...initialDraft(game.id),
     intent: "continue",
+    correctContext: Boolean(mission && mission.status !== "planned"),
     journeyId: play?.id ?? linked?.playthroughId,
     contentId: play?.contentId || linked?.contentId || "",
     copyId: play?.copyId || linked?.copyId || "",

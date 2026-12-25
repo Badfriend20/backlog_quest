@@ -1,5 +1,12 @@
 # Changelog
 
+## 4.0.1 — Corregir dispositivos y dar feedback al guardar
+
+- Desde la partida, seleccionar cualquier dispositivo activo y resolver la relación con otra copia compatible o vincularla explícitamente sin salir del editor.
+- Distinguir corrección del dato de un cambio real de contexto; conservar identidad, fechas y agenda sin inventar historial.
+- Mostrar junto a Guardar cada motivo que impide continuar, incluyendo agenda y continuidad. Aclarar también el guardado de copias en el editor de actividad.
+- Pruebas interactivas de corrección, vínculo transaccional y continuidad explícita. El esquema v5 no cambia.
+
 ## 4.0.0 — Refactorización de creación y corte al esquema v5
 
 - Documento único v5 con accesos, recorridos, resultados, agenda y progreso canónicos, sin captura de legado ni migración automática.

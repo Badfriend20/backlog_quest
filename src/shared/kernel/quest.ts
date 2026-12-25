@@ -464,6 +464,8 @@ export interface MissionFormValue {
   intent?: "new" | "continue" | "plan" | "past";
   journeyId?: string;
   sameProgressConfirmed?: boolean;
+  correctContext?: boolean;
+  linkResourceToAccess?: boolean;
   startedOn?: string;
   endedOn?: string;
   outcome?: "finished" | "completed" | "abandoned";
