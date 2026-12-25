@@ -1,3 +1,4 @@
+import { serializeExecutionDocument } from "./executionDocument";
 import type { QuestData } from "../../../shared/kernel/quest";
 import type { BacklogStorage } from "../application/ports";
 import { isCurrentBacklog, normalizeBacklog } from "./migration";
@@ -70,7 +71,7 @@ function saveBacklog(data: QuestData): void {
     throw new Error(
       "El respaldo local no se pudo leer. Se conserva sin cambios; exporta o recupera los datos antes de continuar."
     );
-  const serialized = JSON.stringify(data);
+  const serialized = serializeExecutionDocument(data);
   const previous = localStorage.getItem(STORAGE_KEY);
   if (previous !== observedRaw && previous !== serialized)
     throw new Error(
@@ -91,7 +92,7 @@ function replaceBacklog(data: QuestData): void {
   if (previous !== observedRaw && !recoveryRequired)
     throw new Error("Otra pestaña modificó este espacio. Recarga antes de importar.");
   if (previous !== null) localStorage.setItem(SAFETY_KEY, previous);
-  const serialized = JSON.stringify(data);
+  const serialized = serializeExecutionDocument(data);
   localStorage.setItem(STORAGE_KEY, serialized);
   observedRaw = serialized;
   recoveryRequired = false;
@@ -138,7 +139,7 @@ function loadDemoSnapshot(): QuestData | null {
 
 function saveDemoSnapshot(data: QuestData): void {
   assertWorkspaceWritable(activeId);
-  localStorage.setItem(DEMO_SNAPSHOT_KEY, JSON.stringify(data));
+  localStorage.setItem(DEMO_SNAPSHOT_KEY, serializeExecutionDocument(data));
 }
 
 function clearDemoSnapshot(): void {
@@ -156,7 +157,7 @@ function exportBacklog(data: QuestData): void {
     meta: { ...data.meta, updatedAt: new Date().toISOString() },
   };
   if (!isCurrentBacklog(updated)) throw new Error("No se pudo preparar el respaldo.");
-  const blob = new Blob([JSON.stringify(updated, null, 2)], {
+  const blob = new Blob([serializeExecutionDocument(updated, 2)], {
     type: "application/json;charset=utf-8",
   });
   const url = URL.createObjectURL(blob);
@@ -257,7 +258,9 @@ function prepareSpaces(spaces: BundleSpace[], existing: WorkspaceInfo[]): Import
     )
       throw new Error("Espacio inválido.");
     const data =
-      item.data === null ? null : JSON.stringify(normalizeBacklog(JSON.parse(item.data)));
+      item.data === null
+        ? null
+        : serializeExecutionDocument(normalizeBacklog(JSON.parse(item.data)));
     const baseName = item.name.trim().slice(0, 50);
     let name = baseName;
     let suffix = 2;

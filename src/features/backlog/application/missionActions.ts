@@ -1,7 +1,8 @@
 import type { QuestData } from "../../../shared/kernel/quest";
 import type { MissionActions } from "../../missions";
 import type { useBacklogCommands } from "./useBacklogCommands";
-import { abandonMission, deferMission, pauseMission, sendMissionToEnd } from "../domain/backlog";
+import { transitionExecution } from "./executionCommands";
+import { moveQueueToPosition } from "../domain/backlog";
 import { updateActivityPriority } from "./backlogMutations";
 
 type NavigationActions = Pick<
@@ -23,29 +24,39 @@ export function createMissionActions(
     return !data.preferences.confirmDestructiveActions || window.confirm(message);
   }
 
+  function change(
+    id: string,
+    action: "pause" | "defer" | "abandon",
+    message: string,
+    position?: number
+  ) {
+    try {
+      commit(current => {
+        const next = transitionExecution(current, id, action);
+        const mission = current.missions.find(item => item.id === id);
+        if (
+          position &&
+          mission &&
+          !next.missions.some(item => item.gameId === mission.gameId && item.status === "active")
+        )
+          return moveQueueToPosition(next, mission.gameId, position);
+        return next;
+      }, message);
+    } catch (error) {
+      window.alert(error instanceof Error ? error.message : "No se pudo cambiar el recorrido.");
+    }
+  }
   return {
     ...navigation,
-    onDefer: (missionId: string) =>
-      commit(
-        current => deferMission(current, missionId),
-        `Misión aplazada a la posición ${data.preferences.deferPosition}.`
-      ),
-    onPause: (missionId: string) =>
-      commit(
-        current => pauseMission(current, missionId),
-        "Misión pausada; conserva su lugar en la lista."
-      ),
-    onSendEnd: (missionId: string) => {
-      if (!destructiveAllowed("¿Enviar esta misión al final de la lista?")) return;
-      commit(
-        current => sendMissionToEnd(current, missionId),
-        "Misión enviada al final de la lista."
-      );
+    onDefer: id => change(id, "defer", "Recorrido aplazado.", data.preferences.deferPosition),
+    onPause: id => change(id, "pause", "Recorrido pausado; conserva su lugar en la lista."),
+    onSendEnd: id => {
+      if (destructiveAllowed("¿Enviar este recorrido al final de la lista?"))
+        change(id, "defer", "Recorrido enviado al final.", data.queue.length);
     },
-    onAbandon: (missionId: string) => {
-      if (!destructiveAllowed("¿Abandonar este recorrido? El progreso seguirá en el historial."))
-        return;
-      commit(current => abandonMission(current, missionId), "Misión abandonada y archivada.");
+    onAbandon: id => {
+      if (destructiveAllowed("¿Abandonar este recorrido? El progreso seguirá en el historial."))
+        change(id, "abandon", "Recorrido cerrado.", data.queue.length);
     },
     onChangePriority: (gameId: string, priority: string) =>
       commit(

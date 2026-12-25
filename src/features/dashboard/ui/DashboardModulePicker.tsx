@@ -4,7 +4,7 @@ import { Switch } from "../../../shared/ui";
 import { DashboardPickerPanel } from "./DashboardStyles";
 const labels: Record<DashboardModule, string> = {
   metrics: "Indicadores",
-  missions: "Misiones activas",
+  missions: "Misiones y planes",
   today: "Plan de hoy",
   rotation: "Sugerencias",
   resources: "Recursos",

@@ -102,7 +102,8 @@ export function findScheduleConflicts(
   );
   if (!keys.size) return [];
   return data.missions.filter(mission => {
-    if (mission.id === excludedMissionId || mission.status !== "active") return false;
+    if (mission.id === excludedMissionId || !["active", "planned"].includes(mission.status))
+      return false;
     const rule = data.scheduleRules.find(item => item.missionId === mission.id && item.enabled);
     const oneOffConflict = data.scheduleOverrides.some(
       item =>

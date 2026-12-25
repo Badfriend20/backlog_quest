@@ -6,11 +6,13 @@ export function MissionActionMenu({
   gameId,
   actions,
   dashboard = false,
+  planned = false,
 }: {
   missionId: string;
   gameId: string;
   actions: MissionActions;
   dashboard?: boolean;
+  planned?: boolean;
 }) {
   const { open, rootRef, triggerRef, toggle, close } = useDismissiblePopover();
   const menuId = `mission-actions-${missionId}`;
@@ -37,9 +39,11 @@ export function MissionActionMenu({
       </Button>
       {open && (
         <div id={menuId} role="menu">
-          <button type="button" role="menuitem" onClick={() => run(actions.onPause)}>
-            Pausar
-          </button>
+          {!planned && (
+            <button type="button" role="menuitem" onClick={() => run(actions.onPause)}>
+              Pausar
+            </button>
+          )}
           <button type="button" role="menuitem" onClick={() => run(actions.onSendEnd)}>
             Enviar al final
           </button>
@@ -59,7 +63,7 @@ export function MissionActionMenu({
             className="danger-text"
             onClick={() => run(actions.onAbandon)}
           >
-            Abandonar
+            {planned ? "Cancelar planificación" : "Abandonar"}
           </button>
         </div>
       )}

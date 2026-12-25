@@ -197,6 +197,16 @@ function protectRemovals(data: QuestData, original: Activity, activity: Activity
 }
 
 function applyRemovals(data: QuestData, original: Activity, activity: Activity) {
+  for (const play of original.playthroughs.filter(item => item.execution)) {
+    requireRule(
+      same(
+        play,
+        activity.playthroughs.find(item => item.id === play.id)
+      ),
+      "in-use",
+      "Gestiona los recorridos desde el detalle de la actividad."
+    );
+  }
   protectRemovals(data, original, activity);
   let next = data;
   for (const copy of original.copies)

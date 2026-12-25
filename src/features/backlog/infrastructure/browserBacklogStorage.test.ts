@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { saveExecution } from "../application/executionCommands";
 import { createBacklogFixture } from "../../../shared/testing/backlogFixture";
 
 const dataKey = "backlog-quest:data:v2";
@@ -15,6 +16,31 @@ afterEach(() => {
   sessionStorage.clear();
 });
 describe("protección de respaldo local", () => {
+  it("guarda una partida como documento v3 y reconstruye la misión al recargar", async () => {
+    const { browserBacklogStorage: storage } = await import("./browserBacklogStorage");
+    const initial = createBacklogFixture();
+    storage.load(initial);
+    const data = saveExecution(initial, {
+      gameId: initial.games[1].id,
+      contentId: "",
+      copyId: "",
+      activeDevice: "",
+      activeDeviceId: "",
+      slotId: "flexible",
+      notes: "",
+      sessions: [],
+      durationMin: 30,
+      durationMax: 60,
+      replaceOccupied: false,
+    });
+    storage.save(data);
+    const raw = JSON.parse(localStorage.getItem(dataKey)!);
+    expect(raw.schemaVersion).toBe(3);
+    expect(raw.executions).toHaveLength(1);
+    const id = raw.executions[0].execution.id;
+    expect(raw.missions.some((item: { id: string }) => item.id === id)).toBe(false);
+    expect(storage.load(initial).missions.some(item => item.playthroughId === id)).toBe(true);
+  });
   it("rechaza escrituras de una pestaña con datos obsoletos", async () => {
     const { browserBacklogStorage: storage } = await import("./browserBacklogStorage");
     const initial = createBacklogFixture();

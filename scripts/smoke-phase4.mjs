@@ -103,7 +103,12 @@ try {
   assert.notEqual(duplicate.copies[0].id, target.copies[0].id);
   await button("Archivar").click();
   await button("Restaurar del archivo").waitFor();
-  assert.equal(await button("Activar misión").isDisabled(), true);
+  await button("Gestionar partidas").click();
+  assert.equal(
+    await dialog().getByRole("button", { name: "Iniciar", exact: true }).isDisabled(),
+    true
+  );
+  await dialog().getByRole("button", { name: "Cancelar", exact: true }).click();
   await button("Restaurar del archivo").click();
   await button("Archivar").waitFor();
   await page.screenshot({ path: "artifacts/v3/phase4-detail.png", animations: "disabled" });
@@ -258,23 +263,29 @@ try {
   assert.equal((await state()).games.find(g => g.id === duplicate.id).title, duplicate.title);
   await back();
   await open(target.title);
-  await button("Activar misión").click();
+  await button("Gestionar partidas").click();
+  await dialog().getByText("Agenda (opcional)", { exact: true }).click();
+  await dialog().getByRole("button", { name: "+ Agregar franja", exact: true }).click();
+  await dialog().getByRole("button", { name: "Lunes", exact: true }).click();
   await dialog().getByText("Plantillas de planificación", { exact: true }).click();
-  await dialog().getByLabel("Duración mínima", { exact: true }).fill("45");
-  await dialog().getByLabel("Duración máxima", { exact: true }).fill("75");
+  await dialog().getByLabel("Duración mínima (min)", { exact: true }).fill("45");
+  await dialog().getByLabel("Duración máxima (min)", { exact: true }).fill("75");
   await dialog().getByLabel("Guardar como", { exact: true }).fill("Horario de prueba");
   const groupCount = await dialog().locator(".mission-schedule-row").count();
   await dialog().getByRole("button", { name: "Guardar plantilla", exact: true }).click();
+  await dialog().getByLabel("Duración mínima (min)", { exact: true }).fill("20");
   await dialog()
     .getByRole("button", { name: /^Eliminar franja/ })
     .first()
     .click();
-  await dialog().getByLabel("Duración mínima", { exact: true }).fill("20");
   await dialog()
     .getByRole("combobox", { name: "Plantilla de misión" })
     .selectOption({ label: "Horario de prueba" });
   await dialog().getByRole("button", { name: "Aplicar horario y objetivo", exact: true }).click();
-  assert.equal(await dialog().getByLabel("Duración mínima", { exact: true }).inputValue(), "45");
+  assert.equal(
+    await dialog().getByLabel("Duración mínima (min)", { exact: true }).inputValue(),
+    "45"
+  );
   assert.equal(await dialog().locator(".mission-schedule-row").count(), groupCount);
   await page.screenshot({
     path: "artifacts/v3/phase4-mission-template.png",

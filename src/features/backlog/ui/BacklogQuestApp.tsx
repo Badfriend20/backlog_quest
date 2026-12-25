@@ -2,7 +2,6 @@ import { useState } from "react";
 import { ThemeProvider } from "styled-components";
 import type { AppView, QuestData } from "../../../shared/kernel/quest";
 import { editActivities } from "../../../shared/kernel/activityTools";
-import { findScheduleConflicts } from "../../../shared/kernel/schedule";
 import { getThemeColors, themeStyle, useSystemTheme } from "../../settings";
 import { VocabularyProvider } from "../../../shared/vocabulary";
 import {
@@ -26,16 +25,11 @@ import type { CreationTransaction } from "../../../shared/kernel/creationDraft";
 import { createCatalogEntry } from "../application/creationCatalog";
 import { applyCreationTransaction } from "../application/creationTransaction";
 import { createCatalogCommands } from "../application/catalogCommands";
+import { saveExecution, closeExecution } from "../application/executionCommands";
 import { createMissionActions } from "../application/missionActions";
 import { linkMissionRelation } from "../application/backlogMutations";
 import { BacklogView } from "./BacklogView";
-import {
-  activateMission,
-  finishMission,
-  moveQueueOneStep,
-  moveQueueToPosition,
-  updatePreferences,
-} from "../domain/backlog";
+import { moveQueueOneStep, moveQueueToPosition, updatePreferences } from "../domain/backlog";
 import { AppNavigation } from "./AppNavigation";
 import { BacklogScope } from "./BacklogStyles";
 import { UndoToast } from "./UndoToast";
@@ -107,20 +101,6 @@ export function BacklogQuestApp({
   const { updatePlatforms, updateCopyPlatforms, updateOwnershipCatalog } = createCatalogCommands(
     commands.commit
   );
-  function openMissionRelation(missionId: string, kind: GameEditorMissionIntent["kind"]) {
-    const mission = data.missions.find(item => item.id === missionId);
-    const game = data.games.find(item => item.id === mission?.gameId);
-    if (!mission || !game) return;
-    if (kind === "playthrough" && (!game.copies.length || !game.contents.length)) {
-      commands.notify("Agrega una modalidad y un contenido antes de crear un recorrido.");
-      return;
-    }
-    setEditorStart(undefined);
-    setCreatingGame(false);
-    setGameEditorIntent({ kind, mission });
-    setSelectedGameId(game.id);
-  }
-
   function openContentManager(gameId: string) {
     setMissionEditor(null);
     openGameEditor(gameId, { tab: "contents" });
@@ -154,8 +134,8 @@ export function BacklogQuestApp({
     onEditGame: openDetail,
     onFinish: setCompletionMissionId,
     onEditMission: missionId => setMissionEditor({ missionId, gameId: null }),
-    onAddCopyForMission: missionId => openMissionRelation(missionId, "copy"),
-    onAddPlaythroughForMission: missionId => openMissionRelation(missionId, "playthrough"),
+    onAddCopyForMission: missionId => setMissionEditor({ missionId, gameId: null }),
+    onAddPlaythroughForMission: missionId => setMissionEditor({ missionId, gameId: null }),
     onManageContentsForMission: manageMissionContents,
   });
 
@@ -294,9 +274,9 @@ export function BacklogQuestApp({
                 mission={completionMission}
                 onClose={() => setCompletionMissionId(null)}
                 onComplete={form => {
-                  commands.commit(
-                    current => finishMission(current, completionMission.id, form),
-                    `${data.games.find(game => game.id === completionMission.gameId)?.title ?? "La misión"} fue cerrada y la lista se reorganizó.`
+                  commands.commitPersisted(
+                    current => closeExecution(current, completionMission.id, form),
+                    "Recorrido cerrado."
                   );
                   setCompletionMissionId(null);
                   if (data.preferences.autoSuggestNext) changeView("queue");
@@ -314,13 +294,11 @@ export function BacklogQuestApp({
                   commands.commit(current => updatePreferences(current, patch), message, false)
                 }
                 onSave={form => {
-                  const conflicts = findScheduleConflicts(data, form.sessions, editingMission?.id);
-                  if (conflicts.length && !form.replaceOccupied) return;
-                  commands.commit(
-                    current => activateMission(current, form, editingMission?.id ?? null),
-                    editingMission
-                      ? "Misión actualizada."
-                      : "Nueva misión activada y calendario regenerado."
+                  commands.commitPersisted(
+                    current => saveExecution(current, form, editingMission?.id),
+                    form.intent === "past"
+                      ? "Recorrido registrado en el historial."
+                      : "Recorrido guardado."
                   );
                   setMissionEditor(null);
                 }}

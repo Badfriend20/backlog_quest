@@ -1,3 +1,5 @@
+import type { Journey as CanonicalJourney } from "./journeyModel";
+
 export type QueueState =
   | "active"
   | "queued"
@@ -10,13 +12,14 @@ export type QueueState =
   | "blocked"
   | "wishlist";
 
-export type MissionStatus = "active" | "paused" | "deferred" | "finished" | "abandoned";
+export type MissionStatus = "planned" | "active" | "paused" | "deferred" | "finished" | "abandoned";
 export type ContentType = "campaign" | "dlc" | "replay" | "custom";
 export type CompletionResult = "Terminado" | "Completado";
 export type ReplayIntent = "yes" | "maybe" | "no" | "unknown";
 export type CrossCopyProgress = "shared" | "separate" | "partial" | "unknown";
 
 export interface ActivityVariant {
+  retired?: boolean;
   id: string;
   platformId?: string;
   library: string;
@@ -31,6 +34,8 @@ export interface ActivityVariant {
 }
 
 export interface Journey {
+  /** Canonical record; all other fields are temporary read projections. */
+  execution?: CanonicalJourney;
   id: string;
   number: number;
   platform: string;
@@ -54,6 +59,7 @@ export interface ActivityProgress {
 }
 
 export interface ActivityContent {
+  retired?: boolean;
   id: string;
   title: string;
   type: ContentType;
@@ -455,4 +461,11 @@ export interface MissionFormValue {
   durationMax: number;
   notes: string;
   replaceOccupied: boolean;
+  intent?: "new" | "continue" | "plan" | "past";
+  journeyId?: string;
+  sameProgressConfirmed?: boolean;
+  startedOn?: string;
+  endedOn?: string;
+  outcome?: "finished" | "completed" | "abandoned";
+  completesActivity?: boolean;
 }

@@ -246,7 +246,7 @@ export function selectableCopyDeviceIds(
   data: Pick<QuestData, "catalogs" | "platforms">,
   copy: ActivityVariant | null | undefined
 ): string[] {
-  if (!copy) return [];
+  if (!copy || copy.retired) return [];
   const channel = resolveCopyPlatform(data.catalogs.platforms, copy.platformId, copy.library);
   const allowed = new Set(compatibleResourceIds(data, channel?.id));
   return copyDeviceIds(data, copy).filter(id => allowed.has(id));
@@ -407,7 +407,7 @@ export function gameForMission(data: QuestData, mission: Mission): Activity | nu
   return data.games.find(game => game.id === mission.gameId) ?? null;
 }
 
-export function activeMissions(data: QuestData): Mission[] {
+export function activeMissions(data: QuestData, includePlanned = false): Mission[] {
   const slotOrder = new Map([
     ["first", 0],
     ["second", 1],
@@ -415,7 +415,9 @@ export function activeMissions(data: QuestData): Mission[] {
     ["flexible", 3],
   ]);
   return data.missions
-    .filter(mission => mission.status === "active")
+    .filter(
+      mission => mission.status === "active" || (includePlanned && mission.status === "planned")
+    )
     .sort((a, b) => (slotOrder.get(a.slotId) ?? 9) - (slotOrder.get(b.slotId) ?? 9));
 }
 
@@ -436,7 +438,12 @@ export function missionLinkState(
     mission.playthroughId &&
     game?.playthroughs.some(playthrough => playthrough.id === mission.playthroughId)
   );
-  return { hasContent, hasCopy, hasPlaythrough, complete: hasContent && hasCopy && hasPlaythrough };
+  return {
+    hasContent,
+    hasCopy,
+    hasPlaythrough,
+    complete: (!mission.contentId || hasContent) && (!mission.copyId || hasCopy) && hasPlaythrough,
+  };
 }
 
 export function queueLabel(data: QuestData, state: QueueItem["state"]): string {
@@ -533,7 +540,8 @@ function projectDay(data: QuestData, dateKey: string, weekday: number) {
   const dayOverrides = data.scheduleOverrides.filter(override => override.date === dateKey);
   const missions: GeneratedScheduleItem["missions"] = [];
   for (const mission of data.missions) {
-    if (mission.status !== "active" || mission.startedAt.slice(0, 10) > dateKey) continue;
+    if (!["active", "planned"].includes(mission.status) || mission.startedAt.slice(0, 10) > dateKey)
+      continue;
     const game = data.games.find(item => item.id === mission.gameId);
     if (!game || game.archived) continue;
     missions.push(...projectMissionSlots(data, mission, game, weekday, dayOverrides));

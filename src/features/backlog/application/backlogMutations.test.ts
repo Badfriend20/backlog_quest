@@ -212,7 +212,7 @@ describe("copias vinculadas", () => {
       hasContent: true,
       hasCopy: false,
       hasPlaythrough: true,
-      complete: false,
+      complete: true,
     });
   });
 });

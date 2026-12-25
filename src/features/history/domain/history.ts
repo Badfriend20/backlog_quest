@@ -41,9 +41,12 @@ export function historyGames(data: QuestData, filters: HistoryFilters) {
       (filters.showPrivate || !game.private) && (!filters.activity || game.id === filters.activity)
   );
 }
+function historical(play: Journey) {
+  return !play.execution || ["finished", "completed", "abandoned"].includes(play.execution.state);
+}
 export function allHistoryRows(data: QuestData, showPrivate: boolean): HistoryRow[] {
   return historyGames(data, defaultHistoryFilters(showPrivate)).flatMap(game =>
-    game.playthroughs.map(play => ({ game, play }))
+    game.playthroughs.filter(historical).map(play => ({ game, play }))
   );
 }
 export function historyResourceKey(play: Journey) {
@@ -51,7 +54,7 @@ export function historyResourceKey(play: Journey) {
 }
 export function filterHistory(data: QuestData, filters: HistoryFilters) {
   return historyGames(data, filters)
-    .flatMap(game => game.playthroughs.map(play => ({ game, play })))
+    .flatMap(game => game.playthroughs.filter(historical).map(play => ({ game, play })))
     .filter(
       ({ game, play }) =>
         normalize(game.title + " " + (play.contentTitle ?? "") + " " + play.notes).includes(
@@ -84,7 +87,9 @@ export function historyStats(
   filters: HistoryFilters,
   rows = filterHistory(data, filters)
 ) {
-  const closed = rows.filter(row => row.play.finishedAt);
+  const closed = rows.filter(row =>
+    row.play.execution ? historical(row.play) : row.play.finishedAt
+  );
   const successful = closed.filter(row =>
     ["Terminado", "Completado"].includes(canonicalActivityStatus(row.play.status))
   );

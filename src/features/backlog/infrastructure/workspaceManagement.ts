@@ -1,3 +1,4 @@
+import { serializeExecutionDocument } from "./executionDocument";
 import type { QuestData } from "../../../shared/kernel/quest";
 import { emptyWorkspace, type WorkspaceInfo } from "../../../shared/kernel/workspaces";
 import { normalizeBacklog } from "./migration";
@@ -36,7 +37,7 @@ export function addWorkspace(name: string, data: QuestData): WorkspaceInfo {
   const item = { id: crypto.randomUUID(), name: title };
   const key = workspaceKey(DATA_KEY, item.id);
   const copy = { ...data, meta: { ...data.meta, title, updatedAt: new Date().toISOString() } };
-  localStorage.setItem(key, JSON.stringify(copy));
+  localStorage.setItem(key, serializeExecutionDocument(copy));
   try {
     writeWorkspaceRegistry([...list, item]);
   } catch (error) {

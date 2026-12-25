@@ -95,9 +95,9 @@ export function LibraryActivityCard({
         />
       </CardTopline>
       {active && <span className="library-active">En misión activa</span>}
-      {!active && !game.archived && (
+      {!game.archived && (
         <Button size="compact" fullWidth onClick={() => onActivate(game.id)}>
-          Activar misión
+          Gestionar {terms.journeys}
         </Button>
       )}
     </LibraryCard>

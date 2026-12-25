@@ -1,3 +1,4 @@
+import { restoreExecutionDocument } from "./executionDocument";
 import {
   DASHBOARD_MODULES,
   validCover,
@@ -247,6 +248,21 @@ export function normalizeBacklog(value: unknown): QuestData {
   if (
     value &&
     typeof value === "object" &&
+    (value as { schemaVersion?: unknown }).schemaVersion === 3
+  ) {
+    const document = value as Omit<QuestData, "schemaVersion"> & { executions?: unknown };
+    const { executions, ...root } = document;
+    if (!Array.isArray(executions))
+      throw new Error("El documento requiere sus recorridos canónicos.");
+    const projected = { ...root, schemaVersion: 2 };
+    if (!isCurrentBacklog(projected)) throw new Error("Documento de recorridos inválido.");
+    validatePrimaryIds(projected);
+    return restoreExecutionDocument(normalizeCurrentBacklog(projected), executions);
+  }
+
+  if (
+    value &&
+    typeof value === "object" &&
     (value as { schemaVersion?: unknown }).schemaVersion === 1
   )
     throw new Error("Este respaldo utiliza un formato anterior que ya no es compatible.");
@@ -342,6 +358,7 @@ export function normalizeCurrentBacklog(data: QuestData): QuestData {
       );
       return {
         id: copy.id,
+        ...(copy.retired ? { retired: true } : {}),
         platformId: copyPlatform?.id,
         library: copyPlatform?.name ?? platformName,
         ownership: copy.ownership,

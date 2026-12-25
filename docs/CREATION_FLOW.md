@@ -90,7 +90,7 @@ respaldos, recuperación y demos son copias de documentos, no entidades de domin
 En el bloque 3 se adaptarán los lectores y escritores de recorridos/agenda y se cerrará el formato de trabajo
 canónico. En el 4 se terminarán las fronteras de configuración y espacios. El 5 verificará y hará el corte
 único con respaldo, informe de transición, comprobación de invariantes y eliminación del puente temporal.
-No se asigna todavía un número de versión al nuevo formato ni se convierte un respaldo personal.
+El bloque 3 asignó v3 al documento transitorio de ejecuciones; véase [CREATION_EXECUTION_FLOW](CREATION_EXECUTION_FLOW.md). Todavía no se convierte un respaldo personal ni se conserva v2 como contrato futuro.
 
 ## Pruebas
 

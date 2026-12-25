@@ -84,7 +84,7 @@ export function applyCalendarChange(
 ): CalendarResult {
   const targetDate = change.targetDate ?? change.date;
   const mission = data.missions.find(
-    item => item.id === change.missionId && item.status === "active"
+    item => item.id === change.missionId && ["active", "planned"].includes(item.status)
   );
   const game = data.games.find(item => item.id === mission?.gameId);
   if (!mission || !game || game.archived) return { data, error: "La misión no está activa." };

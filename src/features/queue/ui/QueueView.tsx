@@ -200,18 +200,15 @@ export function QueueView({
                       )}
                     </div>
                     <div className="queue-actions">
-                      {active ? (
-                        <span className="active-label">Misión activa</span>
-                      ) : (
-                        <Button
-                          variant="primary"
-                          size="compact"
-                          disabled={game.archived}
-                          onClick={() => onActivate(game.id)}
-                        >
-                          Activar misión
-                        </Button>
-                      )}
+                      {active && <span className="active-label">Misión activa</span>}
+                      <Button
+                        variant="primary"
+                        size="compact"
+                        disabled={game.archived}
+                        onClick={() => onActivate(game.id)}
+                      >
+                        Gestionar {terms.journeys}
+                      </Button>
                     </div>
                   </article>
                 );

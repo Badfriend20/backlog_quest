@@ -1,15 +1,8 @@
 import { useState } from "react";
 import type { QuestData, CompletionFormValue, Mission } from "../../../shared/kernel/quest";
-import {
-  selectableCopyDeviceIds,
-  copyDeviceLabel,
-  deviceName,
-  inferDeviceIds,
-} from "../../../shared/kernel/questSelectors";
-import { DeviceSelect } from "../../devices";
 import { Button, FormGrid, Modal, ModalActions, RelationSummary } from "../../../shared/ui";
 import { MissionsScope } from "./MissionsStyles";
-import { activityStatusLabel, capitalizeTerm, useVocabulary } from "../../../shared/vocabulary";
+import { capitalizeTerm, useVocabulary } from "../../../shared/vocabulary";
 
 export function CompletionModal({
   data,
@@ -24,56 +17,43 @@ export function CompletionModal({
 }) {
   const terms = useVocabulary();
   const game = data.games.find(item => item.id === mission.gameId)!;
-  const linkedPlaythrough = game.playthroughs.find(play => play.id === mission.playthroughId);
-  const missionCopy = game.copies.find(copy => copy.id === mission.copyId);
+  const journey = game.playthroughs.find(play => play.id === mission.playthroughId);
   const [result, setResult] = useState<CompletionFormValue["result"]>("Terminado");
   const [scope, setScope] = useState<CompletionFormValue["scope"]>(
-    mission.contentType === "dlc" ? "content" : "game"
+    mission.contentId ? "content" : "game"
   );
   const [replayIntent, setReplayIntent] = useState<CompletionFormValue["replayIntent"]>("maybe");
-  const [copyId, setCopyId] = useState(mission.copyId);
-  const selectedCopy = game.copies.find(copy => copy.id === copyId) ?? game.copies[0];
-  const allowedDeviceIds = selectableCopyDeviceIds(data, selectedCopy);
-  const [deviceId, setDeviceId] = useState(() => {
-    const previous = mission.activeDeviceId ?? inferDeviceIds(data, mission.activeDevice)[0];
-    return previous && allowedDeviceIds.includes(previous) ? previous : "";
-  });
-  const device = deviceId ? deviceName(data, deviceId) : "Por confirmar";
   const [notes, setNotes] = useState("");
-  function selectCopy(nextCopyId: string) {
-    setCopyId(nextCopyId);
-    const nextCopy = game.copies.find(copy => copy.id === nextCopyId);
-    const nextDeviceIds = selectableCopyDeviceIds(data, nextCopy);
-    setDeviceId(current => (nextDeviceIds.includes(current) ? current : (nextDeviceIds[0] ?? "")));
+  const [error, setError] = useState("");
+  function save() {
+    try {
+      onComplete({
+        result,
+        scope,
+        replayIntent,
+        notes,
+        copyId: mission.copyId,
+        device: mission.activeDevice,
+        deviceId: mission.activeDeviceId ?? "",
+      });
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "No se pudo cerrar el recorrido.");
+    }
   }
   return (
     <MissionsScope>
       <Modal
-        title={`Cerrar misión: ${game.title}`}
         eyebrow={mission.contentTitle}
+        title={`Cerrar ${terms.journey}: ${game.title}`}
         onClose={onClose}
       >
         <RelationSummary>
           <div>
             <span>{capitalizeTerm(terms.journey)}</span>
             <strong>
-              {linkedPlaythrough
-                ? `#${linkedPlaythrough.number} · ${activityStatusLabel(linkedPlaythrough.status, terms)}`
-                : "Se creará al cerrar"}
-            </strong>
-          </div>
-          <div>
-            <span>{capitalizeTerm(terms.variant)} actual</span>
-            <strong>
-              {missionCopy ? `${missionCopy.library} · ${missionCopy.ownership}` : "Por confirmar"}
-            </strong>
-          </div>
-          <div>
-            <span>{capitalizeTerm(terms.resource)} actual</span>
-            <strong>
-              {mission.activeDeviceId
-                ? deviceName(data, mission.activeDeviceId)
-                : mission.activeDevice || "Por confirmar"}
+              {journey
+                ? `#${journey.number} · ${mission.contentTitle}`
+                : mission.contentTitle || game.title}
             </strong>
           </div>
         </RelationSummary>
@@ -87,21 +67,19 @@ export function CompletionModal({
               <option value="Terminado">{terms.statusFinished}</option>
               <option value="Completado">{terms.statusCompleted}</option>
             </select>
-            <small>
-              {terms.statusFinished}: objetivo principal. {terms.statusCompleted}: hiciste todo lo
-              que querías.
-            </small>
           </label>
-          <label>
-            <span>Qué estás cerrando</span>
-            <select
-              value={scope}
-              onChange={event => setScope(event.target.value as CompletionFormValue["scope"])}
-            >
-              <option value="content">Solo {mission.contentTitle}</option>
-              <option value="game">Registro completo · {terms.activity}</option>
-            </select>
-          </label>
+          {mission.contentId && (
+            <label>
+              <span>Qué estás cerrando</span>
+              <select
+                value={scope}
+                onChange={event => setScope(event.target.value as CompletionFormValue["scope"])}
+              >
+                <option value="content">Solo {mission.contentTitle}</option>
+                <option value="game">También cuenta como terminación de la actividad</option>
+              </select>
+            </label>
+          )}
           <label>
             <span>¿Quieres repetir {terms.activity}?</span>
             <select
@@ -110,52 +88,20 @@ export function CompletionModal({
                 setReplayIntent(event.target.value as CompletionFormValue["replayIntent"])
               }
             >
-              <option value="yes">Sí, conservar como {terms.repetition} futura</option>
-              <option value="maybe">Quizá, dejar para más adelante</option>
-              <option value="no">No, archivar al final</option>
+              <option value="yes">Sí, repetición futura</option>
+              <option value="maybe">Quizá, más adelante</option>
+              <option value="no">No, al final de la lista</option>
             </select>
-          </label>
-          <label>
-            <span>{capitalizeTerm(terms.variant)}</span>
-            <select value={copyId} onChange={event => selectCopy(event.target.value)}>
-              <option value="">Sin vínculo de {terms.variant}</option>
-              {game.copies.map(copy => (
-                <option key={copy.id} value={copy.id}>
-                  {copy.library} · {copyDeviceLabel(data, copy)} · {copy.ownership}
-                </option>
-              ))}
-            </select>
-            <small>La selección quedará registrada en {terms.journey} y en el historial.</small>
-          </label>
-          <label htmlFor="completion-device">
-            <span>{capitalizeTerm(terms.resource)} final</span>
-            <DeviceSelect
-              id="completion-device"
-              data={data}
-              selectedId={deviceId}
-              allowedIds={allowedDeviceIds}
-              onChange={setDeviceId}
-            />
           </label>
           <label className="wide-field">
-            <span>Notas finales</span>
-            <textarea
-              rows={3}
-              value={notes}
-              onChange={event => setNotes(event.target.value)}
-              placeholder="Resultado, dificultad, opinión…"
-            />
+            <span>Notas finales (opcional)</span>
+            <textarea rows={3} value={notes} onChange={event => setNotes(event.target.value)} />
           </label>
         </FormGrid>
+        {error && <p role="alert">{error}</p>}
         <ModalActions>
           <Button onClick={onClose}>Cancelar</Button>
-          <Button
-            variant="primary"
-            disabled={Boolean(deviceId && !allowedDeviceIds.includes(deviceId))}
-            onClick={() =>
-              onComplete({ result, scope, replayIntent, copyId, device, deviceId, notes })
-            }
-          >
+          <Button variant="primary" onClick={save}>
             Confirmar cierre
           </Button>
         </ModalActions>

@@ -40,7 +40,7 @@ export function DashboardView({
     visibleActivity(game, !data.preferences.hidePrivateByDefault)
   );
   const visibleIds = new Set(games.map(game => game.id));
-  const missions = activeMissions(data).filter(mission => visibleIds.has(mission.gameId));
+  const missions = activeMissions(data, true).filter(mission => visibleIds.has(mission.gameId));
   const today = new Date();
   const todayKey = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
   const todayPlan = generateSchedule(data).find(item => item.date === todayKey);
@@ -93,7 +93,7 @@ export function DashboardView({
           <section>
             <div className="dashboard-section-heading">
               <div>
-                <h2>Misiones activas</h2>
+                <h2>Misiones y planes</h2>
               </div>
               <Button variant="text" onClick={() => onOpenView("schedule")}>
                 Calendario <Icon name="right" size={16} />

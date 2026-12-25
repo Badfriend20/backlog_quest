@@ -39,7 +39,11 @@ export function MissionCard({
       <GameCard
         className={dashboard ? "dashboard-mission-card" : undefined}
         $featured
-        $warning={!links.complete}
+        $warning={Boolean(
+          (mission.copyId && !links.hasCopy) ||
+          (mission.contentId && !links.hasContent) ||
+          !links.hasPlaythrough
+        )}
       >
         <CardTopline>
           <TooltipChip
@@ -47,7 +51,7 @@ export function MissionCard({
             tone={statusClass(game.status)}
             tooltip={statusInfo?.description ?? game.status}
           >
-            {activityStatusLabel(game.status, terms)}
+            {mission.status === "planned" ? "Planificado" : activityStatusLabel(game.status, terms)}
           </TooltipChip>
           <PrioritySelectChip
             value={game.priority}
@@ -62,19 +66,15 @@ export function MissionCard({
           <span>{mission.contentTitle}</span>
         </div>
         <MissionLinkActions
-          hasContent={links.hasContent}
-          hasCopy={links.hasCopy}
+          hasContent={!mission.contentId || links.hasContent}
+          hasCopy={!mission.copyId || links.hasCopy}
           hasPlaythrough={links.hasPlaythrough}
-          canCreatePlaythrough={game.copies.length > 0 && game.contents.length > 0}
+          canCreatePlaythrough
           onManageContents={() => actions.onManageContentsForMission(mission.id)}
           onAddCopy={() => actions.onAddCopyForMission(mission.id)}
           onAddPlaythrough={() => actions.onAddPlaythroughForMission(mission.id)}
         />
-        <p>
-          {game.progress.chapter
-            ? `Punto actual: ${game.progress.chapter}`
-            : mission.notes || game.notes || "Sin nota de progreso."}
-        </p>
+        <p>{mission.notes || "Sin nota de progreso."}</p>
         <div className="active-version">
           <span>En uso</span>
           <strong>
@@ -106,17 +106,30 @@ export function MissionCard({
           })}
         </ChipList>
         <CardActions>
-          <Button variant="primary" size="compact" onClick={() => actions.onFinish(mission.id)}>
-            Terminar
-          </Button>
-          <Button size="compact" onClick={() => actions.onDefer(mission.id)}>
-            Aplazar
-          </Button>
+          {mission.status === "planned" ? (
+            <Button
+              variant="primary"
+              size="compact"
+              onClick={() => actions.onEditMission(mission.id)}
+            >
+              Iniciar
+            </Button>
+          ) : (
+            <>
+              <Button variant="primary" size="compact" onClick={() => actions.onFinish(mission.id)}>
+                Terminar
+              </Button>
+              <Button size="compact" onClick={() => actions.onDefer(mission.id)}>
+                Aplazar
+              </Button>
+            </>
+          )}
           <Button size="compact" onClick={() => actions.onEditMission(mission.id)}>
             Editar misión
           </Button>
           <MissionActionMenu
             missionId={mission.id}
+            planned={mission.status === "planned"}
             gameId={game.id}
             actions={actions}
             dashboard={dashboard}

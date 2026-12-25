@@ -37,7 +37,7 @@ export function GamePlaythroughCard({
     updatePlaythrough,
     removePlaythrough,
   } = editor;
-  const editing = editingPlaythroughId === play.id;
+  const editing = !play.execution && editingPlaythroughId === play.id;
   const selectedCopy = draft.copies.find(copy => copy.id === play.copyId);
   const selectedContent = draft.contents.find(content => content.id === play.contentId);
   const historical =
@@ -68,7 +68,7 @@ export function GamePlaythroughCard({
   return (
     <EditableRelationCard
       editing={editing}
-      editDisabled={Boolean(editingPlaythroughId) && !editing}
+      editDisabled={Boolean(play.execution) || (Boolean(editingPlaythroughId) && !editing)}
       identifier={play.id}
       title={`${capitalizeTerm(terms.journey)} #${play.number}`}
       badges={
@@ -83,6 +83,7 @@ export function GamePlaythroughCard({
           ? `Se eliminará: ${terms.journey} #${play.number} y su historial editable. La ${terms.mission} ${linkedMission.id} permanecerá sin ${terms.journey} hasta que la edites y guardes nuevamente.`
           : `Se eliminará: ${terms.journey} #${play.number} y su historial editable.`
       }
+      canRemove={!play.execution}
       onEdit={() => beginPlaythroughEdit(play.id)}
       onRemove={() => removePlaythrough(play.id)}
       onSave={savePlaythroughEdit}

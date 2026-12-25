@@ -6,6 +6,7 @@ import {
 } from "../../../shared/kernel/calendarOverrides";
 import { moveQueueGroup } from "../../../shared/kernel/queueGroup";
 import { openFilteredCollection } from "../../../shared/ui";
+import { updateExecutionAgendas } from "./executionModel";
 import { updatePreferences } from "../domain/backlog";
 import type { useBacklogCommands } from "./useBacklogCommands";
 export function phase5Actions(
@@ -23,14 +24,17 @@ export function phase5Actions(
     onCalendarChange(change: CalendarChange): string | undefined {
       const result = applyCalendarChange(commands.data, change);
       if (result.error) return result.error;
-      commands.commit(() => result.data, "Excepción de calendario guardada.");
+      commands.commit(
+        () => updateExecutionAgendas(result.data),
+        "Excepción de calendario guardada."
+      );
       return undefined;
     },
     onRemoveCalendarChange(id: string): string | undefined {
       const next = removeCalendarChange(commands.data, id);
       if (next === commands.data)
         return "No se puede restaurar: revisa si la franja original está ocupada.";
-      commands.commit(() => next, "Excepción eliminada.");
+      commands.commit(() => updateExecutionAgendas(next), "Excepción eliminada.");
       return undefined;
     },
     onGroupMove(ids: string[], target: "start" | "end") {

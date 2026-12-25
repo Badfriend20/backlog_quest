@@ -16,6 +16,7 @@ const content = "Expansión";
 const saveDirect = "Guardar y cerrar";
 const plusCopy = "+ Agregar copia";
 const plusContent = "+ Agregar contenido";
+const manageJourneys = "Gestionar partidas";
 let root: Root;
 let container: HTMLDivElement;
 let saved: QuestData;
@@ -73,6 +74,16 @@ function input(label: string, value: string, parent: ParentNode = dialog()) {
   act(() => {
     Object.getOwnPropertyDescriptor(prototype, "value")?.set?.call(element, value);
     element.dispatchEvent(new Event("input", { bubbles: true }));
+    element.dispatchEvent(new Event("change", { bubbles: true }));
+  });
+}
+function selectValue(label: string, value: string) {
+  const element = [...dialog().querySelectorAll("label")]
+    .find(item => item.querySelector("span")?.textContent === label)
+    ?.querySelector("select");
+  if (!element) throw new Error(`No existe selector ${label}`);
+  act(() => {
+    element.value = value;
     element.dispatchEvent(new Event("change", { bubbles: true }));
   });
 }
@@ -225,5 +236,44 @@ describe("creación interactiva", () => {
       copies: [{ library: "Papel", deviceIds: [] }],
     });
     expect(saved.platforms).toEqual([]);
+  });
+  it("inicia desde el detalle sin ninguna relación y registra otra partida pasada", () => {
+    mount();
+    openNew();
+    click("Crear");
+    openDetail();
+    click(manageJourneys, container);
+    expect(dialog().textContent).toContain("Actividad completa");
+    click("Iniciar");
+    const first = saved.games[0].playthroughs[0];
+    expect(first.execution?.state).toBe("active");
+    expect(saved.missions[0].playthroughId).toBe(first.id);
+    click(manageJourneys, container);
+    selectValue("¿Qué quieres hacer?", "past");
+    click("Registrar");
+    expect(saved.games[0].playthroughs).toHaveLength(2);
+    expect(saved.missions).toHaveLength(1);
+    expect(saved.games[0].playthroughs.find(item => item.id === first.id)?.execution?.state).toBe(
+      "active"
+    );
+  });
+  it("planifica una partida sin fecha de inicio y continúa explícitamente la misma", () => {
+    mount();
+    openNew();
+    click("Crear");
+    openDetail();
+    click(manageJourneys, container);
+    selectValue("¿Qué quieres hacer?", "plan");
+    click("Planificar");
+    const planned = saved.games[0].playthroughs[0];
+    expect(planned.execution?.state).toBe("planned");
+    expect(planned.startedAt).toBeNull();
+    click(manageJourneys, container);
+    selectValue("¿Qué quieres hacer?", "continue");
+    selectValue("Partida a continuar", planned.id);
+    click("Continuar");
+    expect(saved.games[0].playthroughs).toHaveLength(1);
+    expect(saved.games[0].playthroughs[0].id).toBe(planned.id);
+    expect(saved.games[0].playthroughs[0].execution?.state).toBe("active");
   });
 });

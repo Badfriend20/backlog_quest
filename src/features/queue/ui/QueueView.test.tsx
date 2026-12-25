@@ -25,7 +25,7 @@ describe("QueueView", () => {
     expect(markup).toContain('aria-label="Bajar"');
     expect(markup).toContain('aria-label="Controles de orden"');
     expect(markup).toContain("FIJO · 2");
-    expect(markup).toContain("Activar misión");
+    expect(markup).toContain("Gestionar recorridos");
     expect(markup).not.toContain("rotation-list");
   });
 

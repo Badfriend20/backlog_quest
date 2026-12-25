@@ -56,6 +56,6 @@ describe("LibraryView", () => {
     expect(markup).toContain(`aria-label="Cambiar prioridad. Actual: ${game.priority}"`);
     expect(openButton).toBeDefined();
     expect(openButton).not.toContain("Cambiar prioridad");
-    expect(markup).toContain("Activar misión");
+    expect(markup).toContain("Gestionar recorridos");
   });
 });

@@ -59,6 +59,15 @@ async function verify(viewport) {
     await createOption("+ Crear plataforma", "Nombre · plataforma", "No guardar");
     await action("Descartar").click();
     await modal().waitFor({ state: "hidden" });
+    await page.getByRole("button", { name: "Gestionar partidas", exact: true }).click();
+    await page.screenshot({ path: `artifacts/v3/execution-${viewport.width}.png` });
+    await action("Iniciar").click();
+    await modal().waitFor({ state: "hidden" });
+    const started = await state();
+    assert.equal(started.schemaVersion, 3);
+    assert.equal(started.executions[0].execution.state, "active");
+    assert.equal(started.executions[0].execution.scope.kind, "activity");
+    assert.equal(started.games[0].playthroughs.length, 0);
     await page.reload();
     const persisted = await state();
     assert.equal(persisted.games[0].contents[0].title, "Expansión");
@@ -66,6 +75,8 @@ async function verify(viewport) {
     assert.equal(persisted.catalogs.platforms.length, 1);
     assert.equal(persisted.platforms.length, 1);
     assert.equal(persisted.missions.length, 0);
+    assert.equal(persisted.executions.length, 1);
+    assert.equal(persisted.executions[0].execution.id, started.executions[0].execution.id);
     assert.deepEqual(errors, []);
   } finally {
     await context.close();
@@ -75,7 +86,7 @@ try {
   await verify({ width: 1280, height: 800 });
   await verify({ width: 390, height: 844 });
   console.log(
-    "Creación: alta mínima, relaciones contextuales, catálogos, cancelación y recarga aprobadas."
+    "Creación: alta mínima, relaciones, partida independiente, documento canónico y recarga aprobadas."
   );
 } finally {
   await browser.close();

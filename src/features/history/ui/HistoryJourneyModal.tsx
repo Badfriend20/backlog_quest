@@ -39,6 +39,25 @@ export function HistoryJourneyModal({
         <dt>Notas</dt>
         <dd>{play.notes || "Sin notas"}</dd>
       </dl>
+      {!!play.execution?.previousContexts.length && (
+        <>
+          <h3>Contextos anteriores</h3>
+          <ul>
+            {play.execution.previousContexts.map((item, index) => (
+              <li key={index}>
+                {[
+                  item.snapshot.channelName,
+                  item.snapshot.accessMethodName,
+                  item.snapshot.resourceName,
+                ]
+                  .filter(Boolean)
+                  .join(" · ") || "Sin contexto registrado"}{" "}
+                · hasta {formatDate(item.endedOn)}
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
       <ModalActions>
         <Button onClick={onClose}>Cerrar</Button>
         <Button

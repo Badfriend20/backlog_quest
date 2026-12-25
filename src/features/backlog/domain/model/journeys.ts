@@ -113,12 +113,17 @@ function continueContext(model: QuestModel, input: ContinueInput, journey: Journ
     context.resourceId !== journey.context.resourceId && journey.context.resourceId != null;
   // A planned journey has no past execution to retain yet.
   requireRule(
-    !changedKnownAccess || journey.state === "planned" || input.sameProgressConfirmed,
+    !changedKnownAccess ||
+      journey.state === "planned" ||
+      (journey.state === "deferred" && !journey.startedOn) ||
+      input.sameProgressConfirmed,
     "continuity-required",
     "Confirma que el progreso continúa en el nuevo acceso, o inicia otro recorrido."
   );
   const previousContexts =
-    (changedKnownAccess || changedKnownResource) && journey.state !== "planned"
+    (changedKnownAccess || changedKnownResource) &&
+    journey.state !== "planned" &&
+    !(journey.state === "deferred" && !journey.startedOn)
       ? [
           ...journey.previousContexts,
           {
@@ -192,9 +197,9 @@ export function pauseJourney(
 ): QuestModel {
   const journey = getJourney(getActivity(model, activityId), journeyId);
   requireRule(
-    !isClosed(journey) && journey.state === "active",
+    !isClosed(journey) && (journey.state === "active" || (defer && journey.state === "planned")),
     "transition",
-    "Solo se puede pausar un recorrido activo."
+    "Solo se puede pausar un recorrido activo o aplazar una planificación."
   );
   return replaceJourney(model, activityId, { ...journey, state: defer ? "deferred" : "paused" });
 }

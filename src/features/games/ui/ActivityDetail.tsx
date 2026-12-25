@@ -54,6 +54,7 @@ export function ActivityDetail({
   onEdit,
   onActivate,
   onManageRelations,
+  onRetireRelation,
   onSave,
   onDuplicate,
   onCover,
@@ -64,6 +65,7 @@ export function ActivityDetail({
   onEdit(): void;
   onActivate(): void;
   onManageRelations?(start: GameEditorStart): void;
+  onRetireRelation?(kind: "copy" | "content", id: string, value: boolean): void;
   onSave(game: Activity): void;
   onDuplicate?(): void;
   onCover?(cover: string | undefined): void;
@@ -95,8 +97,8 @@ export function ActivityDetail({
           {game.progress.chapter || "Sin punto actual"} · {game.progress.completions} terminaciones
         </p>
         <Button onClick={onEdit}>Editar {terms.activity}</Button>{" "}
-        <Button variant="primary" disabled={active || game.archived} onClick={onActivate}>
-          {active ? "Misión activa" : "Activar misión"}
+        <Button variant="primary" onClick={onActivate}>
+          Gestionar {terms.journeys}
         </Button>
       </DetailCoverSurface>
       <ActivityManagement
@@ -136,8 +138,17 @@ export function ActivityDetail({
             <div key={copy.id}>
               <strong>{[copy.library, copy.ownership].filter(Boolean).join(" · ")}</strong>
               <p>
-                {copy.device} · {activityStatusLabel(copy.status, terms)}
+                {copy.device} ·{" "}
+                {copy.retired ? "Retirada" : activityStatusLabel(copy.status, terms)}
               </p>
+              {onRetireRelation && (
+                <Button
+                  size="compact"
+                  onClick={() => onRetireRelation("copy", copy.id, !copy.retired)}
+                >
+                  {copy.retired ? "Restaurar" : "Retirar"}
+                </Button>
+              )}
             </div>
           ))}
         </CardSurface>
@@ -168,8 +179,19 @@ export function ActivityDetail({
             <div key={content.id}>
               <strong>{content.title}</strong>
               <p>
-                {activityStatusLabel(contentStatuses[content.status], terms)} · {content.notes}
+                {content.retired
+                  ? "Retirado"
+                  : activityStatusLabel(contentStatuses[content.status], terms)}{" "}
+                · {content.notes}
               </p>
+              {onRetireRelation && (
+                <Button
+                  size="compact"
+                  onClick={() => onRetireRelation("content", content.id, !content.retired)}
+                >
+                  {content.retired ? "Restaurar" : "Retirar"}
+                </Button>
+              )}
             </div>
           ))}
         </CardSurface>
@@ -178,7 +200,7 @@ export function ActivityDetail({
             {capitalizeTerm(terms.journeys)} ({game.playthroughs.length})
           </h3>
           {onManageRelations && (
-            <Button size="compact" onClick={() => onManageRelations({ tab: "playthroughs" })}>
+            <Button size="compact" onClick={onActivate}>
               Administrar {terms.journeys}
             </Button>
           )}

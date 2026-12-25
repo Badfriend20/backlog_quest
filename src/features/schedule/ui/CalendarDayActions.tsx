@@ -23,7 +23,7 @@ export function CalendarDayActions({
   );
   const active = data.missions.filter(
     m =>
-      m.status === "active" &&
+      ["active", "planned"].includes(m.status) &&
       data.games.some(
         g =>
           g.id === m.gameId && !g.archived && (!g.private || !data.preferences.hidePrivateByDefault)
