@@ -64,7 +64,7 @@ async function verify(viewport) {
     await modal().waitFor({ state: "hidden" });
     await page.getByRole("button", { name: "+ Agregar copia", exact: true }).click();
     await createOption("+ Crear plataforma", "Nombre · plataforma", "Xbox");
-    await modal().getByLabel("Propiedad", { exact: true }).selectOption("Propio");
+    await createOption("+ Crear propiedad", "Nombre · propiedad", "Propio");
     await createOption("+ Crear y vincular dispositivo", "Nombre · dispositivo", "Bazzite");
     await action("Guardar y cerrar").click();
     await modal().waitFor({ state: "hidden" });
@@ -79,7 +79,7 @@ async function verify(viewport) {
     const bazzite = beforeStart.catalogs.resources.find(item => item.name === "Bazzite");
     await page.getByRole("button", { name: "Gestionar partidas", exact: true }).click();
     await page.screenshot({ path: `artifacts/v3/execution-${viewport.width}.png` });
-    await modal().getByLabel("Copia (opcional)", { exact: true }).selectOption(steam.id);
+    await modal().locator("#mission-copy").selectOption(steam.id);
     await modal().locator("#mission-device").selectOption(ally.id);
     await action("Iniciar").click();
     await modal().waitFor({ state: "hidden" });

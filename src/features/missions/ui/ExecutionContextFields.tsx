@@ -70,9 +70,13 @@ export function ExecutionContextFields({
   const correcting = editing && mayCorrect && draft.correctContext;
   return (
     <>
-      <label className="wide-field">
+      <label htmlFor="mission-copy" className="wide-field">
         <span>{capitalizeTerm(terms.variant)} (opcional)</span>
-        <select value={draft.copyId} onChange={event => changeCopy(event.target.value)}>
+        <select
+          id="mission-copy"
+          value={draft.copyId}
+          onChange={event => changeCopy(event.target.value)}
+        >
           <option value="">Sin registrar</option>
           {game.copies
             .filter(item => !item.retired || past || item.id === draft.copyId)

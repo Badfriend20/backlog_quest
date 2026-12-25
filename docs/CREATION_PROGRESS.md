@@ -21,8 +21,12 @@ activos, elección explícita de otra copia compatible o enlace a la actual cuan
 el catálogo lo permite, feedback visible junto a Guardar y distinción de corrección
 frente a transferencia real. La conexión nueva se persiste solamente con el guardado
 completo; cancelar no altera relaciones. No se modifica el esquema v5 ni se requiere
-reimportar. Pruebas DOM con roundtrip real aprobadas; validación final y publicación
-en main pendientes en este checkpoint. El respaldo personal no se versiona.
+reimportar. Validación local completa: 259 pruebas, formato, lint, arquitectura, build y PWA.
+Validación general remota 51863867854 aprobada. En Browser 51863867913 pasan los otros siete
+grupos; smoke-creation se detuvo al localizar el selector de propiedad durante la preparación
+del caso nuevo (antes de probar la corrección). Se ajusta la prueba y se repite.
+La auditoría del caso real en memoria preservó identidad, fecha y agenda; no se alteró
+el respaldo personal ni se versionan sus datos. Publicación pendiente de la comprobación final.
 
 ## Punto de retoma — 25-12-2026
 

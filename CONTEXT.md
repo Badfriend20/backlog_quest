@@ -6,7 +6,7 @@ videojuegos.
 
 ## Mantenimiento y publicación
 
-Backlog Quest 3.0 está publicado en [GitHub Pages](https://badfriend20.github.io/backlog_quest/).
+Backlog Quest está publicado en [GitHub Pages](https://badfriend20.github.io/backlog_quest/).
 La renovación de fases 0–9 terminó; consultar el [checklist histórico](docs/V3_CHECKLIST.md) para
 evidencia y aceptación física pendiente, no para iniciar fases nuevas.
 
@@ -43,7 +43,11 @@ y [plan](docs/CREATION_UX_ROADMAP.md). Para el trabajo de creación, leer ademá
 [modelo objetivo](docs/CREATION_DOMAIN_MODEL.md), [creación contextual](docs/CREATION_FLOW.md), [ejecuciones](docs/CREATION_EXECUTION_FLOW.md), [espacios](docs/CREATION_WORKSPACE_FLOW.md) y [seguimiento de bloques](docs/CREATION_PROGRESS.md).
 Las altas, las ejecuciones y los espacios se conectaron al núcleo nuevo. El [documento v5](docs/CREATION_FINAL_SCHEMA.md) reemplaza las escrituras y lectores anteriores; el respaldo real se convirtió y auditó por separado. Consultar el seguimiento para evidencia de publicación y retomar el refinamiento en main después del corte. La auditoría original describe el estado histórico de 3.0.0, no el contrato actual.
 Preservar el lenguaje visual; evaluar recorridos desde datos vacíos, no solo desde respaldos
-poblados. El usuario debe poder crear o resolver relaciones en contexto sin conocer IDs ni
+poblados. Si una acción de guardado está deshabilitada por validación, mostrar el motivo concreto
+junto al control y cómo resolverlo. No obligar a navegar fuera del editor para resolver relaciones
+que se pueden elegir o vincular en contexto; cualquier alta o vínculo nuevo requiere intención
+explícita y se persiste junto al registro, no antes. Distinguir corrección de un dato erróneo
+de un cambio real que sí genera historial. El usuario debe poder crear o resolver relaciones en contexto sin conocer IDs ni
 preparar JSON manualmente. Los contratos existentes son una referencia del estado actual,
 no restricciones de diseño. Las decisiones de semántica del producto deben resolverse; la elección técnica está delegada.
 
