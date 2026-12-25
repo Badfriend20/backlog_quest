@@ -5,26 +5,32 @@ Este trabajo es una excepción a la integración inmediata descrita en CONTEXT: 
 rama independiente hasta que exista un incremento funcional completo y datos protegidos,
 no se despliega un dominio a medio conectar. No es un fork permanente.
 
-| Bloque                                  | Estado               | Alcance                                                                                                       |
-| --------------------------------------- | -------------------- | ------------------------------------------------------------------------------------------------------------- |
-| 1. Modelo y relaciones                  | Núcleo implementado  | Modelo canónico, comandos, proyecciones, invariantes, diagnóstico de transición                               |
-| 2. Creación de actividades y relaciones | Implementado en rama | Definir frontera persistente, altas contextualizadas y borrador transaccional; integrar operaciones de modelo |
-| 3. Partidas y misiones                  | Flujo implementado   | Nueva/continuar/registrar, proyecciones y planificación; documento de ejecuciones, retiro/restauración        |
-| 4. Espacios                             | Flujo implementado   | Inicio limpio, catálogos selectivos, duplicación intencional, vocabulario                                     |
-| 5. Verificación y corte                 | En curso             | Conversión puntual, regresión completa, pruebas móvil/escritorio, import/export, main y Pages                 |
+| Bloque                                  | Estado                                      | Alcance                                                                                                       |
+| --------------------------------------- | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| 1. Modelo y relaciones                  | Núcleo implementado                         | Modelo canónico, comandos, proyecciones, invariantes, diagnóstico de transición                               |
+| 2. Creación de actividades y relaciones | Implementado en rama                        | Definir frontera persistente, altas contextualizadas y borrador transaccional; integrar operaciones de modelo |
+| 3. Partidas y misiones                  | Flujo implementado                          | Nueva/continuar/registrar, proyecciones y planificación; documento de ejecuciones, retiro/restauración        |
+| 4. Espacios                             | Flujo implementado                          | Inicio limpio, catálogos selectivos, duplicación intencional, vocabulario                                     |
+| 5. Verificación y corte                 | Implementación v5 validada; corte pendiente | Conversión puntual del JSON real, revisión Chromium móvil/escritorio, import/export, main y Pages             |
 
 ## Punto de retoma — 25-12-2026
 
-- Último incremento funcional: bloque 4, commit `e8a768fb40716ad87536cd604dcea2574171860c`.
-  Checkpoint de entrada: `56ccaf8605c14c044c15554a66d07298fdf40a30`; bloque 3: `36a87d32a4249ad5b754cde603a77191287e6c35`.
-  Validación: `npm run validate` completa, 276 pruebas en 60 archivos, formato, lint, codificación,
-  arquitectura, TypeScript, Vite/PWA y configuración de Pages. Pendiente Chromium físico.
-- Actual: **bloque 5**, iniciado desde `952ff07a06ba539ffe0a229f08ccf7e4f18a6a72`. Primero se valida el modelo definitivo sin esperar respaldo personal; después se solicita el último JSON para conversión externa. El corte y la publicación quedan al final, tras verificar los datos. Leer «Cómo retomar el bloque 5» y
-  [CREATION_WORKSPACE_FLOW](CREATION_WORKSPACE_FLOW.md). La escritura completa normal es el
-  documento v4; no hay segundo escritor v2/v3. Las proyecciones internas y el área de conversión
-  aún contienen estructuras previas y deben retirarse en el corte único.
-- No se alteró el respaldo personal ni main (`ea8094e7d60b2c1dfa36f9123653e2f3e9bb8e08`).
-  No declarar el corte de producción aprobado. La rama contiene los cuatro incrementos.
+- Último incremento funcional: **bloque 5**, commit `03fc4263d91ea34ce72dedd2118350ab46757abe`.
+  Checkpoint inicial: `72925f6c757b9dc6765b1be38473933cdb890e57`.
+  `npm run validate` pasó: **253 pruebas en 56 archivos**, formato, lint, codificación,
+  arquitectura, TypeScript, Vite/PWA, configuración de Pages. Se retiraron pruebas de
+  migradores y escritores eliminados y se agregaron casos del contrato estricto v5.
+  Se probó el ciclo exacto del ejemplo ficticio de videojuegos con la auditoría local.
+- El documento [v5](CREATION_FINAL_SCHEMA.md) es el único formato de lectura/escritura
+  completo. Se retiraron los lectores v1–v4, el migrador, el diagnóstico de transición y
+  `pendingConversion`; no se leen las claves anteriores. Las misiones y agenda se proyectan
+  desde los recorridos. El espacio vacío no contiene datos personales.
+- Bloque 4: `e8a768fb40716ad87536cd604dcea2574171860c`; bloque 3:
+  `36a87d32a4249ad5b754cde603a77191287e6c35`; bloque 2 y 1 constan en el historial de la rama.
+- **Siguiente paso:** solicitar el último JSON a Alberto (paquete de espacios si hay varios),
+  convertirlo fuera de la aplicación, auditar hechos y relaciones, y resolver cualquier ambigüedad.
+  También completar la revisión de navegador. No se alteró un respaldo personal ni main
+  (`ea8094e7d60b2c1dfa36f9123653e2f3e9bb8e08`); no declarar aprobado el corte de producción.
 - Checkpoint: actualizar este documento **antes de empezar cada bloque**, después de cada incremento
   verificable y al cerrar. Registrar commit/base, archivos clave, pruebas ejecutadas/fallidas, decisiones,
   límites, siguiente trabajo y pasos exactos de retoma. Si se interrumpe el chat, usar la rama remota como
@@ -119,26 +125,46 @@ no se despliega un dominio a medio conectar. No es un fork permanente.
   Falta la conversión real, revisión de transferencias parciales, integridad global y retiro
   de proyecciones/campos/lectores transitorios. No desplegar aún.
 
-## Cómo retomar el bloque 5
+## Evidencia de bloque 5
 
-1. Abrir `refactor/creation-domain`; leer CONTEXT, ADR 0004, [modelo objetivo](CREATION_DOMAIN_MODEL.md),
-   [creación](CREATION_FLOW.md), [ejecuciones](CREATION_EXECUTION_FLOW.md),
-   [espacios](CREATION_WORKSPACE_FLOW.md) y [roadmap](CREATION_UX_ROADMAP.md).
-   Usar este checkpoint y el commit anotado; no repetir los bloques 1–4.
-2. Finalizar primero el modelo y documento nuevos desde cero: retirar `pendingConversion`, lectores
-   y campos anteriores que no aporten al modelo; consolidar proyecciones sin duplicación de autoridad.
-   No mantener migración automática ni importadores antiguos. Actualizar claves, demos, fixtures,
-   exportaciones parciales y paquetes a los contratos definitivos cuando simplifique el producto.
-3. Preparar conversión **una sola vez, fuera de la aplicación**. Solicitar a Alberto su último JSON
-   cuando el esquema definitivo esté listo. Conservar un original verificable, transformar una copia
-   y entregarle un JSON importable en la nueva aplicación. Reportar discrepancias de hechos y
-   decisiones sobre fechas, progresos e historiales incompletos. No inventar datos ni mantener esquemas
-   por contrato; validar relaciones y resultados por separado. El desarrollo puede avanzar antes
-   de tener el JSON; el corte de datos reales requiere ese respaldo y su comprobación.
-4. Ejecutar validación completa y aceptación móvil/escritorio, aplicar la matriz del roadmap;
-   verificar integridad, reproducibilidad, backup/export/import/recarga y datos privados.
-   Solo tras evidencia del corte, integrar a main y verificar Pages. Actualizar este documento antes y después.
-   Si se encuentra una decisión sobre hechos personales ambigua, consultarla con Alberto.
+- Contrato actual: [CREATION_FINAL_SCHEMA](CREATION_FINAL_SCHEMA.md).
+  `spaceRecords.ts`, `spaceValidation.ts` y `spaceDocument.ts` definen y validan
+  la envoltura definitiva (v5). Cada actividad contiene sus accesos y recorridos; la agenda
+  y sus excepciones pertenecen al recorrido. El progreso global deriva terminaciones y
+  repeticiones sin duplicar los contadores. Se validan relaciones, IDs, resultados y estructura.
+- Se retiraron migradores, campos de transición, lectores antiguos y los comandos de ejecución
+  alternativos. Claves de localStorage v5, paquete de espacios v5, importación/exportación
+  parcial v5, estado inicial y seis demos v5. Las claves de legado no se borran ni se leen.
+  Las preferencias y la clasificación/orden de lista se mantienen como hechos editables,
+  y los tipos de pantalla son proyecciones internas; no son un contrato importable anterior.
+- Pruebas de interacción DOM React para el flujo de creación con serialización y lectura reales
+  después de cada guardado. Pruebas del rechazo de formatos antiguos, campos duplicados,
+  relaciones inexistentes, estado vacío, cierre incoherente y roundtrip de documento.
+  En exportación parcial se bloquean recorridos abiertos, pues la transferencia de cola y agenda
+  completas exige respaldo del espacio. Los recorridos cerrados conservan sus capturas y contextos.
+- Validación completa local exitosa (253/56), sintaxis de los scripts smoke comprobada y
+  auditoría local de ejemplo exacta. Los smoke Chromium se actualizaron al formato v5,
+  pero en el entorno de ejecución no hay módulo ESM de Playwright ni binario de Chromium:
+  `node scripts/smoke-creation.mjs` devuelve ERR_MODULE_NOT_FOUND. Permanece pendiente
+  comprobar la ejecución de CI de la rama y revisión física de escritorio/móvil.
+- No hubo transformación de datos reales ni integración a main. La reducción del número de
+  pruebas frente a bloque 4 corresponde a la retirada de migradores, diagnóstico de transición y
+  escritores alternativos, no a fallos ignorados. El código y los ejemplos están en la rama.
+
+## Cómo retomar el cierre del bloque 5
+
+1. Abrir `refactor/creation-domain`; leer CONTEXT, ADR 0004, [esquema v5](CREATION_FINAL_SCHEMA.md),
+   [roadmap](CREATION_UX_ROADMAP.md) y este checkpoint. No repetir la implementación de bloques 1–5.
+2. Solicitar a Alberto su último JSON o paquete. Conservar el original verificable sin modificar;
+   convertir una copia **una sola vez, fuera de la aplicación**. No subir datos privados al repo.
+   Reportar inventario comparado y discrepancias de hechos. No inventar fechas, progreso ni
+   relaciones; consultar los casos ambiguos. Entregar el JSON v5 importable una vez validado.
+3. Ejecutar `node scripts/audit-private-backup.mjs /ruta/respaldo-v5.json`, pruebas de
+   import/export/recarga y revisión móvil/escritorio de la matriz del roadmap, además de CI.
+   No fusionar ni publicar mientras falte evidencia del corte. Actualizar este documento
+   antes y después de cada incremento verificable.
+4. Solo tras validar datos y flujos, integrar a main y verificar Pages; entonces marcar el
+   bloque 5 completo y publicar el nuevo formato. Ninguna compatibilidad automática.
 
 **Decisiones del bloque 2 aún por revisar si aplica:** en bloque 2 se decidió que canal o forma de acceso identifican una copia sin requerir
 ambos; las opciones nuevas se guardan solamente junto con la actividad/relación, y una plantilla nueva
