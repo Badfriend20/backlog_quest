@@ -30,8 +30,12 @@ el respaldo personal ni se versionan sus datos. Candidato final
 `727c6bdd55aeb4e0af79a95f47bfb831cc5485d5`: validación general
 [51864387145](https://github.com/Badfriend20/backlog_quest/actions/runs/51864387145) y los
 ocho grupos de Chromium [51864387118](https://github.com/Badfriend20/backlog_quest/actions/runs/51864387118)
-aprobados, incluyendo el flujo nuevo y su recarga en escritorio y móvil. Aprobado para
-main; la publicación se confirma mediante el workflow de Pages y el archivo de versión público.
+aprobados, incluyendo el flujo nuevo y su recarga en escritorio y móvil. Integrado a main
+en `1030c866325df821bfa1eef01085de7336e60a26`. Despliegue
+[51864761607](https://github.com/Badfriend20/backlog_quest/actions/runs/51864761607) aprobado
+y verificado directamente en Pages: version.json 4.0.1/esquema 5,
+HTML idéntico al build validado con `assets/index-Bn5av4Uv.js`. Pendiente prueba real de Alberto;
+no necesita reimportar ni convertir sus datos. Este checkpoint final solo modifica documentación.
 
 ## Punto de retoma — 25-12-2026
 
