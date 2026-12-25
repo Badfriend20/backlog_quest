@@ -21,6 +21,11 @@ evidencia y aceptación física pendiente, no para iniciar fases nuevas.
 - Separar cambios incompatibles de pérdida de información: resguardar y convertir los datos
   reales necesarios; validar relaciones y resultados, no mantener formatos antiguos por defecto.
   No ejecutar operaciones destructivas fuera del alcance solicitado.
+- Ratificación del 25-12-2026: tampoco se requiere migración automática al iniciar o actualizar
+  la aplicación, ni importación directa de JSON de formatos antiguos. Alberto puede aportar su
+  último respaldo y el agente adaptarlo al modelo definitivo fuera de la aplicación, una única vez.
+  El nuevo runtime debe leer/escribir solamente el formato elegido; si conviene, puede iniciar
+  vacío con nuevas claves de almacenamiento e importar el JSON convertido de forma explícita.
 - Mantener las validaciones de CI y comprobar el despliegue; nunca publicar con fallos conocidos.
 - Las pruebas físicas se realizan en Pages; documentar incidencias y resultados sin datos privados.
 - Actualizar documentación y changelog junto con cada cambio relevante.

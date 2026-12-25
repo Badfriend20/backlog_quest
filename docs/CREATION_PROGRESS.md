@@ -34,6 +34,13 @@ no se despliega un dominio a medio conectar. No es un fork permanente.
   cuando haya un modelo mejor. Preservar los hechos reales (partidas, progreso, fechas conocidas, notas,
   resultados y relaciones con significado) es distinto de preservar sus viejos contratos. Convertir una vez;
   no mantener lectores/escritores v2 como servicio de compatibilidad permanente. No guardar dos fuentes.
+- Ratificación de Alberto del 25-12-2026: **tampoco hay que migrar automáticamente** ni
+  importar el JSON de legado desde la app. Él puede proporcionar su último JSON y el agente
+  convertirlo por separado al esquema definitivo. Se permite arrancar desde cero, cambiar las
+  claves de almacenamiento y diseñar la solución óptima sin adaptadores de legado. No bloquear
+  el desarrollo por esperar el JSON; pedirlo para preparar y validar el respaldo concreto antes
+  del corte. El original se conserva intacto; la aplicación solo importa el documento nuevo.
+  Ver [ADR 0004](adr/0004-evolucion-sin-compatibilidad-retroactiva.md).
 
 ## Evidencia de bloque 1
 
@@ -118,12 +125,16 @@ no se despliega un dominio a medio conectar. No es un fork permanente.
    [creación](CREATION_FLOW.md), [ejecuciones](CREATION_EXECUTION_FLOW.md),
    [espacios](CREATION_WORKSPACE_FLOW.md) y [roadmap](CREATION_UX_ROADMAP.md).
    Usar este checkpoint y el commit anotado; no repetir los bloques 1–4.
-2. Preparar conversión **una sola vez** de hechos reales. Obtener el respaldo de trabajo autorizado,
-   conservar un original verificable, ensayar en copia, reportar discrepancias y decisiones sobre
-   fechas, progresos, relaciones e historiales incompletos. No inventar datos ni mantener esquemas por contrato.
-3. Finalizar documento, retirar `pendingConversion`, lectores y campos anteriores donde no
-   aporten al nuevo modelo; consolidar proyecciones sin duplicación de autoridad. Revisar
-   claves y versiones de almacenamiento, demos/respaldos, exportación parcial y paquetes de espacios.
+2. Finalizar primero el modelo y documento nuevos desde cero: retirar `pendingConversion`, lectores
+   y campos anteriores que no aporten al modelo; consolidar proyecciones sin duplicación de autoridad.
+   No mantener migración automática ni importadores antiguos. Actualizar claves, demos, fixtures,
+   exportaciones parciales y paquetes a los contratos definitivos cuando simplifique el producto.
+3. Preparar conversión **una sola vez, fuera de la aplicación**. Solicitar a Alberto su último JSON
+   cuando el esquema definitivo esté listo. Conservar un original verificable, transformar una copia
+   y entregarle un JSON importable en la nueva aplicación. Reportar discrepancias de hechos y
+   decisiones sobre fechas, progresos e historiales incompletos. No inventar datos ni mantener esquemas
+   por contrato; validar relaciones y resultados por separado. El desarrollo puede avanzar antes
+   de tener el JSON; el corte de datos reales requiere ese respaldo y su comprobación.
 4. Ejecutar validación completa y aceptación móvil/escritorio, aplicar la matriz del roadmap;
    verificar integridad, reproducibilidad, backup/export/import/recarga y datos privados.
    Solo tras evidencia del corte, integrar a main y verificar Pages. Actualizar este documento antes y después.

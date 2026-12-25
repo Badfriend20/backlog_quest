@@ -1,6 +1,6 @@
 # Evolución del producto sin obligación de compatibilidad retroactiva
 
-**Estado: aceptado · 24-12-2026.**
+**Estado: aceptado · 24-12-2026. Ratificado y ampliado · 25-12-2026.**
 
 ## Contexto
 
@@ -49,6 +49,27 @@ datos reales actuales, mantener esa ruta separada del modelo definitivo; retirar
 legado cuando deje de ser necesario. Para cambios de identificadores, remapear todas las
 referencias de la información que deba permanecer, no mantener claves incompatibles solo por
 su nombre.
+
+## Corte sin migración automática (ratificación 25-12-2026)
+
+Alberto confirma que puede proporcionar el último JSON/exportación de sus datos para que el
+agente lo adapte. No es necesario que la aplicación reconozca, migre automáticamente ni
+mantenga importadores de esquemas anteriores. Tampoco es obligatorio conservar sus versiones
+de esquema, claves de almacenamiento, nombres o identificadores técnicos.
+
+- Diseñar y validar primero el modelo definitivo desde un espacio vacío. Retirar los lectores,
+  escritores, normalizadores y adaptadores de legado que solo existían para migración automática.
+- Obtener de Alberto su último JSON autorizado antes del corte de datos personales. Adaptarlo
+  **fuera del runtime**, mediante conversión puntual o transformación específica del archivo;
+  conservar el original, comprobar hechos necesarios y entregar un JSON nuevo importable.
+- Un arranque limpio y la importación explícita del respaldo convertido son válidos; usar nuevas
+  claves de almacenamiento si simplifican el diseño. No sobrescribir/borrar el respaldo anterior
+  ni inventar información ausente. La conversión de otros respaldos o espacios se realiza solo
+  si el usuario los proporciona y requiere conservar sus hechos.
+- Validar los ejemplos y las pruebas con el esquema definitivo, no exigir que sigan pasando
+  entradas antiguas. La prueba de conversión puntual queda separada de las pruebas del runtime.
+  No bloquear el desarrollo del modelo nuevo por falta del JSON real; sí reservar su conversión
+  y comprobación para el momento de la entrega de datos.
 
 ## Consecuencias para el refinamiento
 

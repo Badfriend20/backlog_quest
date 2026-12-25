@@ -60,6 +60,11 @@ respaldos anteriores y snapshots de demo. Los respaldos de recuperación se mant
 exactos hasta la conversión. La importación del paquete agrega espacios nuevos, no
 reemplaza los existentes. Los lectores de documentos v2/v3 y paquetes v1 son
 exclusivamente herramientas de transición, no un requisito de compatibilidad del producto.
+**Ratificación posterior:** no hace falta migración automática ni importación de documentos
+anteriores en la aplicación definitiva. Alberto puede facilitar su último JSON para convertirlo
+fuera del runtime una única vez; la nueva aplicación podrá empezar limpia e importar ese documento.
+Retirar los lectores de legado y cambiar las claves si conviene. Ver
+[ADR 0004](adr/0004-evolucion-sin-compatibilidad-retroactiva.md).
 La exportación parcial de una actividad con ejecución gestionada abierta se rechaza
 con una indicación de usar el espacio completo (una parcial no contiene esa misión
 ni su agenda). Revisar la transferencia parcial en el corte.
