@@ -10,21 +10,21 @@ no se despliega un dominio a medio conectar. No es un fork permanente.
 | 1. Modelo y relaciones                  | Núcleo implementado  | Modelo canónico, comandos, proyecciones, invariantes, diagnóstico de transición                               |
 | 2. Creación de actividades y relaciones | Implementado en rama | Definir frontera persistente, altas contextualizadas y borrador transaccional; integrar operaciones de modelo |
 | 3. Partidas y misiones                  | Flujo implementado   | Nueva/continuar/registrar, proyecciones y planificación; documento de ejecuciones, retiro/restauración        |
-| 4. Espacios                             | En curso             | Inicio limpio, catálogos selectivos, duplicación intencional, vocabulario                                     |
+| 4. Espacios                             | Flujo implementado   | Inicio limpio, catálogos selectivos, duplicación intencional, vocabulario                                     |
 | 5. Verificación y corte                 | Pendiente            | Conversión puntual, regresión completa, pruebas móvil/escritorio, import/export, main y Pages                 |
 
 ## Punto de retoma — 25-12-2026
 
-- Último incremento funcional: bloque 3, commit `36a87d32a4249ad5b754cde603a77191287e6c35`.
-  Checkpoint anterior: `9987a4ea`; bloque 2: `1743db51`.
-  Validación: `npm run validate` completa, 266 pruebas en 58 archivos, formato, lint, codificación,
-  arquitectura, TypeScript, Vite/PWA y configuración de Pages correctos. Chromium físico pendiente.
-- Bloque actual: 4 (espacios). Base de trabajo `b69bc8d41c23f8eeb15fa306fac6d3c8128ea4d5`. Leer «Cómo retomar el bloque 4».
-  Criterios: inicio vacío independiente, perfil explícito, selección opt-in de catálogos y configuración,
-  duplicado con alcance visible e identidades independientes, guardado/recarga/importación por espacio,
-  recuperación y protección del origen. No copiar datos personales por defecto ni desplegar a main.
-  El flujo de ejecución es funcional en la rama; el formato global del espacio y la conversión única
-  aún no están terminados. No declarar el corte de producción aprobado.
+- Último incremento funcional: bloque 4, commit `e8a768fb40716ad87536cd604dcea2574171860c`.
+  Checkpoint de entrada: `56ccaf8605c14c044c15554a66d07298fdf40a30`; bloque 3: `36a87d32a4249ad5b754cde603a77191287e6c35`.
+  Validación: `npm run validate` completa, 276 pruebas en 60 archivos, formato, lint, codificación,
+  arquitectura, TypeScript, Vite/PWA y configuración de Pages. Pendiente Chromium físico.
+- Siguiente: **bloque 5**, todavía no iniciado. Leer «Cómo retomar el bloque 5» y
+  [CREATION_WORKSPACE_FLOW](CREATION_WORKSPACE_FLOW.md). La escritura completa normal es el
+  documento v4; no hay segundo escritor v2/v3. Las proyecciones internas y el área de conversión
+  aún contienen estructuras previas y deben retirarse en el corte único.
+- No se alteró el respaldo personal ni main (`ea8094e7d60b2c1dfa36f9123653e2f3e9bb8e08`).
+  No declarar el corte de producción aprobado. La rama contiene los cuatro incrementos.
 - Checkpoint: actualizar este documento **antes de empezar cada bloque**, después de cada incremento
   verificable y al cerrar. Registrar commit/base, archivos clave, pruebas ejecutadas/fallidas, decisiones,
   límites, siguiente trabajo y pasos exactos de retoma. Si se interrumpe el chat, usar la rama remota como
@@ -87,20 +87,47 @@ no se despliega un dominio a medio conectar. No es un fork permanente.
   y tipos anteriores que aún existen como transición y cerrar con el único formato nuevo. No se tocó un respaldo
   personal ni main. El bloque 5 conserva responsabilidad de prueba y corte global.
 
-## Cómo retomar el bloque 4
+## Evidencia de bloque 4
+
+- [Flujo de espacios y persistencia](CREATION_WORKSPACE_FLOW.md). El nombre del espacio activo
+  abre su gestión directamente. Nuevo espacio vacío, perfil general inicialmente y editable,
+  sugerencias de catálogo opt-in, reutilización selectiva por origen y grupo;
+  apariencia y planificación opcionales, cero historial copiado.
+- Duplicar es una acción aparte que pide confirmación explícita de todo (incluido privado).
+  `workspaceCopy.ts` crea nuevas identidades y remapea relaciones, historial, agenda y ajustes.
+- `spaceDocument.ts` concentra las escrituras completas v4 (alta, guardado, exportación,
+  recarga, duplicación, vacío, demo e importación de conjunto versión 2).
+  Las ejecuciones gestionadas siguen sin espejos persistentes. `pendingConversion` solamente
+  contiene los hechos antiguos aún no convertidos. Los nuevos espacios no lo necesitan.
+- Pruebas de dominio y DOM React, almacenamiento aislado por pestaña, recarga de espacio nuevo
+  con recurso seleccionado, duplicación de recorrido con agenda, importación de paquete y rechazo
+  de escrituras obsoletas o inválidas. Una exportación parcial de actividad con ejecución abierta
+  se bloquea, orientando al respaldo completo para evitar dejar un recorrido sin misión/agenda.
+- AC11 (espacios independientes) y AC16 (vocabulario explícito) están cubiertos en dominio y/o
+  DOM React; AC14 aumenta cobertura con v4 y recarga. Los scripts Chromium incluyen aplicación
+  real en escritorio y móvil, pero en este entorno falta Playwright como dependencia ESM y el
+  binario Chromium; se intentó ejecutar y no arrancó. No se verificaron capturas ni la matriz física.
+- Decisión: mantener el lenguaje visual existente, no ampliar innecesariamente el alta;
+  conservar las etiquetas básicas de estado de la app, no los catálogos del origen.
+  Falta la conversión real, revisión de transferencias parciales, integridad global y retiro
+  de proyecciones/campos/lectores transitorios. No desplegar aún.
+
+## Cómo retomar el bloque 5
 
 1. Abrir `refactor/creation-domain`; leer CONTEXT, ADR 0004, [modelo objetivo](CREATION_DOMAIN_MODEL.md),
-   [guía de creación](CREATION_FLOW.md), [ejecuciones](CREATION_EXECUTION_FLOW.md) y [roadmap](CREATION_UX_ROADMAP.md).
-   Usar este checkpoint y el commit anotado; no repetir los bloques 1–3.
-2. Diseñar un único documento de espacio canónico: espacio vacío por defecto, vocabulario, catálogos propios,
-   transferencia selectiva de catálogos, duplicar solo lo que se elija y regenerar identidades en la copia.
-   No clonar ejecuciones, historial o datos privados accidentalmente. Probar aislamiento y flujo de alta.
-3. Completar la frontera de persistencia con el documento por espacio y elegir el nombre/versionado definitivo
-   sin cuidar contratos v2. Sustituir los puentes y agregados transitorios en vez de extenderlos. El bloque 5
-   hará una conversión puntual de hechos reales con informe y comprobación de integridad.
-4. Validar matriz de aceptación con ejemplos, móvil/escritorio, importación/exportación de espacios y
-   recuperación de almacenamiento. Actualizar este archivo antes y después del trabajo y cerrar el lote
-   solamente tras verificar los criterios. No desplegar ni fusionar a main hasta el corte global.
+   [creación](CREATION_FLOW.md), [ejecuciones](CREATION_EXECUTION_FLOW.md),
+   [espacios](CREATION_WORKSPACE_FLOW.md) y [roadmap](CREATION_UX_ROADMAP.md).
+   Usar este checkpoint y el commit anotado; no repetir los bloques 1–4.
+2. Preparar conversión **una sola vez** de hechos reales. Obtener el respaldo de trabajo autorizado,
+   conservar un original verificable, ensayar en copia, reportar discrepancias y decisiones sobre
+   fechas, progresos, relaciones e historiales incompletos. No inventar datos ni mantener esquemas por contrato.
+3. Finalizar documento, retirar `pendingConversion`, lectores y campos anteriores donde no
+   aporten al nuevo modelo; consolidar proyecciones sin duplicación de autoridad. Revisar
+   claves y versiones de almacenamiento, demos/respaldos, exportación parcial y paquetes de espacios.
+4. Ejecutar validación completa y aceptación móvil/escritorio, aplicar la matriz del roadmap;
+   verificar integridad, reproducibilidad, backup/export/import/recarga y datos privados.
+   Solo tras evidencia del corte, integrar a main y verificar Pages. Actualizar este documento antes y después.
+   Si se encuentra una decisión sobre hechos personales ambigua, consultarla con Alberto.
 
 **Decisiones del bloque 2 aún por revisar si aplica:** en bloque 2 se decidió que canal o forma de acceso identifican una copia sin requerir
 ambos; las opciones nuevas se guardan solamente junto con la actividad/relación, y una plantilla nueva
