@@ -51,6 +51,10 @@ export const RotationRecommendationRow = styled.li<{ $dashboard?: boolean }>`
   .rotation-copy {
     min-width: 0;
   }
+  .rotation-topline {
+    flex-wrap: wrap;
+    margin-bottom: 0;
+  }
   .rotation-copy > strong {
     margin-top: 4px;
     overflow-wrap: anywhere;

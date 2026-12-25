@@ -1,3 +1,4 @@
+import type { ExecutionContext } from "../../../shared/kernel/journeyModel";
 import { useState } from "react";
 import { ThemeProvider } from "styled-components";
 import type { AppView, QuestData } from "../../../shared/kernel/quest";
@@ -28,7 +29,11 @@ import { AppNavigation } from "./AppNavigation";
 import { BacklogScope } from "./BacklogStyles";
 import { UndoToast } from "./UndoToast";
 
-type MissionEditorState = { missionId: string | null; gameId: string | null } | null;
+type MissionEditorState = {
+  missionId: string | null;
+  gameId: string | null;
+  context?: ExecutionContext;
+} | null;
 
 export function BacklogQuestApp({
   initialData,
@@ -179,7 +184,9 @@ export function BacklogQuestApp({
                     )
                   }
                   onEditMission={missionId => setMissionEditor({ missionId, gameId: null })}
-                  onActivate={gameId => setMissionEditor({ missionId: null, gameId })}
+                  onActivate={(gameId, context) =>
+                    setMissionEditor({ missionId: null, gameId, context })
+                  }
                   onMove={(id, direction) =>
                     commands.commit(
                       current => moveQueueOneStep(current, id, direction),
@@ -262,6 +269,7 @@ export function BacklogQuestApp({
                 data={data}
                 mission={editingMission}
                 initialGameId={missionEditor.gameId}
+                initialContext={missionEditor.context}
                 onClose={() => setMissionEditor(null)}
                 onManageContents={openContentManager}
                 onPreferencesChange={(patch, message) =>

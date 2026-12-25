@@ -28,6 +28,8 @@ export function RotationSimulator({
   const options = {
     referenceDate,
     includePrivate: filters.showPrivate,
+    resourceId: filters.resource,
+    channelId: filters.channel,
     eligibleIds: new Set(
       open ? filteredQueue(data, filters, localDateKey(referenceDate)).map(item => item.gameId) : []
     ),

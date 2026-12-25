@@ -1,3 +1,4 @@
+import type { ExecutionContext } from "../../../shared/kernel/journeyModel";
 import { useReorderAnimation } from "../../../shared/ui";
 import { useState } from "react";
 import type { QueueMode } from "./QueueModePicker";
@@ -45,7 +46,7 @@ export function QueueView({
 }: {
   data: QuestData;
   mode: QueueMode;
-  onActivate: (gameId: string) => void;
+  onActivate: (gameId: string, context?: ExecutionContext) => void;
   onMove: (gameId: string, direction: -1 | 1) => void;
   onMovePosition?: (gameId: string, position: number) => void;
   onMoveRecommendation: (gameId: string, target: RecommendationMoveTarget) => void;
@@ -75,6 +76,8 @@ export function QueueView({
   const rotationPlan = buildRotationPlan(data, {
     limit: data.preferences.queueDisplayCount,
     includePrivate: filters.showPrivate,
+    resourceId: filters.resource,
+    channelId: filters.channel,
     eligibleIds: new Set(items.map(item => item.gameId)),
   });
   return (
@@ -110,6 +113,7 @@ export function QueueView({
                   candidate={candidate}
                   suggestionPosition={index + 1}
                   onActivate={onActivate}
+                  onChangePriority={onChangePriority}
                   onMove={onMoveRecommendation}
                 />
               ))}

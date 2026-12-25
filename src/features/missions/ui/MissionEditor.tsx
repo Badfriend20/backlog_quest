@@ -1,3 +1,4 @@
+import type { ExecutionContext } from "../../../shared/kernel/journeyModel";
 import { useId, useState } from "react";
 import type {
   QuestData,
@@ -20,6 +21,7 @@ export function MissionEditor({
   data,
   mission,
   initialGameId,
+  initialContext,
   onClose,
   onSave,
   onManageContents,
@@ -28,6 +30,7 @@ export function MissionEditor({
   data: QuestData;
   mission: Mission | null;
   initialGameId: string | null;
+  initialContext?: ExecutionContext;
   onClose: () => void;
   onSave: (form: MissionFormValue) => void;
   onManageContents: (gameId: string) => void;
@@ -45,7 +48,7 @@ export function MissionEditor({
     selected,
     dirty,
     revision,
-  } = useExecutionDraft(data, mission, initialGameId);
+  } = useExecutionDraft(data, mission, initialGameId, initialContext);
   const [error, setError] = useState("");
   const blockersId = useId();
   const patch = (value: Partial<MissionFormValue>) => {

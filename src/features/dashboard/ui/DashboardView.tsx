@@ -1,3 +1,4 @@
+import type { ExecutionContext } from "../../../shared/kernel/journeyModel";
 import type { AppView, QuestData, DashboardModule } from "../../../shared/kernel/quest";
 import { visibleActivityLog, visibleActivity } from "../../../shared/kernel/privacy";
 import { PeriodGoalsSummary } from "./PeriodGoalsSummary";
@@ -29,7 +30,7 @@ export function DashboardView({
 }: {
   data: QuestData;
   onOpenView: (view: AppView) => void;
-  onActivate: (gameId: string) => void;
+  onActivate: (gameId: string, context?: ExecutionContext) => void;
   onMoveRecommendation: (gameId: string, target: RecommendationMoveTarget) => void;
 } & MissionActions) {
   const terms = useVocabulary();
@@ -175,6 +176,7 @@ export function DashboardView({
                       suggestionPosition={index + 1}
                       dashboard
                       onActivate={onActivate}
+                      onChangePriority={actions.onChangePriority}
                       onMove={onMoveRecommendation}
                     />
                   ))}

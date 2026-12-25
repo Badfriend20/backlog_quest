@@ -39,13 +39,23 @@ export function RotationComparisonItem({ row }: { row: RotationComparisonRow }) 
         <div>
           <small>Actual</small>
           <span>{row.current ? "#" + row.current.rank : "Fuera del ranking"}</span>
-          {row.current && <strong>{row.current.candidate.score.toFixed(2)} pts</strong>}
+          {row.current && (
+            <>
+              <small>{row.current.candidate.deviceLabel ?? "Recurso por elegir"}</small>
+              <strong>{row.current.candidate.score.toFixed(2)} pts</strong>
+            </>
+          )}
         </div>
         <Icon name="right" size={16} />
         <div>
           <small>Simulado</small>
           <span>{row.simulated ? "#" + row.simulated.rank : "Fuera del ranking"}</span>
-          {row.simulated && <strong>{row.simulated.candidate.score.toFixed(2)} pts</strong>}
+          {row.simulated && (
+            <>
+              <small>{row.simulated.candidate.deviceLabel ?? "Recurso por elegir"}</small>
+              <strong>{row.simulated.candidate.score.toFixed(2)} pts</strong>
+            </>
+          )}
         </div>
         {delta !== undefined && <small className="comparison-delta">Δ {delta} pts</small>}
       </div>

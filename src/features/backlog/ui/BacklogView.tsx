@@ -1,3 +1,4 @@
+import type { ExecutionContext } from "../../../shared/kernel/journeyModel";
 import type {
   AppPreferences,
   AppView,
@@ -38,7 +39,7 @@ interface BacklogViewProps {
   onCreateGame(): void;
   onBulkEdit(ids: string[], patch: ActivityBulkPatch): void;
   onEditMission(id: string): void;
-  onActivate(gameId: string): void;
+  onActivate(gameId: string, context?: ExecutionContext): void;
   onMove(id: string, direction: -1 | 1): void;
   onMovePosition(id: string, position: number): void;
   onGroupMove(ids: string[], target: "start" | "end"): void;

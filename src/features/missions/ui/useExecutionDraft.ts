@@ -1,3 +1,4 @@
+import type { ExecutionContext } from "../../../shared/kernel/journeyModel";
 import { useState } from "react";
 import type {
   Activity,
@@ -8,14 +9,14 @@ import type {
 } from "../../../shared/kernel/quest";
 
 const closed = new Set(["Terminado", "Completado", "Abandonado"]);
-function initialDraft(gameId: string): MissionFormValue {
+function initialDraft(gameId: string, context?: ExecutionContext): MissionFormValue {
   return {
     gameId,
     intent: "new",
     contentId: "",
-    copyId: "",
+    copyId: context?.accessId ?? "",
     activeDevice: "",
-    activeDeviceId: "",
+    activeDeviceId: context?.resourceId ?? "",
     slotId: "flexible",
     sessions: [],
     durationMin: 30,
@@ -54,7 +55,8 @@ function continuation(
 export function useExecutionDraft(
   data: QuestData,
   mission: Mission | null,
-  initialGameId: string | null
+  initialGameId: string | null,
+  initialContext?: ExecutionContext
 ) {
   const initialGame =
     data.games.find(item => item.id === (mission?.gameId ?? initialGameId)) ?? data.games[0];
@@ -66,7 +68,7 @@ export function useExecutionDraft(
           initialGame.playthroughs.find(item => item.id === mission.playthroughId),
           mission
         )
-      : initialDraft(initialGame?.id ?? "")
+      : initialDraft(initialGame?.id ?? "", initialContext)
   );
   const [initial] = useState(JSON.stringify(draft));
   const [revision, setRevision] = useState(0);
@@ -79,7 +81,15 @@ export function useExecutionDraft(
     setRevision(current => current + 1);
   }
   function chooseIntent(intent: MissionFormValue["intent"]) {
-    replace({ ...initialDraft(draft.gameId), intent });
+    replace({
+      ...initialDraft(
+        draft.gameId,
+        draft.gameId === initialGameId && (intent === "new" || intent === "plan")
+          ? initialContext
+          : undefined
+      ),
+      intent,
+    });
   }
   function chooseJourney(id: string) {
     if (game)

@@ -151,6 +151,45 @@ afterEach(async () => {
   vi.unstubAllGlobals();
 });
 describe("creación interactiva", () => {
+  it("edita prioridad desde Próximos y Lista y activa con la copia sugerida", () => {
+    const data = createBacklogFixture();
+    const game = data.games[1];
+    const item = data.queue[1];
+    game.copies.push({
+      ...game.copies[0],
+      id: "preferred-copy",
+      platformId: "platform-steam",
+      library: "Steam",
+      deviceIds: ["device-primary"],
+      device: "Equipo principal",
+    });
+    item.preferredCopyId = "preferred-copy";
+    item.preferredDeviceId = "device-primary";
+    item.preferredDevice = "Equipo principal";
+    data.catalogs.priorities = ["S", "Alta", "Media", "Baja"].map(label => ({
+      id: label,
+      label,
+      description: label,
+    }));
+    mount("gaming", false, data);
+    const row = () => container.querySelector(`li[data-reorder-id="${game.id}"]`)!;
+    expect(row().textContent).toContain("Equipo secundario");
+    click("Cambiar prioridad. Actual: Media", row());
+    click("S", row());
+    expect(saved.games.find(g => g.id === game.id)?.priority).toBe("S");
+    click("Ver lista", container);
+    click("Cambiar prioridad. Actual: S", row());
+    click("Alta", row());
+    expect(saved.games.find(g => g.id === game.id)?.priority).toBe("Alta");
+    click("Activar", row());
+    expect(dialog().querySelector<HTMLSelectElement>("#mission-copy")?.value).toBe("copy-2");
+    expect(dialog().querySelector<HTMLSelectElement>("#mission-device")?.value).toBe(
+      "device-secondary"
+    );
+    expect(saved.queue.find(q => q.gameId === game.id)?.preferredDeviceId).toBe("device-primary");
+    expect(saved.missions).toHaveLength(1);
+  });
+
   it("crea por nombre y añade una copia y contenido directamente desde el detalle", () => {
     mount();
     openNew();

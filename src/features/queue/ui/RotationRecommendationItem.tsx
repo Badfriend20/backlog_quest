@@ -1,7 +1,15 @@
+import type { ExecutionContext } from "../../../shared/kernel/journeyModel";
 import type { QuestData } from "../../../shared/kernel/quest";
-import { queueLabel, statusClass } from "../../../shared/kernel/questSelectors";
+import { formatDate, queueLabel, statusClass } from "../../../shared/kernel/questSelectors";
 import { ROTATION_FACTORS, ROTATION_LABELS } from "../../../shared/kernel/rotationPreferences";
-import { Button, Disclosure, EntityThumbnail, StatusChip } from "../../../shared/ui";
+import {
+  Button,
+  CardTopline,
+  Disclosure,
+  EntityThumbnail,
+  PrioritySelectChip,
+  StatusChip,
+} from "../../../shared/ui";
 import type { RecommendationMoveTarget } from "../domain/recommendationMove";
 import { explainRotationCandidate, type RotationCandidate } from "../domain/rotation";
 import { RotationMoveMenu } from "./RotationMoveMenu";
@@ -12,6 +20,7 @@ export function RotationRecommendationItem({
   candidate,
   suggestionPosition,
   onActivate,
+  onChangePriority,
   onMove,
   dashboard = false,
 }: {
@@ -19,7 +28,8 @@ export function RotationRecommendationItem({
   candidate: RotationCandidate;
   suggestionPosition: number;
   dashboard?: boolean;
-  onActivate: (gameId: string) => void;
+  onActivate: (gameId: string, context: ExecutionContext) => void;
+  onChangePriority: (gameId: string, priority: string) => void;
   onMove: (gameId: string, target: RecommendationMoveTarget) => void;
 }) {
   const stateLabel = queueLabel(data, candidate.item.state);
@@ -27,11 +37,30 @@ export function RotationRecommendationItem({
     <RotationRecommendationRow $dashboard={dashboard} data-reorder-id={candidate.game.id}>
       <span className="rotation-number">{suggestionPosition}</span>
       <div className="rotation-copy">
-        <StatusChip tone={statusClass(stateLabel)}>{stateLabel}</StatusChip>
+        <CardTopline className="rotation-topline">
+          <StatusChip tone={statusClass(stateLabel)}>{stateLabel}</StatusChip>
+          <PrioritySelectChip
+            value={candidate.game.priority}
+            options={data.catalogs.priorities}
+            onChange={priority => onChangePriority(candidate.game.id, priority)}
+          />
+        </CardTopline>
         <strong>
           <EntityThumbnail src={candidate.game.cover} label={candidate.game.title} />
         </strong>
-        <small>{candidate.item.preferredDevice || "Recurso por elegir"}</small>
+        <small>
+          {candidate.deviceLabel || "Recurso por elegir"}
+          {candidate.copyId && candidate.game.copies.length > 1
+            ? ` · ${candidate.game.copies.find(copy => copy.id === candidate.copyId)?.library ?? ""}`
+            : ""}
+        </small>
+        {candidate.deviceId && (
+          <small>
+            {candidate.lastUsedOn
+              ? `Último uso registrado: ${formatDate(candidate.lastUsedOn)}`
+              : "Sin uso registrado"}
+          </small>
+        )}
         <p className="rotation-reason">{explainRotationCandidate(candidate)}</p>
         <Disclosure label="Puntuación" value={candidate.score.toFixed(2)} compact>
           <dl>
@@ -53,7 +82,12 @@ export function RotationRecommendationItem({
         <Button
           variant={dashboard ? "ghost" : "primary"}
           size="compact"
-          onClick={() => onActivate(candidate.game.id)}
+          onClick={() =>
+            onActivate(candidate.game.id, {
+              accessId: candidate.copyId,
+              resourceId: candidate.deviceId,
+            })
+          }
         >
           Activar
         </Button>

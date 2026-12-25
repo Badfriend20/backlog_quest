@@ -7,6 +7,7 @@ import {
 } from "../../../shared/kernel/rotationPreferences";
 import { buildRotationPlan } from "./rotation";
 
+const RECENT_DAY = "2026-06-14";
 const REFERENCE_DATE = "2026-06-15T12:00:00.000Z";
 const PRIMARY_DEVICE_ID = "device-primary";
 const SECONDARY_DEVICE_ID = "device-secondary";
@@ -28,6 +29,8 @@ function candidate(
     dependencies: [],
     availableFrom: null,
   };
+  game.copies[0].deviceIds =
+    deviceId && fixture.platforms.some(device => device.id === deviceId) ? [deviceId] : [];
   const item: QueueItem = {
     ...structuredClone(fixture.queue[1]),
     gameId: id,
@@ -248,15 +251,17 @@ describe("buildRotationPlan", () => {
     recent.game.playthroughs = [
       {
         ...journeyTemplate,
+        execution: undefined,
         id: "journey-recent",
         deviceId: PRIMARY_DEVICE_ID,
-        finishedAt: "2026-06-14",
+        finishedAt: RECENT_DAY,
         status: "Terminado",
       },
     ];
     stale.game.playthroughs = [
       {
         ...journeyTemplate,
+        execution: undefined,
         id: "journey-stale",
         deviceId: SECONDARY_DEVICE_ID,
         finishedAt: "2026-05-26",
@@ -282,6 +287,7 @@ describe("buildRotationPlan", () => {
     primary.game.playthroughs = [
       {
         ...journeyTemplate,
+        execution: undefined,
         id: "journey-primary",
         deviceId: PRIMARY_DEVICE_ID,
         finishedAt: "2026-06-11",
@@ -290,6 +296,7 @@ describe("buildRotationPlan", () => {
     ];
     secondary.game.playthroughs = [12, 13, 14].map(day => ({
       ...journeyTemplate,
+      execution: undefined,
       id: "journey-secondary-" + day,
       deviceId: SECONDARY_DEVICE_ID,
       finishedAt: "2026-06-" + day,
@@ -302,6 +309,129 @@ describe("buildRotationPlan", () => {
     );
 
     expect(debts.primary).toBeGreaterThan(debts.secondary);
+  });
+
+  it("propone una copia alternativa vinculada a un dispositivo rezagado sin cambiar la preferencia", () => {
+    const entry = candidate("multi", "Multiplataforma", "Media", 1, PRIMARY_DEVICE_ID);
+    const copy = entry.game.copies[0];
+    entry.game.copies.push({ ...copy, id: "other-copy", deviceIds: [SECONDARY_DEVICE_ID] });
+    const data = withCandidates(entry);
+    const active = createBacklogFixture().games[0].playthroughs[0];
+    entry.game.playthroughs = [
+      {
+        ...active,
+        startedAt: RECENT_DAY,
+        execution: { ...active.execution!, startedOn: RECENT_DAY },
+      },
+    ];
+    const before = structuredClone(data);
+    const options = { referenceDate: REFERENCE_DATE };
+    const plan = buildRotationPlan(data, options);
+    expect(plan.candidates).toHaveLength(1);
+    expect(plan.candidates[0]).toMatchObject({
+      copyId: "other-copy",
+      deviceId: SECONDARY_DEVICE_ID,
+    });
+    expect(plan.candidates[0].lastUsedOn).toBeUndefined();
+    expect(
+      buildRotationPlan(data, { ...options, resourceId: PRIMARY_DEVICE_ID }).candidates[0]
+    ).toMatchObject({ copyId: copy.id, deviceId: PRIMARY_DEVICE_ID, lastUsedOn: RECENT_DAY });
+    expect(data).toEqual(before);
+  });
+
+  it("no considera una planificación ni un evento futuro como uso del dispositivo", () => {
+    const entry = candidate("planned", "Plan", "Media", 1);
+    const data = withCandidates(entry);
+    const active = createBacklogFixture().games[0].playthroughs[0];
+    entry.game.playthroughs = [
+      {
+        ...active,
+        execution: {
+          ...active.execution!,
+          state: "planned",
+          context: { resourceId: SECONDARY_DEVICE_ID },
+          startedOn: undefined,
+        },
+      },
+      {
+        ...active,
+        id: "future",
+        execution: {
+          ...active.execution!,
+          context: { resourceId: SECONDARY_DEVICE_ID },
+          startedOn: "2026-06-17",
+        },
+      },
+    ];
+    const plan = buildRotationPlan(data, { referenceDate: REFERENCE_DATE });
+    expect(plan.candidates[0].lastUsedOn).toBeUndefined();
+    expect(plan.candidates[0].breakdown.rotationDebt).toBe(22);
+  });
+
+  it("atribuye cada contexto transferido al recurso que realmente registró", () => {
+    const first = candidate("first", "Original", "Media", 1, PRIMARY_DEVICE_ID);
+    const second = candidate("second", "Actual", "Media", 2, SECONDARY_DEVICE_ID);
+    const data = withCandidates(first, second);
+    const active = createBacklogFixture().games[0].playthroughs[0];
+    first.game.playthroughs = [
+      {
+        ...active,
+        execution: {
+          ...active.execution!,
+          startedOn: "2026-06-01",
+          context: { resourceId: SECONDARY_DEVICE_ID },
+          previousContexts: [
+            {
+              context: { resourceId: PRIMARY_DEVICE_ID },
+              endedOn: "2026-06-13",
+              snapshot: { scopeTitle: "Campaña" },
+            },
+          ],
+        },
+      },
+    ];
+    const options = { referenceDate: REFERENCE_DATE };
+    const plan = buildRotationPlan(data, options);
+    expect(plan.candidates.map(c => c.lastUsedOn)).toEqual(["2026-06-13", "2026-06-13"]);
+    expect(
+      buildRotationPlan(data, { referenceDate: "2026-06-10" }).candidates.find(
+        c => c.deviceId === PRIMARY_DEVICE_ID
+      )?.lastUsedOn
+    ).toBe("2026-06-01");
+    expect(
+      buildRotationPlan(data, { referenceDate: "2026-06-10" }).candidates.find(
+        c => c.deviceId === SECONDARY_DEVICE_ID
+      )?.lastUsedOn
+    ).toBeUndefined();
+  });
+
+  it("excluye copias retiradas, canales incompatibles y recursos inactivos; usa la alternativa válida", () => {
+    const entry = candidate("multi", "Multi", "Media", 1, PRIMARY_DEVICE_ID);
+    const copy = entry.game.copies[0];
+    entry.game.copies.push(
+      { ...copy, id: "retired", retired: true, deviceIds: [SECONDARY_DEVICE_ID] },
+      { ...copy, id: "valid", platformId: "platform-steam", deviceIds: [SECONDARY_DEVICE_ID] }
+    );
+    const data = withCandidates(entry);
+    data.platforms[0].active = false;
+    const options = { referenceDate: REFERENCE_DATE };
+    expect(buildRotationPlan(data, options).candidates[0]).toMatchObject({
+      copyId: "valid",
+      deviceId: SECONDARY_DEVICE_ID,
+    });
+    data.catalogs.platforms[0].compatibleResourceIds = [PRIMARY_DEVICE_ID];
+    expect(buildRotationPlan(data, options).candidates).toEqual([]);
+  });
+
+  it("respeta la preferencia si las alternativas tienen la misma puntuación", () => {
+    const entry = candidate("multi", "Multi", "Media", 1, PRIMARY_DEVICE_ID);
+    entry.game.copies[0].deviceIds = [SECONDARY_DEVICE_ID, PRIMARY_DEVICE_ID];
+    const data = withCandidates(entry);
+    const result = buildRotationPlan(data, {
+      referenceDate: REFERENCE_DATE,
+      weights: { rotationDebt: 0, devicePriority: 0 },
+    });
+    expect(result.candidates[0].deviceId).toBe(PRIMARY_DEVICE_ID);
   });
 
   it("penaliza moderadamente un dispositivo con misión activa sin excluirlo", () => {

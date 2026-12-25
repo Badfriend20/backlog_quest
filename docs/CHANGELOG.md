@@ -1,5 +1,12 @@
 # Changelog
 
+## 4.0.2 — Prioridad rápida y rotación de dispositivos
+
+- Editar prioridad con el control de Misiones desde Próximos y Lista sugerida; el orden manual conserva el suyo.
+- Evaluar combinaciones de copias y dispositivos compatibles, favorecer recursos rezagados con inicios, transferencias y cierres registrados, y mostrar el último uso conocido.
+- Abrir Activar con la combinación recomendada, sin reescribir las preferencias. Los filtros y el simulador usan las mismas combinaciones.
+- Mantener el documento v5; no requiere reimportación.
+
 ## 4.0.1 — Corregir dispositivos y dar feedback al guardar
 
 - Desde la partida, seleccionar cualquier dispositivo activo y resolver la relación con otra copia compatible o vincularla explícitamente sin salir del editor.

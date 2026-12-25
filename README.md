@@ -1,4 +1,4 @@
-# Backlog Quest v4.0.1
+# Backlog Quest v4.0.2
 
 Aplicación React + TypeScript + Vite para organizar colecciones de actividades, misiones,
 recorridos y planes sin servidor ni cuenta.

@@ -1,7 +1,7 @@
 # Seguimiento de la refactorización de creación
 
 **Rama de trabajo histórica:** `refactor/creation-domain`. **Base anterior:** `ea8094e7`.
-**Versión de publicación:** 4.0.1, documento de espacio v5 (corte original 4.0.0). Este checkpoint acompaña el corte
+**Última versión publicada al iniciar el refinamiento:** 4.0.1, documento de espacio v5 (corte original 4.0.0). Este checkpoint acompaña el corte
 a main; la rama de refactorización no es un fork permanente.
 
 | Bloque                                  | Estado                       | Alcance                                                                                                       |
@@ -11,6 +11,22 @@ a main; la rama de refactorización no es un fork permanente.
 | 3. Partidas y misiones                  | Flujo implementado           | Nueva/continuar/registrar, proyecciones y planificación; documento de ejecuciones, retiro/restauración        |
 | 4. Espacios                             | Flujo implementado           | Inicio limpio, catálogos selectivos, duplicación intencional, vocabulario                                     |
 | 5. Verificación y corte                 | Completado; Pages verificado | Conversión puntual del JSON real, revisión Chromium móvil/escritorio, import/export, main y Pages             |
+
+## Refinamiento de prioridades y rotación — 25-12-2026 (4.0.2)
+
+Base: main `6fff86cf46b1b7b62608df4dd2415e8359dd4539` (4.0.1). Alberto necesita
+editar prioridad desde Próximos y Lista y recuperar dispositivos rezagados. El selector
+compartido se conecta a la acción de prioridad existente; Lista manual ya lo tenía.
+La rotación solo evaluaba la copia/dispositivo preferido y contaba terminaciones.
+Ahora evalúa combinaciones enlazadas y compatibles, contabiliza el último registro
+fechado de cada contexto de ejecución (incluye inicios y transferencias), deduplica por
+recurso/día y mantiene el peso de ocupación y diversidad. La preferencia desempata,
+sin convertirse en una restricción dura; los filtros sí restringen la combinación.
+No se infieren sesiones sin vínculo, ni se inventan fechas. Las tarjetas muestran
+el último uso registrado y Activar abre el editor preseleccionado, sin cambiar
+preferencias ni crear registros. El esquema v5 permanece igual. No hay reimportación.
+Pruebas directas iniciales: 60 aprobadas, incluyendo interacción React con persistencia
+y preselección. Pendiente validación completa, Chromium, integración y Pages.
 
 ## Refinamiento posterior al corte — 25-12-2026 (4.0.1)
 

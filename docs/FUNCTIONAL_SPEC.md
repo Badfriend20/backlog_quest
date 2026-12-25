@@ -116,15 +116,28 @@ participa en el historial de actividad y en Deshacer como los demás movimientos
 Solo los estados `queued` y `replay` son elegibles. Se excluyen los demás estados, en particular
 `paused` y `deferred`, porque expresan decisiones manuales. Disponibilidad y dependencias son
 restricciones duras: una fecha futura o una dependencia sin terminar impide recomendar. Una fecha
-igual al día de referencia ya está disponible. Un recurso preferido desactivado también excluye el
-candidato; la ausencia o un ID desconocido no falla y simplemente elimina los bonus asociados al
-recurso.
+igual al día de referencia ya está disponible. Se consideran las modalidades no retiradas,
+sus canales activos y sus recursos vinculados, activos y compatibles. Un recurso preferido
+desactivado no excluye una actividad si existe otra combinación válida. Sin recursos vinculados
+se puede sugerir una modalidad sin asignar un recurso; nunca se inventa un vínculo. Los filtros
+de canal y recurso también restringen la combinación recomendada.
 
 La puntuación combina prioridad de la actividad, influencia decreciente de la posición manual,
 deuda de rotación derivada del historial, prioridad del recurso y una penalización moderada cuando
-ese recurso ya tiene una misión activa. La deuda está acotada: considera tiempo desde el último uso
-y terminaciones de otros recursos desde entonces; un recurso sin historial recibe una oportunidad
-inicial moderada, no deuda infinita.
+ese recurso ya tiene una misión activa. Cada contexto de recorrido aporta el último dato fechado
+conocido: inicio, cambio real de contexto o cierre. Las planificaciones sin uso y las fechas
+futuras no contabilizan; los registros del mismo recurso y día se deduplican. Las sesiones sin
+relación explícita a un recurso no se atribuyen por inferencia. La deuda suma hasta 24 puntos
+por antigüedad (30 días) y hasta 20 por usos posteriores de otros recursos (4 por cada recurso/día).
+Sin historial, se parte de 22 puntos más los usos de otros recursos, hasta 42. La preferencia
+de copia y recurso de Lista desempata combinaciones de la misma actividad; no es una reserva.
+Cambiar una sugerencia no reescribe la preferencia.
+
+Próximos y la lista sugerida contienen el mismo control de prioridad editable que Misiones y
+el orden manual. El ranking se recalcula al guardar; la posición manual no cambia. La tarjeta
+muestra recurso propuesto, copia cuando hay varias y fecha del último uso registrado o ausencia
+de historial. Activar abre el editor con dicha combinación seleccionada, sin iniciar ni transferir
+un recorrido automáticamente. Las elecciones de la sugerencia se pueden cambiar antes de guardar.
 
 La ventana se construye mediante selección sucesiva. Una tercera recomendación consecutiva del
 mismo recurso recibe una penalización de diversidad cuando existe una alternativa elegible, pero
