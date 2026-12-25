@@ -14,7 +14,7 @@ const checks = [
       pkg.version === lock.version &&
       pkg.version === lock.packages[""].version &&
       pkg.version === release.version &&
-      release.schemaVersion === 2 &&
+      release.schemaVersion === 5 &&
       manifest.description.includes(pkg.version) &&
       navigation.includes("v" + pkg.version),
     message: "La versión de package, lockfile, PWA, interfaz y archivo público debe coincidir.",

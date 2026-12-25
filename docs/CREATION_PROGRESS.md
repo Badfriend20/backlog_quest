@@ -69,6 +69,14 @@ no se despliega un dominio a medio conectar. No es un fork permanente.
   y densidad móvil en fase 7. Se está corrigiendo y verificando antes de integrar a main.
   También se prueba el cierre de recorridos con agenda y la modificación puntual de duración.
 
+- `d73e42c1ded1edea09b5b1979385065a9384df04`: validación general remota exitosa
+  (51860638204), 256 pruebas locales y auditoría privada exitosa. En Chromium
+  (51860638225) pasan creación, calendario, PWA y demás smoke salvo fase 7 en
+  orden manual de 360 px (361 px frente al umbral de 360 px; rotación sugerida
+  ya corregida). La versión de lanzamiento 4.0.0 publicará el esquema v5.
+  Agrupar el encabezado de orden manual y sus resultados como en la rotación
+  sugerida; repetir CI antes de integrar.
+
 ## Evidencia de bloque 1
 
 - Contrato y decisiones: [CREATION_DOMAIN_MODEL](CREATION_DOMAIN_MODEL.md).

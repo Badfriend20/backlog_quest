@@ -217,7 +217,7 @@ El control **Editar misión** permite seleccionar otro contenido existente, camb
 - IDs internos y etiquetas visibles están desacoplados.
 - Cambiar textos de ayuda no altera claves, relaciones ni operaciones.
 - Importar o normalizar nunca borra datos existentes para reconstruirlos artificialmente.
-- Solo se importan respaldos del formato actual con `schemaVersion: 2`; los formatos anteriores o
+- Solo se importan respaldos del formato actual con `schemaVersion: 5`; los formatos anteriores o
   desconocidos se rechazan.
 
 ## Ampliaciones funcionales de 3.0

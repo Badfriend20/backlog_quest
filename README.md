@@ -1,4 +1,4 @@
-# Backlog Quest v3.0.0
+# Backlog Quest v4.0.0
 
 Aplicación React + TypeScript + Vite para organizar colecciones de actividades, misiones,
 recorridos y planes sin servidor ni cuenta.
@@ -43,7 +43,7 @@ La carpeta `dist` queda lista para GitHub Pages o cualquier hosting estático.
 
 El archivo `src/data/backlog.json` contiene el estado inicial anónimo. Los cambios del usuario se
 guardan en `localStorage` y pueden importarse o exportarse como respaldo JSON completo o como conjunto de espacios. La
-aplicación de esta rama importa exclusivamente el documento de espacio v5. El respaldo anterior se convierte por separado; ver [contrato definitivo](docs/CREATION_FINAL_SCHEMA.md).
+aplicación importa exclusivamente el documento de espacio v5. El respaldo anterior se convierte por separado; ver [contrato definitivo](docs/CREATION_FINAL_SCHEMA.md).
 
 ## Documentación
 
@@ -51,11 +51,11 @@ aplicación de esta rama importa exclusivamente el documento de espacio v5. El r
 - [Especificación funcional](docs/FUNCTIONAL_SPEC.md): comportamiento e invariantes de no regresión.
 - [Datos y migración](docs/DATA_AND_MIGRATION.md): persistencia, referencias y compatibilidad.
 - [Agregado rápido](docs/QUICK_COPY.md): identidad, deduplicación y flujo de presets.
-- [Creación y relaciones](docs/CREATION_AND_RELATIONS.md): mapa del modelo y guía de uso actual.
+- [Creación y relaciones](docs/CREATION_AND_RELATIONS.md): auditoría del modelo anterior, como referencia histórica.
 - [Auditoría de creación y relaciones](docs/CREATION_UX_AUDIT.md): problemas reproducidos y prioridades.
 - [Plan de autonomía de creación](docs/CREATION_UX_ROADMAP.md): fases y casos de aceptación.
-- [Creación contextual](docs/CREATION_FLOW.md): contrato de borradores, altas y guardado en la rama de trabajo.
-- [Modelo objetivo](docs/CREATION_DOMAIN_MODEL.md) y [seguimiento](docs/CREATION_PROGRESS.md): contrato en desarrollo, recorrido de trabajo y límites.
+- [Creación contextual](docs/CREATION_FLOW.md): contrato de borradores, altas y guardado.
+- [Modelo objetivo](docs/CREATION_DOMAIN_MODEL.md) y [seguimiento](docs/CREATION_PROGRESS.md): contrato, recorrido de trabajo y límites.
 - [Estilos y temas](docs/STYLING.md): propiedad visual, temas y comportamiento responsivo.
 - [Modo offline y caché](docs/OFFLINE_AND_CACHE.md): PWA, Workbox y actualizaciones.
 - [Pruebas](docs/TESTING.md): validación automática y revisión manual.

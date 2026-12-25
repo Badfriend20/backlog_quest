@@ -120,9 +120,9 @@ export function QueueView({
           </section>
         )}
         {mode === "manual" && (
-          <>
+          <section className="queue-manual" aria-labelledby="manual-heading">
             <div className="queue-section-heading">
-              <h2>
+              <h2 id="manual-heading">
                 Orden manual <small>{items.length}</small>
               </h2>
               {onGroupMove && (
@@ -230,7 +230,7 @@ export function QueueView({
                 </Button>
               </nav>
             )}
-          </>
+          </section>
         )}
       </div>
     </QueueScope>

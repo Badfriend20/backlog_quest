@@ -1,8 +1,8 @@
 # Datos y persistencia
 
-El contrato vigente en la rama de refactorización de creación es
+El contrato vigente de Backlog Quest 4.0.0 es
 [CREATION_FINAL_SCHEMA](CREATION_FINAL_SCHEMA.md). No confundirlo con el formato
-anterior desplegado. Las versiones v1–v4 no se leen ni migran automáticamente; el espacio
+anterior de 3.0.0. Las versiones v1–v4 no se leen ni migran automáticamente; el espacio
 nuevo inicia vacío y los datos existentes se convierten una vez, por fuera de la app,
 con el JSON que aporte Alberto. La [ADR 0004](adr/0004-evolucion-sin-compatibilidad-retroactiva.md)
 establece esta decisión.

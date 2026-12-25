@@ -43,7 +43,7 @@ export function AppNavigation({ activeView, onNavigate }: Readonly<AppNavigation
           </span>
           <div>
             <strong>Backlog Quest</strong>
-            <small>Guardado local · v3.0.0</small>
+            <small>Guardado local · v4.0.0</small>
           </div>
         </div>
         <Button
@@ -73,7 +73,7 @@ export function AppNavigation({ activeView, onNavigate }: Readonly<AppNavigation
               <div>
                 <strong>Backlog Quest</strong>
                 <small>
-                  v3.0.0 · {navigationItems(terms).find(item => item.id === activeView)?.label}
+                  v4.0.0 · {navigationItems(terms).find(item => item.id === activeView)?.label}
                 </small>
               </div>
             </div>

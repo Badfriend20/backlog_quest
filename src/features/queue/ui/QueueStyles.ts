@@ -115,6 +115,10 @@ export const QueueScope = styled.div`
     border: 1px dashed var(--border);
     border-radius: var(--radius-card);
   }
+  .queue-manual > .rotation-empty,
+  .queue-manual > .queue-toolbar {
+    margin-top: 8px;
+  }
   .queue-toolbar {
     display: flex;
     align-items: center;

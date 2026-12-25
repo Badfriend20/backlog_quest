@@ -1,11 +1,13 @@
 # Changelog
 
-## Refactorización de creación — bloque 5, implementación v5 (rama, sin desplegar)
+## 4.0.0 — Refactorización de creación y corte al esquema v5
 
 - Documento único v5 con accesos, recorridos, resultados, agenda y progreso canónicos, sin captura de legado ni migración automática.
 - Claves de espacio, importaciones, exportaciones parciales, paquetes, ejemplos y pruebas en el nuevo formato.
 - Eliminados escritores y lectores transitorios, historial y misiones como proyecciones de recorrido.
-- Conversión del respaldo real y publicación pendientes, ver seguimiento.
+- Respaldo real convertido por separado y auditado en privado; no se incluye en este repositorio.
+- Corrección de excepciones de agenda, conservación del historial al cerrar una misión programada y densidad móvil.
+- Estado de validación y publicación: [seguimiento](CREATION_PROGRESS.md).
 
 ## Refactorización de creación (rama, sin desplegar) — bloque 4
 

@@ -1,7 +1,7 @@
-# Creación y relaciones: cómo funciona Backlog Quest hoy
+# Creación y relaciones: referencia histórica de Backlog Quest 3.0
 
 Estado documentado: Backlog Quest 3.0, `main` en `5cb28d7` (23-12-2026).
-Este documento explica el comportamiento **vigente**, no las mejoras propuestas. La
+Este documento conserva el comportamiento anterior a la refactorización. El contrato publicado de 4.0.0 se documenta en [CREATION_FINAL_SCHEMA](CREATION_FINAL_SCHEMA.md), [CREATION_FLOW](CREATION_FLOW.md), [CREATION_EXECUTION_FLOW](CREATION_EXECUTION_FLOW.md) y [CREATION_WORKSPACE_FLOW](CREATION_WORKSPACE_FLOW.md). La
 [ADR 0004](adr/0004-evolucion-sin-compatibilidad-retroactiva.md) permite rediseñar el modelo
 y reemplazar el formato histórico. Complementa
 [CONTEXT.md](../CONTEXT.md), [especificación funcional](FUNCTIONAL_SPEC.md) y
