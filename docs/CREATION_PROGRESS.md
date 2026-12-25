@@ -27,9 +27,8 @@ no se despliega un dominio a medio conectar. No es un fork permanente.
   desde los recorridos. El espacio vacío no contiene datos personales.
 - Bloque 4: `e8a768fb40716ad87536cd604dcea2574171860c`; bloque 3:
   `36a87d32a4249ad5b754cde603a77191287e6c35`; bloque 2 y 1 constan en el historial de la rama.
-- **Siguiente paso:** solicitar el último JSON a Alberto (paquete de espacios si hay varios),
-  convertirlo fuera de la aplicación, auditar hechos y relaciones, y resolver cualquier ambigüedad.
-  También completar la revisión de navegador. No se alteró un respaldo personal ni main
+- **Siguiente paso:** completar la revisión de navegador y el cierre de CI. El último JSON
+  fue convertido, auditado y entregado de forma privada; consultar el apartado «Cierre del bloque 5». No se alteró un respaldo personal ni main
   (`ea8094e7d60b2c1dfa36f9123653e2f3e9bb8e08`); no declarar aprobado el corte de producción.
 - Checkpoint: actualizar este documento **antes de empezar cada bloque**, después de cada incremento
   verificable y al cerrar. Registrar commit/base, archivos clave, pruebas ejecutadas/fallidas, decisiones,
@@ -55,12 +54,15 @@ no se despliega un dominio a medio conectar. No es un fork permanente.
   de fase 4 reimportaba por error la proyección de prueba en vez del documento exportado.
   Smoke de creación aprobado en Chromium. Corregir ambos casos y ejecutar todos los
   smoke aunque uno falle para detectar posibles regresiones restantes.
-- Se recibió el respaldo más reciente para una conversión puntual en un archivo externo
-  al repositorio. El original no se modifica ni se publica. El análisis independiente
-  de inventario e integridad identifica decisiones puntuales de preferencias y estados;
-  las consultas y sus respuestas se conservan en el chat/entregable privado, no en Git.
-- Estado: aún no publicar a main; verificar CI nuevamente y finalizar la conversión
-  con el documento validado antes de realizar el corte.
+- Se recibió y convirtió el respaldo más reciente en un archivo externo al repositorio.
+  Se verificó inventario, relaciones, fechas, historial, terminaciones, agenda, portadas,
+  preferencias y privacidad; los pocos ajustes de coherencia se comunicaron al usuario.
+  Una auditoría local del archivo v5 y una prueba aislada con el adaptador real
+  (importar, persistir, recargar, exportar y reimportar) pasaron. Se entregó el JSON en
+  privado; el original sigue intacto. Ningún respaldo ni detalle personal se versiona.
+- `2356bf2bcae62bc5cc6c69edbff97357d3685847`: corregidos los dos problemas de scripts CI,
+  validación general remota aprobada (run 51859515347). Browser smoke completo (run 51859515410) todavía en curso al registrar este punto. No publicar a main hasta que
+  la revisión de navegador y cualquier corrección restante estén verificadas.
 
 ## Evidencia de bloque 1
 
