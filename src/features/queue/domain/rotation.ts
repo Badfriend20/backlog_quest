@@ -32,7 +32,8 @@ const MAX_SKIPPED_USES_DEBT = 20;
 const NEW_DEVICE_DEBT = 22;
 const ACTIVE_DEVICE_PENALTY = 14;
 const PINNED_MANUAL_ORDER_BONUS = 32;
-const THIRD_DEVICE_REPEAT_PENALTY = 36;
+const RECOMMENDED_DEVICE_PENALTY = 18;
+const THIRD_DEVICE_REPEAT_PENALTY = 18;
 const DAY_IN_MILLISECONDS = 86_400_000;
 
 interface DeviceActivity {
@@ -79,7 +80,7 @@ export function explainRotationCandidate(candidate: RotationCandidate): string {
   const device = candidate.deviceLabel || "Este recurso";
   const b = candidate.breakdown;
   if (b.diversityAdjustment < 0)
-    return "La repetición del recurso reduce la puntuación para diversificar.";
+    return "El recurso ya aparece en la lista; se aplica una penalización para diversificar.";
   if (
     candidate.deviceId &&
     candidate.item.preferredDeviceId !== candidate.deviceId &&
@@ -239,10 +240,13 @@ function applyDiversity(
   const hasAlternative = remaining.some(
     entry => entry.deviceId && entry.deviceId !== candidate.deviceId
   );
-  const diversityAdjustment =
-    repeatsDevice && hasAlternative
-      ? Math.round(-THIRD_DEVICE_REPEAT_PENALTY * weight * 100) / 100
+  const alreadyRecommended = selected.filter(entry => entry.deviceId === candidate.deviceId).length;
+  const repeatPenalty = repeatsDevice ? THIRD_DEVICE_REPEAT_PENALTY : 0;
+  const penalty =
+    candidate.deviceId && hasAlternative
+      ? alreadyRecommended * RECOMMENDED_DEVICE_PENALTY + repeatPenalty
       : 0;
+  const diversityAdjustment = Math.round(-penalty * weight * 100) / 100;
   return {
     ...candidate,
     score: Math.round((candidate.score + diversityAdjustment) * 100) / 100,

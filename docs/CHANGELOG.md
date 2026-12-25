@@ -3,7 +3,7 @@
 ## 4.0.2 — Prioridad rápida y rotación de dispositivos
 
 - Editar prioridad con el control de Misiones desde Próximos y Lista sugerida; el orden manual conserva el suyo.
-- Evaluar combinaciones de copias y dispositivos compatibles, favorecer recursos rezagados con inicios, transferencias y cierres registrados, y mostrar el último uso conocido.
+- Evaluar combinaciones de copias y dispositivos compatibles, favorecer recursos rezagados con inicios, transferencias y cierres registrados, y mostrar el último uso conocido. Penalizar repeticiones a lo largo de toda la ventana para diversificar.
 - Abrir Activar con la combinación recomendada, sin reescribir las preferencias. Los filtros y el simulador usan las mismas combinaciones.
 - Mantener el documento v5; no requiere reimportación.
 

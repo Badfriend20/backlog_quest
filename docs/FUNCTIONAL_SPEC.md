@@ -139,10 +139,11 @@ muestra recurso propuesto, copia cuando hay varias y fecha del último uso regis
 de historial. Activar abre el editor con dicha combinación seleccionada, sin iniciar ni transferir
 un recorrido automáticamente. Las elecciones de la sugerencia se pueden cambiar antes de guardar.
 
-La ventana se construye mediante selección sucesiva. Una tercera recomendación consecutiva del
-mismo recurso recibe una penalización de diversidad cuando existe una alternativa elegible, pero
-puede aparecer si su prioridad lo justifica o si no quedan alternativas. No existen cuotas ni
-nombres de recursos codificados en el algoritmo.
+La ventana se construye mediante selección sucesiva. Si existe una alternativa elegible, cada
+recomendación anterior del mismo recurso en la ventana resta 18 puntos, y una tercera consecutiva
+resta otros 18; se multiplican por el peso de diversidad. Se favorece repartir toda la ventana,
+no solo romper rachas. La prioridad puede justificar repeticiones; sin alternativas no se penaliza.
+No existen cuotas ni nombres de recursos codificados en el algoritmo.
 
 Un pin futuro sigue excluido hasta `availableFrom`. Cuando está disponible recibe influencia fuerte
 en la sugerencia, sin cambiar `pinnedPosition` ni garantizar una prohibición absoluta sobre otros

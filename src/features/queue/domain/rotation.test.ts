@@ -347,10 +347,12 @@ describe("buildRotationPlan", () => {
       {
         ...active,
         execution: {
-          ...active.execution!,
+          id: "planned",
+          ordinal: 1,
           state: "planned",
+          scope: { kind: "activity" },
           context: { resourceId: SECONDARY_DEVICE_ID },
-          startedOn: undefined,
+          previousContexts: [],
         },
       },
       {
@@ -468,10 +470,33 @@ describe("buildRotationPlan", () => {
 
     expect(plan.candidates.slice(0, 3).map(entry => entry.deviceId)).toEqual([
       PRIMARY_DEVICE_ID,
+      SECONDARY_DEVICE_ID,
+      PRIMARY_DEVICE_ID,
+    ]);
+    expect(plan.candidates[1].game.id).toBe("alternative");
+  });
+
+  it("reparte la ventana entre dispositivos elegibles incluso cuando las repeticiones no son consecutivas", () => {
+    const entries = Array.from({ length: 6 }, (_, index) =>
+      candidate("primary-" + index, "Principal " + index, "Alta", index + 1, PRIMARY_DEVICE_ID)
+    );
+    const data = withCandidates(
+      ...entries,
+      candidate("alternative", "Alternativa", "Alta", 7, SECONDARY_DEVICE_ID),
+      candidate("alternative-two", "Alternativa 2", "Alta", 8, SECONDARY_DEVICE_ID)
+    );
+    const plan = buildRotationPlan(data, {
+      referenceDate: REFERENCE_DATE,
+      limit: 4,
+      weights: { devicePriority: 0 },
+    });
+    expect(plan.candidates.map(c => c.deviceId)).toEqual([
+      PRIMARY_DEVICE_ID,
+      SECONDARY_DEVICE_ID,
       PRIMARY_DEVICE_ID,
       SECONDARY_DEVICE_ID,
     ]);
-    expect(plan.candidates[2].game.id).toBe("alternative");
+    expect(plan.candidates[2].breakdown.diversityAdjustment).toBe(-18);
   });
 
   it("permite tres o más recomendaciones consecutivas si no existen alternativas", () => {

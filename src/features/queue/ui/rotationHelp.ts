@@ -12,5 +12,5 @@ export const ROTATION_HELP: Record<keyof RotationWeights, string> = {
   activeDevicePenalty:
     "Si el recurso candidato ya tiene al menos una misión activa, resta 14 puntos una sola vez. Con peso 2 resta 28; con 0 no penaliza. Un valor alto favorece recursos que están libres.",
   diversityAdjustment:
-    "Resta 36 puntos al intentar recomendar un tercer uso consecutivo del mismo recurso dentro del ranking, si queda una alternativa de otro recurso. Con peso 2 resta 72; con 0 permite repeticiones sin esta penalización. No es una prohibición absoluta.",
+    "Resta 18 puntos por cada recomendación previa del mismo recurso en toda la lista y otros 18 al intentar recomendarlo tres veces seguidas, siempre que quede una alternativa. Con peso 2 duplica esas restas; con 0 no penaliza. Favorece repartir las sugerencias sin imponer cuotas.",
 };

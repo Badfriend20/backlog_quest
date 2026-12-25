@@ -20,7 +20,7 @@ compartido se conecta a la acción de prioridad existente; Lista manual ya lo te
 La rotación solo evaluaba la copia/dispositivo preferido y contaba terminaciones.
 Ahora evalúa combinaciones enlazadas y compatibles, contabiliza el último registro
 fechado de cada contexto de ejecución (incluye inicios y transferencias), deduplica por
-recurso/día y mantiene el peso de ocupación y diversidad. La preferencia desempata,
+recurso/día y mantiene el peso de ocupación. La diversidad ahora resta por cada sugerencia previa del mismo recurso en toda la ventana, además de una penalización adicional por la tercera consecutiva. La preferencia desempata,
 sin convertirse en una restricción dura; los filtros sí restringen la combinación.
 No se infieren sesiones sin vínculo, ni se inventan fechas. Las tarjetas muestran
 el último uso registrado y Activar abre el editor preseleccionado, sin cambiar
