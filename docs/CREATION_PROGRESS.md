@@ -64,6 +64,11 @@ no se despliega un dominio a medio conectar. No es un fork permanente.
   validación general remota aprobada (run 51859515347). Browser smoke completo (run 51859515410) todavía en curso al registrar este punto. No publicar a main hasta que
   la revisión de navegador y cualquier corrección restante estén verificadas.
 
+- Revisión del run 51859515410: fases 3, 4, 6, 7-PWA y 8 aprobadas. Se detectaron
+  fallos de recarga del smoke de creación, persistencia de excepciones de agenda de fase 5
+  y densidad móvil en fase 7. Se está corrigiendo y verificando antes de integrar a main.
+  También se prueba el cierre de recorridos con agenda y la modificación puntual de duración.
+
 ## Evidencia de bloque 1
 
 - Contrato y decisiones: [CREATION_DOMAIN_MODEL](CREATION_DOMAIN_MODEL.md).

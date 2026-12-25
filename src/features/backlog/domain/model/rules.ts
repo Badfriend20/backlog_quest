@@ -216,7 +216,8 @@ export function validateAgenda(agenda?: Agenda) {
   const exceptionIds = new Set<Id>();
   const exceptionSlots = new Set<string>();
   for (const entry of agenda.exceptions) {
-    const key = `${entry.date}:${entry.slotId}`;
+    // A skip and an add may replace a recurring session on the same date and slot.
+    const key = `${entry.date}:${entry.slotId}:${entry.action}`;
     requireRule(
       dateIsValid(entry.date) && VALID_SLOTS.has(entry.slotId) && entry.id.trim(),
       "invalid",
@@ -238,12 +239,12 @@ export function validateAgenda(agenda?: Agenda) {
 }
 
 function occursOn(agenda: Agenda, date: string, slotId: string) {
-  const override = agenda.exceptions.find(item => item.date === date && item.slotId === slotId);
-  return override
-    ? override.action === "add"
-    : agenda.slots.some(
-        slot => slot.weekday === new Date(date + "T12:00:00Z").getUTCDay() && slot.slotId === slotId
-      );
+  const overrides = agenda.exceptions.filter(item => item.date === date && item.slotId === slotId);
+  if (overrides.some(item => item.action === "add")) return true;
+  if (overrides.some(item => item.action === "skip")) return false;
+  return agenda.slots.some(
+    slot => slot.weekday === new Date(date + "T12:00:00Z").getUTCDay() && slot.slotId === slotId
+  );
 }
 
 export function agendaConflicts(first?: Agenda, second?: Agenda, from?: string): boolean {

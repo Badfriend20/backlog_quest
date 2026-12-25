@@ -97,8 +97,7 @@ const journeyFields = shape({
 const journey: Check = v => {
   if (!isRecord(v) || !journeyFields(v)) return false;
   const closed = ["finished", "completed", "abandoned"].includes(String(v.state));
-  if (closed)
-    return v.completion !== undefined && v.snapshot !== undefined && v.agenda === undefined;
+  if (closed) return v.completion !== undefined && v.snapshot !== undefined;
   return v.completion === undefined && v.snapshot === undefined && v.endedOn === undefined;
 };
 const access = shape({

@@ -21,8 +21,14 @@ export function missionAgenda(data: QuestData, mission?: Mission): Agenda | unde
     durationMin: rule?.durationMin ?? 30,
     durationMax: rule?.durationMax ?? 60,
     exceptions: exceptions.map(item => ({
-      ...item,
+      id: item.id,
+      date: item.date,
+      action: item.action,
       slotId: (item.slotId ?? mission?.slotId ?? "flexible") as SlotId,
+      changeId: item.changeId,
+      notes: item.notes,
+      durationMin: item.durationMin,
+      durationMax: item.durationMax,
     })),
   };
 }

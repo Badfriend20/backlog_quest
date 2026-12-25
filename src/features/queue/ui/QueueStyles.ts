@@ -13,6 +13,11 @@ export const QueueScope = styled.div`
     gap: 10px;
     min-width: 0;
   }
+  @media (max-width: 760px) {
+    .queue-layout {
+      gap: 6px;
+    }
+  }
   .queue-summary {
     display: flex;
     justify-content: space-between;
@@ -36,6 +41,11 @@ export const QueueScope = styled.div`
     flex-wrap: wrap;
     gap: 6px 10px;
     margin-bottom: 6px;
+  }
+  @media (max-width: 760px) {
+    .queue-section-heading {
+      margin-bottom: 4px;
+    }
   }
   .queue-section-heading h2 {
     font-size: 1.12rem;

@@ -34,7 +34,8 @@ de las pantallas, no un segundo formato de almacenamiento.
 - La agenda (franjas, duración, excepciones) pertenece al recorrido. Un plan sin
   calendario fijo es válido. No hay tablas raíz de misiones, partidas, reglas ni excepciones.
 - Los recorridos cerrados guardan resultado, fecha final si se conoce y una captura
-  de nombres históricos; la misión deja de existir como tarea abierta. Se protege la
+  de nombres históricos; la agenda previa puede conservarse como hecho histórico, pero
+  deja de proyectarse en el plan y la misión deja de existir como tarea abierta. Se protege la
   identidad de las relaciones referenciadas; una captura histórica no exige mantener
   los nombres actuales iguales.
 - El progreso guarda `checkpoint`, `lastPlayedAt` y `untrackedCompletions`:

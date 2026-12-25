@@ -231,13 +231,13 @@ try {
     .selectOption(mission.id + "|first");
   await button("Omitir solo esta sesión").click();
   await page.waitForFunction(
-    id =>
+    ({ id, date }) =>
       globalThis
         .readQuestSmoke("backlog-quest:data:v5")
         .scheduleOverrides.some(
-          o => o.missionId === id && o.action === "skip" && o.slotId === "first"
+          o => o.missionId === id && o.date === date && o.action === "skip" && o.slotId === "first"
         ),
-    mission.id
+    { id: mission.id, date: today }
   );
   assert.deepEqual((await state()).scheduleRules, ruleBefore);
   assert.ok(

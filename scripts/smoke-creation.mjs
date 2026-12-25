@@ -15,7 +15,7 @@ const name = "Nuevo juego";
 await fs.mkdir("artifacts/v3", { recursive: true });
 
 async function verify(viewport) {
-  const context = await browser.newContext({ viewport });
+  const context = await browser.newContext({ viewport, serviceWorkers: "block" });
   const page = await context.newPage();
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));

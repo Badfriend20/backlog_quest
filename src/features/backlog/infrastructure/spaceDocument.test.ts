@@ -3,6 +3,12 @@ import { createBacklogFixture } from "../../../shared/testing/backlogFixture";
 import { exportPartial } from "../../../shared/kernel/partialExport";
 import { duplicateWorkspaceData } from "../../../shared/kernel/workspaceCopy";
 import { saveExecution, closeExecution } from "../application/executionCommands";
+import { updateExecutionAgendas } from "../application/executionModel";
+import {
+  applyCalendarChange,
+  removeCalendarChange,
+} from "../../../shared/kernel/calendarOverrides";
+import { generateSchedule } from "../../../shared/kernel/questSelectors";
 import { encodeSpaceDocument, serializeSpaceDocument } from "./spaceDocument";
 import { decodeSpaceDocument } from "./spaceDocument";
 import emptyDocument from "../../../data/backlog.json";
@@ -107,6 +113,69 @@ describe("documento de espacio", () => {
     expect(restored.games[1].progress.completions).toBe(1);
     expect(restored.games[1].playthroughs.at(-1)?.execution?.id).toBe(mission.playthroughId);
     expect(restored.missions[0].id).toBe(initial.missions[0].id);
+  });
+  it.each(["first", "flexible"])("persiste una excepción en %s y permite restaurarla", slotId => {
+    const initial = createBacklogFixture();
+    const mission = initial.missions[0];
+    const date = "2030-02-04";
+    const changed = applyCalendarChange(
+      initial,
+      {
+        date,
+        missionId: mission.id,
+        action: "move",
+        sourceSlot: "first",
+        targetDate: date,
+        slotId,
+        durationMin: 40,
+        durationMax: 90,
+        notes: "Sesión excepcional",
+      },
+      date
+    );
+    expect(changed.error).toBeUndefined();
+    const data = updateExecutionAgendas(changed.data);
+    const doc = JSON.parse(serializeSpaceDocument(data));
+    const exceptions = doc.activities[0].journeys[0].agenda.exceptions;
+    expect(exceptions).toHaveLength(2);
+    expect(exceptions[0]).not.toHaveProperty("missionId");
+    expect(exceptions[1]).not.toHaveProperty("missionId");
+    const restored = decodeSpaceDocument(doc);
+    const projected = generateSchedule(restored, new Date(date + "T12:00:00"), 1)[0].missions;
+    expect(projected).toHaveLength(1);
+    expect(projected[0]).toMatchObject({ slotId, durationMin: 40, durationMax: 90 });
+    const undone = updateExecutionAgendas(removeCalendarChange(restored, projected[0].overrideId!));
+    const original = decodeSpaceDocument(JSON.parse(serializeSpaceDocument(undone)));
+    expect(original.scheduleOverrides).toEqual([]);
+    expect(
+      generateSchedule(original, new Date(date + "T12:00:00"), 1)[0].missions[0]
+    ).toMatchObject({
+      slotId: "first",
+      durationMin: 30,
+      durationMax: 60,
+    });
+  });
+  it("conserva la agenda histórica al cerrar un recorrido sin proyectar nuevas sesiones", () => {
+    const initial = createBacklogFixture();
+    const mission = initial.missions[0];
+    const closed = closeExecution(initial, mission.id, {
+      result: "Terminado",
+      scope: "game",
+      replayIntent: "no",
+      copyId: "",
+      device: "",
+      deviceId: "",
+      notes: "",
+    });
+    const doc = JSON.parse(serializeSpaceDocument(closed));
+    expect(doc.activities[0].journeys[0].agenda).toEqual(
+      initial.games[0].playthroughs[0].execution?.agenda
+    );
+    const restored = decodeSpaceDocument(doc);
+    expect(restored.missions).toEqual([]);
+    expect(restored.scheduleRules).toEqual([]);
+    expect(restored.scheduleOverrides).toEqual([]);
+    expect(restored.games[0].playthroughs[0].execution?.state).toBe("finished");
   });
   it("evita exportar parcialmente una ejecución abierta sin su misión y agenda", () => {
     const initial = createBacklogFixture();
