@@ -1,6 +1,6 @@
 # Plan de mejora: crear por intención, no por estructura de datos
 
-**Plan revisado el 24-12-2026 — bloques 1 y 2 (modelo y creación) implementados en rama de refactorización; recorridos y corte final pendientes.**
+**Plan de refactorización — bloques 1–5 implementados en el candidato 4.0.0; consultar el seguimiento para evidencia de corte y aceptación independiente.**
 Consultar el [modelo objetivo](CREATION_DOMAIN_MODEL.md) y el [seguimiento](CREATION_PROGRESS.md). Derivada de la [auditoría de creación](CREATION_UX_AUDIT.md).
 El objetivo es poder iniciar un espacio y mantener títulos, relaciones y recorridos sin crear
 o modificar JSON a mano ni conocer el modelo técnico. Esta propuesta debe validarse por

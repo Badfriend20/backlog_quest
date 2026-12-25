@@ -1,23 +1,23 @@
 # Seguimiento de la refactorización de creación
 
-**Rama:** `refactor/creation-domain`. **Base:** `ea8094e7` en main.
-Este trabajo es una excepción a la integración inmediata descrita en CONTEXT: se conserva una
-rama independiente hasta que exista un incremento funcional completo y datos protegidos,
-no se despliega un dominio a medio conectar. No es un fork permanente.
+**Rama de trabajo histórica:** `refactor/creation-domain`. **Base anterior:** `ea8094e7`.
+**Versión de publicación:** 4.0.0, documento de espacio v5. Este checkpoint acompaña el corte
+a main; la rama de refactorización no es un fork permanente.
 
-| Bloque                                  | Estado                                      | Alcance                                                                                                       |
-| --------------------------------------- | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| 1. Modelo y relaciones                  | Núcleo implementado                         | Modelo canónico, comandos, proyecciones, invariantes, diagnóstico de transición                               |
-| 2. Creación de actividades y relaciones | Implementado en rama                        | Definir frontera persistente, altas contextualizadas y borrador transaccional; integrar operaciones de modelo |
-| 3. Partidas y misiones                  | Flujo implementado                          | Nueva/continuar/registrar, proyecciones y planificación; documento de ejecuciones, retiro/restauración        |
-| 4. Espacios                             | Flujo implementado                          | Inicio limpio, catálogos selectivos, duplicación intencional, vocabulario                                     |
-| 5. Verificación y corte                 | Implementación v5 validada; corte pendiente | Conversión puntual del JSON real, revisión Chromium móvil/escritorio, import/export, main y Pages             |
+| Bloque                                  | Estado                             | Alcance                                                                                                       |
+| --------------------------------------- | ---------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| 1. Modelo y relaciones                  | Implementado                       | Modelo canónico, comandos, proyecciones, invariantes, diagnóstico de transición                               |
+| 2. Creación de actividades y relaciones | Implementado                       | Definir frontera persistente, altas contextualizadas y borrador transaccional; integrar operaciones de modelo |
+| 3. Partidas y misiones                  | Flujo implementado                 | Nueva/continuar/registrar, proyecciones y planificación; documento de ejecuciones, retiro/restauración        |
+| 4. Espacios                             | Flujo implementado                 | Inicio limpio, catálogos selectivos, duplicación intencional, vocabulario                                     |
+| 5. Verificación y corte                 | Corte aprobado; verificación Pages | Conversión puntual del JSON real, revisión Chromium móvil/escritorio, import/export, main y Pages             |
 
 ## Punto de retoma — 25-12-2026
 
-- Último incremento funcional: **bloque 5**, commit `03fc4263d91ea34ce72dedd2118350ab46757abe`.
+- Último incremento funcional: **bloque 5**, candidato 4.0.0 `6f0ebcee1895582e8f6427a576e9f4492cb12474`.
+  Implementación inicial del esquema: `03fc4263d91ea34ce72dedd2118350ab46757abe`.
   Checkpoint inicial: `72925f6c757b9dc6765b1be38473933cdb890e57`.
-  `npm run validate` pasó: **253 pruebas en 56 archivos**, formato, lint, codificación,
+  Validación inicial: **253 pruebas en 56 archivos**, formato, lint, codificación,
   arquitectura, TypeScript, Vite/PWA, configuración de Pages. Se retiraron pruebas de
   migradores y escritores eliminados y se agregaron casos del contrato estricto v5.
   Se probó el ciclo exacto del ejemplo ficticio de videojuegos con la auditoría local.
@@ -27,13 +27,14 @@ no se despliega un dominio a medio conectar. No es un fork permanente.
   desde los recorridos. El espacio vacío no contiene datos personales.
 - Bloque 4: `e8a768fb40716ad87536cd604dcea2574171860c`; bloque 3:
   `36a87d32a4249ad5b754cde603a77191287e6c35`; bloque 2 y 1 constan en el historial de la rama.
-- **Siguiente paso:** completar la revisión de navegador y el cierre de CI. El último JSON
-  fue convertido, auditado y entregado de forma privada; consultar el apartado «Cierre del bloque 5». No se alteró un respaldo personal ni main
-  (`ea8094e7d60b2c1dfa36f9123653e2f3e9bb8e08`); no declarar aprobado el corte de producción.
+- **Siguiente paso:** verificar el [workflow de publicación](https://github.com/Badfriend20/backlog_quest/actions/workflows/deploy.yml) del commit de main y confirmar `version.json` en [Pages](https://badfriend20.github.io/backlog_quest/version.json). El corte de código se aprobó por CI. El último JSON fue convertido,
+  auditado y entregado de forma privada; consultar «Cierre del bloque 5». No se versionan datos personales.
+  Una vez publicado, Alberto importará el respaldo v5 desde Configuración → Importar JSON → Reemplazar datos
+  y realizará la prueba independiente en su equipo a partir de Pages.
 - Checkpoint: actualizar este documento **antes de empezar cada bloque**, después de cada incremento
   verificable y al cerrar. Registrar commit/base, archivos clave, pruebas ejecutadas/fallidas, decisiones,
-  límites, siguiente trabajo y pasos exactos de retoma. Si se interrumpe el chat, usar la rama remota como
-  fuente de verdad; no repetir bloques completados ni fusionar a main sin completar el corte.
+  límites, siguiente trabajo y pasos exactos de retoma. Si se interrumpe el chat, usar main como
+  fuente de verdad después del corte; no repetir bloques completados.
 - Regla explícita de Alberto, ratificada durante el bloque 3: **no hay requisito de backward compatibility**.
   Se pueden cambiar o eliminar las estructuras, contratos, nombres, APIs, IDs técnicos y formatos anteriores
   cuando haya un modelo mejor. Preservar los hechos reales (partidas, progreso, fechas conocidas, notas,
@@ -77,7 +78,22 @@ no se despliega un dominio a medio conectar. No es un fork permanente.
   Agrupar el encabezado de orden manual y sus resultados como en la rotación
   sugerida; repetir CI antes de integrar.
 
-## Evidencia de bloque 1
+- Candidato 4.0.0 `6f0ebcee1895582e8f6427a576e9f4492cb12474`: validación local completa
+  (**256 pruebas / 56 archivos**, formato, lint, arquitectura, build y PWA); validación remota
+  [51861078886](https://github.com/Badfriend20/backlog_quest/actions/runs/51861078886) exitosa.
+  Browser [51861078923](https://github.com/Badfriend20/backlog_quest/actions/runs/51861078923) exitosa:
+  ocho grupos smoke, Chromium móvil y escritorio, PWA offline/actualización, accesibilidad y persistencia.
+  Aprobado el corte a main. La prueba independiente de Alberto permanece por realizar en Pages; no equivale a CI.
+  Correcciones: excepciones canónicas sin campos de proyección; guardado real antes de informar éxito;
+  agenda histórica al cerrar recorrido; excepción de cambio de duración compatible con la recurrencia;
+  agrupación del encabezado de orden manual y correcta densidad móvil. La aplicación muestra 4.0.0
+  y `version.json` declara versión de respaldo 5.
+
+## Evidencia histórica por bloques — estado antes del corte
+
+Estos apartados registran lo comprobado en cada incremento; para el estado vigente usar el checkpoint superior.
+
+### Evidencia de bloque 1
 
 - Contrato y decisiones: [CREATION_DOMAIN_MODEL](CREATION_DOMAIN_MODEL.md).
 - Núcleo: `model.ts`, `catalog.ts`, `journeys.ts`, `rules.ts`, `projections.ts`,
@@ -90,7 +106,7 @@ no se despliega un dominio a medio conectar. No es un fork permanente.
 - No se ha convertido ni alterado un respaldo personal; los seis ejemplos se leen en pruebas.
 - Ausencia de vínculo real no debe provocar un registro ficticio ni bloquear por defecto.
 
-## Evidencia de bloque 2
+### Evidencia de bloque 2
 
 - [Guía y contrato de creación](CREATION_FLOW.md), con inventario de la futura envoltura por espacio.
 - Alta mínima (sin contenido principal automático), accesos y contenidos desde el detalle o desde el mismo editor;
@@ -104,7 +120,7 @@ no se despliega un dominio a medio conectar. No es un fork permanente.
 - Se usa un puente temporal acotado para proyectar las altas canónicas al documento de trabajo que leen las
   pantallas antiguas. No se despliega ni se convierte información personal. El retiro histórico completo espera al bloque 3.
 
-## Evidencia de bloque 3
+### Evidencia de bloque 3
 
 - Contrato y flujo: [CREATION_EXECUTION_FLOW](CREATION_EXECUTION_FLOW.md).
 - Un editor contextual de partida con cuatro intenciones (nueva, continuar, planificar y pasada).
@@ -129,7 +145,7 @@ no se despliega un dominio a medio conectar. No es un fork permanente.
   y tipos anteriores que aún existen como transición y cerrar con el único formato nuevo. No se tocó un respaldo
   personal ni main. El bloque 5 conserva responsabilidad de prueba y corte global.
 
-## Evidencia de bloque 4
+### Evidencia de bloque 4
 
 - [Flujo de espacios y persistencia](CREATION_WORKSPACE_FLOW.md). El nombre del espacio activo
   abre su gestión directamente. Nuevo espacio vacío, perfil general inicialmente y editable,
@@ -154,7 +170,7 @@ no se despliega un dominio a medio conectar. No es un fork permanente.
   Falta la conversión real, revisión de transferencias parciales, integridad global y retiro
   de proyecciones/campos/lectores transitorios. No desplegar aún.
 
-## Evidencia de bloque 5
+### Evidencia de bloque 5
 
 - Contrato actual: [CREATION_FINAL_SCHEMA](CREATION_FINAL_SCHEMA.md).
   `spaceRecords.ts`, `spaceValidation.ts` y `spaceDocument.ts` definen y validan
@@ -174,17 +190,19 @@ no se despliega un dominio a medio conectar. No es un fork permanente.
 - Validación completa local exitosa (253/56), sintaxis de los scripts smoke comprobada y
   auditoría local de ejemplo exacta. Los smoke Chromium se actualizaron al formato v5,
   pero en el entorno de ejecución no hay módulo ESM de Playwright ni binario de Chromium:
-  `node scripts/smoke-creation.mjs` devuelve ERR_MODULE_NOT_FOUND. Permanece pendiente
-  comprobar la ejecución de CI de la rama y revisión física de escritorio/móvil.
-- No hubo transformación de datos reales ni integración a main. La reducción del número de
+  `node scripts/smoke-creation.mjs` devolvió ERR_MODULE_NOT_FOUND en aquel entorno.
+  La revisión automatizada de navegador se completó posteriormente en GitHub Actions; ver checkpoint superior.
+- En la implementación inicial del bloque 5 todavía no había transformación de datos reales ni integración a main. La reducción del número de
   pruebas frente a bloque 4 corresponde a la retirada de migradores, diagnóstico de transición y
   escritores alternativos, no a fallos ignorados. El código y los ejemplos están en la rama.
 
 ## Cómo retomar el cierre del bloque 5
 
-1. Abrir `refactor/creation-domain`; leer CONTEXT, ADR 0004, [esquema v5](CREATION_FINAL_SCHEMA.md),
-   [roadmap](CREATION_UX_ROADMAP.md) y este checkpoint. No repetir la implementación de bloques 1–5.
-2. Solicitar a Alberto su último JSON o paquete. Conservar el original verificable sin modificar;
+1. Consultar el checkpoint superior y abrir main si el corte ya se publicó; si aún está pendiente,
+   abrir `refactor/creation-domain`. Leer CONTEXT, ADR 0004, [esquema v5](CREATION_FINAL_SCHEMA.md),
+   [roadmap](CREATION_UX_ROADMAP.md) y este checkpoint. No repetir bloques 1–5.
+2. Solo si se requiere una nueva conversión, solicitar a Alberto su último JSON o paquete.
+   El respaldo v5 de este corte ya fue auditado y entregado. Conservar el original verificable sin modificar;
    convertir una copia **una sola vez, fuera de la aplicación**. No subir datos privados al repo.
    Reportar inventario comparado y discrepancias de hechos. No inventar fechas, progreso ni
    relaciones; consultar los casos ambiguos. Entregar el JSON v5 importable una vez validado.
