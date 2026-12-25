@@ -1,15 +1,18 @@
+import { projectSpaceForSmoke, packSmokeSpace } from "./space-smoke-helpers.mjs";
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import { chromium } from "playwright";
 import { createRequire } from "node:module";
 const browser = await chromium.launch();
 const base = "http://127.0.0.1:4173/";
-const key = "backlog-quest:data:v2";
+const key = "backlog-quest:data:v5";
 const out = "artifacts/v3";
 const axePath = createRequire(import.meta.url).resolve("axe-core/axe.min.js");
 const read = async profile =>
-  JSON.parse(
-    await fs.readFile("public/examples/backlog-quest-ejemplo-" + profile + ".json", "utf8")
+  projectSpaceForSmoke(
+    JSON.parse(
+      await fs.readFile("public/examples/backlog-quest-ejemplo-" + profile + ".json", "utf8")
+    )
   );
 const results = [];
 async function context(data, options = {}) {
@@ -25,7 +28,7 @@ async function context(data, options = {}) {
     ({ data, key }) => {
       if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(data));
     },
-    { data, key }
+    { data: packSmokeSpace(data), key }
   );
   await page.goto(base);
   await page.locator("main h1").waitFor();
@@ -685,6 +688,7 @@ try {
     pinned: false,
     pinnedPosition: null,
     preferredCopyId: g.copies[0].id,
+    preferredDeviceId: g.copies[0].deviceIds[0],
   }));
   large.missions = [];
   large.scheduleRules = [];

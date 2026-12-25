@@ -1,14 +1,12 @@
-import type { Activity, Journey, Mission, QuestData } from "../../../shared/kernel/quest";
+import type { Activity, Mission, QuestData } from "../../../shared/kernel/quest";
 import type {
   Activity as CanonicalActivity,
   Agenda,
-  Journey as CanonicalJourney,
-  Scope,
-  ExecutionContext,
   SlotId,
+  QuestModel,
 } from "../../../shared/kernel/journeyModel";
 import { readCreationCatalog } from "../../../shared/kernel/creationDraft";
-import { copyDeviceIds, resolveCopyPlatform } from "../../../shared/kernel/questSelectors";
+import { copyDeviceIds } from "../../../shared/kernel/questSelectors";
 import { catalogModel } from "./creationCatalog";
 import { requireRule, isClosed, validateScope, validateContext } from "../domain/model/rules";
 
@@ -29,93 +27,15 @@ export function missionAgenda(data: QuestData, mission?: Mission): Agenda | unde
   };
 }
 
-function legacyState(play: Journey, mission?: Mission): CanonicalJourney["state"] {
-  if (play.status === "Completado") return "completed";
-  if (play.status === "Terminado" || mission?.status === "finished") return "finished";
-  if (play.status === "Abandonado" || mission?.status === "abandoned") return "abandoned";
-  if (mission) return mission.status;
-  if (play.status === "En curso") return "active";
-  if (play.status === "Pendiente" && !play.startedAt) return "planned";
-  return "paused";
-}
-
-function importJourney(
-  data: QuestData,
-  game: Activity,
-  play: Journey,
-  mission?: Mission
-): CanonicalJourney {
-  if (play.execution) return play.execution;
-  const state = legacyState(play, mission);
-  const rawContent = play.contentId || mission?.contentId;
-  const content = game.contents.find(item => item.id === rawContent);
-  const context: ExecutionContext = {
-    accessId: play.copyId || mission?.copyId || undefined,
-    resourceId: play.deviceId || mission?.activeDeviceId || undefined,
-  };
-  const closed = state === "finished" || state === "completed" || state === "abandoned";
-  let scope: Scope = { kind: "activity" };
-  if (content) scope = { kind: "content", contentId: content.id };
-  else if (closed && (play.contentTitle || mission?.contentTitle))
-    scope = { kind: "historical-content", title: play.contentTitle || mission!.contentTitle };
-  const completion = content?.type === "dlc" ? "content" : "activity";
-  const base = {
-    id: play.id,
-    ordinal: play.number,
-    scope,
-    context,
-    previousContexts: [],
-    startedOn: play.startedAt?.slice(0, 10) || undefined,
-    notes: play.notes || mission?.notes,
-    agenda: missionAgenda(data, mission),
-  };
-  if (!closed) return { ...base, state };
-  return {
-    ...base,
-    state,
-    endedOn: play.finishedAt?.slice(0, 10) || undefined,
-    completion: state === "abandoned" ? "none" : completion,
-    snapshot: {
-      scopeTitle: play.contentTitle || mission?.contentTitle || game.title,
-      channelName: play.platform,
-      resourceName: play.device,
-    },
-  };
-}
-
-function legacyMissionJourney(data: QuestData, game: Activity, mission: Mission): CanonicalJourney {
-  return importJourney(
-    data,
-    game,
-    {
-      id: mission.playthroughId || mission.id,
-      number: Math.max(0, ...game.playthroughs.map(play => play.number)) + 1,
-      status: "En curso",
-      startedAt: mission.startedAt || null,
-      finishedAt: mission.finishedAt,
-      notes: mission.notes,
-      platform: game.copies.find(copy => copy.id === mission.copyId)?.library ?? "",
-      device: mission.activeDevice,
-    },
-    mission
-  );
-}
-
 function modelActivity(data: QuestData, game: Activity): CanonicalActivity {
-  const missions = data.missions.filter(item => item.gameId === game.id);
-  const journeys = game.playthroughs.map(play =>
-    importJourney(
-      data,
-      game,
-      play,
-      missions.find(item => item.playthroughId === play.id)
-    )
-  );
-  for (const mission of missions) {
-    if (["finished", "abandoned"].includes(mission.status)) continue;
-    if (!journeys.some(item => item.id === mission.playthroughId || item.id === mission.id))
-      journeys.push(legacyMissionJourney(data, game, mission));
-  }
+  const journeys = game.playthroughs.map(play => {
+    requireRule(
+      play.execution && play.id === play.execution.id,
+      "invalid",
+      "Falta el recorrido canónico."
+    );
+    return play.execution;
+  });
   return {
     id: game.id,
     title: game.title,
@@ -127,7 +47,7 @@ function modelActivity(data: QuestData, game: Activity): CanonicalActivity {
     accesses: game.copies.map(copy => ({
       id: copy.id,
       retired: copy.retired,
-      channelId: resolveCopyPlatform(data.catalogs.platforms, copy.platformId, copy.library)?.id,
+      channelId: copy.platformId,
       accessMethodId: copy.ownership || undefined,
       allowedResourceIds: copyDeviceIds(data, copy),
     })),
@@ -138,22 +58,35 @@ function modelActivity(data: QuestData, game: Activity): CanonicalActivity {
       kind: kind[content.type],
     })),
     journeys,
-    sessions: [],
-    untrackedCompletions: 0,
+    sessions: game.sessions ?? [],
+    untrackedCompletions:
+      game.progress.completions - journeys.filter(item => item.completion === "activity").length,
   };
 }
 
-export function executionModel(data: QuestData) {
+export function executionModel(data: QuestData): QuestModel {
   return {
     ...catalogModel(readCreationCatalog(data)),
     activities: data.games.map(game => modelActivity(data, game)),
+    queue: data.queue.map(item => ({
+      activityId: item.gameId,
+      intent:
+        ({ replay: "repeat", "replay-later": "maybe" } as const)[
+          item.state as "replay" | "replay-later"
+        ] ?? "next",
+      preferredContext:
+        item.preferredCopyId || item.preferredDeviceId
+          ? { accessId: item.preferredCopyId ?? undefined, resourceId: item.preferredDeviceId }
+          : undefined,
+      pinned: item.pinned,
+    })),
   };
 }
 
 export function findMissionJourney(data: QuestData, missionId: string) {
   const mission = data.missions.find(item => item.id === missionId);
   requireRule(mission, "not-found", "La misión ya no existe.");
-  return { activityId: mission.gameId, journeyId: mission.playthroughId || mission.id };
+  return { activityId: mission.gameId, journeyId: mission.id };
 }
 
 /** Calendar UI edits the projected rules; absorb its explicit change into the owning execution. */
@@ -177,13 +110,7 @@ export function protectExecutionContexts(data: QuestData) {
   const model = executionModel(data);
   for (const activity of model.activities) {
     for (const journey of activity.journeys) {
-      if (
-        !data.games
-          .find(item => item.id === activity.id)
-          ?.playthroughs.some(item => item.id === journey.id && item.execution) ||
-        isClosed(journey)
-      )
-        continue;
+      if (isClosed(journey)) continue;
       validateScope(activity, journey.scope);
       validateContext(model, activity, journey.context);
     }

@@ -73,7 +73,12 @@ function collectReferences(current: QuestData, incoming: QuestData, selected: Ac
   const resourceIds = new Set(
     selected.flatMap(game => [
       ...game.copies.flatMap(copy => copy.deviceIds ?? []),
-      ...game.playthroughs.flatMap(play => (play.deviceId ? [play.deviceId] : [])),
+      ...game.playthroughs.flatMap(play =>
+        [
+          play.deviceId,
+          ...(play.execution?.previousContexts.map(item => item.context.resourceId) ?? []),
+        ].filter((id): id is string => typeof id === "string" && Boolean(id))
+      ),
     ])
   );
   const channelIds = new Set(

@@ -99,7 +99,7 @@ export function projectAgenda(data: QuestData, execution: CanonicalJourney, miss
   };
 }
 
-/** Runtime projections. Only the touched execution is rewritten; unrelated legacy facts remain intact. */
+/** Runtime projections. Only the touched execution changes; unrelated facts remain intact. */
 export function projectExecution(
   data: QuestData,
   activityId: string,
@@ -159,7 +159,7 @@ export function projectExecution(
     progress: {
       ...game.progress,
       completions: completed,
-      replays: Math.max(game.progress.replays, completed - 1),
+      replays: Math.max(0, completed - 1),
       lastPlayedAt: latestPlayed,
     },
   };
@@ -182,8 +182,19 @@ export function projectExecution(
     ].slice(0, 200),
     meta: { ...data.meta, updatedAt: new Date().toISOString() },
   };
-  if (historyOnly) return base;
-  const id = missionId ?? execution.id;
+  if (historyOnly || isClosed(execution))
+    return {
+      ...base,
+      missions: data.missions.filter(item => item.id !== execution.id),
+      scheduleRules: data.scheduleRules.filter(item => item.missionId !== execution.id),
+      scheduleOverrides: data.scheduleOverrides.filter(item => item.missionId !== execution.id),
+      queue: historyOnly
+        ? data.queue
+        : data.queue.map(item =>
+            item.gameId === activityId ? { ...item, state: queueState } : item
+          ),
+    };
+  const id = execution.id;
   const mission = missionProjection(game, play, execution, id);
   return {
     ...base,

@@ -34,7 +34,7 @@ export interface ActivityVariant {
 }
 
 export interface Journey {
-  /** Canonical record; all other fields are temporary read projections. */
+  /** Canonical record; remaining fields are derived presentation data. */
   execution?: CanonicalJourney;
   id: string;
   number: number;
@@ -231,7 +231,7 @@ export interface Channel {
   id: string;
   name: string;
   active: boolean;
-  /** Undefined: unrestricted (legacy); an empty array: no compatible resources. */
+  /** Undefined: unrestricted; an empty array: no compatible resources. */
   compatibleResourceIds?: string[];
 }
 
@@ -410,7 +410,7 @@ export interface AppPreferences {
 }
 
 export interface QuestData {
-  schemaVersion: 2;
+  schemaVersion: 5;
   meta: {
     title: string;
     createdAt: string;

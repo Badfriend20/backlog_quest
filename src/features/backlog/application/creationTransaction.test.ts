@@ -4,7 +4,7 @@ import {
   readCreationCatalog,
   type CreationTransaction,
 } from "../../../shared/kernel/creationDraft";
-import { normalizeBacklog } from "../infrastructure/migration";
+import { decodeSpaceDocument, encodeSpaceDocument } from "../infrastructure/spaceDocument";
 import { createCatalogEntry } from "./creationCatalog";
 import { applyCreationTransaction } from "./creationTransaction";
 import type { Activity, QuestData } from "../../../shared/kernel/quest";
@@ -72,7 +72,7 @@ describe("transacción de creación sobre el núcleo objetivo", () => {
     const data = createBacklogFixture();
     const initial = structuredClone(data);
     const next = applyCreationTransaction(data, draft(data));
-    const reloaded = normalizeBacklog(JSON.parse(JSON.stringify(next)));
+    const reloaded = decodeSpaceDocument(JSON.parse(JSON.stringify(encodeSpaceDocument(next))));
     expect(reloaded.games.at(-1)).toMatchObject({
       title,
       copies: [],

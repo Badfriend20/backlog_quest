@@ -13,7 +13,7 @@ import { capitalizeTerm, useVocabulary } from "../../../shared/vocabulary";
 import type { GameEditorTab } from "./gameEditorControllerTypes";
 
 export function GameEditor(props: GameEditorProps) {
-  const { game, missionIntent, onClose, onPreferencesChange } = props;
+  const { game, onClose, onPreferencesChange } = props;
   const terms = useVocabulary();
   const tabsId = useId();
   const [advanced, setAdvanced] = useState(Boolean(game));
@@ -44,7 +44,7 @@ export function GameEditor(props: GameEditorProps) {
       id: "playthroughs",
       label: capitalizeTerm(terms.journeys) + " (" + draft.playthroughs.length + ")",
     });
-  const focused = directAdd || Boolean(missionIntent);
+  const focused = directAdd;
   const title = getEditorTitle();
   function getEditorTitle() {
     if (directAdd)

@@ -10,7 +10,6 @@ import { buildRotationPlan } from "./rotation";
 const REFERENCE_DATE = "2026-06-15T12:00:00.000Z";
 const PRIMARY_DEVICE_ID = "device-primary";
 const SECONDARY_DEVICE_ID = "device-secondary";
-const MISSION_FINISHED = "mission-finished";
 
 function candidate(
   id: string,
@@ -279,47 +278,23 @@ describe("buildRotationPlan", () => {
     const primary = candidate("primary", "Principal", "Media", 1, PRIMARY_DEVICE_ID);
     const secondary = candidate("secondary", "Secundario", "Media", 2, SECONDARY_DEVICE_ID);
     const data = withCandidates(primary, secondary);
-    const missionTemplate = createBacklogFixture().missions[0];
-    data.missions = [
-      { ...missionTemplate, id: "mission-primary", activeDeviceId: PRIMARY_DEVICE_ID },
-      { ...missionTemplate, id: "mission-secondary-1", activeDeviceId: SECONDARY_DEVICE_ID },
-      { ...missionTemplate, id: "mission-secondary-2", activeDeviceId: SECONDARY_DEVICE_ID },
-      { ...missionTemplate, id: "mission-secondary-3", activeDeviceId: SECONDARY_DEVICE_ID },
-    ];
-    data.activityLog = [
+    const journeyTemplate = createBacklogFixture().games[0].playthroughs[0];
+    primary.game.playthroughs = [
       {
-        id: "event-4",
-        type: MISSION_FINISHED,
-        gameId: null,
-        missionId: "mission-secondary-3",
-        at: "2026-06-14T10:00:00.000Z",
-        description: "",
-      },
-      {
-        id: "event-3",
-        type: MISSION_FINISHED,
-        gameId: null,
-        missionId: "mission-secondary-2",
-        at: "2026-06-13T10:00:00.000Z",
-        description: "",
-      },
-      {
-        id: "event-2",
-        type: MISSION_FINISHED,
-        gameId: null,
-        missionId: "mission-secondary-1",
-        at: "2026-06-12T10:00:00.000Z",
-        description: "",
-      },
-      {
-        id: "event-1",
-        type: MISSION_FINISHED,
-        gameId: null,
-        missionId: "mission-primary",
-        at: "2026-06-11T10:00:00.000Z",
-        description: "",
+        ...journeyTemplate,
+        id: "journey-primary",
+        deviceId: PRIMARY_DEVICE_ID,
+        finishedAt: "2026-06-11",
+        status: "Terminado",
       },
     ];
+    secondary.game.playthroughs = [12, 13, 14].map(day => ({
+      ...journeyTemplate,
+      id: "journey-secondary-" + day,
+      deviceId: SECONDARY_DEVICE_ID,
+      finishedAt: "2026-06-" + day,
+      status: "Terminado",
+    }));
 
     const plan = buildRotationPlan(data, { referenceDate: REFERENCE_DATE });
     const debts = Object.fromEntries(

@@ -230,42 +230,133 @@ const queueStates = [
   "archived",
 ];
 
-function resolveJourneyStatus(number, status, finished) {
-  if (number <= 3) return status;
-  return finished ? status : "Terminado";
+const accessMethods = ["Propio", "Préstamo", "Suscripción", "Gratuito"];
+function buildExampleJourney({
+  id,
+  number,
+  state,
+  contentId,
+  accessId,
+  resource,
+  index,
+  definition,
+  closed,
+  completion,
+  channel,
+}) {
+  const journey = {
+    id: id + "-journey-1",
+    ordinal: 1,
+    state,
+    scope: { kind: "content", contentId },
+    context: { accessId, resourceId: resource.id },
+    previousContexts: [],
+    startedOn: `2026-07-${String(1 + (index % 9)).padStart(2, "0")}`,
+    notes: "Recorrido de demostración.",
+    ...(number <= 3
+      ? {
+          agenda: {
+            slots: [
+              { weekday: 1 + index, slotId: ["first", "second", "flexible"][index] },
+              { weekday: 4 + index, slotId: ["first", "second", "flexible"][index] },
+            ],
+            durationMin: 30 + index * 15,
+            durationMax: 60 + index * 15,
+            exceptions:
+              index === 0
+                ? [
+                    {
+                      id: definition.id + "-override-1",
+                      date: "2026-08-03",
+                      slotId: "first",
+                      action: "skip",
+                      notes: "Excepción de ejemplo.",
+                    },
+                  ]
+                : [],
+          },
+        }
+      : {}),
+    ...(closed
+      ? {
+          endedOn: `2026-07-${String(15 + (index % 10)).padStart(2, "0")}`,
+          completion,
+          snapshot: {
+            scopeTitle: definition.content[0],
+            channelName: channel.name,
+            accessMethodName: accessMethods[index % accessMethods.length],
+            resourceName: resource.name,
+          },
+        }
+      : {}),
+  };
+  return journey;
 }
-
-function resolveContentStatus(hasJourney, finished) {
-  if (finished) return "finished";
-  return hasJourney ? "active" : "not-started";
+function exampleState(status, number) {
+  const closed =
+    ["Terminado", "Completado", "Abandonado"].includes(status) ||
+    (number > 3 && number % 2 === 0 && status !== "Pausado");
+  const outcome = { Completado: "completed", Abandonado: "abandoned" }[status] ?? "finished";
+  let state = outcome;
+  if (status === "Pausado") state = "paused";
+  if (number <= 3) state = "active";
+  const hasJourney = number <= 3 || number % 2 === 0 || closed;
+  const completion = outcome === "abandoned" ? "none" : "activity";
+  let contentStatus = "not-started";
+  if (closed) contentStatus = outcome;
+  if (status === "Pausado") contentStatus = "paused";
+  if (number <= 3) contentStatus = "active";
+  return { closed, outcome, state, hasJourney, completion, contentStatus };
 }
-
 function buildExample(definition) {
-  const channels = definition.channels.map((name, index) => ({
-    id: `${definition.id}-channel-${index + 1}`,
+  const channels = definition.channels.map((name, i) => ({
+    id: `${definition.id}-channel-${i + 1}`,
     name,
     active: true,
   }));
-  const resources = definition.resources.map((name, index) => ({
-    id: `${definition.id}-resource-${index + 1}`,
+  const resources = definition.resources.map((name, i) => ({
+    id: `${definition.id}-resource-${i + 1}`,
     name,
-    kind: ["computer", "handheld", "custom"][index],
+    kind: ["computer", "handheld", "custom"][i],
     active: true,
-    priority: ["Alta", "Media", "Baja"][index],
-    notes: `Recurso ${index + 1} del conjunto de demostración.`,
+    priority: ["Alta", "Media", "Baja"][i],
+    notes: `Recurso ${i + 1} de demostración.`,
   }));
-  const games = definition.names.map((title, index) => {
+  const activities = definition.names.map((title, index) => {
     const number = index + 1;
-    const activityId = `${definition.id}-activity-${number}`;
-    const contentId = `${activityId}-content-main`;
-    const copyId = `${activityId}-variant-main`;
-    const hasSecondVariant = number % 3 === 0;
-    const hasJourney = number <= 3 || number % 2 === 0;
+    const id = `${definition.id}-activity-${number}`;
     const status = activityStatuses[index];
-    const journeyFinished = ["Terminado", "Completado", "Abandonado"].includes(status);
-    const journeyStatus = resolveJourneyStatus(number, status, journeyFinished);
+    const contentId = id + "-content-main";
+    const accessId = id + "-variant-main";
+    const channel = channels[index % channels.length];
+    const resource = resources[index % resources.length];
+    const makeAccess = (id, offset) => ({
+      id,
+      channelId: channels[(index + offset) % channels.length].id,
+      accessMethod: accessMethods[(index + offset) % accessMethods.length],
+      resourceIds: [resources[(index + offset) % resources.length].id],
+      status: "Disponible",
+      priority: ["Alta", "Media", "Baja"][index % 3],
+      idealSession: ["first", "second", "flexible"][index % 3],
+      crossCopyProgress: ["shared", "separate", "partial", "unknown"][index % 4],
+      notes: "Acceso de demostración.",
+    });
+    const { closed, state, hasJourney, completion, contentStatus } = exampleState(status, number);
+    const journey = buildExampleJourney({
+      id,
+      number,
+      state,
+      contentId,
+      accessId,
+      resource,
+      index,
+      definition,
+      closed: closed && number > 3,
+      completion,
+      channel,
+    });
     return {
-      id: activityId,
+      id,
       title,
       type: definition.profile,
       status,
@@ -275,81 +366,31 @@ function buildExample(definition) {
       notes: `Ejemplo ${number}: combina estado, prioridad, modalidad, contenido y recurso.`,
       tags: [`ejemplo-${definition.id}`, ["corto", "medio", "largo"][index % 3]],
       progress: {
-        chapter: hasJourney ? `Etapa ${Math.min(number, 5)}` : "",
-        completions: journeyFinished ? 1 : 0,
-        replays: status === "Repitiendo" ? 1 : 0,
-        lastPlayedAt: hasJourney ? `2026-07-${String(10 + (index % 15)).padStart(2, "0")}` : null,
+        checkpoint: hasJourney ? `Etapa ${Math.min(number, 5)}` : "",
+        untrackedCompletions: status === "Repitiendo" ? 1 : 0,
+        lastPlayedAt: hasJourney ? (journey.endedOn ?? journey.startedOn) : null,
       },
-      copies: [
-        {
-          id: copyId,
-          platformId: channels[index % channels.length].id,
-          library: channels[index % channels.length].name,
-          device: resources[index % resources.length].name,
-          deviceIds: [resources[index % resources.length].id],
-          ownership: initial.catalogs.ownership[index % initial.catalogs.ownership.length],
-          status: "Disponible",
-          priority: ["Alta", "Media", "Baja"][index % 3],
-          idealSession: ["first", "second", "flexible"][index % 3],
-          crossCopyProgress: ["shared", "separate", "partial", "unknown"][index % 4],
-          notes: "Modalidad principal del ejemplo.",
-        },
-        ...(hasSecondVariant
-          ? [
-              {
-                id: `${activityId}-variant-alt`,
-                platformId: channels[(index + 1) % channels.length].id,
-                library: channels[(index + 1) % channels.length].name,
-                device: resources[(index + 1) % resources.length].name,
-                deviceIds: [resources[(index + 1) % resources.length].id],
-                ownership:
-                  initial.catalogs.ownership[(index + 1) % initial.catalogs.ownership.length],
-                status: "Disponible",
-                priority: "Media",
-                idealSession: "flexible",
-                crossCopyProgress: "partial",
-                notes: "Alternativa para demostrar varias modalidades.",
-              },
-            ]
-          : []),
+      accesses: [
+        makeAccess(accessId, 0),
+        ...(number % 3 === 0 ? [makeAccess(id + "-variant-alt", 1)] : []),
       ],
-      playthroughs: hasJourney
-        ? [
-            {
-              id: `${activityId}-journey-1`,
-              number: 1,
-              platform: channels[index % channels.length].name,
-              device: resources[index % resources.length].name,
-              deviceId: resources[index % resources.length].id,
-              status: journeyStatus,
-              startedAt: `2026-07-${String(1 + (index % 9)).padStart(2, "0")}`,
-              finishedAt: journeyFinished
-                ? `2026-07-${String(15 + (index % 10)).padStart(2, "0")}`
-                : null,
-              notes: "Recorrido incluido para demostrar el historial.",
-              contentId,
-              contentTitle: definition.content[0],
-              contentType: "campaign",
-              copyId,
-            },
-          ]
-        : [],
+      journeys: hasJourney ? [journey] : [],
       contents: [
         {
           id: contentId,
           title: definition.content[0],
           type: "campaign",
-          status: resolveContentStatus(hasJourney, journeyFinished),
+          status: contentStatus,
           notes: "Contenido principal del ejemplo.",
         },
         ...(number % 4 === 0
           ? [
               {
-                id: `${activityId}-content-extra`,
+                id: id + "-content-extra",
                 title: definition.content[1],
                 type: "custom",
                 status: "not-started",
-                notes: "Contenido adicional para mostrar combinaciones.",
+                notes: "Contenido adicional.",
               },
             ]
           : []),
@@ -359,23 +400,6 @@ function buildExample(definition) {
       availableFrom: status === "Pendiente de acceso" ? "2026-10-01" : null,
     };
   });
-  const missions = games.slice(0, 3).map((activity, index) => ({
-    id: `${definition.id}-mission-${index + 1}`,
-    gameId: activity.id,
-    contentId: activity.contents[0].id,
-    contentTitle: activity.contents[0].title,
-    contentType: activity.contents[0].type,
-    copyId: activity.copies[0].id,
-    activeDevice: resources[index].name,
-    activeDeviceId: resources[index].id,
-    slotId: ["first", "second", "flexible"][index],
-    status: "active",
-    playthroughId: activity.playthroughs[0].id,
-    scheduleRuleId: `${definition.id}-schedule-${index + 1}`,
-    startedAt: `2026-07-0${index + 1}`,
-    finishedAt: null,
-    notes: "Misión activa incluida en la demostración.",
-  }));
   return {
     ...initial,
     meta: {
@@ -383,29 +407,28 @@ function buildExample(definition) {
       createdAt,
       updatedAt: createdAt,
       source: "Backlog Quest · datos de demostración",
-      notes: "Conjunto ficticio y reversible para explorar las funciones de la aplicación.",
+      notes: "Conjunto ficticio y reversible para explorar las funciones.",
     },
-    preferences: {
-      ...initial.preferences,
+    settings: {
+      ...initial.settings,
       vocabularyProfile: definition.profile,
       customVocabulary: definition.customVocabulary ?? {},
       activeView: "dashboard",
-      quickCopyPresetsReady: false,
-      quickCopyPresets: [],
     },
     catalogs: {
       ...initial.catalogs,
-      platforms: channels,
+      channels,
+      resources,
+      accessMethods,
+      resourceKinds: ["computer", "handheld", "custom"],
     },
-    platforms: resources,
-    games,
-    queue: games.map((activity, index) => ({
-      gameId: activity.id,
+    activities,
+    queue: activities.map((activity, index) => ({
+      activityId: activity.id,
       position: index + 1,
       state: queueStates[index],
-      preferredCopyId: activity.copies[0].id,
-      preferredDevice: resources[index % resources.length].name,
-      preferredDeviceId: resources[index % resources.length].id,
+      preferredAccessId: activity.accesses[0].id,
+      preferredResourceId: resources[index % resources.length].id,
       preferredSlotId: ["first", "second", "flexible"][index % 3],
       replayIntent: ["unknown", "yes", "maybe", "no"][index % 4],
       availableFrom: activity.availableFrom,
@@ -414,32 +437,11 @@ function buildExample(definition) {
       deferredAt: queueStates[index] === "deferred" ? "2026-07-20" : null,
       reason: `Caso ${index + 1} de la demostración.`,
     })),
-    missions,
-    scheduleRules: missions.map((mission, index) => ({
-      id: mission.scheduleRuleId,
-      missionId: mission.id,
-      sessions: [
-        { weekday: 1 + index, slotId: mission.slotId },
-        { weekday: 4 + index, slotId: mission.slotId },
-      ],
-      durationMin: 30 + index * 15,
-      durationMax: 60 + index * 15,
-      enabled: true,
-    })),
-    scheduleOverrides: [
-      {
-        id: `${definition.id}-override-1`,
-        date: "2026-08-03",
-        missionId: missions[0].id,
-        action: "skip",
-        notes: "Ejemplo de excepción de calendario.",
-      },
-    ],
-    activityLog: games.slice(0, 5).map((activity, index) => ({
+    events: activities.slice(0, 5).map((activity, index) => ({
       id: `${definition.id}-log-${index + 1}`,
       type: "example",
       gameId: activity.id,
-      missionId: index < missions.length ? missions[index].id : null,
+      missionId: index < 3 ? activity.journeys[0].id : null,
       at: `2026-07-${String(20 + index).padStart(2, "0")}T12:00:00.000Z`,
       description: `Actividad de demostración registrada para ${activity.title}.`,
     })),

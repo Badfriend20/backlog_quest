@@ -3,7 +3,7 @@ import type { QuestData } from "../../../shared/kernel/quest";
 import type { BacklogStorage } from "../../backlog";
 import {
   parsePartial,
-  partialImportCandidate,
+  partialImportDocument,
   type PartialBundle,
 } from "../../../shared/kernel/partialExport";
 import { mergePortableCatalogs } from "../../../shared/kernel/portableCatalogs";
@@ -28,12 +28,9 @@ export function PartialImportSettings({
 
   function prepare(bundle: PartialBundle): QuestData {
     if (bundle.kind === "settings") {
-      const normalized = storage.parse(
-        JSON.stringify({ ...data, preferences: { ...data.preferences, ...bundle.preferences } })
-      );
-      return { ...data, preferences: normalized.preferences };
+      return { ...data, preferences: { ...data.preferences, ...bundle.preferences } };
     }
-    const incoming = storage.parse(JSON.stringify(partialImportCandidate(data, bundle)));
+    const incoming = storage.parse(JSON.stringify(partialImportDocument(data, bundle)));
     if (inspectIntegrity(incoming).some(issue => issue.severity === "error"))
       throw new Error("La exportación parcial contiene referencias inválidas.");
     return bundle.kind === "catalogs" ? mergePortableCatalogs(data, incoming) : incoming;

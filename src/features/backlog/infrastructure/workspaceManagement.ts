@@ -2,7 +2,7 @@ import { duplicateWorkspaceData } from "../../../shared/kernel/workspaceCopy";
 import { serializeSpaceDocument } from "./spaceDocument";
 import type { QuestData } from "../../../shared/kernel/quest";
 import { clearWorkspaceTracking, type WorkspaceInfo } from "../../../shared/kernel/workspaces";
-import { normalizeBacklog } from "./migration";
+import { decodeSpaceDocument } from "./spaceDocument";
 import {
   assertUniqueWorkspaceName,
   DATA_KEY,
@@ -16,7 +16,7 @@ import {
 export function dataFor(id: string): QuestData {
   const raw = localStorage.getItem(workspaceKey(DATA_KEY, id));
   if (!raw) throw new Error("No hay datos guardados para este espacio.");
-  return normalizeBacklog(JSON.parse(raw));
+  return decodeSpaceDocument(JSON.parse(raw));
 }
 
 function checkDemo(id: string) {
@@ -69,7 +69,7 @@ export function emptyStoredWorkspace(id: string, active: string) {
   const key = workspaceKey(DATA_KEY, id);
   const raw = localStorage.getItem(key);
   if (raw === null) throw new Error("No hay datos guardados para vaciar.");
-  const data = normalizeBacklog(JSON.parse(raw));
+  const data = decodeSpaceDocument(JSON.parse(raw));
   const empty = serializeSpaceDocument(clearWorkspaceTracking(data, item.name));
   localStorage.setItem(workspaceKey(PREVIOUS_KEY, id), raw);
   localStorage.setItem(key, empty);

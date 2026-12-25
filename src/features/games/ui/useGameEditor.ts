@@ -4,34 +4,22 @@ import type { Activity } from "../../../shared/kernel/quest";
 import { readCreationCatalog, withCreationCatalog } from "../../../shared/kernel/creationDraft";
 import type { GameEditorTab } from "./gameEditorControllerTypes";
 import { initialGameEditor } from "./gameEditorInitial";
-import type { GameEditorProps, SavedMissionRelation } from "./gameEditorTypes";
+import type { GameEditorProps } from "./gameEditorTypes";
 import { useGameContentsController } from "./useGameContentsController";
 import { useGameCopiesController } from "./useGameCopiesController";
-import { useGamePlaythroughsController } from "./useGamePlaythroughsController";
 
 export function useGameEditor({
   game,
   data,
   start,
-  missionIntent,
   onSave,
   createCatalogEntry,
-  onResolveMissionRelation,
-}: Pick<
-  GameEditorProps,
-  | "game"
-  | "data"
-  | "start"
-  | "missionIntent"
-  | "onSave"
-  | "createCatalogEntry"
-  | "onResolveMissionRelation"
->) {
+}: Pick<GameEditorProps, "game" | "data" | "start" | "onSave" | "createCatalogEntry">) {
   const isNew = !game;
   const [originalActivity] = useState(() => structuredClone(game));
   const [originalCatalog] = useState(() => structuredClone(readCreationCatalog(data)));
   const [catalog, setCatalog] = useState(originalCatalog);
-  const [initial] = useState(() => initialGameEditor(data, game, start, missionIntent));
+  const [initial] = useState(() => initialGameEditor(data, game, start));
   const [draft, setDraft] = useState<Activity>(initial.draft);
   const [tab, setTab] = useState<GameEditorTab>(initial.tab);
   const [error, setError] = useState("");
@@ -53,19 +41,6 @@ export function useGameEditor({
       return false;
     }
   }
-  function resolveMissionRelation(
-    activity: Activity,
-    missionId: string,
-    relation: SavedMissionRelation
-  ) {
-    try {
-      onResolveMissionRelation(transaction(activity), missionId, relation);
-      return true;
-    } catch (reason) {
-      setError(reason instanceof Error ? reason.message : "No se pudo vincular la relación.");
-      return false;
-    }
-  }
   const contents = useGameContentsController({
     ...shared,
     initialEditingContentId: initial.contentId,
@@ -77,26 +52,14 @@ export function useGameEditor({
     catalog,
     setCatalog,
     createCatalogEntry,
-    missionIntent,
-    onResolveMissionRelation: resolveMissionRelation,
     initialEditingCopyId: initial.copyId ?? null,
     initialSnapshot: initial.copySnapshot,
     onDirectSave: directAdd ? save : undefined,
   });
-  const playthroughs = useGamePlaythroughsController({
-    ...shared,
-    missionIntent,
-    onResolveMissionRelation: resolveMissionRelation,
-    initialEditingPlaythroughId: initial.journeyId ?? null,
-    initialSnapshot: initial.playthroughSnapshot,
-  });
-
   function patch<K extends keyof Activity>(key: K, value: Activity[K]) {
     setDraft(current => ({ ...current, [key]: value }));
   }
-  const relationEditing = Boolean(
-    contents.editingContentId || copies.editingCopyId || playthroughs.editingPlaythroughId
-  );
+  const relationEditing = Boolean(contents.editingContentId || copies.editingCopyId);
   function submit(event: React.FormEvent) {
     event.preventDefault();
     if (!relationEditing && draft.title.trim()) save(draft);
@@ -120,7 +83,6 @@ export function useGameEditor({
     relationEditing,
     ...contents,
     ...copies,
-    ...playthroughs,
   };
 }
 

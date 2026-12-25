@@ -190,7 +190,9 @@ export function duplicateWorkspaceData(
   const data = structuredClone(source);
   const ids = identities(makeId);
   const missions = new Map(data.missions.map(item => [item.id, missionIdentity(item, ids)]));
-  const missionId = (id: string) => missions.get(id) ?? ids.mission(id);
+  const journeyIds = new Set(data.games.flatMap(game => game.playthroughs.map(play => play.id)));
+  const missionId = (id: string) =>
+    journeyIds.has(id) ? ids.journey(id) : (missions.get(id) ?? ids.mission(id));
   const scheduleId = (id: string) => {
     const old = data.missions.find(
       item => item.scheduleRuleId === id && id === "agenda-" + item.id

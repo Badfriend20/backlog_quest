@@ -41,7 +41,7 @@ Al trabajar en creación, relaciones, copias, partidas o espacios, consultar pri
 [modelo y guía actual](docs/CREATION_AND_RELATIONS.md), [auditoría de autonomía](docs/CREATION_UX_AUDIT.md)
 y [plan](docs/CREATION_UX_ROADMAP.md). Para el trabajo en la rama de refactorización, leer además
 [modelo objetivo](docs/CREATION_DOMAIN_MODEL.md), [creación contextual](docs/CREATION_FLOW.md), [ejecuciones](docs/CREATION_EXECUTION_FLOW.md), [espacios](docs/CREATION_WORKSPACE_FLOW.md) y [seguimiento de bloques](docs/CREATION_PROGRESS.md).
-Las altas, las ejecuciones y los espacios se conectaron al núcleo nuevo en la rama; la conversión única y el corte siguen pendientes. Conservar esta rama hasta un incremento funcional
+Las altas, las ejecuciones y los espacios se conectaron al núcleo nuevo en la rama. El [documento v5](docs/CREATION_FINAL_SCHEMA.md) reemplaza las escrituras y lectores anteriores; la conversión única y el corte siguen pendientes. Conservar esta rama hasta un incremento funcional
 y un corte de datos comprobado. No confundir el contrato actual con la UX objetivo.
 Preservar el lenguaje visual; evaluar recorridos desde datos vacíos, no solo desde respaldos
 poblados. El usuario debe poder crear o resolver relaciones en contexto sin conocer IDs ni

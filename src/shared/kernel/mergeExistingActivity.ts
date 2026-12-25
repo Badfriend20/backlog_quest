@@ -1,3 +1,4 @@
+import { trackedCompletions } from "./spaceRecords";
 import type { Activity, QuestData } from "./quest";
 import { normalize } from "./questSelectors";
 import { mergeRelationAdditions } from "./mergeRelations";
@@ -44,6 +45,17 @@ export function mergeExistingActivity(
     copies: plan.copies === "append",
     playthroughs: plan.playthroughs === "append",
   });
+  if (patch.playthroughs) {
+    const completions =
+      destination.progress.completions +
+      trackedCompletions({ ...destination, playthroughs: patch.playthroughs }) -
+      trackedCompletions(destination);
+    patch.progress = {
+      ...destination.progress,
+      completions,
+      replays: Math.max(0, completions - 1),
+    };
+  }
   if (plan.notes === "incoming") patch.notes = source.notes;
   if (plan.tags === "incoming") patch.tags = structuredClone(source.tags);
   if (plan.tags === "append") patch.tags = [...new Set([...destination.tags, ...source.tags])];

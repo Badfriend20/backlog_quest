@@ -1,11 +1,15 @@
-import { installSpaceReader } from "./space-smoke-helpers.mjs";
+import {
+  installSpaceReader,
+  projectSpaceForSmoke,
+  packSmokeSpace,
+} from "./space-smoke-helpers.mjs";
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import { chromium } from "playwright";
 const browser = await chromium.launch();
 const base = "http://127.0.0.1:4173/";
-const seed = JSON.parse(
-  await fs.readFile("public/examples/backlog-quest-ejemplo-videojuegos.json", "utf8")
+const seed = projectSpaceForSmoke(
+  JSON.parse(await fs.readFile("public/examples/backlog-quest-ejemplo-videojuegos.json", "utf8"))
 );
 seed.preferences.activeView = "queue";
 const now = new Date();
@@ -35,9 +39,9 @@ page.on("pageerror", error => errors.push(error.message));
 page.on("dialog", dialog => dialog.accept("5"));
 const install = async (p, data) =>
   p.addInitScript(value => {
-    if (!localStorage.getItem("backlog-quest:data:v2"))
-      localStorage.setItem("backlog-quest:data:v2", JSON.stringify(value));
-  }, data);
+    if (!localStorage.getItem("backlog-quest:data:v5"))
+      localStorage.setItem("backlog-quest:data:v5", JSON.stringify(value));
+  }, packSmokeSpace(data));
 await install(page, seed);
 await page.addInitScript(() => {
   const animate = globalThis.Element.prototype.animate;
@@ -48,7 +52,7 @@ await page.addInitScript(() => {
     return animate.call(this, frames, options);
   };
 });
-const state = () => page.evaluate(() => globalThis.readQuestSmoke("backlog-quest:data:v2"));
+const state = () => page.evaluate(() => globalThis.readQuestSmoke("backlog-quest:data:v5"));
 const button = name => page.getByRole("button", { name, exact: true });
 const go = async index => page.locator(".sidebar nav button").nth(index).click();
 const search = page.getByRole("textbox", { name: "Buscar en la lista", exact: true });
@@ -71,7 +75,7 @@ try {
   await search.fill(target.title);
   await page.waitForFunction(
     value =>
-      globalThis.readQuestSmoke("backlog-quest:data:v2").preferences.queueFilters?.query === value,
+      globalThis.readQuestSmoke("backlog-quest:data:v5").preferences.queueFilters?.query === value,
     target.title
   );
   await button("Ver resultados").click();
@@ -97,7 +101,7 @@ try {
   assert.equal(await search.inputValue(), target.title);
   await search.fill("");
   await page.waitForFunction(
-    () => globalThis.readQuestSmoke("backlog-quest:data:v2").preferences.queueFilters?.query === ""
+    () => globalThis.readQuestSmoke("backlog-quest:data:v5").preferences.queueFilters?.query === ""
   );
   await button("Ver resultados").click();
   await page.getByRole("dialog", { name: "Filtros" }).waitFor({ state: "hidden" });
@@ -152,7 +156,7 @@ try {
   await button("Guardar pesos").click();
   await page.waitForFunction(
     () =>
-      globalThis.readQuestSmoke("backlog-quest:data:v2").preferences.rotationWeights
+      globalThis.readQuestSmoke("backlog-quest:data:v5").preferences.rotationWeights
         ?.manualOrder === 2
   );
   await weightDisclosure.locator("summary").click();
@@ -160,7 +164,7 @@ try {
   await button("Guardar pesos").click();
   await page.waitForFunction(
     () =>
-      globalThis.readQuestSmoke("backlog-quest:data:v2").preferences.rotationWeights
+      globalThis.readQuestSmoke("backlog-quest:data:v5").preferences.rotationWeights
         ?.manualOrder === 1
   );
   await page.screenshot({ path: "artifacts/v3/phase5-rotation.png", animations: "disabled" });
@@ -174,7 +178,7 @@ try {
   await button("Mover al principio").click();
   await page.waitForFunction(
     id =>
-      globalThis.readQuestSmoke("backlog-quest:data:v2").queue.find(i => i.gameId === id)
+      globalThis.readQuestSmoke("backlog-quest:data:v5").queue.find(i => i.gameId === id)
         .position === 4,
     target.id
   );
@@ -185,7 +189,7 @@ try {
   await button("Deshacer").click();
   await page.waitForFunction(
     ({ id, pos }) =>
-      globalThis.readQuestSmoke("backlog-quest:data:v2").queue.find(i => i.gameId === id)
+      globalThis.readQuestSmoke("backlog-quest:data:v5").queue.find(i => i.gameId === id)
         .position === pos,
     { id: target.id, pos: original[target.id] }
   );
@@ -197,7 +201,7 @@ try {
   await page.keyboard.press("Enter");
   await page.waitForFunction(
     id =>
-      globalThis.readQuestSmoke("backlog-quest:data:v2").queue.find(i => i.gameId === id)
+      globalThis.readQuestSmoke("backlog-quest:data:v5").queue.find(i => i.gameId === id)
         .position === 5,
     target.id
   );
@@ -229,7 +233,7 @@ try {
   await page.waitForFunction(
     id =>
       globalThis
-        .readQuestSmoke("backlog-quest:data:v2")
+        .readQuestSmoke("backlog-quest:data:v5")
         .scheduleOverrides.some(
           o => o.missionId === id && o.action === "skip" && o.slotId === "first"
         ),
@@ -246,7 +250,7 @@ try {
   );
   await button("Quitar excepción").click();
   await page.waitForFunction(
-    count => globalThis.readQuestSmoke("backlog-quest:data:v2").scheduleOverrides.length === count,
+    count => globalThis.readQuestSmoke("backlog-quest:data:v5").scheduleOverrides.length === count,
     overridesBefore.length
   );
   assert.deepEqual((await state()).scheduleOverrides, overridesBefore);
@@ -263,7 +267,7 @@ try {
   await page.getByLabel("Minutos máximos").fill("75");
   await button("Cambiar solo esta sesión").click();
   await page.waitForFunction(
-    count => globalThis.readQuestSmoke("backlog-quest:data:v2").scheduleOverrides.length === count,
+    count => globalThis.readQuestSmoke("backlog-quest:data:v5").scheduleOverrides.length === count,
     overridesBefore.length + 2
   );
   assert.deepEqual((await state()).scheduleRules, ruleBefore);
@@ -304,6 +308,9 @@ try {
     i.pinned = false;
     i.pinnedPosition = null;
   });
+  mobileSeed.games.forEach(game => {
+    game.playthroughs = [];
+  });
   mobileSeed.missions = [];
   mobileSeed.scheduleRules = [];
   mobileSeed.scheduleOverrides = [];
@@ -326,7 +333,7 @@ try {
   await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
   await mp.waitForFunction(
     id =>
-      globalThis.readQuestSmoke("backlog-quest:data:v2").queue.find(i => i.gameId === id)
+      globalThis.readQuestSmoke("backlog-quest:data:v5").queue.find(i => i.gameId === id)
         .position === 2,
     mobileSeed.queue[0].gameId
   );
@@ -351,7 +358,7 @@ try {
   await reducedPage.locator(".queue-row").first().getByRole("button", { name: "Bajar" }).click();
   await reducedPage.waitForFunction(
     id =>
-      globalThis.readQuestSmoke("backlog-quest:data:v2").queue.find(i => i.gameId === id)
+      globalThis.readQuestSmoke("backlog-quest:data:v5").queue.find(i => i.gameId === id)
         .position === 2,
     mobileSeed.queue[0].gameId
   );

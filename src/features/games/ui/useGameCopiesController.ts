@@ -17,7 +17,6 @@ import {
   type CreationCatalog,
   type CreateCatalogEntry,
 } from "../../../shared/kernel/creationDraft";
-import type { SavedMissionRelation } from "./gameEditorTypes";
 import type { GameDraftController } from "./gameEditorControllerTypes";
 import { createBlankCopy, UNKNOWN_GAME_RELATION } from "./gameEditorDraft";
 import type { GameEditorProps } from "./gameEditorTypes";
@@ -27,24 +26,17 @@ export function useGameCopiesController({
   setDraft,
   setTab,
   data,
-  missionIntent,
   catalog,
   setCatalog,
   createCatalogEntry,
-  onResolveMissionRelation,
   onDirectSave,
   initialEditingCopyId,
   initialSnapshot,
 }: GameDraftController &
-  Pick<GameEditorProps, "data" | "missionIntent"> & {
+  Pick<GameEditorProps, "data"> & {
     catalog: CreationCatalog;
     setCatalog: Dispatch<SetStateAction<CreationCatalog>>;
     createCatalogEntry: CreateCatalogEntry;
-    onResolveMissionRelation: (
-      activity: Activity,
-      missionId: string,
-      relation: SavedMissionRelation
-    ) => boolean;
     onDirectSave?: (activity: Activity) => boolean;
     initialEditingCopyId: string | null;
     initialSnapshot?: Pick<Activity, "copies" | "playthroughs">;
@@ -214,15 +206,7 @@ export function useGameCopiesController({
   function saveCopyEdit() {
     const copy = draft.copies.find(item => item.id === editingCopyId);
     if (!copy || (!copy.platformId && !copy.ownership.trim())) return;
-    if (missionIntent?.kind === "copy" && editingCopyId) {
-      if (
-        !onResolveMissionRelation(draft, missionIntent.mission.id, {
-          kind: "copy",
-          id: editingCopyId,
-        })
-      )
-        return;
-    } else if (onDirectSave && !onDirectSave(draft)) return;
+    if (onDirectSave && !onDirectSave(draft)) return;
     setCatalogSnapshot(undefined);
     setCopyEditSnapshot(undefined);
     setEditingCopyId(null);

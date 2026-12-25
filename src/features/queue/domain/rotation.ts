@@ -105,24 +105,15 @@ export function isRotationEligible(
 }
 
 function collectRecentDeviceActivity(data: QuestData): DeviceActivity[] {
-  const coveredJourneyIds = new Set<string>();
-  const fromLog = data.activityLog.flatMap(event => {
-    if (event.type !== "mission-finished" || !event.missionId) return [];
-    const mission = data.missions.find(candidate => candidate.id === event.missionId);
-    if (!mission?.activeDeviceId) return [];
-    if (mission.playthroughId) coveredJourneyIds.add(mission.playthroughId);
-    return [{ deviceId: mission.activeDeviceId, at: event.at }];
-  });
-  const fromJourneys = data.games.flatMap(game =>
-    game.playthroughs.flatMap(journey =>
-      journey.finishedAt && journey.deviceId && !coveredJourneyIds.has(journey.id)
-        ? [{ deviceId: journey.deviceId, at: journey.finishedAt }]
-        : []
+  return data.games
+    .flatMap(game =>
+      game.playthroughs.flatMap(journey =>
+        journey.finishedAt && journey.deviceId
+          ? [{ deviceId: journey.deviceId, at: journey.finishedAt }]
+          : []
+      )
     )
-  );
-  return [...fromLog, ...fromJourneys].sort(
-    (a, b) => new Date(b.at).getTime() - new Date(a.at).getTime()
-  );
+    .sort((a, b) => new Date(b.at).getTime() - new Date(a.at).getTime());
 }
 
 function calculateDeviceRotationDebt(

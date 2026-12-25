@@ -1,12 +1,12 @@
 import type { WorkspaceInfo } from "../../../shared/kernel/workspaces";
 import { DEFAULT_WORKSPACE } from "../../../shared/kernel/workspaces";
 
-export const WORKSPACES_KEY = "backlog-quest:workspaces:v1";
-export const ACTIVE_KEY = "backlog-quest:active-workspace:v1";
-export const DEFAULT_NAME_KEY = "backlog-quest:default-workspace-name:v1";
-export const DATA_KEY = "backlog-quest:data:v2";
-export const PREVIOUS_KEY = "backlog-quest:previous-data:v2";
-export const DEMO_KEY = "backlog-quest:demo-snapshot:v2";
+export const WORKSPACES_KEY = "backlog-quest:workspaces:v5";
+export const ACTIVE_KEY = "backlog-quest:active-workspace:v5";
+export const DEFAULT_NAME_KEY = "backlog-quest:default-workspace-name:v5";
+export const DATA_KEY = "backlog-quest:data:v5";
+export const PREVIOUS_KEY = "backlog-quest:previous-data:v5";
+export const DEMO_KEY = "backlog-quest:demo-snapshot:v5";
 
 function validWorkspace(item: WorkspaceInfo) {
   return (

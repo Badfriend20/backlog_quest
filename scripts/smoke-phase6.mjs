@@ -1,11 +1,15 @@
-import { installSpaceReader } from "./space-smoke-helpers.mjs";
+import {
+  installSpaceReader,
+  projectSpaceForSmoke,
+  packSmokeSpace,
+} from "./space-smoke-helpers.mjs";
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import { chromium } from "playwright";
 const browser = await chromium.launch();
 const base = "http://127.0.0.1:4173/";
 const file = profile => "public/examples/backlog-quest-ejemplo-" + profile + ".json";
-const seed = JSON.parse(await fs.readFile(file("videojuegos"), "utf8"));
+const seed = projectSpaceForSmoke(JSON.parse(await fs.readFile(file("videojuegos"), "utf8")));
 seed.preferences.activeView = "library";
 seed.preferences.smartCollections = [
   {
@@ -29,7 +33,15 @@ seed.preferences.smartCollections = [
 const target = seed.games.find(g => !g.private && g.playthroughs.length);
 const secret = seed.games.find(g => g.private);
 secret.playthroughs = [
-  { ...target.playthroughs[0], id: "secret-history", finishedAt: "2026-04-15" },
+  {
+    ...target.playthroughs[0],
+    id: "secret-history",
+    copyId: secret.copies[0].id,
+    contentId: secret.contents[0].id,
+    deviceId: secret.copies[0].deviceIds[0],
+    finishedAt: "2026-04-15",
+    status: "Terminado",
+  },
 ];
 target.playthroughs = [
   {
@@ -54,12 +66,12 @@ page.on("pageerror", e => errors.push(e.message));
 page.on("dialog", d => d.accept());
 async function install(p, data) {
   await p.addInitScript(value => {
-    if (!localStorage.getItem("backlog-quest:data:v2"))
-      localStorage.setItem("backlog-quest:data:v2", JSON.stringify(value));
-  }, data);
+    if (!localStorage.getItem("backlog-quest:data:v5"))
+      localStorage.setItem("backlog-quest:data:v5", JSON.stringify(value));
+  }, packSmokeSpace(data));
 }
 await install(page, seed);
-const state = () => page.evaluate(() => globalThis.readQuestSmoke("backlog-quest:data:v2"));
+const state = () => page.evaluate(() => globalThis.readQuestSmoke("backlog-quest:data:v5"));
 const button = name => page.getByRole("button", { name, exact: true });
 const go = async i => page.locator(".sidebar nav button").nth(i).click();
 try {
@@ -136,15 +148,15 @@ try {
   await page.getByLabel("Nombre del tema", { exact: true }).fill("Paleta prueba");
   await button("Guardar paleta actual").click();
   await page.waitForFunction(
-    () => globalThis.readQuestSmoke("backlog-quest:data:v2").preferences.savedThemes?.length === 1
+    () => globalThis.readQuestSmoke("backlog-quest:data:v5").preferences.savedThemes?.length === 1
   );
   await button("Aplicar tema").click();
   await page.waitForFunction(
-    () => globalThis.readQuestSmoke("backlog-quest:data:v2").preferences.theme === "custom"
+    () => globalThis.readQuestSmoke("backlog-quest:data:v5").preferences.theme === "custom"
   );
   await button("Duplicar tema").click();
   await page.waitForFunction(
-    () => globalThis.readQuestSmoke("backlog-quest:data:v2").preferences.savedThemes?.length === 2
+    () => globalThis.readQuestSmoke("backlog-quest:data:v5").preferences.savedThemes?.length === 2
   );
   await page.getByLabel("Nombre del tema", { exact: true }).fill("Paleta alternativa");
   await button("Renombrar tema").click();
@@ -166,11 +178,11 @@ try {
   await page.getByLabel("Nombre del tema", { exact: true }).fill("Paleta importada");
   await button("Guardar como nuevo tema").click();
   await page.waitForFunction(
-    () => globalThis.readQuestSmoke("backlog-quest:data:v2").preferences.savedThemes.length === 3
+    () => globalThis.readQuestSmoke("backlog-quest:data:v5").preferences.savedThemes.length === 3
   );
   await button("Eliminar tema").click();
   await page.waitForFunction(
-    () => globalThis.readQuestSmoke("backlog-quest:data:v2").preferences.savedThemes.length === 2
+    () => globalThis.readQuestSmoke("backlog-quest:data:v5").preferences.savedThemes.length === 2
   );
   await button("Volver a configuración").click();
   await page.getByPlaceholder("Tema, respaldo, privacidad…").fill("tamaño texto");
@@ -197,7 +209,7 @@ try {
     ["personalizado-cocina", null, null, null, null],
   ];
   for (const [profile, capital, singular, variants, journeys] of profiles) {
-    const data = JSON.parse(await fs.readFile(file(profile), "utf8"));
+    const data = projectSpaceForSmoke(JSON.parse(await fs.readFile(file(profile), "utf8")));
     data.preferences.activeView = "library";
     const custom = data.preferences.customVocabulary;
     const noun = singular ?? custom.activity,
@@ -222,10 +234,10 @@ try {
     await modal.getByRole("button", { name: "Crear", exact: true }).click();
     await p.waitForFunction(
       title =>
-        globalThis.readQuestSmoke("backlog-quest:data:v2").games.some(g => g.title === title),
+        globalThis.readQuestSmoke("backlog-quest:data:v5").games.some(g => g.title === title),
       "Registro fase seis"
     );
-    const after = await p.evaluate(() => globalThis.readQuestSmoke("backlog-quest:data:v2"));
+    const after = await p.evaluate(() => globalThis.readQuestSmoke("backlog-quest:data:v5"));
     assert.equal(after.games.find(g => g.title === "Registro fase seis").type, heading);
     assert.ok(data.games.every(g => after.games.some(a => a.id === g.id)));
     assert.equal(after.games.find(g => g.title === "Registro fase seis").contents.length, 0);

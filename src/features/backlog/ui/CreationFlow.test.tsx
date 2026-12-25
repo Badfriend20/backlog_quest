@@ -3,7 +3,11 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { BacklogQuestApp } from "./BacklogQuestApp";
-import { normalizeBacklog } from "../infrastructure/migration";
+import {
+  decodeSpaceDocument,
+  encodeSpaceDocument,
+  serializeSpaceDocument,
+} from "../infrastructure/spaceDocument";
 import type { BacklogStorage } from "../application/ports";
 import type { QuestData } from "../../../shared/kernel/quest";
 import { describeWorkspace } from "../../../shared/kernel/workspaces";
@@ -27,7 +31,7 @@ let failWrite: boolean;
 let storage: BacklogStorage;
 
 function mount(profile: "gaming" | "reading" = "gaming", workspaces = false) {
-  const data = normalizeBacklog(structuredClone(rawBacklog));
+  const data = decodeSpaceDocument(structuredClone(rawBacklog));
   data.preferences.vocabularyProfile = profile;
   data.preferences.activeView = "library";
   data.catalogs.platforms = [];
@@ -43,13 +47,13 @@ function mount(profile: "gaming" | "reading" = "gaming", workspaces = false) {
     load: () => structuredClone(saved),
     save: data => {
       if (failWrite) throw new Error("No hay espacio disponible");
-      saved = structuredClone(data);
+      saved = decodeSpaceDocument(JSON.parse(serializeSpaceDocument(data)));
     },
     clear: vi.fn(),
     loadDemoSnapshot: () => null,
     saveDemoSnapshot: vi.fn(),
     clearDemoSnapshot: vi.fn(),
-    parse: JSON.parse,
+    parse: text => decodeSpaceDocument(JSON.parse(text)),
     export: vi.fn(),
   };
   if (workspaces) {
@@ -59,7 +63,7 @@ function mount(profile: "gaming" | "reading" = "gaming", workspaces = false) {
       activeWorkspace: () => principal.id,
       workspaceSource: (_id: string, current: QuestData) => describeWorkspace(principal, current),
       createWorkspace: vi.fn((options, current) => {
-        saved = createIndependentWorkspace(normalizeBacklog(rawBacklog), current, options);
+        saved = createIndependentWorkspace(decodeSpaceDocument(rawBacklog), current, options);
       }),
       duplicateWorkspace: vi.fn(),
     });
@@ -165,7 +169,9 @@ describe("creación interactiva", () => {
     click(saveDirect);
     expect(saved.games[0].contents[0].title).toBe(content);
     const restored = storage.load(saved);
-    expect(normalizeBacklog(JSON.parse(JSON.stringify(restored))).games[0].copies).toHaveLength(1);
+    expect(
+      decodeSpaceDocument(JSON.parse(JSON.stringify(encodeSpaceDocument(restored)))).games[0].copies
+    ).toHaveLength(1);
     expect(saved.missions).toEqual([]);
   });
   it("agrega accesos diferentes a un título existente y deshace catálogo y relación juntos", () => {

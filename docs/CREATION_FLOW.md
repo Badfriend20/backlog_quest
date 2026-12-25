@@ -1,8 +1,9 @@
 # Creación y edición contextual — bloque 2
 
-Fecha: 24-12-2026. Rama: `refactor/creation-domain`. Parte del
-[modelo objetivo](CREATION_DOMAIN_MODEL.md), no de un requisito de compatibilidad con v2.
-Este incremento funciona en la aplicación de esa rama; todavía no se incorpora a main ni se publica en Pages.
+> Documento histórico del bloque correspondiente. La frontera persistente y las decisiones de corte vigentes están en [CREATION_FINAL_SCHEMA](CREATION_FINAL_SCHEMA.md) y [CREATION_PROGRESS](CREATION_PROGRESS.md).
+> Fecha: 24-12-2026. Rama: `refactor/creation-domain`. Parte del
+> [modelo objetivo](CREATION_DOMAIN_MODEL.md), no de un requisito de compatibilidad con v2.
+> Este incremento funciona en la aplicación de esa rama; todavía no se incorpora a main ni se publica en Pages.
 
 ## Guía de uso
 

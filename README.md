@@ -43,7 +43,7 @@ La carpeta `dist` queda lista para GitHub Pages o cualquier hosting estático.
 
 El archivo `src/data/backlog.json` contiene el estado inicial anónimo. Los cambios del usuario se
 guardan en `localStorage` y pueden importarse o exportarse como respaldo JSON completo o como conjunto de espacios. La
-aplicación importa y normaliza respaldos compatibles con el formato actual (`schemaVersion: 2`).
+aplicación de esta rama importa exclusivamente el documento de espacio v5. El respaldo anterior se convierte por separado; ver [contrato definitivo](docs/CREATION_FINAL_SCHEMA.md).
 
 ## Documentación
 

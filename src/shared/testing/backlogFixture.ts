@@ -1,5 +1,7 @@
 import type { QuestData, Activity } from "../kernel/quest";
 
+const MISSION_ID = "mission-1";
+const CAMPAIGN_ID = "main-campaign";
 const PRIMARY_DEVICE_ID = "device-primary";
 const SECONDARY_DEVICE_ID = "device-secondary";
 const PRIMARY_DEVICE_NAME = "Equipo principal";
@@ -7,7 +9,7 @@ const SECONDARY_DEVICE_NAME = "Equipo secundario";
 const FIXTURE_DATE = "2026-01-01T00:00:00.000Z";
 
 const EMPTY_BACKLOG_FIXTURE: QuestData = {
-  schemaVersion: 2,
+  schemaVersion: 5,
   meta: {
     title: "Fixture de Backlog Quest",
     createdAt: FIXTURE_DATE,
@@ -124,23 +126,38 @@ function game(
     playthroughs: withActivePlaythrough
       ? [
           {
-            id: "playthrough-1",
+            id: MISSION_ID,
+            execution: {
+              id: MISSION_ID,
+              ordinal: 1,
+              state: "active",
+              scope: { kind: "content", contentId: CAMPAIGN_ID },
+              context: { accessId: copyId, resourceId: deviceId },
+              previousContexts: [],
+              startedOn: "2026-01-01",
+              agenda: {
+                slots: [{ weekday: 1, slotId: "first" }],
+                durationMin: 30,
+                durationMax: 60,
+                exceptions: [],
+              },
+            },
             number: 1,
             platform: library,
             device,
             deviceId,
-            status: "Jugando",
-            startedAt: FIXTURE_DATE,
+            status: "En curso",
+            startedAt: "2026-01-01",
             finishedAt: null,
             notes: "",
-            contentId: "main-campaign",
+            contentId: CAMPAIGN_ID,
             copyId,
           },
         ]
       : [],
     contents: [
       {
-        id: "main-campaign",
+        id: CAMPAIGN_ID,
         title: "Campaña principal",
         type: "campaign",
         status: withActivePlaythrough ? "active" : "not-started",
@@ -236,9 +253,9 @@ export function withBacklogFixture(base: QuestData): QuestData {
     ],
     missions: [
       {
-        id: "mission-1",
+        id: MISSION_ID,
         gameId: primaryGame.id,
-        contentId: "main-campaign",
+        contentId: CAMPAIGN_ID,
         contentTitle: "Campaña principal",
         contentType: "campaign",
         copyId: "copy-1",
@@ -246,17 +263,17 @@ export function withBacklogFixture(base: QuestData): QuestData {
         activeDeviceId: PRIMARY_DEVICE_ID,
         slotId: "first",
         status: "active",
-        playthroughId: "playthrough-1",
-        scheduleRuleId: "schedule-1",
-        startedAt: FIXTURE_DATE,
+        playthroughId: MISSION_ID,
+        scheduleRuleId: "agenda-mission-1",
+        startedAt: "2026-01-01",
         finishedAt: null,
         notes: "",
       },
     ],
     scheduleRules: [
       {
-        id: "schedule-1",
-        missionId: "mission-1",
+        id: "agenda-mission-1",
+        missionId: MISSION_ID,
         sessions: [{ weekday: 1, slotId: "first" }],
         durationMin: 30,
         durationMax: 60,

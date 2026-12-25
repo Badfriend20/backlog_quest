@@ -1,29 +1,25 @@
-import type { Activity, ActivityContent, Journey, QuestData } from "../../../shared/kernel/quest";
+import type { Activity, ActivityContent, QuestData } from "../../../shared/kernel/quest";
 import { nextGeneratedId } from "../../../shared/kernel/questSelectors";
-import { createPlaythroughDraft } from "../domain/playthroughDraft";
 import { createBlankCopy, createGameDraft } from "./gameEditorDraft";
 import type { GameEditorTab } from "./gameEditorControllerTypes";
-import type { GameEditorMissionIntent, GameEditorStart } from "./gameEditorTypes";
+import type { GameEditorStart } from "./gameEditorTypes";
 
 interface InitialEditor {
   draft: Activity;
   tab: GameEditorTab;
   copyId?: string;
   contentId?: string;
-  journeyId?: string;
   copySnapshot?: Pick<Activity, "copies" | "playthroughs">;
   contentSnapshot?: ActivityContent[];
-  playthroughSnapshot?: Journey[];
 }
 
 export function initialGameEditor(
   data: QuestData,
   game: Activity | null,
-  start?: GameEditorStart,
-  missionIntent?: GameEditorMissionIntent
+  start?: GameEditorStart
 ): InitialEditor {
   const draft = createGameDraft(data, game);
-  if (missionIntent?.kind === "copy" || (start?.tab === "copies" && start.add)) {
+  if (start?.tab === "copies" && start.add) {
     const copy = createBlankCopy(
       data,
       nextGeneratedId(
@@ -54,23 +50,6 @@ export function initialGameEditor(
       tab: "contents",
       contentId: content.id,
       contentSnapshot: draft.contents,
-    };
-  }
-  if (missionIntent?.kind === "playthrough") {
-    const playthrough = createPlaythroughDraft(data, draft, {
-      id: nextGeneratedId(
-        "P",
-        data.games.flatMap(item => item.playthroughs.map(play => play.id))
-      ),
-      preferredCopyId: missionIntent.mission.copyId,
-      contentId: missionIntent.mission.contentId,
-      startedAt: missionIntent.mission.startedAt,
-    });
-    return {
-      draft: playthrough ? { ...draft, playthroughs: [playthrough, ...draft.playthroughs] } : draft,
-      tab: "playthroughs",
-      journeyId: playthrough?.id,
-      playthroughSnapshot: draft.playthroughs,
     };
   }
   return { draft, tab: start?.tab ?? "general" };

@@ -1,4 +1,8 @@
-import { installSpaceReader, projectSpaceForSmoke } from "./space-smoke-helpers.mjs";
+import {
+  installSpaceReader,
+  projectSpaceForSmoke,
+  packSmokeSpace,
+} from "./space-smoke-helpers.mjs";
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import { Buffer } from "node:buffer";
@@ -6,8 +10,8 @@ import { chromium } from "playwright";
 
 const browser = await chromium.launch();
 const base = "http://127.0.0.1:4173/";
-const seed = JSON.parse(
-  await fs.readFile("public/examples/backlog-quest-ejemplo-videojuegos.json", "utf8")
+const seed = projectSpaceForSmoke(
+  JSON.parse(await fs.readFile("public/examples/backlog-quest-ejemplo-videojuegos.json", "utf8"))
 );
 seed.preferences.activeView = "library";
 const context = await browser.newContext({
@@ -21,10 +25,10 @@ page.on("pageerror", error => errors.push(error.message));
 let acceptConfirm = true;
 page.on("dialog", dialog => (acceptConfirm ? dialog.accept() : dialog.dismiss()));
 await page.addInitScript(value => {
-  if (!localStorage.getItem("backlog-quest:data:v2"))
-    localStorage.setItem("backlog-quest:data:v2", JSON.stringify(value));
-}, seed);
-const state = () => page.evaluate(() => globalThis.readQuestSmoke("backlog-quest:data:v2"));
+  if (!localStorage.getItem("backlog-quest:data:v5"))
+    localStorage.setItem("backlog-quest:data:v5", JSON.stringify(value));
+}, packSmokeSpace(seed));
+const state = () => page.evaluate(() => globalThis.readQuestSmoke("backlog-quest:data:v5"));
 const button = name => page.getByRole("button", { name, exact: true });
 const dialog = () => page.getByRole("dialog").last();
 const startBulk = async () => {
@@ -87,7 +91,7 @@ try {
   await button("Registrar sesión").click();
   await waitState(
     ({ id, n }) =>
-      (globalThis.readQuestSmoke("backlog-quest:data:v2").games.find(g => g.id === id).sessions
+      (globalThis.readQuestSmoke("backlog-quest:data:v5").games.find(g => g.id === id).sessions
         ?.length ?? 0) === n,
     { id: target.id, n: beforeSessions + 1 }
   );
@@ -95,7 +99,7 @@ try {
   await waitState(
     title =>
       globalThis
-        .readQuestSmoke("backlog-quest:data:v2")
+        .readQuestSmoke("backlog-quest:data:v5")
         .games.some(g => g.title === title + " (copia)"),
     target.title
   );
@@ -132,7 +136,7 @@ try {
   await button("Deshacer").click();
   await waitState(
     id =>
-      globalThis.readQuestSmoke("backlog-quest:data:v2").games.find(g => g.id === id).favorite ===
+      globalThis.readQuestSmoke("backlog-quest:data:v5").games.find(g => g.id === id).favorite ===
       true,
     target.id
   );
@@ -142,7 +146,7 @@ try {
   await dialog().getByRole("button", { name: "Crear", exact: true }).click();
   await dialog().waitFor({ state: "hidden" });
   await waitState(
-    title => globalThis.readQuestSmoke("backlog-quest:data:v2").games.some(g => g.title === title),
+    title => globalThis.readQuestSmoke("backlog-quest:data:v5").games.some(g => g.title === title),
     "Prueba rápida fase 4"
   );
   assert.equal(
@@ -169,7 +173,7 @@ try {
   await dialog().getByRole("button", { name: "Crear", exact: true }).click();
   await dialog().waitFor({ state: "hidden" });
   await waitState(
-    title => globalThis.readQuestSmoke("backlog-quest:data:v2").games.some(g => g.title === title),
+    title => globalThis.readQuestSmoke("backlog-quest:data:v5").games.some(g => g.title === title),
     "Prueba avanzada fase 4"
   );
   assert.equal(
@@ -196,7 +200,7 @@ try {
   await dialog().getByRole("button", { name: "Crear", exact: true }).click();
   await dialog().waitFor({ state: "hidden" });
   await waitState(
-    title => globalThis.readQuestSmoke("backlog-quest:data:v2").games.some(g => g.title === title),
+    title => globalThis.readQuestSmoke("backlog-quest:data:v5").games.some(g => g.title === title),
     "Aplicar plantilla fase 4"
   );
   assert.equal(
@@ -240,7 +244,7 @@ try {
   await waitState(
     ({ id, copies, contents }) => {
       const activity = globalThis
-        .readQuestSmoke("backlog-quest:data:v2")
+        .readQuestSmoke("backlog-quest:data:v5")
         .games.find(g => g.id === id);
       return activity.copies.length === copies && activity.contents.length === contents;
     },
@@ -321,7 +325,7 @@ try {
   await page.getByRole("region", { name: "Revisar respaldo" }).waitFor({ state: "hidden" });
   await waitState(
     id =>
-      globalThis.readQuestSmoke("backlog-quest:data:v2").games.find(g => g.id === id).favorite ===
+      globalThis.readQuestSmoke("backlog-quest:data:v5").games.find(g => g.id === id).favorite ===
       true,
     target.id
   );
@@ -339,7 +343,7 @@ try {
   await dialog().getByRole("button", { name: "Eliminar plantilla", exact: true }).click();
   await waitState(
     () =>
-      globalThis.readQuestSmoke("backlog-quest:data:v2").preferences.activityTemplates.length === 0
+      globalThis.readQuestSmoke("backlog-quest:data:v5").preferences.activityTemplates.length === 0
   );
   await dialog().getByRole("button", { name: "Cancelar", exact: true }).click();
   await dialog().waitFor({ state: "hidden" });

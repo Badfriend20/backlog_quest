@@ -3,33 +3,11 @@ import type { QuestData } from "../../../shared/kernel/quest";
 import { createBacklogFixture } from "../../../shared/testing/backlogFixture";
 import { editActivities, duplicateActivity } from "../../../shared/kernel/activityTools";
 import { buildRotationPlan } from "../../queue";
-import {
-  activateMission,
-  abandonMission,
-  deferMission,
-  finishMission,
-  pauseMission,
-  sendMissionToEnd,
-  moveQueueToPosition,
-} from "./backlog";
+import { moveQueueToPosition } from "./backlog";
+import { saveExecution } from "../application/executionCommands";
 
 function referenceData() {
   return createBacklogFixture();
-}
-
-function linkedState(action: typeof pauseMission) {
-  const data = referenceData();
-  const mission = data.missions.find(item => item.status === "active")!;
-  const result = action(data, mission.id);
-  const game = result.games.find(item => item.id === mission.gameId)!;
-  return {
-    before: data,
-    mission,
-    result,
-    updatedMission: result.missions.find(item => item.id === mission.id)!,
-    queueItem: result.queue.find(item => item.gameId === mission.gameId)!,
-    playthrough: game.playthroughs.find(item => item.id === mission.playthroughId)!,
-  };
 }
 
 describe("acciones coherentes de misión", () => {
@@ -43,8 +21,8 @@ describe("acciones coherentes de misión", () => {
     expect(buildRotationPlan(archived).candidates.some(item => item.game.id === game.id)).toBe(
       false
     );
-    expect(
-      activateMission(archived, {
+    expect(() =>
+      saveExecution(archived, {
         gameId: game.id,
         contentId: game.contents[0].id,
         copyId: copy.id,
@@ -57,7 +35,7 @@ describe("acciones coherentes de misión", () => {
         notes: "",
         replaceOccupied: false,
       })
-    ).toBe(archived);
+    ).toThrow();
     const restored = editActivities(archived, [game.id], { archived: false });
     expect(restored.queue).toBe(data.queue);
     expect(restored.games[1].playthroughs).toBe(game.playthroughs);
@@ -74,233 +52,6 @@ describe("acciones coherentes de misión", () => {
     expect(copy.customFields?.[0].id).not.toBe("field");
     expect(copy.goals?.[0].done).toBe(false);
     expect(copy.playthroughs).toEqual([]);
-  });
-  it("rechaza una duración inválida sin aplazar misiones ni modificar el catálogo", () => {
-    const data = referenceData();
-    const game = data.games[1];
-    const copy = game.copies[0];
-    const result = activateMission(data, {
-      gameId: game.id,
-      contentId: game.contents[0].id,
-      copyId: copy.id,
-      activeDevice: copy.device,
-      activeDeviceId: copy.deviceIds![0],
-      slotId: "first",
-      sessions: [{ weekday: 1, slotId: "first" }],
-      durationMin: 80,
-      durationMax: 10,
-      notes: "",
-      replaceOccupied: true,
-    });
-    expect(result).toBe(data);
-  });
-  it("abandona el recorrido y retira su regla sin borrar el historial", () => {
-    const data = referenceData();
-    const mission = data.missions[0];
-    const next = abandonMission(data, mission.id);
-    expect(next.missions.find(item => item.id === mission.id)?.status).toBe("abandoned");
-    expect(next.missions.find(item => item.id === mission.id)?.scheduleRuleId).toBeNull();
-    expect(next.scheduleRules.some(rule => rule.missionId === mission.id)).toBe(false);
-    expect(next.games[0].playthroughs.some(item => item.id === mission.playthroughId)).toBe(true);
-  });
-  it.each([
-    ["pausar", pauseMission, "paused", "paused"],
-    ["aplazar", deferMission, "deferred", "deferred"],
-    ["enviar al final", sendMissionToEnd, "deferred", "low-interest"],
-  ] as const)(
-    "%s actualiza misión, partida, lista y calendario",
-    (_name, action, missionStatus, queueState) => {
-      const state = linkedState(action);
-
-      expect(state.updatedMission.status).toBe(missionStatus);
-      expect(state.updatedMission.scheduleRuleId).toBeNull();
-      expect(state.playthrough.status).toBe("Pausado");
-      expect(state.queueItem.state).toBe(queueState);
-      expect(state.result.scheduleRules.some(rule => rule.missionId === state.mission.id)).toBe(
-        false
-      );
-      expect(state.result.activityLog.length).toBeGreaterThan(state.before.activityLog.length);
-    }
-  );
-
-  it("terminar cierra la partida elegida y reorganiza todas las relaciones", () => {
-    const data = referenceData();
-    const mission = data.missions.find(item => item.status === "active")!;
-    const game = data.games.find(item => item.id === mission.gameId)!;
-    const copy = game.copies.find(item => item.id === mission.copyId)!;
-    const result = finishMission(data, mission.id, {
-      result: "Terminado",
-      scope: "game",
-      replayIntent: "maybe",
-      copyId: copy.id,
-      device: mission.activeDevice,
-      deviceId: mission.activeDeviceId!,
-      notes: "Cierre probado",
-    });
-    const updatedGame = result.games.find(item => item.id === mission.gameId)!;
-    const updatedPlaythrough = updatedGame.playthroughs.find(
-      item => item.id === mission.playthroughId
-    )!;
-
-    expect(result.missions.find(item => item.id === mission.id)?.status).toBe("finished");
-    expect(result.missions.find(item => item.id === mission.id)?.scheduleRuleId).toBeNull();
-    expect(updatedPlaythrough.status).toBe("Terminado");
-    expect(updatedPlaythrough.copyId).toBe(copy.id);
-    expect(result.queue.find(item => item.gameId === mission.gameId)?.state).toBe("replay-later");
-    expect(result.scheduleRules.some(rule => rule.missionId === mission.id)).toBe(false);
-    expect(result.activityLog.length).toBeGreaterThan(data.activityLog.length);
-  });
-
-  it("reactivar una misión no reutiliza una regla que pertenece a otra", () => {
-    const data = referenceData();
-    const mission = data.missions[0];
-    const paused = pauseMission(data, mission.id);
-    const otherRule = { ...data.scheduleRules[0], missionId: "other-mission" };
-    const legacy = {
-      ...paused,
-      missions: paused.missions.map(item => ({ ...item, scheduleRuleId: otherRule.id })),
-      scheduleRules: [otherRule],
-    };
-    const result = activateMission(
-      legacy,
-      {
-        gameId: mission.gameId,
-        contentId: mission.contentId,
-        copyId: mission.copyId,
-        activeDevice: mission.activeDevice,
-        activeDeviceId: mission.activeDeviceId!,
-        slotId: mission.slotId,
-        sessions: [{ weekday: 2, slotId: mission.slotId }],
-        durationMin: 30,
-        durationMax: 60,
-        notes: "",
-        replaceOccupied: false,
-      },
-      mission.id
-    );
-    expect(result.missions[0].status).toBe("active");
-    expect(result.missions[0].scheduleRuleId).not.toBe(otherRule.id);
-    expect(result.scheduleRules).toContainEqual(otherRule);
-    expect(new Set(result.scheduleRules.map(rule => rule.id)).size).toBe(2);
-  });
-
-  it("terminar una misión sin partida crea y vincula su historial", () => {
-    const data = referenceData();
-    const mission = data.missions[0];
-    const game = data.games.find(item => item.id === mission.gameId)!;
-    const copy = game.copies[0];
-    const withoutPlaythrough = {
-      ...data,
-      missions: data.missions.map(item =>
-        item.id === mission.id ? { ...item, playthroughId: "" } : item
-      ),
-      games: data.games.map(item => (item.id === game.id ? { ...item, playthroughs: [] } : item)),
-    };
-
-    const result = finishMission(withoutPlaythrough, mission.id, {
-      result: "Terminado",
-      scope: "game",
-      replayIntent: "no",
-      copyId: copy.id,
-      device: mission.activeDevice,
-      deviceId: mission.activeDeviceId!,
-      notes: "",
-    });
-    const updatedMission = result.missions.find(item => item.id === mission.id)!;
-    const updatedGame = result.games.find(item => item.id === game.id)!;
-
-    expect(updatedMission.playthroughId).not.toBe("");
-    expect(updatedGame.playthroughs.some(play => play.id === updatedMission.playthroughId)).toBe(
-      true
-    );
-  });
-
-  it("terminar una misión sin copia conserva el cierre desacoplado", () => {
-    const data = referenceData();
-    const mission = data.missions[0];
-    const game = data.games.find(item => item.id === mission.gameId)!;
-    const withoutCopy = {
-      ...data,
-      missions: data.missions.map(item =>
-        item.id === mission.id ? { ...item, copyId: "" } : item
-      ),
-      games: data.games.map(item =>
-        item.id === game.id
-          ? {
-              ...item,
-              copies: item.copies.filter(copy => copy.id !== mission.copyId),
-              playthroughs: item.playthroughs.map(play =>
-                play.id === mission.playthroughId ? { ...play, copyId: undefined } : play
-              ),
-            }
-          : item
-      ),
-    };
-
-    const result = finishMission(withoutCopy, mission.id, {
-      result: "Terminado",
-      scope: "game",
-      replayIntent: "no",
-      copyId: "",
-      device: mission.activeDevice,
-      deviceId: mission.activeDeviceId ?? "",
-      notes: "",
-    });
-    const updatedMission = result.missions.find(item => item.id === mission.id)!;
-    const updatedGame = result.games.find(item => item.id === game.id)!;
-    const updatedPlaythrough = updatedGame.playthroughs.find(
-      play => play.id === updatedMission.playthroughId
-    )!;
-    const updatedQueueItem = result.queue.find(item => item.gameId === game.id)!;
-
-    expect(updatedMission.status).toBe("finished");
-    expect(updatedMission.copyId).toBe("");
-    expect(updatedPlaythrough.status).toBe("Terminado");
-    expect(updatedPlaythrough.copyId).toBeUndefined();
-    expect(updatedQueueItem.preferredCopyId).toBeNull();
-  });
-
-  it("activar crea una misión y vincula copia, dispositivo, partida, lista y calendario", () => {
-    const data = referenceData();
-    const activeGameIds = new Set(
-      data.missions.filter(mission => mission.status === "active").map(mission => mission.gameId)
-    );
-    const game = data.games.find(item => item.copies.length > 0 && !activeGameIds.has(item.id))!;
-    const copy = game.copies[0];
-    const deviceId =
-      copy.deviceIds?.[0] ?? data.platforms.find(platform => platform.active)?.id ?? "";
-    const result = activateMission(data, {
-      gameId: game.id,
-      contentId: game.contents[0]?.id ?? "",
-      copyId: copy.id,
-      activeDevice:
-        data.platforms.find(platform => platform.id === deviceId)?.name ?? "Por confirmar",
-      activeDeviceId: deviceId,
-      slotId: "flexible",
-      sessions: [
-        { weekday: 1, slotId: "second" },
-        { weekday: 2, slotId: "first" },
-        { weekday: 3, slotId: "flexible" },
-      ],
-      durationMin: 30,
-      durationMax: 60,
-      notes: "Activación probada",
-      replaceOccupied: false,
-    });
-    const mission = result.missions.find(
-      item => item.gameId === game.id && item.status === "active"
-    )!;
-    const updatedGame = result.games.find(item => item.id === game.id)!;
-
-    expect(mission.copyId).toBe(copy.id);
-    expect(mission.activeDeviceId).toBe(deviceId);
-    expect(updatedGame.playthroughs.some(play => play.id === mission.playthroughId)).toBe(true);
-    expect(result.queue.find(item => item.gameId === game.id)?.state).toBe("active");
-    expect(result.scheduleRules.find(rule => rule.missionId === mission.id)?.sessions).toEqual([
-      { weekday: 1, slotId: "second" },
-      { weekday: 2, slotId: "first" },
-      { weekday: 3, slotId: "flexible" },
-    ]);
   });
 });
 

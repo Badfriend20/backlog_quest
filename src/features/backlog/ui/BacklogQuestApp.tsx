@@ -4,12 +4,7 @@ import type { AppView, QuestData } from "../../../shared/kernel/quest";
 import { editActivities } from "../../../shared/kernel/activityTools";
 import { getThemeColors, themeStyle, useSystemTheme } from "../../settings";
 import { VocabularyProvider } from "../../../shared/vocabulary";
-import {
-  GameEditor,
-  type GameEditorMissionIntent,
-  type GameEditorStart,
-  type SavedMissionRelation,
-} from "../../games";
+import { GameEditor, type GameEditorStart } from "../../games";
 import { useFontScale } from "./useFontScale";
 import { useViewPresentation } from "./useViewPresentation";
 import { useAppRoute } from "./useAppRoute";
@@ -27,7 +22,6 @@ import { applyCreationTransaction } from "../application/creationTransaction";
 import { createCatalogCommands } from "../application/catalogCommands";
 import { saveExecution, closeExecution } from "../application/executionCommands";
 import { createMissionActions } from "../application/missionActions";
-import { linkMissionRelation } from "../application/backlogMutations";
 import { BacklogView } from "./BacklogView";
 import { moveQueueOneStep, moveQueueToPosition, updatePreferences } from "../domain/backlog";
 import { AppNavigation } from "./AppNavigation";
@@ -57,7 +51,6 @@ export function BacklogQuestApp({
   const detail = data.games.find(game => game.id === route.gameId);
   const presentation = useViewPresentation(Boolean(detail));
   const [selectedGameId, setSelectedGameId] = useState<string | null>(null);
-  const [gameEditorIntent, setGameEditorIntent] = useState<GameEditorMissionIntent>();
   const [creatingGame, setCreatingGame] = useState(false);
   const [editorStart, setEditorStart] = useState<GameEditorStart>();
   const [completionMissionId, setCompletionMissionId] = useState<string | null>(null);
@@ -74,18 +67,15 @@ export function BacklogQuestApp({
   function closeGameEditor() {
     setSelectedGameId(null);
     setCreatingGame(false);
-    setGameEditorIntent(undefined);
     setEditorStart(undefined);
   }
   function openNewGame() {
     setEditorStart(undefined);
-    setGameEditorIntent(undefined);
     setSelectedGameId(null);
     setCreatingGame(true);
   }
   function openGameEditor(gameId: string, start?: GameEditorStart) {
     setCreatingGame(false);
-    setGameEditorIntent(undefined);
     setEditorStart(start);
     setSelectedGameId(gameId);
   }
@@ -109,25 +99,6 @@ export function BacklogQuestApp({
   function manageMissionContents(missionId: string) {
     const gameId = data.missions.find(item => item.id === missionId)?.gameId;
     if (gameId) openContentManager(gameId);
-  }
-
-  function resolveMissionRelation(
-    transaction: CreationTransaction,
-    missionId: string,
-    relation: SavedMissionRelation
-  ) {
-    commands.commitPersisted(
-      current => {
-        const prepared = applyCreationTransaction(current, transaction);
-        const linked = linkMissionRelation(prepared, missionId, relation);
-        if (linked === prepared) throw new Error("No se pudo vincular la relación a la misión.");
-        return linked;
-      },
-      relation.kind === "copy"
-        ? "Modalidad agregada y vinculada a la misión."
-        : "Recorrido agregado y vinculado a la misión."
-    );
-    closeGameEditor();
   }
 
   const sharedActions = createMissionActions(data, commands.commit, {
@@ -262,7 +233,6 @@ export function BacklogQuestApp({
               <GameEditor
                 game={selectedGame}
                 data={data}
-                missionIntent={gameEditorIntent}
                 onPreferencesChange={(patch, message) =>
                   commands.commit(current => updatePreferences(current, patch), message, false)
                 }
@@ -270,7 +240,6 @@ export function BacklogQuestApp({
                 start={editorStart}
                 createCatalogEntry={createCatalogEntry}
                 onSave={saveGame}
-                onResolveMissionRelation={resolveMissionRelation}
               />
             )}
             {completionMission && (

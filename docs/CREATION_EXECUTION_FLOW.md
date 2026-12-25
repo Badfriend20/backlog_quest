@@ -1,5 +1,7 @@
 # Bloque 3: ejecutar, planificar y registrar
 
+> Documento histórico del bloque correspondiente. La frontera persistente y las decisiones de corte vigentes están en [CREATION_FINAL_SCHEMA](CREATION_FINAL_SCHEMA.md) y [CREATION_PROGRESS](CREATION_PROGRESS.md).
+
 ## Flujo
 
 Desde el detalle, la biblioteca o la lista, **Gestionar partidas** (o el término del

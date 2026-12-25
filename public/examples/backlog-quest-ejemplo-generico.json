@@ -1,14 +1,34 @@
 {
-  "schemaVersion": 2,
+  "format": "backlog-quest-space",
+  "schemaVersion": 5,
   "meta": {
     "title": "Ejemplos · Actividades variadas",
     "createdAt": "2026-07-29T12:00:00.000Z",
     "updatedAt": "2026-07-29T12:00:00.000Z",
     "source": "Backlog Quest · datos de demostración",
-    "notes": "Conjunto ficticio y reversible para explorar las funciones de la aplicación."
+    "notes": "Conjunto ficticio y reversible para explorar las funciones."
   },
-  "preferences": {
+  "settings": {
+    "smartCollections": [],
+    "savedThemes": [],
+    "fontScale": 1,
+    "motionPreference": "system",
     "theme": "midnight",
+    "customTheme": {
+      "background": "#0d0a17",
+      "container": "#0d0a17",
+      "sidebar": "#0d0a17",
+      "panel": "#171126",
+      "panelAlt": "#211a35",
+      "border": "#443762",
+      "text": "#f4f0ff",
+      "muted": "#aaa0bd",
+      "primary": "#a673ff",
+      "accent": "#61e7ff",
+      "success": "#7effa2",
+      "warning": "#ffd56a",
+      "danger": "#ff6f7d"
+    },
     "vocabularyProfile": "generic",
     "customVocabulary": {},
     "hidePrivateByDefault": true,
@@ -63,8 +83,8 @@
     "confirmDestructiveActions": true,
     "autoSuggestNext": true,
     "rules": [],
+    "quickCopyPresetsReady": true,
     "quickCopyPresets": [],
-    "quickCopyPresetsReady": false,
     "ownershipDisplayRules": {}
   },
   "catalogs": {
@@ -168,19 +188,6 @@
         "description": "Curiosidad, regalo o título sin interés inmediato."
       }
     ],
-    "platforms": [
-      { "id": "generic-channel-1", "name": "Presencial", "active": true },
-      { "id": "generic-channel-2", "name": "En línea", "active": true },
-      { "id": "generic-channel-3", "name": "En casa", "active": true }
-    ],
-    "ownership": [
-      "Acceso propio",
-      "Acceso compartido",
-      "Suscripción",
-      "Gratuito/regalo",
-      "Pendiente de acceso"
-    ],
-    "deviceKinds": ["handheld", "console", "console-handheld", "computer", "emulation"],
     "queueStates": [
       { "id": "active", "label": "Activo", "description": "Actualmente ocupa una misión." },
       {
@@ -220,401 +227,42 @@
         "description": "Conviene completar otro título antes."
       },
       { "id": "wishlist", "label": "Wishlist", "description": "No está disponible todavía." }
+    ],
+    "channels": [
+      { "id": "generic-channel-1", "name": "Presencial", "active": true },
+      { "id": "generic-channel-2", "name": "En línea", "active": true },
+      { "id": "generic-channel-3", "name": "En casa", "active": true }
+    ],
+    "accessMethods": ["Propio", "Préstamo", "Suscripción", "Gratuito"],
+    "resourceKinds": ["computer", "handheld", "custom"],
+    "resources": [
+      {
+        "id": "generic-resource-1",
+        "name": "Espacio principal",
+        "kind": "computer",
+        "active": true,
+        "priority": "Alta",
+        "notes": "Recurso 1 de demostración."
+      },
+      {
+        "id": "generic-resource-2",
+        "name": "Equipo portátil",
+        "kind": "handheld",
+        "active": true,
+        "priority": "Media",
+        "notes": "Recurso 2 de demostración."
+      },
+      {
+        "id": "generic-resource-3",
+        "name": "Lugar compartido",
+        "kind": "custom",
+        "active": true,
+        "priority": "Baja",
+        "notes": "Recurso 3 de demostración."
+      }
     ]
   },
-  "platforms": [
-    {
-      "id": "generic-resource-1",
-      "name": "Espacio principal",
-      "kind": "computer",
-      "active": true,
-      "priority": "Alta",
-      "notes": "Recurso 1 del conjunto de demostración."
-    },
-    {
-      "id": "generic-resource-2",
-      "name": "Equipo portátil",
-      "kind": "handheld",
-      "active": true,
-      "priority": "Media",
-      "notes": "Recurso 2 del conjunto de demostración."
-    },
-    {
-      "id": "generic-resource-3",
-      "name": "Lugar compartido",
-      "kind": "custom",
-      "active": true,
-      "priority": "Baja",
-      "notes": "Recurso 3 del conjunto de demostración."
-    }
-  ],
-  "queue": [
-    {
-      "gameId": "generic-activity-1",
-      "position": 1,
-      "state": "active",
-      "preferredCopyId": "generic-activity-1-variant-main",
-      "preferredDevice": "Espacio principal",
-      "preferredDeviceId": "generic-resource-1",
-      "preferredSlotId": "first",
-      "replayIntent": "unknown",
-      "availableFrom": null,
-      "pinned": true,
-      "pinnedPosition": 1,
-      "deferredAt": null,
-      "reason": "Caso 1 de la demostración."
-    },
-    {
-      "gameId": "generic-activity-2",
-      "position": 2,
-      "state": "active",
-      "preferredCopyId": "generic-activity-2-variant-main",
-      "preferredDevice": "Equipo portátil",
-      "preferredDeviceId": "generic-resource-2",
-      "preferredSlotId": "second",
-      "replayIntent": "yes",
-      "availableFrom": null,
-      "pinned": false,
-      "pinnedPosition": null,
-      "deferredAt": null,
-      "reason": "Caso 2 de la demostración."
-    },
-    {
-      "gameId": "generic-activity-3",
-      "position": 3,
-      "state": "active",
-      "preferredCopyId": "generic-activity-3-variant-main",
-      "preferredDevice": "Lugar compartido",
-      "preferredDeviceId": "generic-resource-3",
-      "preferredSlotId": "flexible",
-      "replayIntent": "maybe",
-      "availableFrom": null,
-      "pinned": false,
-      "pinnedPosition": null,
-      "deferredAt": null,
-      "reason": "Caso 3 de la demostración."
-    },
-    {
-      "gameId": "generic-activity-4",
-      "position": 4,
-      "state": "queued",
-      "preferredCopyId": "generic-activity-4-variant-main",
-      "preferredDevice": "Espacio principal",
-      "preferredDeviceId": "generic-resource-1",
-      "preferredSlotId": "first",
-      "replayIntent": "no",
-      "availableFrom": null,
-      "pinned": false,
-      "pinnedPosition": null,
-      "deferredAt": null,
-      "reason": "Caso 4 de la demostración."
-    },
-    {
-      "gameId": "generic-activity-5",
-      "position": 5,
-      "state": "paused",
-      "preferredCopyId": "generic-activity-5-variant-main",
-      "preferredDevice": "Equipo portátil",
-      "preferredDeviceId": "generic-resource-2",
-      "preferredSlotId": "second",
-      "replayIntent": "unknown",
-      "availableFrom": null,
-      "pinned": false,
-      "pinnedPosition": null,
-      "deferredAt": null,
-      "reason": "Caso 5 de la demostración."
-    },
-    {
-      "gameId": "generic-activity-6",
-      "position": 6,
-      "state": "deferred",
-      "preferredCopyId": "generic-activity-6-variant-main",
-      "preferredDevice": "Lugar compartido",
-      "preferredDeviceId": "generic-resource-3",
-      "preferredSlotId": "flexible",
-      "replayIntent": "yes",
-      "availableFrom": null,
-      "pinned": false,
-      "pinnedPosition": null,
-      "deferredAt": "2026-07-20",
-      "reason": "Caso 6 de la demostración."
-    },
-    {
-      "gameId": "generic-activity-7",
-      "position": 7,
-      "state": "replay",
-      "preferredCopyId": "generic-activity-7-variant-main",
-      "preferredDevice": "Espacio principal",
-      "preferredDeviceId": "generic-resource-1",
-      "preferredSlotId": "first",
-      "replayIntent": "maybe",
-      "availableFrom": null,
-      "pinned": false,
-      "pinnedPosition": null,
-      "deferredAt": null,
-      "reason": "Caso 7 de la demostración."
-    },
-    {
-      "gameId": "generic-activity-8",
-      "position": 8,
-      "state": "archived",
-      "preferredCopyId": "generic-activity-8-variant-main",
-      "preferredDevice": "Equipo portátil",
-      "preferredDeviceId": "generic-resource-2",
-      "preferredSlotId": "second",
-      "replayIntent": "no",
-      "availableFrom": null,
-      "pinned": false,
-      "pinnedPosition": null,
-      "deferredAt": null,
-      "reason": "Caso 8 de la demostración."
-    },
-    {
-      "gameId": "generic-activity-9",
-      "position": 9,
-      "state": "low-interest",
-      "preferredCopyId": "generic-activity-9-variant-main",
-      "preferredDevice": "Lugar compartido",
-      "preferredDeviceId": "generic-resource-3",
-      "preferredSlotId": "flexible",
-      "replayIntent": "unknown",
-      "availableFrom": null,
-      "pinned": false,
-      "pinnedPosition": null,
-      "deferredAt": null,
-      "reason": "Caso 9 de la demostración."
-    },
-    {
-      "gameId": "generic-activity-10",
-      "position": 10,
-      "state": "wishlist",
-      "preferredCopyId": "generic-activity-10-variant-main",
-      "preferredDevice": "Espacio principal",
-      "preferredDeviceId": "generic-resource-1",
-      "preferredSlotId": "first",
-      "replayIntent": "yes",
-      "availableFrom": null,
-      "pinned": false,
-      "pinnedPosition": null,
-      "deferredAt": null,
-      "reason": "Caso 10 de la demostración."
-    },
-    {
-      "gameId": "generic-activity-11",
-      "position": 11,
-      "state": "blocked",
-      "preferredCopyId": "generic-activity-11-variant-main",
-      "preferredDevice": "Equipo portátil",
-      "preferredDeviceId": "generic-resource-2",
-      "preferredSlotId": "second",
-      "replayIntent": "maybe",
-      "availableFrom": null,
-      "pinned": false,
-      "pinnedPosition": null,
-      "deferredAt": null,
-      "reason": "Caso 11 de la demostración."
-    },
-    {
-      "gameId": "generic-activity-12",
-      "position": 12,
-      "state": "replay-later",
-      "preferredCopyId": "generic-activity-12-variant-main",
-      "preferredDevice": "Lugar compartido",
-      "preferredDeviceId": "generic-resource-3",
-      "preferredSlotId": "flexible",
-      "replayIntent": "no",
-      "availableFrom": "2026-10-01",
-      "pinned": false,
-      "pinnedPosition": null,
-      "deferredAt": null,
-      "reason": "Caso 12 de la demostración."
-    },
-    {
-      "gameId": "generic-activity-13",
-      "position": 13,
-      "state": "queued",
-      "preferredCopyId": "generic-activity-13-variant-main",
-      "preferredDevice": "Espacio principal",
-      "preferredDeviceId": "generic-resource-1",
-      "preferredSlotId": "first",
-      "replayIntent": "unknown",
-      "availableFrom": null,
-      "pinned": false,
-      "pinnedPosition": null,
-      "deferredAt": null,
-      "reason": "Caso 13 de la demostración."
-    },
-    {
-      "gameId": "generic-activity-14",
-      "position": 14,
-      "state": "deferred",
-      "preferredCopyId": "generic-activity-14-variant-main",
-      "preferredDevice": "Equipo portátil",
-      "preferredDeviceId": "generic-resource-2",
-      "preferredSlotId": "second",
-      "replayIntent": "yes",
-      "availableFrom": null,
-      "pinned": false,
-      "pinnedPosition": null,
-      "deferredAt": "2026-07-20",
-      "reason": "Caso 14 de la demostración."
-    },
-    {
-      "gameId": "generic-activity-15",
-      "position": 15,
-      "state": "archived",
-      "preferredCopyId": "generic-activity-15-variant-main",
-      "preferredDevice": "Lugar compartido",
-      "preferredDeviceId": "generic-resource-3",
-      "preferredSlotId": "flexible",
-      "replayIntent": "maybe",
-      "availableFrom": null,
-      "pinned": false,
-      "pinnedPosition": null,
-      "deferredAt": null,
-      "reason": "Caso 15 de la demostración."
-    }
-  ],
-  "missions": [
-    {
-      "id": "generic-mission-1",
-      "gameId": "generic-activity-1",
-      "contentId": "generic-activity-1-content-main",
-      "contentTitle": "Objetivo principal",
-      "contentType": "campaign",
-      "copyId": "generic-activity-1-variant-main",
-      "activeDevice": "Espacio principal",
-      "activeDeviceId": "generic-resource-1",
-      "slotId": "first",
-      "status": "active",
-      "playthroughId": "generic-activity-1-journey-1",
-      "scheduleRuleId": "generic-schedule-1",
-      "startedAt": "2026-07-01",
-      "finishedAt": null,
-      "notes": "Misión activa incluida en la demostración."
-    },
-    {
-      "id": "generic-mission-2",
-      "gameId": "generic-activity-2",
-      "contentId": "generic-activity-2-content-main",
-      "contentTitle": "Objetivo principal",
-      "contentType": "campaign",
-      "copyId": "generic-activity-2-variant-main",
-      "activeDevice": "Equipo portátil",
-      "activeDeviceId": "generic-resource-2",
-      "slotId": "second",
-      "status": "active",
-      "playthroughId": "generic-activity-2-journey-1",
-      "scheduleRuleId": "generic-schedule-2",
-      "startedAt": "2026-07-02",
-      "finishedAt": null,
-      "notes": "Misión activa incluida en la demostración."
-    },
-    {
-      "id": "generic-mission-3",
-      "gameId": "generic-activity-3",
-      "contentId": "generic-activity-3-content-main",
-      "contentTitle": "Objetivo principal",
-      "contentType": "campaign",
-      "copyId": "generic-activity-3-variant-main",
-      "activeDevice": "Lugar compartido",
-      "activeDeviceId": "generic-resource-3",
-      "slotId": "flexible",
-      "status": "active",
-      "playthroughId": "generic-activity-3-journey-1",
-      "scheduleRuleId": "generic-schedule-3",
-      "startedAt": "2026-07-03",
-      "finishedAt": null,
-      "notes": "Misión activa incluida en la demostración."
-    }
-  ],
-  "scheduleRules": [
-    {
-      "id": "generic-schedule-1",
-      "missionId": "generic-mission-1",
-      "sessions": [
-        { "weekday": 1, "slotId": "first" },
-        { "weekday": 4, "slotId": "first" }
-      ],
-      "durationMin": 30,
-      "durationMax": 60,
-      "enabled": true
-    },
-    {
-      "id": "generic-schedule-2",
-      "missionId": "generic-mission-2",
-      "sessions": [
-        { "weekday": 2, "slotId": "second" },
-        { "weekday": 5, "slotId": "second" }
-      ],
-      "durationMin": 45,
-      "durationMax": 75,
-      "enabled": true
-    },
-    {
-      "id": "generic-schedule-3",
-      "missionId": "generic-mission-3",
-      "sessions": [
-        { "weekday": 3, "slotId": "flexible" },
-        { "weekday": 6, "slotId": "flexible" }
-      ],
-      "durationMin": 60,
-      "durationMax": 90,
-      "enabled": true
-    }
-  ],
-  "scheduleOverrides": [
-    {
-      "id": "generic-override-1",
-      "date": "2026-08-03",
-      "missionId": "generic-mission-1",
-      "action": "skip",
-      "notes": "Ejemplo de excepción de calendario."
-    }
-  ],
-  "activityLog": [
-    {
-      "id": "generic-log-1",
-      "type": "example",
-      "gameId": "generic-activity-1",
-      "missionId": "generic-mission-1",
-      "at": "2026-07-20T12:00:00.000Z",
-      "description": "Actividad de demostración registrada para Preparar un portafolio personal."
-    },
-    {
-      "id": "generic-log-2",
-      "type": "example",
-      "gameId": "generic-activity-2",
-      "missionId": "generic-mission-2",
-      "at": "2026-07-21T12:00:00.000Z",
-      "description": "Actividad de demostración registrada para Explorar una ruta de senderismo."
-    },
-    {
-      "id": "generic-log-3",
-      "type": "example",
-      "gameId": "generic-activity-3",
-      "missionId": "generic-mission-3",
-      "at": "2026-07-22T12:00:00.000Z",
-      "description": "Actividad de demostración registrada para Completar una serie documental."
-    },
-    {
-      "id": "generic-log-4",
-      "type": "example",
-      "gameId": "generic-activity-4",
-      "missionId": null,
-      "at": "2026-07-23T12:00:00.000Z",
-      "description": "Actividad de demostración registrada para Crear un jardín de interior."
-    },
-    {
-      "id": "generic-log-5",
-      "type": "example",
-      "gameId": "generic-activity-5",
-      "missionId": null,
-      "at": "2026-07-24T12:00:00.000Z",
-      "description": "Actividad de demostración registrada para Organizar fotografías familiares."
-    }
-  ],
-  "games": [
+  "activities": [
     {
       "id": "generic-activity-1",
       "title": "Preparar un portafolio personal",
@@ -626,41 +274,53 @@
       "notes": "Ejemplo 1: combina estado, prioridad, modalidad, contenido y recurso.",
       "tags": ["ejemplo-generic", "corto"],
       "progress": {
-        "chapter": "Etapa 1",
-        "completions": 0,
-        "replays": 0,
-        "lastPlayedAt": "2026-07-10"
+        "checkpoint": "Etapa 1",
+        "untrackedCompletions": 0,
+        "lastPlayedAt": "2026-07-01"
       },
-      "copies": [
+      "accesses": [
         {
           "id": "generic-activity-1-variant-main",
-          "platformId": "generic-channel-1",
-          "library": "Presencial",
-          "device": "Espacio principal",
-          "deviceIds": ["generic-resource-1"],
-          "ownership": "Acceso propio",
+          "channelId": "generic-channel-1",
+          "accessMethod": "Propio",
+          "resourceIds": ["generic-resource-1"],
           "status": "Disponible",
           "priority": "Alta",
           "idealSession": "first",
           "crossCopyProgress": "shared",
-          "notes": "Modalidad principal del ejemplo."
+          "notes": "Acceso de demostración."
         }
       ],
-      "playthroughs": [
+      "journeys": [
         {
           "id": "generic-activity-1-journey-1",
-          "number": 1,
-          "platform": "Presencial",
-          "device": "Espacio principal",
-          "deviceId": "generic-resource-1",
-          "status": "En curso",
-          "startedAt": "2026-07-01",
-          "finishedAt": null,
-          "notes": "Recorrido incluido para demostrar el historial.",
-          "contentId": "generic-activity-1-content-main",
-          "contentTitle": "Objetivo principal",
-          "contentType": "campaign",
-          "copyId": "generic-activity-1-variant-main"
+          "ordinal": 1,
+          "state": "active",
+          "scope": { "kind": "content", "contentId": "generic-activity-1-content-main" },
+          "context": {
+            "accessId": "generic-activity-1-variant-main",
+            "resourceId": "generic-resource-1"
+          },
+          "previousContexts": [],
+          "startedOn": "2026-07-01",
+          "notes": "Recorrido de demostración.",
+          "agenda": {
+            "slots": [
+              { "weekday": 1, "slotId": "first" },
+              { "weekday": 4, "slotId": "first" }
+            ],
+            "durationMin": 30,
+            "durationMax": 60,
+            "exceptions": [
+              {
+                "id": "generic-override-1",
+                "date": "2026-08-03",
+                "slotId": "first",
+                "action": "skip",
+                "notes": "Excepción de ejemplo."
+              }
+            ]
+          }
         }
       ],
       "contents": [
@@ -686,41 +346,45 @@
       "notes": "Ejemplo 2: combina estado, prioridad, modalidad, contenido y recurso.",
       "tags": ["ejemplo-generic", "medio"],
       "progress": {
-        "chapter": "Etapa 2",
-        "completions": 0,
-        "replays": 1,
-        "lastPlayedAt": "2026-07-11"
+        "checkpoint": "Etapa 2",
+        "untrackedCompletions": 1,
+        "lastPlayedAt": "2026-07-02"
       },
-      "copies": [
+      "accesses": [
         {
           "id": "generic-activity-2-variant-main",
-          "platformId": "generic-channel-2",
-          "library": "En línea",
-          "device": "Equipo portátil",
-          "deviceIds": ["generic-resource-2"],
-          "ownership": "Acceso compartido",
+          "channelId": "generic-channel-2",
+          "accessMethod": "Préstamo",
+          "resourceIds": ["generic-resource-2"],
           "status": "Disponible",
           "priority": "Media",
           "idealSession": "second",
           "crossCopyProgress": "separate",
-          "notes": "Modalidad principal del ejemplo."
+          "notes": "Acceso de demostración."
         }
       ],
-      "playthroughs": [
+      "journeys": [
         {
           "id": "generic-activity-2-journey-1",
-          "number": 1,
-          "platform": "En línea",
-          "device": "Equipo portátil",
-          "deviceId": "generic-resource-2",
-          "status": "Repitiendo",
-          "startedAt": "2026-07-02",
-          "finishedAt": null,
-          "notes": "Recorrido incluido para demostrar el historial.",
-          "contentId": "generic-activity-2-content-main",
-          "contentTitle": "Objetivo principal",
-          "contentType": "campaign",
-          "copyId": "generic-activity-2-variant-main"
+          "ordinal": 1,
+          "state": "active",
+          "scope": { "kind": "content", "contentId": "generic-activity-2-content-main" },
+          "context": {
+            "accessId": "generic-activity-2-variant-main",
+            "resourceId": "generic-resource-2"
+          },
+          "previousContexts": [],
+          "startedOn": "2026-07-02",
+          "notes": "Recorrido de demostración.",
+          "agenda": {
+            "slots": [
+              { "weekday": 2, "slotId": "second" },
+              { "weekday": 5, "slotId": "second" }
+            ],
+            "durationMin": 45,
+            "durationMax": 75,
+            "exceptions": []
+          }
         }
       ],
       "contents": [
@@ -746,54 +410,56 @@
       "notes": "Ejemplo 3: combina estado, prioridad, modalidad, contenido y recurso.",
       "tags": ["ejemplo-generic", "largo"],
       "progress": {
-        "chapter": "Etapa 3",
-        "completions": 0,
-        "replays": 0,
-        "lastPlayedAt": "2026-07-12"
+        "checkpoint": "Etapa 3",
+        "untrackedCompletions": 0,
+        "lastPlayedAt": "2026-07-03"
       },
-      "copies": [
+      "accesses": [
         {
           "id": "generic-activity-3-variant-main",
-          "platformId": "generic-channel-3",
-          "library": "En casa",
-          "device": "Lugar compartido",
-          "deviceIds": ["generic-resource-3"],
-          "ownership": "Suscripción",
+          "channelId": "generic-channel-3",
+          "accessMethod": "Suscripción",
+          "resourceIds": ["generic-resource-3"],
           "status": "Disponible",
           "priority": "Baja",
           "idealSession": "flexible",
           "crossCopyProgress": "partial",
-          "notes": "Modalidad principal del ejemplo."
+          "notes": "Acceso de demostración."
         },
         {
           "id": "generic-activity-3-variant-alt",
-          "platformId": "generic-channel-1",
-          "library": "Presencial",
-          "device": "Espacio principal",
-          "deviceIds": ["generic-resource-1"],
-          "ownership": "Gratuito/regalo",
+          "channelId": "generic-channel-1",
+          "accessMethod": "Gratuito",
+          "resourceIds": ["generic-resource-1"],
           "status": "Disponible",
-          "priority": "Media",
+          "priority": "Baja",
           "idealSession": "flexible",
           "crossCopyProgress": "partial",
-          "notes": "Alternativa para demostrar varias modalidades."
+          "notes": "Acceso de demostración."
         }
       ],
-      "playthroughs": [
+      "journeys": [
         {
           "id": "generic-activity-3-journey-1",
-          "number": 1,
-          "platform": "En casa",
-          "device": "Lugar compartido",
-          "deviceId": "generic-resource-3",
-          "status": "En curso secundario",
-          "startedAt": "2026-07-03",
-          "finishedAt": null,
-          "notes": "Recorrido incluido para demostrar el historial.",
-          "contentId": "generic-activity-3-content-main",
-          "contentTitle": "Objetivo principal",
-          "contentType": "campaign",
-          "copyId": "generic-activity-3-variant-main"
+          "ordinal": 1,
+          "state": "active",
+          "scope": { "kind": "content", "contentId": "generic-activity-3-content-main" },
+          "context": {
+            "accessId": "generic-activity-3-variant-main",
+            "resourceId": "generic-resource-3"
+          },
+          "previousContexts": [],
+          "startedOn": "2026-07-03",
+          "notes": "Recorrido de demostración.",
+          "agenda": {
+            "slots": [
+              { "weekday": 3, "slotId": "flexible" },
+              { "weekday": 6, "slotId": "flexible" }
+            ],
+            "durationMin": 60,
+            "durationMax": 90,
+            "exceptions": []
+          }
         }
       ],
       "contents": [
@@ -819,41 +485,44 @@
       "notes": "Ejemplo 4: combina estado, prioridad, modalidad, contenido y recurso.",
       "tags": ["ejemplo-generic", "corto"],
       "progress": {
-        "chapter": "Etapa 4",
-        "completions": 0,
-        "replays": 0,
-        "lastPlayedAt": "2026-07-13"
+        "checkpoint": "Etapa 4",
+        "untrackedCompletions": 0,
+        "lastPlayedAt": "2026-07-18"
       },
-      "copies": [
+      "accesses": [
         {
           "id": "generic-activity-4-variant-main",
-          "platformId": "generic-channel-1",
-          "library": "Presencial",
-          "device": "Espacio principal",
-          "deviceIds": ["generic-resource-1"],
-          "ownership": "Gratuito/regalo",
+          "channelId": "generic-channel-1",
+          "accessMethod": "Gratuito",
+          "resourceIds": ["generic-resource-1"],
           "status": "Disponible",
           "priority": "Alta",
           "idealSession": "first",
           "crossCopyProgress": "unknown",
-          "notes": "Modalidad principal del ejemplo."
+          "notes": "Acceso de demostración."
         }
       ],
-      "playthroughs": [
+      "journeys": [
         {
           "id": "generic-activity-4-journey-1",
-          "number": 1,
-          "platform": "Presencial",
-          "device": "Espacio principal",
-          "deviceId": "generic-resource-1",
-          "status": "Terminado",
-          "startedAt": "2026-07-04",
-          "finishedAt": null,
-          "notes": "Recorrido incluido para demostrar el historial.",
-          "contentId": "generic-activity-4-content-main",
-          "contentTitle": "Objetivo principal",
-          "contentType": "campaign",
-          "copyId": "generic-activity-4-variant-main"
+          "ordinal": 1,
+          "state": "finished",
+          "scope": { "kind": "content", "contentId": "generic-activity-4-content-main" },
+          "context": {
+            "accessId": "generic-activity-4-variant-main",
+            "resourceId": "generic-resource-1"
+          },
+          "previousContexts": [],
+          "startedOn": "2026-07-04",
+          "notes": "Recorrido de demostración.",
+          "endedOn": "2026-07-18",
+          "completion": "activity",
+          "snapshot": {
+            "scopeTitle": "Objetivo principal",
+            "channelName": "Presencial",
+            "accessMethodName": "Gratuito",
+            "resourceName": "Espacio principal"
+          }
         }
       ],
       "contents": [
@@ -861,7 +530,7 @@
           "id": "generic-activity-4-content-main",
           "title": "Objetivo principal",
           "type": "campaign",
-          "status": "active",
+          "status": "finished",
           "notes": "Contenido principal del ejemplo."
         },
         {
@@ -869,7 +538,7 @@
           "title": "Preparación",
           "type": "custom",
           "status": "not-started",
-          "notes": "Contenido adicional para mostrar combinaciones."
+          "notes": "Contenido adicional."
         }
       ],
       "dependencies": [],
@@ -885,23 +554,21 @@
       "private": false,
       "notes": "Ejemplo 5: combina estado, prioridad, modalidad, contenido y recurso.",
       "tags": ["ejemplo-generic", "medio"],
-      "progress": { "chapter": "", "completions": 0, "replays": 0, "lastPlayedAt": null },
-      "copies": [
+      "progress": { "checkpoint": "", "untrackedCompletions": 0, "lastPlayedAt": null },
+      "accesses": [
         {
           "id": "generic-activity-5-variant-main",
-          "platformId": "generic-channel-2",
-          "library": "En línea",
-          "device": "Equipo portátil",
-          "deviceIds": ["generic-resource-2"],
-          "ownership": "Pendiente de acceso",
+          "channelId": "generic-channel-2",
+          "accessMethod": "Propio",
+          "resourceIds": ["generic-resource-2"],
           "status": "Disponible",
           "priority": "Media",
           "idealSession": "second",
           "crossCopyProgress": "shared",
-          "notes": "Modalidad principal del ejemplo."
+          "notes": "Acceso de demostración."
         }
       ],
-      "playthroughs": [],
+      "journeys": [],
       "contents": [
         {
           "id": "generic-activity-5-content-main",
@@ -925,54 +592,47 @@
       "notes": "Ejemplo 6: combina estado, prioridad, modalidad, contenido y recurso.",
       "tags": ["ejemplo-generic", "largo"],
       "progress": {
-        "chapter": "Etapa 5",
-        "completions": 0,
-        "replays": 0,
-        "lastPlayedAt": "2026-07-15"
+        "checkpoint": "Etapa 5",
+        "untrackedCompletions": 0,
+        "lastPlayedAt": "2026-07-06"
       },
-      "copies": [
+      "accesses": [
         {
           "id": "generic-activity-6-variant-main",
-          "platformId": "generic-channel-3",
-          "library": "En casa",
-          "device": "Lugar compartido",
-          "deviceIds": ["generic-resource-3"],
-          "ownership": "Acceso propio",
+          "channelId": "generic-channel-3",
+          "accessMethod": "Préstamo",
+          "resourceIds": ["generic-resource-3"],
           "status": "Disponible",
           "priority": "Baja",
           "idealSession": "flexible",
           "crossCopyProgress": "separate",
-          "notes": "Modalidad principal del ejemplo."
+          "notes": "Acceso de demostración."
         },
         {
           "id": "generic-activity-6-variant-alt",
-          "platformId": "generic-channel-1",
-          "library": "Presencial",
-          "device": "Espacio principal",
-          "deviceIds": ["generic-resource-1"],
-          "ownership": "Acceso compartido",
+          "channelId": "generic-channel-1",
+          "accessMethod": "Suscripción",
+          "resourceIds": ["generic-resource-1"],
           "status": "Disponible",
-          "priority": "Media",
+          "priority": "Baja",
           "idealSession": "flexible",
-          "crossCopyProgress": "partial",
-          "notes": "Alternativa para demostrar varias modalidades."
+          "crossCopyProgress": "separate",
+          "notes": "Acceso de demostración."
         }
       ],
-      "playthroughs": [
+      "journeys": [
         {
           "id": "generic-activity-6-journey-1",
-          "number": 1,
-          "platform": "En casa",
-          "device": "Lugar compartido",
-          "deviceId": "generic-resource-3",
-          "status": "Terminado",
-          "startedAt": "2026-07-06",
-          "finishedAt": null,
-          "notes": "Recorrido incluido para demostrar el historial.",
-          "contentId": "generic-activity-6-content-main",
-          "contentTitle": "Objetivo principal",
-          "contentType": "campaign",
-          "copyId": "generic-activity-6-variant-main"
+          "ordinal": 1,
+          "state": "paused",
+          "scope": { "kind": "content", "contentId": "generic-activity-6-content-main" },
+          "context": {
+            "accessId": "generic-activity-6-variant-main",
+            "resourceId": "generic-resource-3"
+          },
+          "previousContexts": [],
+          "startedOn": "2026-07-06",
+          "notes": "Recorrido de demostración."
         }
       ],
       "contents": [
@@ -980,7 +640,7 @@
           "id": "generic-activity-6-content-main",
           "title": "Objetivo principal",
           "type": "campaign",
-          "status": "active",
+          "status": "paused",
           "notes": "Contenido principal del ejemplo."
         }
       ],
@@ -997,23 +657,47 @@
       "private": true,
       "notes": "Ejemplo 7: combina estado, prioridad, modalidad, contenido y recurso.",
       "tags": ["ejemplo-generic", "corto"],
-      "progress": { "chapter": "", "completions": 1, "replays": 0, "lastPlayedAt": null },
-      "copies": [
+      "progress": {
+        "checkpoint": "Etapa 5",
+        "untrackedCompletions": 0,
+        "lastPlayedAt": "2026-07-21"
+      },
+      "accesses": [
         {
           "id": "generic-activity-7-variant-main",
-          "platformId": "generic-channel-1",
-          "library": "Presencial",
-          "device": "Espacio principal",
-          "deviceIds": ["generic-resource-1"],
-          "ownership": "Acceso compartido",
+          "channelId": "generic-channel-1",
+          "accessMethod": "Suscripción",
+          "resourceIds": ["generic-resource-1"],
           "status": "Disponible",
           "priority": "Alta",
           "idealSession": "first",
           "crossCopyProgress": "partial",
-          "notes": "Modalidad principal del ejemplo."
+          "notes": "Acceso de demostración."
         }
       ],
-      "playthroughs": [],
+      "journeys": [
+        {
+          "id": "generic-activity-7-journey-1",
+          "ordinal": 1,
+          "state": "finished",
+          "scope": { "kind": "content", "contentId": "generic-activity-7-content-main" },
+          "context": {
+            "accessId": "generic-activity-7-variant-main",
+            "resourceId": "generic-resource-1"
+          },
+          "previousContexts": [],
+          "startedOn": "2026-07-07",
+          "notes": "Recorrido de demostración.",
+          "endedOn": "2026-07-21",
+          "completion": "activity",
+          "snapshot": {
+            "scopeTitle": "Objetivo principal",
+            "channelName": "Presencial",
+            "accessMethodName": "Suscripción",
+            "resourceName": "Espacio principal"
+          }
+        }
+      ],
       "contents": [
         {
           "id": "generic-activity-7-content-main",
@@ -1037,41 +721,44 @@
       "notes": "Ejemplo 8: combina estado, prioridad, modalidad, contenido y recurso.",
       "tags": ["ejemplo-generic", "medio"],
       "progress": {
-        "chapter": "Etapa 5",
-        "completions": 1,
-        "replays": 0,
-        "lastPlayedAt": "2026-07-17"
+        "checkpoint": "Etapa 5",
+        "untrackedCompletions": 0,
+        "lastPlayedAt": "2026-07-22"
       },
-      "copies": [
+      "accesses": [
         {
           "id": "generic-activity-8-variant-main",
-          "platformId": "generic-channel-2",
-          "library": "En línea",
-          "device": "Equipo portátil",
-          "deviceIds": ["generic-resource-2"],
-          "ownership": "Suscripción",
+          "channelId": "generic-channel-2",
+          "accessMethod": "Gratuito",
+          "resourceIds": ["generic-resource-2"],
           "status": "Disponible",
           "priority": "Media",
           "idealSession": "second",
           "crossCopyProgress": "unknown",
-          "notes": "Modalidad principal del ejemplo."
+          "notes": "Acceso de demostración."
         }
       ],
-      "playthroughs": [
+      "journeys": [
         {
           "id": "generic-activity-8-journey-1",
-          "number": 1,
-          "platform": "En línea",
-          "device": "Equipo portátil",
-          "deviceId": "generic-resource-2",
-          "status": "Completado",
-          "startedAt": "2026-07-08",
-          "finishedAt": "2026-07-22",
-          "notes": "Recorrido incluido para demostrar el historial.",
-          "contentId": "generic-activity-8-content-main",
-          "contentTitle": "Objetivo principal",
-          "contentType": "campaign",
-          "copyId": "generic-activity-8-variant-main"
+          "ordinal": 1,
+          "state": "completed",
+          "scope": { "kind": "content", "contentId": "generic-activity-8-content-main" },
+          "context": {
+            "accessId": "generic-activity-8-variant-main",
+            "resourceId": "generic-resource-2"
+          },
+          "previousContexts": [],
+          "startedOn": "2026-07-08",
+          "notes": "Recorrido de demostración.",
+          "endedOn": "2026-07-22",
+          "completion": "activity",
+          "snapshot": {
+            "scopeTitle": "Objetivo principal",
+            "channelName": "En línea",
+            "accessMethodName": "Gratuito",
+            "resourceName": "Equipo portátil"
+          }
         }
       ],
       "contents": [
@@ -1079,7 +766,7 @@
           "id": "generic-activity-8-content-main",
           "title": "Objetivo principal",
           "type": "campaign",
-          "status": "finished",
+          "status": "completed",
           "notes": "Contenido principal del ejemplo."
         },
         {
@@ -1087,7 +774,7 @@
           "title": "Preparación",
           "type": "custom",
           "status": "not-started",
-          "notes": "Contenido adicional para mostrar combinaciones."
+          "notes": "Contenido adicional."
         }
       ],
       "dependencies": [],
@@ -1103,42 +790,64 @@
       "private": false,
       "notes": "Ejemplo 9: combina estado, prioridad, modalidad, contenido y recurso.",
       "tags": ["ejemplo-generic", "largo"],
-      "progress": { "chapter": "", "completions": 1, "replays": 0, "lastPlayedAt": null },
-      "copies": [
+      "progress": {
+        "checkpoint": "Etapa 5",
+        "untrackedCompletions": 0,
+        "lastPlayedAt": "2026-07-23"
+      },
+      "accesses": [
         {
           "id": "generic-activity-9-variant-main",
-          "platformId": "generic-channel-3",
-          "library": "En casa",
-          "device": "Lugar compartido",
-          "deviceIds": ["generic-resource-3"],
-          "ownership": "Gratuito/regalo",
+          "channelId": "generic-channel-3",
+          "accessMethod": "Propio",
+          "resourceIds": ["generic-resource-3"],
           "status": "Disponible",
           "priority": "Baja",
           "idealSession": "flexible",
           "crossCopyProgress": "shared",
-          "notes": "Modalidad principal del ejemplo."
+          "notes": "Acceso de demostración."
         },
         {
           "id": "generic-activity-9-variant-alt",
-          "platformId": "generic-channel-1",
-          "library": "Presencial",
-          "device": "Espacio principal",
-          "deviceIds": ["generic-resource-1"],
-          "ownership": "Pendiente de acceso",
+          "channelId": "generic-channel-1",
+          "accessMethod": "Préstamo",
+          "resourceIds": ["generic-resource-1"],
           "status": "Disponible",
-          "priority": "Media",
+          "priority": "Baja",
           "idealSession": "flexible",
-          "crossCopyProgress": "partial",
-          "notes": "Alternativa para demostrar varias modalidades."
+          "crossCopyProgress": "shared",
+          "notes": "Acceso de demostración."
         }
       ],
-      "playthroughs": [],
+      "journeys": [
+        {
+          "id": "generic-activity-9-journey-1",
+          "ordinal": 1,
+          "state": "abandoned",
+          "scope": { "kind": "content", "contentId": "generic-activity-9-content-main" },
+          "context": {
+            "accessId": "generic-activity-9-variant-main",
+            "resourceId": "generic-resource-3"
+          },
+          "previousContexts": [],
+          "startedOn": "2026-07-09",
+          "notes": "Recorrido de demostración.",
+          "endedOn": "2026-07-23",
+          "completion": "none",
+          "snapshot": {
+            "scopeTitle": "Objetivo principal",
+            "channelName": "En casa",
+            "accessMethodName": "Propio",
+            "resourceName": "Lugar compartido"
+          }
+        }
+      ],
       "contents": [
         {
           "id": "generic-activity-9-content-main",
           "title": "Objetivo principal",
           "type": "campaign",
-          "status": "finished",
+          "status": "abandoned",
           "notes": "Contenido principal del ejemplo."
         }
       ],
@@ -1156,41 +865,44 @@
       "notes": "Ejemplo 10: combina estado, prioridad, modalidad, contenido y recurso.",
       "tags": ["ejemplo-generic", "corto"],
       "progress": {
-        "chapter": "Etapa 5",
-        "completions": 0,
-        "replays": 0,
-        "lastPlayedAt": "2026-07-19"
+        "checkpoint": "Etapa 5",
+        "untrackedCompletions": 0,
+        "lastPlayedAt": "2026-07-24"
       },
-      "copies": [
+      "accesses": [
         {
           "id": "generic-activity-10-variant-main",
-          "platformId": "generic-channel-1",
-          "library": "Presencial",
-          "device": "Espacio principal",
-          "deviceIds": ["generic-resource-1"],
-          "ownership": "Pendiente de acceso",
+          "channelId": "generic-channel-1",
+          "accessMethod": "Préstamo",
+          "resourceIds": ["generic-resource-1"],
           "status": "Disponible",
           "priority": "Alta",
           "idealSession": "first",
           "crossCopyProgress": "separate",
-          "notes": "Modalidad principal del ejemplo."
+          "notes": "Acceso de demostración."
         }
       ],
-      "playthroughs": [
+      "journeys": [
         {
           "id": "generic-activity-10-journey-1",
-          "number": 1,
-          "platform": "Presencial",
-          "device": "Espacio principal",
-          "deviceId": "generic-resource-1",
-          "status": "Terminado",
-          "startedAt": "2026-07-01",
-          "finishedAt": null,
-          "notes": "Recorrido incluido para demostrar el historial.",
-          "contentId": "generic-activity-10-content-main",
-          "contentTitle": "Objetivo principal",
-          "contentType": "campaign",
-          "copyId": "generic-activity-10-variant-main"
+          "ordinal": 1,
+          "state": "finished",
+          "scope": { "kind": "content", "contentId": "generic-activity-10-content-main" },
+          "context": {
+            "accessId": "generic-activity-10-variant-main",
+            "resourceId": "generic-resource-1"
+          },
+          "previousContexts": [],
+          "startedOn": "2026-07-01",
+          "notes": "Recorrido de demostración.",
+          "endedOn": "2026-07-24",
+          "completion": "activity",
+          "snapshot": {
+            "scopeTitle": "Objetivo principal",
+            "channelName": "Presencial",
+            "accessMethodName": "Préstamo",
+            "resourceName": "Espacio principal"
+          }
         }
       ],
       "contents": [
@@ -1198,7 +910,7 @@
           "id": "generic-activity-10-content-main",
           "title": "Objetivo principal",
           "type": "campaign",
-          "status": "active",
+          "status": "finished",
           "notes": "Contenido principal del ejemplo."
         }
       ],
@@ -1215,23 +927,21 @@
       "private": false,
       "notes": "Ejemplo 11: combina estado, prioridad, modalidad, contenido y recurso.",
       "tags": ["ejemplo-generic", "medio"],
-      "progress": { "chapter": "", "completions": 0, "replays": 0, "lastPlayedAt": null },
-      "copies": [
+      "progress": { "checkpoint": "", "untrackedCompletions": 0, "lastPlayedAt": null },
+      "accesses": [
         {
           "id": "generic-activity-11-variant-main",
-          "platformId": "generic-channel-2",
-          "library": "En línea",
-          "device": "Equipo portátil",
-          "deviceIds": ["generic-resource-2"],
-          "ownership": "Acceso propio",
+          "channelId": "generic-channel-2",
+          "accessMethod": "Suscripción",
+          "resourceIds": ["generic-resource-2"],
           "status": "Disponible",
           "priority": "Media",
           "idealSession": "second",
           "crossCopyProgress": "partial",
-          "notes": "Modalidad principal del ejemplo."
+          "notes": "Acceso de demostración."
         }
       ],
-      "playthroughs": [],
+      "journeys": [],
       "contents": [
         {
           "id": "generic-activity-11-content-main",
@@ -1255,54 +965,55 @@
       "notes": "Ejemplo 12: combina estado, prioridad, modalidad, contenido y recurso.",
       "tags": ["ejemplo-generic", "largo"],
       "progress": {
-        "chapter": "Etapa 5",
-        "completions": 0,
-        "replays": 0,
-        "lastPlayedAt": "2026-07-21"
+        "checkpoint": "Etapa 5",
+        "untrackedCompletions": 0,
+        "lastPlayedAt": "2026-07-16"
       },
-      "copies": [
+      "accesses": [
         {
           "id": "generic-activity-12-variant-main",
-          "platformId": "generic-channel-3",
-          "library": "En casa",
-          "device": "Lugar compartido",
-          "deviceIds": ["generic-resource-3"],
-          "ownership": "Acceso compartido",
+          "channelId": "generic-channel-3",
+          "accessMethod": "Gratuito",
+          "resourceIds": ["generic-resource-3"],
           "status": "Disponible",
           "priority": "Baja",
           "idealSession": "flexible",
           "crossCopyProgress": "unknown",
-          "notes": "Modalidad principal del ejemplo."
+          "notes": "Acceso de demostración."
         },
         {
           "id": "generic-activity-12-variant-alt",
-          "platformId": "generic-channel-1",
-          "library": "Presencial",
-          "device": "Espacio principal",
-          "deviceIds": ["generic-resource-1"],
-          "ownership": "Suscripción",
+          "channelId": "generic-channel-1",
+          "accessMethod": "Propio",
+          "resourceIds": ["generic-resource-1"],
           "status": "Disponible",
-          "priority": "Media",
+          "priority": "Baja",
           "idealSession": "flexible",
-          "crossCopyProgress": "partial",
-          "notes": "Alternativa para demostrar varias modalidades."
+          "crossCopyProgress": "unknown",
+          "notes": "Acceso de demostración."
         }
       ],
-      "playthroughs": [
+      "journeys": [
         {
           "id": "generic-activity-12-journey-1",
-          "number": 1,
-          "platform": "En casa",
-          "device": "Lugar compartido",
-          "deviceId": "generic-resource-3",
-          "status": "Terminado",
-          "startedAt": "2026-07-03",
-          "finishedAt": null,
-          "notes": "Recorrido incluido para demostrar el historial.",
-          "contentId": "generic-activity-12-content-main",
-          "contentTitle": "Objetivo principal",
-          "contentType": "campaign",
-          "copyId": "generic-activity-12-variant-main"
+          "ordinal": 1,
+          "state": "finished",
+          "scope": { "kind": "content", "contentId": "generic-activity-12-content-main" },
+          "context": {
+            "accessId": "generic-activity-12-variant-main",
+            "resourceId": "generic-resource-3"
+          },
+          "previousContexts": [],
+          "startedOn": "2026-07-03",
+          "notes": "Recorrido de demostración.",
+          "endedOn": "2026-07-16",
+          "completion": "activity",
+          "snapshot": {
+            "scopeTitle": "Objetivo principal",
+            "channelName": "En casa",
+            "accessMethodName": "Gratuito",
+            "resourceName": "Lugar compartido"
+          }
         }
       ],
       "contents": [
@@ -1310,7 +1021,7 @@
           "id": "generic-activity-12-content-main",
           "title": "Objetivo principal",
           "type": "campaign",
-          "status": "active",
+          "status": "finished",
           "notes": "Contenido principal del ejemplo."
         },
         {
@@ -1318,7 +1029,7 @@
           "title": "Preparación",
           "type": "custom",
           "status": "not-started",
-          "notes": "Contenido adicional para mostrar combinaciones."
+          "notes": "Contenido adicional."
         }
       ],
       "dependencies": [],
@@ -1334,23 +1045,47 @@
       "private": false,
       "notes": "Ejemplo 13: combina estado, prioridad, modalidad, contenido y recurso.",
       "tags": ["ejemplo-generic", "corto"],
-      "progress": { "chapter": "", "completions": 1, "replays": 0, "lastPlayedAt": null },
-      "copies": [
+      "progress": {
+        "checkpoint": "Etapa 5",
+        "untrackedCompletions": 0,
+        "lastPlayedAt": "2026-07-17"
+      },
+      "accesses": [
         {
           "id": "generic-activity-13-variant-main",
-          "platformId": "generic-channel-1",
-          "library": "Presencial",
-          "device": "Espacio principal",
-          "deviceIds": ["generic-resource-1"],
-          "ownership": "Suscripción",
+          "channelId": "generic-channel-1",
+          "accessMethod": "Propio",
+          "resourceIds": ["generic-resource-1"],
           "status": "Disponible",
           "priority": "Alta",
           "idealSession": "first",
           "crossCopyProgress": "shared",
-          "notes": "Modalidad principal del ejemplo."
+          "notes": "Acceso de demostración."
         }
       ],
-      "playthroughs": [],
+      "journeys": [
+        {
+          "id": "generic-activity-13-journey-1",
+          "ordinal": 1,
+          "state": "finished",
+          "scope": { "kind": "content", "contentId": "generic-activity-13-content-main" },
+          "context": {
+            "accessId": "generic-activity-13-variant-main",
+            "resourceId": "generic-resource-1"
+          },
+          "previousContexts": [],
+          "startedOn": "2026-07-04",
+          "notes": "Recorrido de demostración.",
+          "endedOn": "2026-07-17",
+          "completion": "activity",
+          "snapshot": {
+            "scopeTitle": "Objetivo principal",
+            "channelName": "Presencial",
+            "accessMethodName": "Propio",
+            "resourceName": "Espacio principal"
+          }
+        }
+      ],
       "contents": [
         {
           "id": "generic-activity-13-content-main",
@@ -1374,41 +1109,44 @@
       "notes": "Ejemplo 14: combina estado, prioridad, modalidad, contenido y recurso.",
       "tags": ["ejemplo-generic", "medio"],
       "progress": {
-        "chapter": "Etapa 5",
-        "completions": 0,
-        "replays": 0,
-        "lastPlayedAt": "2026-07-23"
+        "checkpoint": "Etapa 5",
+        "untrackedCompletions": 0,
+        "lastPlayedAt": "2026-07-18"
       },
-      "copies": [
+      "accesses": [
         {
           "id": "generic-activity-14-variant-main",
-          "platformId": "generic-channel-2",
-          "library": "En línea",
-          "device": "Equipo portátil",
-          "deviceIds": ["generic-resource-2"],
-          "ownership": "Gratuito/regalo",
+          "channelId": "generic-channel-2",
+          "accessMethod": "Préstamo",
+          "resourceIds": ["generic-resource-2"],
           "status": "Disponible",
           "priority": "Media",
           "idealSession": "second",
           "crossCopyProgress": "separate",
-          "notes": "Modalidad principal del ejemplo."
+          "notes": "Acceso de demostración."
         }
       ],
-      "playthroughs": [
+      "journeys": [
         {
           "id": "generic-activity-14-journey-1",
-          "number": 1,
-          "platform": "En línea",
-          "device": "Equipo portátil",
-          "deviceId": "generic-resource-2",
-          "status": "Terminado",
-          "startedAt": "2026-07-05",
-          "finishedAt": null,
-          "notes": "Recorrido incluido para demostrar el historial.",
-          "contentId": "generic-activity-14-content-main",
-          "contentTitle": "Objetivo principal",
-          "contentType": "campaign",
-          "copyId": "generic-activity-14-variant-main"
+          "ordinal": 1,
+          "state": "finished",
+          "scope": { "kind": "content", "contentId": "generic-activity-14-content-main" },
+          "context": {
+            "accessId": "generic-activity-14-variant-main",
+            "resourceId": "generic-resource-2"
+          },
+          "previousContexts": [],
+          "startedOn": "2026-07-05",
+          "notes": "Recorrido de demostración.",
+          "endedOn": "2026-07-18",
+          "completion": "activity",
+          "snapshot": {
+            "scopeTitle": "Objetivo principal",
+            "channelName": "En línea",
+            "accessMethodName": "Préstamo",
+            "resourceName": "Equipo portátil"
+          }
         }
       ],
       "contents": [
@@ -1416,7 +1154,7 @@
           "id": "generic-activity-14-content-main",
           "title": "Objetivo principal",
           "type": "campaign",
-          "status": "active",
+          "status": "finished",
           "notes": "Contenido principal del ejemplo."
         }
       ],
@@ -1433,47 +1171,323 @@
       "private": false,
       "notes": "Ejemplo 15: combina estado, prioridad, modalidad, contenido y recurso.",
       "tags": ["ejemplo-generic", "largo"],
-      "progress": { "chapter": "", "completions": 1, "replays": 0, "lastPlayedAt": null },
-      "copies": [
+      "progress": {
+        "checkpoint": "Etapa 5",
+        "untrackedCompletions": 0,
+        "lastPlayedAt": "2026-07-19"
+      },
+      "accesses": [
         {
           "id": "generic-activity-15-variant-main",
-          "platformId": "generic-channel-3",
-          "library": "En casa",
-          "device": "Lugar compartido",
-          "deviceIds": ["generic-resource-3"],
-          "ownership": "Pendiente de acceso",
+          "channelId": "generic-channel-3",
+          "accessMethod": "Suscripción",
+          "resourceIds": ["generic-resource-3"],
           "status": "Disponible",
           "priority": "Baja",
           "idealSession": "flexible",
           "crossCopyProgress": "partial",
-          "notes": "Modalidad principal del ejemplo."
+          "notes": "Acceso de demostración."
         },
         {
           "id": "generic-activity-15-variant-alt",
-          "platformId": "generic-channel-1",
-          "library": "Presencial",
-          "device": "Espacio principal",
-          "deviceIds": ["generic-resource-1"],
-          "ownership": "Acceso propio",
+          "channelId": "generic-channel-1",
+          "accessMethod": "Gratuito",
+          "resourceIds": ["generic-resource-1"],
           "status": "Disponible",
-          "priority": "Media",
+          "priority": "Baja",
           "idealSession": "flexible",
           "crossCopyProgress": "partial",
-          "notes": "Alternativa para demostrar varias modalidades."
+          "notes": "Acceso de demostración."
         }
       ],
-      "playthroughs": [],
+      "journeys": [
+        {
+          "id": "generic-activity-15-journey-1",
+          "ordinal": 1,
+          "state": "completed",
+          "scope": { "kind": "content", "contentId": "generic-activity-15-content-main" },
+          "context": {
+            "accessId": "generic-activity-15-variant-main",
+            "resourceId": "generic-resource-3"
+          },
+          "previousContexts": [],
+          "startedOn": "2026-07-06",
+          "notes": "Recorrido de demostración.",
+          "endedOn": "2026-07-19",
+          "completion": "activity",
+          "snapshot": {
+            "scopeTitle": "Objetivo principal",
+            "channelName": "En casa",
+            "accessMethodName": "Suscripción",
+            "resourceName": "Lugar compartido"
+          }
+        }
+      ],
       "contents": [
         {
           "id": "generic-activity-15-content-main",
           "title": "Objetivo principal",
           "type": "campaign",
-          "status": "finished",
+          "status": "completed",
           "notes": "Contenido principal del ejemplo."
         }
       ],
       "dependencies": ["generic-activity-14"],
       "availableFrom": null
+    }
+  ],
+  "queue": [
+    {
+      "activityId": "generic-activity-1",
+      "position": 1,
+      "state": "active",
+      "preferredAccessId": "generic-activity-1-variant-main",
+      "preferredResourceId": "generic-resource-1",
+      "preferredSlotId": "first",
+      "replayIntent": "unknown",
+      "availableFrom": null,
+      "pinned": true,
+      "pinnedPosition": 1,
+      "deferredAt": null,
+      "reason": "Caso 1 de la demostración."
+    },
+    {
+      "activityId": "generic-activity-2",
+      "position": 2,
+      "state": "active",
+      "preferredAccessId": "generic-activity-2-variant-main",
+      "preferredResourceId": "generic-resource-2",
+      "preferredSlotId": "second",
+      "replayIntent": "yes",
+      "availableFrom": null,
+      "pinned": false,
+      "pinnedPosition": null,
+      "deferredAt": null,
+      "reason": "Caso 2 de la demostración."
+    },
+    {
+      "activityId": "generic-activity-3",
+      "position": 3,
+      "state": "active",
+      "preferredAccessId": "generic-activity-3-variant-main",
+      "preferredResourceId": "generic-resource-3",
+      "preferredSlotId": "flexible",
+      "replayIntent": "maybe",
+      "availableFrom": null,
+      "pinned": false,
+      "pinnedPosition": null,
+      "deferredAt": null,
+      "reason": "Caso 3 de la demostración."
+    },
+    {
+      "activityId": "generic-activity-4",
+      "position": 4,
+      "state": "queued",
+      "preferredAccessId": "generic-activity-4-variant-main",
+      "preferredResourceId": "generic-resource-1",
+      "preferredSlotId": "first",
+      "replayIntent": "no",
+      "availableFrom": null,
+      "pinned": false,
+      "pinnedPosition": null,
+      "deferredAt": null,
+      "reason": "Caso 4 de la demostración."
+    },
+    {
+      "activityId": "generic-activity-5",
+      "position": 5,
+      "state": "paused",
+      "preferredAccessId": "generic-activity-5-variant-main",
+      "preferredResourceId": "generic-resource-2",
+      "preferredSlotId": "second",
+      "replayIntent": "unknown",
+      "availableFrom": null,
+      "pinned": false,
+      "pinnedPosition": null,
+      "deferredAt": null,
+      "reason": "Caso 5 de la demostración."
+    },
+    {
+      "activityId": "generic-activity-6",
+      "position": 6,
+      "state": "deferred",
+      "preferredAccessId": "generic-activity-6-variant-main",
+      "preferredResourceId": "generic-resource-3",
+      "preferredSlotId": "flexible",
+      "replayIntent": "yes",
+      "availableFrom": null,
+      "pinned": false,
+      "pinnedPosition": null,
+      "deferredAt": "2026-07-20",
+      "reason": "Caso 6 de la demostración."
+    },
+    {
+      "activityId": "generic-activity-7",
+      "position": 7,
+      "state": "replay",
+      "preferredAccessId": "generic-activity-7-variant-main",
+      "preferredResourceId": "generic-resource-1",
+      "preferredSlotId": "first",
+      "replayIntent": "maybe",
+      "availableFrom": null,
+      "pinned": false,
+      "pinnedPosition": null,
+      "deferredAt": null,
+      "reason": "Caso 7 de la demostración."
+    },
+    {
+      "activityId": "generic-activity-8",
+      "position": 8,
+      "state": "archived",
+      "preferredAccessId": "generic-activity-8-variant-main",
+      "preferredResourceId": "generic-resource-2",
+      "preferredSlotId": "second",
+      "replayIntent": "no",
+      "availableFrom": null,
+      "pinned": false,
+      "pinnedPosition": null,
+      "deferredAt": null,
+      "reason": "Caso 8 de la demostración."
+    },
+    {
+      "activityId": "generic-activity-9",
+      "position": 9,
+      "state": "low-interest",
+      "preferredAccessId": "generic-activity-9-variant-main",
+      "preferredResourceId": "generic-resource-3",
+      "preferredSlotId": "flexible",
+      "replayIntent": "unknown",
+      "availableFrom": null,
+      "pinned": false,
+      "pinnedPosition": null,
+      "deferredAt": null,
+      "reason": "Caso 9 de la demostración."
+    },
+    {
+      "activityId": "generic-activity-10",
+      "position": 10,
+      "state": "wishlist",
+      "preferredAccessId": "generic-activity-10-variant-main",
+      "preferredResourceId": "generic-resource-1",
+      "preferredSlotId": "first",
+      "replayIntent": "yes",
+      "availableFrom": null,
+      "pinned": false,
+      "pinnedPosition": null,
+      "deferredAt": null,
+      "reason": "Caso 10 de la demostración."
+    },
+    {
+      "activityId": "generic-activity-11",
+      "position": 11,
+      "state": "blocked",
+      "preferredAccessId": "generic-activity-11-variant-main",
+      "preferredResourceId": "generic-resource-2",
+      "preferredSlotId": "second",
+      "replayIntent": "maybe",
+      "availableFrom": null,
+      "pinned": false,
+      "pinnedPosition": null,
+      "deferredAt": null,
+      "reason": "Caso 11 de la demostración."
+    },
+    {
+      "activityId": "generic-activity-12",
+      "position": 12,
+      "state": "replay-later",
+      "preferredAccessId": "generic-activity-12-variant-main",
+      "preferredResourceId": "generic-resource-3",
+      "preferredSlotId": "flexible",
+      "replayIntent": "no",
+      "availableFrom": "2026-10-01",
+      "pinned": false,
+      "pinnedPosition": null,
+      "deferredAt": null,
+      "reason": "Caso 12 de la demostración."
+    },
+    {
+      "activityId": "generic-activity-13",
+      "position": 13,
+      "state": "queued",
+      "preferredAccessId": "generic-activity-13-variant-main",
+      "preferredResourceId": "generic-resource-1",
+      "preferredSlotId": "first",
+      "replayIntent": "unknown",
+      "availableFrom": null,
+      "pinned": false,
+      "pinnedPosition": null,
+      "deferredAt": null,
+      "reason": "Caso 13 de la demostración."
+    },
+    {
+      "activityId": "generic-activity-14",
+      "position": 14,
+      "state": "deferred",
+      "preferredAccessId": "generic-activity-14-variant-main",
+      "preferredResourceId": "generic-resource-2",
+      "preferredSlotId": "second",
+      "replayIntent": "yes",
+      "availableFrom": null,
+      "pinned": false,
+      "pinnedPosition": null,
+      "deferredAt": "2026-07-20",
+      "reason": "Caso 14 de la demostración."
+    },
+    {
+      "activityId": "generic-activity-15",
+      "position": 15,
+      "state": "archived",
+      "preferredAccessId": "generic-activity-15-variant-main",
+      "preferredResourceId": "generic-resource-3",
+      "preferredSlotId": "flexible",
+      "replayIntent": "maybe",
+      "availableFrom": null,
+      "pinned": false,
+      "pinnedPosition": null,
+      "deferredAt": null,
+      "reason": "Caso 15 de la demostración."
+    }
+  ],
+  "events": [
+    {
+      "id": "generic-log-1",
+      "type": "example",
+      "gameId": "generic-activity-1",
+      "missionId": "generic-activity-1-journey-1",
+      "at": "2026-07-20T12:00:00.000Z",
+      "description": "Actividad de demostración registrada para Preparar un portafolio personal."
+    },
+    {
+      "id": "generic-log-2",
+      "type": "example",
+      "gameId": "generic-activity-2",
+      "missionId": "generic-activity-2-journey-1",
+      "at": "2026-07-21T12:00:00.000Z",
+      "description": "Actividad de demostración registrada para Explorar una ruta de senderismo."
+    },
+    {
+      "id": "generic-log-3",
+      "type": "example",
+      "gameId": "generic-activity-3",
+      "missionId": "generic-activity-3-journey-1",
+      "at": "2026-07-22T12:00:00.000Z",
+      "description": "Actividad de demostración registrada para Completar una serie documental."
+    },
+    {
+      "id": "generic-log-4",
+      "type": "example",
+      "gameId": "generic-activity-4",
+      "missionId": null,
+      "at": "2026-07-23T12:00:00.000Z",
+      "description": "Actividad de demostración registrada para Crear un jardín de interior."
+    },
+    {
+      "id": "generic-log-5",
+      "type": "example",
+      "gameId": "generic-activity-5",
+      "missionId": null,
+      "at": "2026-07-24T12:00:00.000Z",
+      "description": "Actividad de demostración registrada para Organizar fotografías familiares."
     }
   ]
 }

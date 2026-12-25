@@ -1,14 +1,34 @@
 {
-  "schemaVersion": 2,
+  "format": "backlog-quest-space",
+  "schemaVersion": 5,
   "meta": {
     "title": "Ejemplos · Aprendizaje",
     "createdAt": "2026-07-29T12:00:00.000Z",
     "updatedAt": "2026-07-29T12:00:00.000Z",
     "source": "Backlog Quest · datos de demostración",
-    "notes": "Conjunto ficticio y reversible para explorar las funciones de la aplicación."
+    "notes": "Conjunto ficticio y reversible para explorar las funciones."
   },
-  "preferences": {
+  "settings": {
+    "smartCollections": [],
+    "savedThemes": [],
+    "fontScale": 1,
+    "motionPreference": "system",
     "theme": "midnight",
+    "customTheme": {
+      "background": "#0d0a17",
+      "container": "#0d0a17",
+      "sidebar": "#0d0a17",
+      "panel": "#171126",
+      "panelAlt": "#211a35",
+      "border": "#443762",
+      "text": "#f4f0ff",
+      "muted": "#aaa0bd",
+      "primary": "#a673ff",
+      "accent": "#61e7ff",
+      "success": "#7effa2",
+      "warning": "#ffd56a",
+      "danger": "#ff6f7d"
+    },
     "vocabularyProfile": "learning",
     "customVocabulary": {},
     "hidePrivateByDefault": true,
@@ -63,8 +83,8 @@
     "confirmDestructiveActions": true,
     "autoSuggestNext": true,
     "rules": [],
+    "quickCopyPresetsReady": true,
     "quickCopyPresets": [],
-    "quickCopyPresetsReady": false,
     "ownershipDisplayRules": {}
   },
   "catalogs": {
@@ -168,19 +188,6 @@
         "description": "Curiosidad, regalo o título sin interés inmediato."
       }
     ],
-    "platforms": [
-      { "id": "learning-channel-1", "name": "Aula virtual", "active": true },
-      { "id": "learning-channel-2", "name": "Taller presencial", "active": true },
-      { "id": "learning-channel-3", "name": "Material autónomo", "active": true }
-    ],
-    "ownership": [
-      "Acceso propio",
-      "Acceso compartido",
-      "Suscripción",
-      "Gratuito/regalo",
-      "Pendiente de acceso"
-    ],
-    "deviceKinds": ["handheld", "console", "console-handheld", "computer", "emulation"],
     "queueStates": [
       { "id": "active", "label": "Activo", "description": "Actualmente ocupa una misión." },
       {
@@ -220,401 +227,42 @@
         "description": "Conviene completar otro título antes."
       },
       { "id": "wishlist", "label": "Wishlist", "description": "No está disponible todavía." }
+    ],
+    "channels": [
+      { "id": "learning-channel-1", "name": "Aula virtual", "active": true },
+      { "id": "learning-channel-2", "name": "Taller presencial", "active": true },
+      { "id": "learning-channel-3", "name": "Material autónomo", "active": true }
+    ],
+    "accessMethods": ["Propio", "Préstamo", "Suscripción", "Gratuito"],
+    "resourceKinds": ["computer", "handheld", "custom"],
+    "resources": [
+      {
+        "id": "learning-resource-1",
+        "name": "Computadora personal",
+        "kind": "computer",
+        "active": true,
+        "priority": "Alta",
+        "notes": "Recurso 1 de demostración."
+      },
+      {
+        "id": "learning-resource-2",
+        "name": "Cuaderno de práctica",
+        "kind": "handheld",
+        "active": true,
+        "priority": "Media",
+        "notes": "Recurso 2 de demostración."
+      },
+      {
+        "id": "learning-resource-3",
+        "name": "Laboratorio compartido",
+        "kind": "custom",
+        "active": true,
+        "priority": "Baja",
+        "notes": "Recurso 3 de demostración."
+      }
     ]
   },
-  "platforms": [
-    {
-      "id": "learning-resource-1",
-      "name": "Computadora personal",
-      "kind": "computer",
-      "active": true,
-      "priority": "Alta",
-      "notes": "Recurso 1 del conjunto de demostración."
-    },
-    {
-      "id": "learning-resource-2",
-      "name": "Cuaderno de práctica",
-      "kind": "handheld",
-      "active": true,
-      "priority": "Media",
-      "notes": "Recurso 2 del conjunto de demostración."
-    },
-    {
-      "id": "learning-resource-3",
-      "name": "Laboratorio compartido",
-      "kind": "custom",
-      "active": true,
-      "priority": "Baja",
-      "notes": "Recurso 3 del conjunto de demostración."
-    }
-  ],
-  "queue": [
-    {
-      "gameId": "learning-activity-1",
-      "position": 1,
-      "state": "active",
-      "preferredCopyId": "learning-activity-1-variant-main",
-      "preferredDevice": "Computadora personal",
-      "preferredDeviceId": "learning-resource-1",
-      "preferredSlotId": "first",
-      "replayIntent": "unknown",
-      "availableFrom": null,
-      "pinned": true,
-      "pinnedPosition": 1,
-      "deferredAt": null,
-      "reason": "Caso 1 de la demostración."
-    },
-    {
-      "gameId": "learning-activity-2",
-      "position": 2,
-      "state": "active",
-      "preferredCopyId": "learning-activity-2-variant-main",
-      "preferredDevice": "Cuaderno de práctica",
-      "preferredDeviceId": "learning-resource-2",
-      "preferredSlotId": "second",
-      "replayIntent": "yes",
-      "availableFrom": null,
-      "pinned": false,
-      "pinnedPosition": null,
-      "deferredAt": null,
-      "reason": "Caso 2 de la demostración."
-    },
-    {
-      "gameId": "learning-activity-3",
-      "position": 3,
-      "state": "active",
-      "preferredCopyId": "learning-activity-3-variant-main",
-      "preferredDevice": "Laboratorio compartido",
-      "preferredDeviceId": "learning-resource-3",
-      "preferredSlotId": "flexible",
-      "replayIntent": "maybe",
-      "availableFrom": null,
-      "pinned": false,
-      "pinnedPosition": null,
-      "deferredAt": null,
-      "reason": "Caso 3 de la demostración."
-    },
-    {
-      "gameId": "learning-activity-4",
-      "position": 4,
-      "state": "queued",
-      "preferredCopyId": "learning-activity-4-variant-main",
-      "preferredDevice": "Computadora personal",
-      "preferredDeviceId": "learning-resource-1",
-      "preferredSlotId": "first",
-      "replayIntent": "no",
-      "availableFrom": null,
-      "pinned": false,
-      "pinnedPosition": null,
-      "deferredAt": null,
-      "reason": "Caso 4 de la demostración."
-    },
-    {
-      "gameId": "learning-activity-5",
-      "position": 5,
-      "state": "paused",
-      "preferredCopyId": "learning-activity-5-variant-main",
-      "preferredDevice": "Cuaderno de práctica",
-      "preferredDeviceId": "learning-resource-2",
-      "preferredSlotId": "second",
-      "replayIntent": "unknown",
-      "availableFrom": null,
-      "pinned": false,
-      "pinnedPosition": null,
-      "deferredAt": null,
-      "reason": "Caso 5 de la demostración."
-    },
-    {
-      "gameId": "learning-activity-6",
-      "position": 6,
-      "state": "deferred",
-      "preferredCopyId": "learning-activity-6-variant-main",
-      "preferredDevice": "Laboratorio compartido",
-      "preferredDeviceId": "learning-resource-3",
-      "preferredSlotId": "flexible",
-      "replayIntent": "yes",
-      "availableFrom": null,
-      "pinned": false,
-      "pinnedPosition": null,
-      "deferredAt": "2026-07-20",
-      "reason": "Caso 6 de la demostración."
-    },
-    {
-      "gameId": "learning-activity-7",
-      "position": 7,
-      "state": "replay",
-      "preferredCopyId": "learning-activity-7-variant-main",
-      "preferredDevice": "Computadora personal",
-      "preferredDeviceId": "learning-resource-1",
-      "preferredSlotId": "first",
-      "replayIntent": "maybe",
-      "availableFrom": null,
-      "pinned": false,
-      "pinnedPosition": null,
-      "deferredAt": null,
-      "reason": "Caso 7 de la demostración."
-    },
-    {
-      "gameId": "learning-activity-8",
-      "position": 8,
-      "state": "archived",
-      "preferredCopyId": "learning-activity-8-variant-main",
-      "preferredDevice": "Cuaderno de práctica",
-      "preferredDeviceId": "learning-resource-2",
-      "preferredSlotId": "second",
-      "replayIntent": "no",
-      "availableFrom": null,
-      "pinned": false,
-      "pinnedPosition": null,
-      "deferredAt": null,
-      "reason": "Caso 8 de la demostración."
-    },
-    {
-      "gameId": "learning-activity-9",
-      "position": 9,
-      "state": "low-interest",
-      "preferredCopyId": "learning-activity-9-variant-main",
-      "preferredDevice": "Laboratorio compartido",
-      "preferredDeviceId": "learning-resource-3",
-      "preferredSlotId": "flexible",
-      "replayIntent": "unknown",
-      "availableFrom": null,
-      "pinned": false,
-      "pinnedPosition": null,
-      "deferredAt": null,
-      "reason": "Caso 9 de la demostración."
-    },
-    {
-      "gameId": "learning-activity-10",
-      "position": 10,
-      "state": "wishlist",
-      "preferredCopyId": "learning-activity-10-variant-main",
-      "preferredDevice": "Computadora personal",
-      "preferredDeviceId": "learning-resource-1",
-      "preferredSlotId": "first",
-      "replayIntent": "yes",
-      "availableFrom": null,
-      "pinned": false,
-      "pinnedPosition": null,
-      "deferredAt": null,
-      "reason": "Caso 10 de la demostración."
-    },
-    {
-      "gameId": "learning-activity-11",
-      "position": 11,
-      "state": "blocked",
-      "preferredCopyId": "learning-activity-11-variant-main",
-      "preferredDevice": "Cuaderno de práctica",
-      "preferredDeviceId": "learning-resource-2",
-      "preferredSlotId": "second",
-      "replayIntent": "maybe",
-      "availableFrom": null,
-      "pinned": false,
-      "pinnedPosition": null,
-      "deferredAt": null,
-      "reason": "Caso 11 de la demostración."
-    },
-    {
-      "gameId": "learning-activity-12",
-      "position": 12,
-      "state": "replay-later",
-      "preferredCopyId": "learning-activity-12-variant-main",
-      "preferredDevice": "Laboratorio compartido",
-      "preferredDeviceId": "learning-resource-3",
-      "preferredSlotId": "flexible",
-      "replayIntent": "no",
-      "availableFrom": "2026-10-01",
-      "pinned": false,
-      "pinnedPosition": null,
-      "deferredAt": null,
-      "reason": "Caso 12 de la demostración."
-    },
-    {
-      "gameId": "learning-activity-13",
-      "position": 13,
-      "state": "queued",
-      "preferredCopyId": "learning-activity-13-variant-main",
-      "preferredDevice": "Computadora personal",
-      "preferredDeviceId": "learning-resource-1",
-      "preferredSlotId": "first",
-      "replayIntent": "unknown",
-      "availableFrom": null,
-      "pinned": false,
-      "pinnedPosition": null,
-      "deferredAt": null,
-      "reason": "Caso 13 de la demostración."
-    },
-    {
-      "gameId": "learning-activity-14",
-      "position": 14,
-      "state": "deferred",
-      "preferredCopyId": "learning-activity-14-variant-main",
-      "preferredDevice": "Cuaderno de práctica",
-      "preferredDeviceId": "learning-resource-2",
-      "preferredSlotId": "second",
-      "replayIntent": "yes",
-      "availableFrom": null,
-      "pinned": false,
-      "pinnedPosition": null,
-      "deferredAt": "2026-07-20",
-      "reason": "Caso 14 de la demostración."
-    },
-    {
-      "gameId": "learning-activity-15",
-      "position": 15,
-      "state": "archived",
-      "preferredCopyId": "learning-activity-15-variant-main",
-      "preferredDevice": "Laboratorio compartido",
-      "preferredDeviceId": "learning-resource-3",
-      "preferredSlotId": "flexible",
-      "replayIntent": "maybe",
-      "availableFrom": null,
-      "pinned": false,
-      "pinnedPosition": null,
-      "deferredAt": null,
-      "reason": "Caso 15 de la demostración."
-    }
-  ],
-  "missions": [
-    {
-      "id": "learning-mission-1",
-      "gameId": "learning-activity-1",
-      "contentId": "learning-activity-1-content-main",
-      "contentTitle": "Módulo principal",
-      "contentType": "campaign",
-      "copyId": "learning-activity-1-variant-main",
-      "activeDevice": "Computadora personal",
-      "activeDeviceId": "learning-resource-1",
-      "slotId": "first",
-      "status": "active",
-      "playthroughId": "learning-activity-1-journey-1",
-      "scheduleRuleId": "learning-schedule-1",
-      "startedAt": "2026-07-01",
-      "finishedAt": null,
-      "notes": "Misión activa incluida en la demostración."
-    },
-    {
-      "id": "learning-mission-2",
-      "gameId": "learning-activity-2",
-      "contentId": "learning-activity-2-content-main",
-      "contentTitle": "Módulo principal",
-      "contentType": "campaign",
-      "copyId": "learning-activity-2-variant-main",
-      "activeDevice": "Cuaderno de práctica",
-      "activeDeviceId": "learning-resource-2",
-      "slotId": "second",
-      "status": "active",
-      "playthroughId": "learning-activity-2-journey-1",
-      "scheduleRuleId": "learning-schedule-2",
-      "startedAt": "2026-07-02",
-      "finishedAt": null,
-      "notes": "Misión activa incluida en la demostración."
-    },
-    {
-      "id": "learning-mission-3",
-      "gameId": "learning-activity-3",
-      "contentId": "learning-activity-3-content-main",
-      "contentTitle": "Módulo principal",
-      "contentType": "campaign",
-      "copyId": "learning-activity-3-variant-main",
-      "activeDevice": "Laboratorio compartido",
-      "activeDeviceId": "learning-resource-3",
-      "slotId": "flexible",
-      "status": "active",
-      "playthroughId": "learning-activity-3-journey-1",
-      "scheduleRuleId": "learning-schedule-3",
-      "startedAt": "2026-07-03",
-      "finishedAt": null,
-      "notes": "Misión activa incluida en la demostración."
-    }
-  ],
-  "scheduleRules": [
-    {
-      "id": "learning-schedule-1",
-      "missionId": "learning-mission-1",
-      "sessions": [
-        { "weekday": 1, "slotId": "first" },
-        { "weekday": 4, "slotId": "first" }
-      ],
-      "durationMin": 30,
-      "durationMax": 60,
-      "enabled": true
-    },
-    {
-      "id": "learning-schedule-2",
-      "missionId": "learning-mission-2",
-      "sessions": [
-        { "weekday": 2, "slotId": "second" },
-        { "weekday": 5, "slotId": "second" }
-      ],
-      "durationMin": 45,
-      "durationMax": 75,
-      "enabled": true
-    },
-    {
-      "id": "learning-schedule-3",
-      "missionId": "learning-mission-3",
-      "sessions": [
-        { "weekday": 3, "slotId": "flexible" },
-        { "weekday": 6, "slotId": "flexible" }
-      ],
-      "durationMin": 60,
-      "durationMax": 90,
-      "enabled": true
-    }
-  ],
-  "scheduleOverrides": [
-    {
-      "id": "learning-override-1",
-      "date": "2026-08-03",
-      "missionId": "learning-mission-1",
-      "action": "skip",
-      "notes": "Ejemplo de excepción de calendario."
-    }
-  ],
-  "activityLog": [
-    {
-      "id": "learning-log-1",
-      "type": "example",
-      "gameId": "learning-activity-1",
-      "missionId": "learning-mission-1",
-      "at": "2026-07-20T12:00:00.000Z",
-      "description": "Actividad de demostración registrada para Fundamentos de diseño accesible."
-    },
-    {
-      "id": "learning-log-2",
-      "type": "example",
-      "gameId": "learning-activity-2",
-      "missionId": "learning-mission-2",
-      "at": "2026-07-21T12:00:00.000Z",
-      "description": "Actividad de demostración registrada para Introducción al análisis de datos."
-    },
-    {
-      "id": "learning-log-3",
-      "type": "example",
-      "gameId": "learning-activity-3",
-      "missionId": "learning-mission-3",
-      "at": "2026-07-22T12:00:00.000Z",
-      "description": "Actividad de demostración registrada para Escritura clara para equipos."
-    },
-    {
-      "id": "learning-log-4",
-      "type": "example",
-      "gameId": "learning-activity-4",
-      "missionId": null,
-      "at": "2026-07-23T12:00:00.000Z",
-      "description": "Actividad de demostración registrada para Fotografía con luz natural."
-    },
-    {
-      "id": "learning-log-5",
-      "type": "example",
-      "gameId": "learning-activity-5",
-      "missionId": null,
-      "at": "2026-07-24T12:00:00.000Z",
-      "description": "Actividad de demostración registrada para Conversación básica en italiano."
-    }
-  ],
-  "games": [
+  "activities": [
     {
       "id": "learning-activity-1",
       "title": "Fundamentos de diseño accesible",
@@ -626,41 +274,53 @@
       "notes": "Ejemplo 1: combina estado, prioridad, modalidad, contenido y recurso.",
       "tags": ["ejemplo-learning", "corto"],
       "progress": {
-        "chapter": "Etapa 1",
-        "completions": 0,
-        "replays": 0,
-        "lastPlayedAt": "2026-07-10"
+        "checkpoint": "Etapa 1",
+        "untrackedCompletions": 0,
+        "lastPlayedAt": "2026-07-01"
       },
-      "copies": [
+      "accesses": [
         {
           "id": "learning-activity-1-variant-main",
-          "platformId": "learning-channel-1",
-          "library": "Aula virtual",
-          "device": "Computadora personal",
-          "deviceIds": ["learning-resource-1"],
-          "ownership": "Acceso propio",
+          "channelId": "learning-channel-1",
+          "accessMethod": "Propio",
+          "resourceIds": ["learning-resource-1"],
           "status": "Disponible",
           "priority": "Alta",
           "idealSession": "first",
           "crossCopyProgress": "shared",
-          "notes": "Modalidad principal del ejemplo."
+          "notes": "Acceso de demostración."
         }
       ],
-      "playthroughs": [
+      "journeys": [
         {
           "id": "learning-activity-1-journey-1",
-          "number": 1,
-          "platform": "Aula virtual",
-          "device": "Computadora personal",
-          "deviceId": "learning-resource-1",
-          "status": "En curso",
-          "startedAt": "2026-07-01",
-          "finishedAt": null,
-          "notes": "Recorrido incluido para demostrar el historial.",
-          "contentId": "learning-activity-1-content-main",
-          "contentTitle": "Módulo principal",
-          "contentType": "campaign",
-          "copyId": "learning-activity-1-variant-main"
+          "ordinal": 1,
+          "state": "active",
+          "scope": { "kind": "content", "contentId": "learning-activity-1-content-main" },
+          "context": {
+            "accessId": "learning-activity-1-variant-main",
+            "resourceId": "learning-resource-1"
+          },
+          "previousContexts": [],
+          "startedOn": "2026-07-01",
+          "notes": "Recorrido de demostración.",
+          "agenda": {
+            "slots": [
+              { "weekday": 1, "slotId": "first" },
+              { "weekday": 4, "slotId": "first" }
+            ],
+            "durationMin": 30,
+            "durationMax": 60,
+            "exceptions": [
+              {
+                "id": "learning-override-1",
+                "date": "2026-08-03",
+                "slotId": "first",
+                "action": "skip",
+                "notes": "Excepción de ejemplo."
+              }
+            ]
+          }
         }
       ],
       "contents": [
@@ -686,41 +346,45 @@
       "notes": "Ejemplo 2: combina estado, prioridad, modalidad, contenido y recurso.",
       "tags": ["ejemplo-learning", "medio"],
       "progress": {
-        "chapter": "Etapa 2",
-        "completions": 0,
-        "replays": 1,
-        "lastPlayedAt": "2026-07-11"
+        "checkpoint": "Etapa 2",
+        "untrackedCompletions": 1,
+        "lastPlayedAt": "2026-07-02"
       },
-      "copies": [
+      "accesses": [
         {
           "id": "learning-activity-2-variant-main",
-          "platformId": "learning-channel-2",
-          "library": "Taller presencial",
-          "device": "Cuaderno de práctica",
-          "deviceIds": ["learning-resource-2"],
-          "ownership": "Acceso compartido",
+          "channelId": "learning-channel-2",
+          "accessMethod": "Préstamo",
+          "resourceIds": ["learning-resource-2"],
           "status": "Disponible",
           "priority": "Media",
           "idealSession": "second",
           "crossCopyProgress": "separate",
-          "notes": "Modalidad principal del ejemplo."
+          "notes": "Acceso de demostración."
         }
       ],
-      "playthroughs": [
+      "journeys": [
         {
           "id": "learning-activity-2-journey-1",
-          "number": 1,
-          "platform": "Taller presencial",
-          "device": "Cuaderno de práctica",
-          "deviceId": "learning-resource-2",
-          "status": "Repitiendo",
-          "startedAt": "2026-07-02",
-          "finishedAt": null,
-          "notes": "Recorrido incluido para demostrar el historial.",
-          "contentId": "learning-activity-2-content-main",
-          "contentTitle": "Módulo principal",
-          "contentType": "campaign",
-          "copyId": "learning-activity-2-variant-main"
+          "ordinal": 1,
+          "state": "active",
+          "scope": { "kind": "content", "contentId": "learning-activity-2-content-main" },
+          "context": {
+            "accessId": "learning-activity-2-variant-main",
+            "resourceId": "learning-resource-2"
+          },
+          "previousContexts": [],
+          "startedOn": "2026-07-02",
+          "notes": "Recorrido de demostración.",
+          "agenda": {
+            "slots": [
+              { "weekday": 2, "slotId": "second" },
+              { "weekday": 5, "slotId": "second" }
+            ],
+            "durationMin": 45,
+            "durationMax": 75,
+            "exceptions": []
+          }
         }
       ],
       "contents": [
@@ -746,54 +410,56 @@
       "notes": "Ejemplo 3: combina estado, prioridad, modalidad, contenido y recurso.",
       "tags": ["ejemplo-learning", "largo"],
       "progress": {
-        "chapter": "Etapa 3",
-        "completions": 0,
-        "replays": 0,
-        "lastPlayedAt": "2026-07-12"
+        "checkpoint": "Etapa 3",
+        "untrackedCompletions": 0,
+        "lastPlayedAt": "2026-07-03"
       },
-      "copies": [
+      "accesses": [
         {
           "id": "learning-activity-3-variant-main",
-          "platformId": "learning-channel-3",
-          "library": "Material autónomo",
-          "device": "Laboratorio compartido",
-          "deviceIds": ["learning-resource-3"],
-          "ownership": "Suscripción",
+          "channelId": "learning-channel-3",
+          "accessMethod": "Suscripción",
+          "resourceIds": ["learning-resource-3"],
           "status": "Disponible",
           "priority": "Baja",
           "idealSession": "flexible",
           "crossCopyProgress": "partial",
-          "notes": "Modalidad principal del ejemplo."
+          "notes": "Acceso de demostración."
         },
         {
           "id": "learning-activity-3-variant-alt",
-          "platformId": "learning-channel-1",
-          "library": "Aula virtual",
-          "device": "Computadora personal",
-          "deviceIds": ["learning-resource-1"],
-          "ownership": "Gratuito/regalo",
+          "channelId": "learning-channel-1",
+          "accessMethod": "Gratuito",
+          "resourceIds": ["learning-resource-1"],
           "status": "Disponible",
-          "priority": "Media",
+          "priority": "Baja",
           "idealSession": "flexible",
           "crossCopyProgress": "partial",
-          "notes": "Alternativa para demostrar varias modalidades."
+          "notes": "Acceso de demostración."
         }
       ],
-      "playthroughs": [
+      "journeys": [
         {
           "id": "learning-activity-3-journey-1",
-          "number": 1,
-          "platform": "Material autónomo",
-          "device": "Laboratorio compartido",
-          "deviceId": "learning-resource-3",
-          "status": "En curso secundario",
-          "startedAt": "2026-07-03",
-          "finishedAt": null,
-          "notes": "Recorrido incluido para demostrar el historial.",
-          "contentId": "learning-activity-3-content-main",
-          "contentTitle": "Módulo principal",
-          "contentType": "campaign",
-          "copyId": "learning-activity-3-variant-main"
+          "ordinal": 1,
+          "state": "active",
+          "scope": { "kind": "content", "contentId": "learning-activity-3-content-main" },
+          "context": {
+            "accessId": "learning-activity-3-variant-main",
+            "resourceId": "learning-resource-3"
+          },
+          "previousContexts": [],
+          "startedOn": "2026-07-03",
+          "notes": "Recorrido de demostración.",
+          "agenda": {
+            "slots": [
+              { "weekday": 3, "slotId": "flexible" },
+              { "weekday": 6, "slotId": "flexible" }
+            ],
+            "durationMin": 60,
+            "durationMax": 90,
+            "exceptions": []
+          }
         }
       ],
       "contents": [
@@ -819,41 +485,44 @@
       "notes": "Ejemplo 4: combina estado, prioridad, modalidad, contenido y recurso.",
       "tags": ["ejemplo-learning", "corto"],
       "progress": {
-        "chapter": "Etapa 4",
-        "completions": 0,
-        "replays": 0,
-        "lastPlayedAt": "2026-07-13"
+        "checkpoint": "Etapa 4",
+        "untrackedCompletions": 0,
+        "lastPlayedAt": "2026-07-18"
       },
-      "copies": [
+      "accesses": [
         {
           "id": "learning-activity-4-variant-main",
-          "platformId": "learning-channel-1",
-          "library": "Aula virtual",
-          "device": "Computadora personal",
-          "deviceIds": ["learning-resource-1"],
-          "ownership": "Gratuito/regalo",
+          "channelId": "learning-channel-1",
+          "accessMethod": "Gratuito",
+          "resourceIds": ["learning-resource-1"],
           "status": "Disponible",
           "priority": "Alta",
           "idealSession": "first",
           "crossCopyProgress": "unknown",
-          "notes": "Modalidad principal del ejemplo."
+          "notes": "Acceso de demostración."
         }
       ],
-      "playthroughs": [
+      "journeys": [
         {
           "id": "learning-activity-4-journey-1",
-          "number": 1,
-          "platform": "Aula virtual",
-          "device": "Computadora personal",
-          "deviceId": "learning-resource-1",
-          "status": "Terminado",
-          "startedAt": "2026-07-04",
-          "finishedAt": null,
-          "notes": "Recorrido incluido para demostrar el historial.",
-          "contentId": "learning-activity-4-content-main",
-          "contentTitle": "Módulo principal",
-          "contentType": "campaign",
-          "copyId": "learning-activity-4-variant-main"
+          "ordinal": 1,
+          "state": "finished",
+          "scope": { "kind": "content", "contentId": "learning-activity-4-content-main" },
+          "context": {
+            "accessId": "learning-activity-4-variant-main",
+            "resourceId": "learning-resource-1"
+          },
+          "previousContexts": [],
+          "startedOn": "2026-07-04",
+          "notes": "Recorrido de demostración.",
+          "endedOn": "2026-07-18",
+          "completion": "activity",
+          "snapshot": {
+            "scopeTitle": "Módulo principal",
+            "channelName": "Aula virtual",
+            "accessMethodName": "Gratuito",
+            "resourceName": "Computadora personal"
+          }
         }
       ],
       "contents": [
@@ -861,7 +530,7 @@
           "id": "learning-activity-4-content-main",
           "title": "Módulo principal",
           "type": "campaign",
-          "status": "active",
+          "status": "finished",
           "notes": "Contenido principal del ejemplo."
         },
         {
@@ -869,7 +538,7 @@
           "title": "Práctica guiada",
           "type": "custom",
           "status": "not-started",
-          "notes": "Contenido adicional para mostrar combinaciones."
+          "notes": "Contenido adicional."
         }
       ],
       "dependencies": [],
@@ -885,23 +554,21 @@
       "private": false,
       "notes": "Ejemplo 5: combina estado, prioridad, modalidad, contenido y recurso.",
       "tags": ["ejemplo-learning", "medio"],
-      "progress": { "chapter": "", "completions": 0, "replays": 0, "lastPlayedAt": null },
-      "copies": [
+      "progress": { "checkpoint": "", "untrackedCompletions": 0, "lastPlayedAt": null },
+      "accesses": [
         {
           "id": "learning-activity-5-variant-main",
-          "platformId": "learning-channel-2",
-          "library": "Taller presencial",
-          "device": "Cuaderno de práctica",
-          "deviceIds": ["learning-resource-2"],
-          "ownership": "Pendiente de acceso",
+          "channelId": "learning-channel-2",
+          "accessMethod": "Propio",
+          "resourceIds": ["learning-resource-2"],
           "status": "Disponible",
           "priority": "Media",
           "idealSession": "second",
           "crossCopyProgress": "shared",
-          "notes": "Modalidad principal del ejemplo."
+          "notes": "Acceso de demostración."
         }
       ],
-      "playthroughs": [],
+      "journeys": [],
       "contents": [
         {
           "id": "learning-activity-5-content-main",
@@ -925,54 +592,47 @@
       "notes": "Ejemplo 6: combina estado, prioridad, modalidad, contenido y recurso.",
       "tags": ["ejemplo-learning", "largo"],
       "progress": {
-        "chapter": "Etapa 5",
-        "completions": 0,
-        "replays": 0,
-        "lastPlayedAt": "2026-07-15"
+        "checkpoint": "Etapa 5",
+        "untrackedCompletions": 0,
+        "lastPlayedAt": "2026-07-06"
       },
-      "copies": [
+      "accesses": [
         {
           "id": "learning-activity-6-variant-main",
-          "platformId": "learning-channel-3",
-          "library": "Material autónomo",
-          "device": "Laboratorio compartido",
-          "deviceIds": ["learning-resource-3"],
-          "ownership": "Acceso propio",
+          "channelId": "learning-channel-3",
+          "accessMethod": "Préstamo",
+          "resourceIds": ["learning-resource-3"],
           "status": "Disponible",
           "priority": "Baja",
           "idealSession": "flexible",
           "crossCopyProgress": "separate",
-          "notes": "Modalidad principal del ejemplo."
+          "notes": "Acceso de demostración."
         },
         {
           "id": "learning-activity-6-variant-alt",
-          "platformId": "learning-channel-1",
-          "library": "Aula virtual",
-          "device": "Computadora personal",
-          "deviceIds": ["learning-resource-1"],
-          "ownership": "Acceso compartido",
+          "channelId": "learning-channel-1",
+          "accessMethod": "Suscripción",
+          "resourceIds": ["learning-resource-1"],
           "status": "Disponible",
-          "priority": "Media",
+          "priority": "Baja",
           "idealSession": "flexible",
-          "crossCopyProgress": "partial",
-          "notes": "Alternativa para demostrar varias modalidades."
+          "crossCopyProgress": "separate",
+          "notes": "Acceso de demostración."
         }
       ],
-      "playthroughs": [
+      "journeys": [
         {
           "id": "learning-activity-6-journey-1",
-          "number": 1,
-          "platform": "Material autónomo",
-          "device": "Laboratorio compartido",
-          "deviceId": "learning-resource-3",
-          "status": "Terminado",
-          "startedAt": "2026-07-06",
-          "finishedAt": null,
-          "notes": "Recorrido incluido para demostrar el historial.",
-          "contentId": "learning-activity-6-content-main",
-          "contentTitle": "Módulo principal",
-          "contentType": "campaign",
-          "copyId": "learning-activity-6-variant-main"
+          "ordinal": 1,
+          "state": "paused",
+          "scope": { "kind": "content", "contentId": "learning-activity-6-content-main" },
+          "context": {
+            "accessId": "learning-activity-6-variant-main",
+            "resourceId": "learning-resource-3"
+          },
+          "previousContexts": [],
+          "startedOn": "2026-07-06",
+          "notes": "Recorrido de demostración."
         }
       ],
       "contents": [
@@ -980,7 +640,7 @@
           "id": "learning-activity-6-content-main",
           "title": "Módulo principal",
           "type": "campaign",
-          "status": "active",
+          "status": "paused",
           "notes": "Contenido principal del ejemplo."
         }
       ],
@@ -997,23 +657,47 @@
       "private": true,
       "notes": "Ejemplo 7: combina estado, prioridad, modalidad, contenido y recurso.",
       "tags": ["ejemplo-learning", "corto"],
-      "progress": { "chapter": "", "completions": 1, "replays": 0, "lastPlayedAt": null },
-      "copies": [
+      "progress": {
+        "checkpoint": "Etapa 5",
+        "untrackedCompletions": 0,
+        "lastPlayedAt": "2026-07-21"
+      },
+      "accesses": [
         {
           "id": "learning-activity-7-variant-main",
-          "platformId": "learning-channel-1",
-          "library": "Aula virtual",
-          "device": "Computadora personal",
-          "deviceIds": ["learning-resource-1"],
-          "ownership": "Acceso compartido",
+          "channelId": "learning-channel-1",
+          "accessMethod": "Suscripción",
+          "resourceIds": ["learning-resource-1"],
           "status": "Disponible",
           "priority": "Alta",
           "idealSession": "first",
           "crossCopyProgress": "partial",
-          "notes": "Modalidad principal del ejemplo."
+          "notes": "Acceso de demostración."
         }
       ],
-      "playthroughs": [],
+      "journeys": [
+        {
+          "id": "learning-activity-7-journey-1",
+          "ordinal": 1,
+          "state": "finished",
+          "scope": { "kind": "content", "contentId": "learning-activity-7-content-main" },
+          "context": {
+            "accessId": "learning-activity-7-variant-main",
+            "resourceId": "learning-resource-1"
+          },
+          "previousContexts": [],
+          "startedOn": "2026-07-07",
+          "notes": "Recorrido de demostración.",
+          "endedOn": "2026-07-21",
+          "completion": "activity",
+          "snapshot": {
+            "scopeTitle": "Módulo principal",
+            "channelName": "Aula virtual",
+            "accessMethodName": "Suscripción",
+            "resourceName": "Computadora personal"
+          }
+        }
+      ],
       "contents": [
         {
           "id": "learning-activity-7-content-main",
@@ -1037,41 +721,44 @@
       "notes": "Ejemplo 8: combina estado, prioridad, modalidad, contenido y recurso.",
       "tags": ["ejemplo-learning", "medio"],
       "progress": {
-        "chapter": "Etapa 5",
-        "completions": 1,
-        "replays": 0,
-        "lastPlayedAt": "2026-07-17"
+        "checkpoint": "Etapa 5",
+        "untrackedCompletions": 0,
+        "lastPlayedAt": "2026-07-22"
       },
-      "copies": [
+      "accesses": [
         {
           "id": "learning-activity-8-variant-main",
-          "platformId": "learning-channel-2",
-          "library": "Taller presencial",
-          "device": "Cuaderno de práctica",
-          "deviceIds": ["learning-resource-2"],
-          "ownership": "Suscripción",
+          "channelId": "learning-channel-2",
+          "accessMethod": "Gratuito",
+          "resourceIds": ["learning-resource-2"],
           "status": "Disponible",
           "priority": "Media",
           "idealSession": "second",
           "crossCopyProgress": "unknown",
-          "notes": "Modalidad principal del ejemplo."
+          "notes": "Acceso de demostración."
         }
       ],
-      "playthroughs": [
+      "journeys": [
         {
           "id": "learning-activity-8-journey-1",
-          "number": 1,
-          "platform": "Taller presencial",
-          "device": "Cuaderno de práctica",
-          "deviceId": "learning-resource-2",
-          "status": "Completado",
-          "startedAt": "2026-07-08",
-          "finishedAt": "2026-07-22",
-          "notes": "Recorrido incluido para demostrar el historial.",
-          "contentId": "learning-activity-8-content-main",
-          "contentTitle": "Módulo principal",
-          "contentType": "campaign",
-          "copyId": "learning-activity-8-variant-main"
+          "ordinal": 1,
+          "state": "completed",
+          "scope": { "kind": "content", "contentId": "learning-activity-8-content-main" },
+          "context": {
+            "accessId": "learning-activity-8-variant-main",
+            "resourceId": "learning-resource-2"
+          },
+          "previousContexts": [],
+          "startedOn": "2026-07-08",
+          "notes": "Recorrido de demostración.",
+          "endedOn": "2026-07-22",
+          "completion": "activity",
+          "snapshot": {
+            "scopeTitle": "Módulo principal",
+            "channelName": "Taller presencial",
+            "accessMethodName": "Gratuito",
+            "resourceName": "Cuaderno de práctica"
+          }
         }
       ],
       "contents": [
@@ -1079,7 +766,7 @@
           "id": "learning-activity-8-content-main",
           "title": "Módulo principal",
           "type": "campaign",
-          "status": "finished",
+          "status": "completed",
           "notes": "Contenido principal del ejemplo."
         },
         {
@@ -1087,7 +774,7 @@
           "title": "Práctica guiada",
           "type": "custom",
           "status": "not-started",
-          "notes": "Contenido adicional para mostrar combinaciones."
+          "notes": "Contenido adicional."
         }
       ],
       "dependencies": [],
@@ -1103,42 +790,64 @@
       "private": false,
       "notes": "Ejemplo 9: combina estado, prioridad, modalidad, contenido y recurso.",
       "tags": ["ejemplo-learning", "largo"],
-      "progress": { "chapter": "", "completions": 1, "replays": 0, "lastPlayedAt": null },
-      "copies": [
+      "progress": {
+        "checkpoint": "Etapa 5",
+        "untrackedCompletions": 0,
+        "lastPlayedAt": "2026-07-23"
+      },
+      "accesses": [
         {
           "id": "learning-activity-9-variant-main",
-          "platformId": "learning-channel-3",
-          "library": "Material autónomo",
-          "device": "Laboratorio compartido",
-          "deviceIds": ["learning-resource-3"],
-          "ownership": "Gratuito/regalo",
+          "channelId": "learning-channel-3",
+          "accessMethod": "Propio",
+          "resourceIds": ["learning-resource-3"],
           "status": "Disponible",
           "priority": "Baja",
           "idealSession": "flexible",
           "crossCopyProgress": "shared",
-          "notes": "Modalidad principal del ejemplo."
+          "notes": "Acceso de demostración."
         },
         {
           "id": "learning-activity-9-variant-alt",
-          "platformId": "learning-channel-1",
-          "library": "Aula virtual",
-          "device": "Computadora personal",
-          "deviceIds": ["learning-resource-1"],
-          "ownership": "Pendiente de acceso",
+          "channelId": "learning-channel-1",
+          "accessMethod": "Préstamo",
+          "resourceIds": ["learning-resource-1"],
           "status": "Disponible",
-          "priority": "Media",
+          "priority": "Baja",
           "idealSession": "flexible",
-          "crossCopyProgress": "partial",
-          "notes": "Alternativa para demostrar varias modalidades."
+          "crossCopyProgress": "shared",
+          "notes": "Acceso de demostración."
         }
       ],
-      "playthroughs": [],
+      "journeys": [
+        {
+          "id": "learning-activity-9-journey-1",
+          "ordinal": 1,
+          "state": "abandoned",
+          "scope": { "kind": "content", "contentId": "learning-activity-9-content-main" },
+          "context": {
+            "accessId": "learning-activity-9-variant-main",
+            "resourceId": "learning-resource-3"
+          },
+          "previousContexts": [],
+          "startedOn": "2026-07-09",
+          "notes": "Recorrido de demostración.",
+          "endedOn": "2026-07-23",
+          "completion": "none",
+          "snapshot": {
+            "scopeTitle": "Módulo principal",
+            "channelName": "Material autónomo",
+            "accessMethodName": "Propio",
+            "resourceName": "Laboratorio compartido"
+          }
+        }
+      ],
       "contents": [
         {
           "id": "learning-activity-9-content-main",
           "title": "Módulo principal",
           "type": "campaign",
-          "status": "finished",
+          "status": "abandoned",
           "notes": "Contenido principal del ejemplo."
         }
       ],
@@ -1156,41 +865,44 @@
       "notes": "Ejemplo 10: combina estado, prioridad, modalidad, contenido y recurso.",
       "tags": ["ejemplo-learning", "corto"],
       "progress": {
-        "chapter": "Etapa 5",
-        "completions": 0,
-        "replays": 0,
-        "lastPlayedAt": "2026-07-19"
+        "checkpoint": "Etapa 5",
+        "untrackedCompletions": 0,
+        "lastPlayedAt": "2026-07-24"
       },
-      "copies": [
+      "accesses": [
         {
           "id": "learning-activity-10-variant-main",
-          "platformId": "learning-channel-1",
-          "library": "Aula virtual",
-          "device": "Computadora personal",
-          "deviceIds": ["learning-resource-1"],
-          "ownership": "Pendiente de acceso",
+          "channelId": "learning-channel-1",
+          "accessMethod": "Préstamo",
+          "resourceIds": ["learning-resource-1"],
           "status": "Disponible",
           "priority": "Alta",
           "idealSession": "first",
           "crossCopyProgress": "separate",
-          "notes": "Modalidad principal del ejemplo."
+          "notes": "Acceso de demostración."
         }
       ],
-      "playthroughs": [
+      "journeys": [
         {
           "id": "learning-activity-10-journey-1",
-          "number": 1,
-          "platform": "Aula virtual",
-          "device": "Computadora personal",
-          "deviceId": "learning-resource-1",
-          "status": "Terminado",
-          "startedAt": "2026-07-01",
-          "finishedAt": null,
-          "notes": "Recorrido incluido para demostrar el historial.",
-          "contentId": "learning-activity-10-content-main",
-          "contentTitle": "Módulo principal",
-          "contentType": "campaign",
-          "copyId": "learning-activity-10-variant-main"
+          "ordinal": 1,
+          "state": "finished",
+          "scope": { "kind": "content", "contentId": "learning-activity-10-content-main" },
+          "context": {
+            "accessId": "learning-activity-10-variant-main",
+            "resourceId": "learning-resource-1"
+          },
+          "previousContexts": [],
+          "startedOn": "2026-07-01",
+          "notes": "Recorrido de demostración.",
+          "endedOn": "2026-07-24",
+          "completion": "activity",
+          "snapshot": {
+            "scopeTitle": "Módulo principal",
+            "channelName": "Aula virtual",
+            "accessMethodName": "Préstamo",
+            "resourceName": "Computadora personal"
+          }
         }
       ],
       "contents": [
@@ -1198,7 +910,7 @@
           "id": "learning-activity-10-content-main",
           "title": "Módulo principal",
           "type": "campaign",
-          "status": "active",
+          "status": "finished",
           "notes": "Contenido principal del ejemplo."
         }
       ],
@@ -1215,23 +927,21 @@
       "private": false,
       "notes": "Ejemplo 11: combina estado, prioridad, modalidad, contenido y recurso.",
       "tags": ["ejemplo-learning", "medio"],
-      "progress": { "chapter": "", "completions": 0, "replays": 0, "lastPlayedAt": null },
-      "copies": [
+      "progress": { "checkpoint": "", "untrackedCompletions": 0, "lastPlayedAt": null },
+      "accesses": [
         {
           "id": "learning-activity-11-variant-main",
-          "platformId": "learning-channel-2",
-          "library": "Taller presencial",
-          "device": "Cuaderno de práctica",
-          "deviceIds": ["learning-resource-2"],
-          "ownership": "Acceso propio",
+          "channelId": "learning-channel-2",
+          "accessMethod": "Suscripción",
+          "resourceIds": ["learning-resource-2"],
           "status": "Disponible",
           "priority": "Media",
           "idealSession": "second",
           "crossCopyProgress": "partial",
-          "notes": "Modalidad principal del ejemplo."
+          "notes": "Acceso de demostración."
         }
       ],
-      "playthroughs": [],
+      "journeys": [],
       "contents": [
         {
           "id": "learning-activity-11-content-main",
@@ -1255,54 +965,55 @@
       "notes": "Ejemplo 12: combina estado, prioridad, modalidad, contenido y recurso.",
       "tags": ["ejemplo-learning", "largo"],
       "progress": {
-        "chapter": "Etapa 5",
-        "completions": 0,
-        "replays": 0,
-        "lastPlayedAt": "2026-07-21"
+        "checkpoint": "Etapa 5",
+        "untrackedCompletions": 0,
+        "lastPlayedAt": "2026-07-16"
       },
-      "copies": [
+      "accesses": [
         {
           "id": "learning-activity-12-variant-main",
-          "platformId": "learning-channel-3",
-          "library": "Material autónomo",
-          "device": "Laboratorio compartido",
-          "deviceIds": ["learning-resource-3"],
-          "ownership": "Acceso compartido",
+          "channelId": "learning-channel-3",
+          "accessMethod": "Gratuito",
+          "resourceIds": ["learning-resource-3"],
           "status": "Disponible",
           "priority": "Baja",
           "idealSession": "flexible",
           "crossCopyProgress": "unknown",
-          "notes": "Modalidad principal del ejemplo."
+          "notes": "Acceso de demostración."
         },
         {
           "id": "learning-activity-12-variant-alt",
-          "platformId": "learning-channel-1",
-          "library": "Aula virtual",
-          "device": "Computadora personal",
-          "deviceIds": ["learning-resource-1"],
-          "ownership": "Suscripción",
+          "channelId": "learning-channel-1",
+          "accessMethod": "Propio",
+          "resourceIds": ["learning-resource-1"],
           "status": "Disponible",
-          "priority": "Media",
+          "priority": "Baja",
           "idealSession": "flexible",
-          "crossCopyProgress": "partial",
-          "notes": "Alternativa para demostrar varias modalidades."
+          "crossCopyProgress": "unknown",
+          "notes": "Acceso de demostración."
         }
       ],
-      "playthroughs": [
+      "journeys": [
         {
           "id": "learning-activity-12-journey-1",
-          "number": 1,
-          "platform": "Material autónomo",
-          "device": "Laboratorio compartido",
-          "deviceId": "learning-resource-3",
-          "status": "Terminado",
-          "startedAt": "2026-07-03",
-          "finishedAt": null,
-          "notes": "Recorrido incluido para demostrar el historial.",
-          "contentId": "learning-activity-12-content-main",
-          "contentTitle": "Módulo principal",
-          "contentType": "campaign",
-          "copyId": "learning-activity-12-variant-main"
+          "ordinal": 1,
+          "state": "finished",
+          "scope": { "kind": "content", "contentId": "learning-activity-12-content-main" },
+          "context": {
+            "accessId": "learning-activity-12-variant-main",
+            "resourceId": "learning-resource-3"
+          },
+          "previousContexts": [],
+          "startedOn": "2026-07-03",
+          "notes": "Recorrido de demostración.",
+          "endedOn": "2026-07-16",
+          "completion": "activity",
+          "snapshot": {
+            "scopeTitle": "Módulo principal",
+            "channelName": "Material autónomo",
+            "accessMethodName": "Gratuito",
+            "resourceName": "Laboratorio compartido"
+          }
         }
       ],
       "contents": [
@@ -1310,7 +1021,7 @@
           "id": "learning-activity-12-content-main",
           "title": "Módulo principal",
           "type": "campaign",
-          "status": "active",
+          "status": "finished",
           "notes": "Contenido principal del ejemplo."
         },
         {
@@ -1318,7 +1029,7 @@
           "title": "Práctica guiada",
           "type": "custom",
           "status": "not-started",
-          "notes": "Contenido adicional para mostrar combinaciones."
+          "notes": "Contenido adicional."
         }
       ],
       "dependencies": [],
@@ -1334,23 +1045,47 @@
       "private": false,
       "notes": "Ejemplo 13: combina estado, prioridad, modalidad, contenido y recurso.",
       "tags": ["ejemplo-learning", "corto"],
-      "progress": { "chapter": "", "completions": 1, "replays": 0, "lastPlayedAt": null },
-      "copies": [
+      "progress": {
+        "checkpoint": "Etapa 5",
+        "untrackedCompletions": 0,
+        "lastPlayedAt": "2026-07-17"
+      },
+      "accesses": [
         {
           "id": "learning-activity-13-variant-main",
-          "platformId": "learning-channel-1",
-          "library": "Aula virtual",
-          "device": "Computadora personal",
-          "deviceIds": ["learning-resource-1"],
-          "ownership": "Suscripción",
+          "channelId": "learning-channel-1",
+          "accessMethod": "Propio",
+          "resourceIds": ["learning-resource-1"],
           "status": "Disponible",
           "priority": "Alta",
           "idealSession": "first",
           "crossCopyProgress": "shared",
-          "notes": "Modalidad principal del ejemplo."
+          "notes": "Acceso de demostración."
         }
       ],
-      "playthroughs": [],
+      "journeys": [
+        {
+          "id": "learning-activity-13-journey-1",
+          "ordinal": 1,
+          "state": "finished",
+          "scope": { "kind": "content", "contentId": "learning-activity-13-content-main" },
+          "context": {
+            "accessId": "learning-activity-13-variant-main",
+            "resourceId": "learning-resource-1"
+          },
+          "previousContexts": [],
+          "startedOn": "2026-07-04",
+          "notes": "Recorrido de demostración.",
+          "endedOn": "2026-07-17",
+          "completion": "activity",
+          "snapshot": {
+            "scopeTitle": "Módulo principal",
+            "channelName": "Aula virtual",
+            "accessMethodName": "Propio",
+            "resourceName": "Computadora personal"
+          }
+        }
+      ],
       "contents": [
         {
           "id": "learning-activity-13-content-main",
@@ -1374,41 +1109,44 @@
       "notes": "Ejemplo 14: combina estado, prioridad, modalidad, contenido y recurso.",
       "tags": ["ejemplo-learning", "medio"],
       "progress": {
-        "chapter": "Etapa 5",
-        "completions": 0,
-        "replays": 0,
-        "lastPlayedAt": "2026-07-23"
+        "checkpoint": "Etapa 5",
+        "untrackedCompletions": 0,
+        "lastPlayedAt": "2026-07-18"
       },
-      "copies": [
+      "accesses": [
         {
           "id": "learning-activity-14-variant-main",
-          "platformId": "learning-channel-2",
-          "library": "Taller presencial",
-          "device": "Cuaderno de práctica",
-          "deviceIds": ["learning-resource-2"],
-          "ownership": "Gratuito/regalo",
+          "channelId": "learning-channel-2",
+          "accessMethod": "Préstamo",
+          "resourceIds": ["learning-resource-2"],
           "status": "Disponible",
           "priority": "Media",
           "idealSession": "second",
           "crossCopyProgress": "separate",
-          "notes": "Modalidad principal del ejemplo."
+          "notes": "Acceso de demostración."
         }
       ],
-      "playthroughs": [
+      "journeys": [
         {
           "id": "learning-activity-14-journey-1",
-          "number": 1,
-          "platform": "Taller presencial",
-          "device": "Cuaderno de práctica",
-          "deviceId": "learning-resource-2",
-          "status": "Terminado",
-          "startedAt": "2026-07-05",
-          "finishedAt": null,
-          "notes": "Recorrido incluido para demostrar el historial.",
-          "contentId": "learning-activity-14-content-main",
-          "contentTitle": "Módulo principal",
-          "contentType": "campaign",
-          "copyId": "learning-activity-14-variant-main"
+          "ordinal": 1,
+          "state": "finished",
+          "scope": { "kind": "content", "contentId": "learning-activity-14-content-main" },
+          "context": {
+            "accessId": "learning-activity-14-variant-main",
+            "resourceId": "learning-resource-2"
+          },
+          "previousContexts": [],
+          "startedOn": "2026-07-05",
+          "notes": "Recorrido de demostración.",
+          "endedOn": "2026-07-18",
+          "completion": "activity",
+          "snapshot": {
+            "scopeTitle": "Módulo principal",
+            "channelName": "Taller presencial",
+            "accessMethodName": "Préstamo",
+            "resourceName": "Cuaderno de práctica"
+          }
         }
       ],
       "contents": [
@@ -1416,7 +1154,7 @@
           "id": "learning-activity-14-content-main",
           "title": "Módulo principal",
           "type": "campaign",
-          "status": "active",
+          "status": "finished",
           "notes": "Contenido principal del ejemplo."
         }
       ],
@@ -1433,47 +1171,323 @@
       "private": false,
       "notes": "Ejemplo 15: combina estado, prioridad, modalidad, contenido y recurso.",
       "tags": ["ejemplo-learning", "largo"],
-      "progress": { "chapter": "", "completions": 1, "replays": 0, "lastPlayedAt": null },
-      "copies": [
+      "progress": {
+        "checkpoint": "Etapa 5",
+        "untrackedCompletions": 0,
+        "lastPlayedAt": "2026-07-19"
+      },
+      "accesses": [
         {
           "id": "learning-activity-15-variant-main",
-          "platformId": "learning-channel-3",
-          "library": "Material autónomo",
-          "device": "Laboratorio compartido",
-          "deviceIds": ["learning-resource-3"],
-          "ownership": "Pendiente de acceso",
+          "channelId": "learning-channel-3",
+          "accessMethod": "Suscripción",
+          "resourceIds": ["learning-resource-3"],
           "status": "Disponible",
           "priority": "Baja",
           "idealSession": "flexible",
           "crossCopyProgress": "partial",
-          "notes": "Modalidad principal del ejemplo."
+          "notes": "Acceso de demostración."
         },
         {
           "id": "learning-activity-15-variant-alt",
-          "platformId": "learning-channel-1",
-          "library": "Aula virtual",
-          "device": "Computadora personal",
-          "deviceIds": ["learning-resource-1"],
-          "ownership": "Acceso propio",
+          "channelId": "learning-channel-1",
+          "accessMethod": "Gratuito",
+          "resourceIds": ["learning-resource-1"],
           "status": "Disponible",
-          "priority": "Media",
+          "priority": "Baja",
           "idealSession": "flexible",
           "crossCopyProgress": "partial",
-          "notes": "Alternativa para demostrar varias modalidades."
+          "notes": "Acceso de demostración."
         }
       ],
-      "playthroughs": [],
+      "journeys": [
+        {
+          "id": "learning-activity-15-journey-1",
+          "ordinal": 1,
+          "state": "completed",
+          "scope": { "kind": "content", "contentId": "learning-activity-15-content-main" },
+          "context": {
+            "accessId": "learning-activity-15-variant-main",
+            "resourceId": "learning-resource-3"
+          },
+          "previousContexts": [],
+          "startedOn": "2026-07-06",
+          "notes": "Recorrido de demostración.",
+          "endedOn": "2026-07-19",
+          "completion": "activity",
+          "snapshot": {
+            "scopeTitle": "Módulo principal",
+            "channelName": "Material autónomo",
+            "accessMethodName": "Suscripción",
+            "resourceName": "Laboratorio compartido"
+          }
+        }
+      ],
       "contents": [
         {
           "id": "learning-activity-15-content-main",
           "title": "Módulo principal",
           "type": "campaign",
-          "status": "finished",
+          "status": "completed",
           "notes": "Contenido principal del ejemplo."
         }
       ],
       "dependencies": ["learning-activity-14"],
       "availableFrom": null
+    }
+  ],
+  "queue": [
+    {
+      "activityId": "learning-activity-1",
+      "position": 1,
+      "state": "active",
+      "preferredAccessId": "learning-activity-1-variant-main",
+      "preferredResourceId": "learning-resource-1",
+      "preferredSlotId": "first",
+      "replayIntent": "unknown",
+      "availableFrom": null,
+      "pinned": true,
+      "pinnedPosition": 1,
+      "deferredAt": null,
+      "reason": "Caso 1 de la demostración."
+    },
+    {
+      "activityId": "learning-activity-2",
+      "position": 2,
+      "state": "active",
+      "preferredAccessId": "learning-activity-2-variant-main",
+      "preferredResourceId": "learning-resource-2",
+      "preferredSlotId": "second",
+      "replayIntent": "yes",
+      "availableFrom": null,
+      "pinned": false,
+      "pinnedPosition": null,
+      "deferredAt": null,
+      "reason": "Caso 2 de la demostración."
+    },
+    {
+      "activityId": "learning-activity-3",
+      "position": 3,
+      "state": "active",
+      "preferredAccessId": "learning-activity-3-variant-main",
+      "preferredResourceId": "learning-resource-3",
+      "preferredSlotId": "flexible",
+      "replayIntent": "maybe",
+      "availableFrom": null,
+      "pinned": false,
+      "pinnedPosition": null,
+      "deferredAt": null,
+      "reason": "Caso 3 de la demostración."
+    },
+    {
+      "activityId": "learning-activity-4",
+      "position": 4,
+      "state": "queued",
+      "preferredAccessId": "learning-activity-4-variant-main",
+      "preferredResourceId": "learning-resource-1",
+      "preferredSlotId": "first",
+      "replayIntent": "no",
+      "availableFrom": null,
+      "pinned": false,
+      "pinnedPosition": null,
+      "deferredAt": null,
+      "reason": "Caso 4 de la demostración."
+    },
+    {
+      "activityId": "learning-activity-5",
+      "position": 5,
+      "state": "paused",
+      "preferredAccessId": "learning-activity-5-variant-main",
+      "preferredResourceId": "learning-resource-2",
+      "preferredSlotId": "second",
+      "replayIntent": "unknown",
+      "availableFrom": null,
+      "pinned": false,
+      "pinnedPosition": null,
+      "deferredAt": null,
+      "reason": "Caso 5 de la demostración."
+    },
+    {
+      "activityId": "learning-activity-6",
+      "position": 6,
+      "state": "deferred",
+      "preferredAccessId": "learning-activity-6-variant-main",
+      "preferredResourceId": "learning-resource-3",
+      "preferredSlotId": "flexible",
+      "replayIntent": "yes",
+      "availableFrom": null,
+      "pinned": false,
+      "pinnedPosition": null,
+      "deferredAt": "2026-07-20",
+      "reason": "Caso 6 de la demostración."
+    },
+    {
+      "activityId": "learning-activity-7",
+      "position": 7,
+      "state": "replay",
+      "preferredAccessId": "learning-activity-7-variant-main",
+      "preferredResourceId": "learning-resource-1",
+      "preferredSlotId": "first",
+      "replayIntent": "maybe",
+      "availableFrom": null,
+      "pinned": false,
+      "pinnedPosition": null,
+      "deferredAt": null,
+      "reason": "Caso 7 de la demostración."
+    },
+    {
+      "activityId": "learning-activity-8",
+      "position": 8,
+      "state": "archived",
+      "preferredAccessId": "learning-activity-8-variant-main",
+      "preferredResourceId": "learning-resource-2",
+      "preferredSlotId": "second",
+      "replayIntent": "no",
+      "availableFrom": null,
+      "pinned": false,
+      "pinnedPosition": null,
+      "deferredAt": null,
+      "reason": "Caso 8 de la demostración."
+    },
+    {
+      "activityId": "learning-activity-9",
+      "position": 9,
+      "state": "low-interest",
+      "preferredAccessId": "learning-activity-9-variant-main",
+      "preferredResourceId": "learning-resource-3",
+      "preferredSlotId": "flexible",
+      "replayIntent": "unknown",
+      "availableFrom": null,
+      "pinned": false,
+      "pinnedPosition": null,
+      "deferredAt": null,
+      "reason": "Caso 9 de la demostración."
+    },
+    {
+      "activityId": "learning-activity-10",
+      "position": 10,
+      "state": "wishlist",
+      "preferredAccessId": "learning-activity-10-variant-main",
+      "preferredResourceId": "learning-resource-1",
+      "preferredSlotId": "first",
+      "replayIntent": "yes",
+      "availableFrom": null,
+      "pinned": false,
+      "pinnedPosition": null,
+      "deferredAt": null,
+      "reason": "Caso 10 de la demostración."
+    },
+    {
+      "activityId": "learning-activity-11",
+      "position": 11,
+      "state": "blocked",
+      "preferredAccessId": "learning-activity-11-variant-main",
+      "preferredResourceId": "learning-resource-2",
+      "preferredSlotId": "second",
+      "replayIntent": "maybe",
+      "availableFrom": null,
+      "pinned": false,
+      "pinnedPosition": null,
+      "deferredAt": null,
+      "reason": "Caso 11 de la demostración."
+    },
+    {
+      "activityId": "learning-activity-12",
+      "position": 12,
+      "state": "replay-later",
+      "preferredAccessId": "learning-activity-12-variant-main",
+      "preferredResourceId": "learning-resource-3",
+      "preferredSlotId": "flexible",
+      "replayIntent": "no",
+      "availableFrom": "2026-10-01",
+      "pinned": false,
+      "pinnedPosition": null,
+      "deferredAt": null,
+      "reason": "Caso 12 de la demostración."
+    },
+    {
+      "activityId": "learning-activity-13",
+      "position": 13,
+      "state": "queued",
+      "preferredAccessId": "learning-activity-13-variant-main",
+      "preferredResourceId": "learning-resource-1",
+      "preferredSlotId": "first",
+      "replayIntent": "unknown",
+      "availableFrom": null,
+      "pinned": false,
+      "pinnedPosition": null,
+      "deferredAt": null,
+      "reason": "Caso 13 de la demostración."
+    },
+    {
+      "activityId": "learning-activity-14",
+      "position": 14,
+      "state": "deferred",
+      "preferredAccessId": "learning-activity-14-variant-main",
+      "preferredResourceId": "learning-resource-2",
+      "preferredSlotId": "second",
+      "replayIntent": "yes",
+      "availableFrom": null,
+      "pinned": false,
+      "pinnedPosition": null,
+      "deferredAt": "2026-07-20",
+      "reason": "Caso 14 de la demostración."
+    },
+    {
+      "activityId": "learning-activity-15",
+      "position": 15,
+      "state": "archived",
+      "preferredAccessId": "learning-activity-15-variant-main",
+      "preferredResourceId": "learning-resource-3",
+      "preferredSlotId": "flexible",
+      "replayIntent": "maybe",
+      "availableFrom": null,
+      "pinned": false,
+      "pinnedPosition": null,
+      "deferredAt": null,
+      "reason": "Caso 15 de la demostración."
+    }
+  ],
+  "events": [
+    {
+      "id": "learning-log-1",
+      "type": "example",
+      "gameId": "learning-activity-1",
+      "missionId": "learning-activity-1-journey-1",
+      "at": "2026-07-20T12:00:00.000Z",
+      "description": "Actividad de demostración registrada para Fundamentos de diseño accesible."
+    },
+    {
+      "id": "learning-log-2",
+      "type": "example",
+      "gameId": "learning-activity-2",
+      "missionId": "learning-activity-2-journey-1",
+      "at": "2026-07-21T12:00:00.000Z",
+      "description": "Actividad de demostración registrada para Introducción al análisis de datos."
+    },
+    {
+      "id": "learning-log-3",
+      "type": "example",
+      "gameId": "learning-activity-3",
+      "missionId": "learning-activity-3-journey-1",
+      "at": "2026-07-22T12:00:00.000Z",
+      "description": "Actividad de demostración registrada para Escritura clara para equipos."
+    },
+    {
+      "id": "learning-log-4",
+      "type": "example",
+      "gameId": "learning-activity-4",
+      "missionId": null,
+      "at": "2026-07-23T12:00:00.000Z",
+      "description": "Actividad de demostración registrada para Fotografía con luz natural."
+    },
+    {
+      "id": "learning-log-5",
+      "type": "example",
+      "gameId": "learning-activity-5",
+      "missionId": null,
+      "at": "2026-07-24T12:00:00.000Z",
+      "description": "Actividad de demostración registrada para Conversación básica en italiano."
     }
   ]
 }

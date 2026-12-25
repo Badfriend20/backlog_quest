@@ -5,12 +5,12 @@ import { chromium } from "playwright";
 const browser = await chromium.launch();
 const base = "http://127.0.0.1:4173/";
 const seed = JSON.parse(await fs.readFile("src/data/backlog.json", "utf8"));
-const key = "backlog-quest:data:v2";
-seed.preferences.activeView = "library";
-seed.preferences.vocabularyProfile = "gaming";
-seed.catalogs.platforms = [];
-seed.catalogs.ownership = [];
-seed.platforms = [];
+const key = "backlog-quest:data:v5";
+seed.settings.activeView = "library";
+seed.settings.vocabularyProfile = "gaming";
+seed.catalogs.channels = [];
+seed.catalogs.accessMethods = [];
+seed.catalogs.resources = [];
 const name = "Nuevo juego";
 await fs.mkdir("artifacts/v3", { recursive: true });
 
@@ -50,7 +50,10 @@ async function verify(viewport) {
     await page.screenshot({ path: `artifacts/v3/creation-copy-${viewport.width}.png` });
     await action("Guardar y cerrar").click();
     await modal().waitFor({ state: "hidden" });
-    assert.equal((await state()).activities[0].accesses[0].library, "Steam");
+    assert.equal(
+      (await state()).activities[0].accesses[0].channelId,
+      (await state()).catalogs.channels[0].id
+    );
     await page.getByRole("button", { name: "+ Agregar contenido", exact: true }).click();
     await modal().getByLabel("Nombre · contenido", { exact: true }).fill("Expansión");
     await action("Guardar y cerrar").click();
@@ -64,9 +67,9 @@ async function verify(viewport) {
     await action("Iniciar").click();
     await modal().waitFor({ state: "hidden" });
     const started = await state();
-    assert.equal(started.schemaVersion, 4);
-    assert.equal(started.executions[0].execution.state, "active");
-    assert.equal(started.executions[0].execution.scope.kind, "activity");
+    assert.equal(started.schemaVersion, 5);
+    assert.equal(started.activities[0].journeys[0].state, "active");
+    assert.equal(started.activities[0].journeys[0].scope.kind, "activity");
     assert.ok(!("playthroughs" in started.activities[0]));
     await page.reload();
     const persisted = await state();
@@ -75,8 +78,8 @@ async function verify(viewport) {
     assert.equal(persisted.catalogs.channels.length, 1);
     assert.equal(persisted.catalogs.resources.length, 1);
     assert.ok(!persisted.pendingConversion);
-    assert.equal(persisted.executions.length, 1);
-    assert.equal(persisted.executions[0].execution.id, started.executions[0].execution.id);
+    assert.equal(persisted.activities[0].journeys.length, 1);
+    assert.equal(persisted.activities[0].journeys[0].id, started.activities[0].journeys[0].id);
     await page.getByRole("button", { name: /Administrar espacios ·/ }).click();
     await page.getByRole("button", { name: "Nuevo espacio", exact: true }).click();
     await modal().getByLabel("Nombre del espacio").fill("Mis libros");
@@ -85,17 +88,20 @@ async function verify(viewport) {
     await action("Crear y abrir espacio").click();
     await page.getByRole("button", { name: "Administrar espacios · Mis libros" }).waitFor();
     const newDoc = await page.evaluate(key => {
-      const id = sessionStorage.getItem("backlog-quest:active-workspace:v1");
+      const id = sessionStorage.getItem("backlog-quest:active-workspace:v5");
       return JSON.parse(localStorage.getItem(key + ":" + id));
     }, key);
-    assert.equal(newDoc.schemaVersion, 4);
+    assert.equal(newDoc.schemaVersion, 5);
     assert.equal(newDoc.settings.vocabularyProfile, "reading");
     assert.equal(newDoc.activities.length, 0);
     assert.equal(newDoc.catalogs.channels.length, 0);
     assert.equal(newDoc.catalogs.resources.length, 0);
-    assert.equal(newDoc.executions.length, 0);
+    assert.equal(newDoc.activities.flatMap(item => item.journeys).length, 0);
     assert.ok(!newDoc.pendingConversion);
-    assert.equal((await state()).executions[0].execution.id, started.executions[0].execution.id);
+    assert.equal(
+      (await state()).activities[0].journeys[0].id,
+      started.activities[0].journeys[0].id
+    );
     assert.deepEqual(errors, []);
   } finally {
     await context.close();

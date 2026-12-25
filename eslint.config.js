@@ -22,10 +22,6 @@ export default tseslint.config(
   { files: ["src/**/*.{ts,tsx}"], languageOptions: { globals: globals.browser } },
   { files: ["scripts/**/*.mjs"], languageOptions: { globals: globals.node } },
   {
-    files: ["src/features/backlog/infrastructure/migration.ts"],
-    rules: { "@typescript-eslint/no-explicit-any": "off" },
-  },
-  {
     files: ["src/**/*.{ts,tsx}"],
     rules: {
       "sonarjs/cognitive-complexity": ["error", 15],

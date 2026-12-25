@@ -1,5 +1,7 @@
 # Bloque 4 — Crear y reutilizar espacios independientes
 
+> Documento histórico del bloque correspondiente. La frontera persistente y las decisiones de corte vigentes están en [CREATION_FINAL_SCHEMA](CREATION_FINAL_SCHEMA.md) y [CREATION_PROGRESS](CREATION_PROGRESS.md).
+
 ## Recorrido del usuario
 
 - Desde el nombre del espacio en la cabecera o Configuración → Espacios independientes,

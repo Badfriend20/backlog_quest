@@ -1,5 +1,6 @@
 {
-  "schemaVersion": 2,
+  "format": "backlog-quest-space",
+  "schemaVersion": 5,
   "meta": {
     "title": "Backlog Quest",
     "createdAt": "2026-07-27T00:00:00.000Z",
@@ -7,12 +8,31 @@
     "source": "Backlog Quest v3.0.0",
     "notes": "Estado inicial incluido con la aplicación."
   },
-  "preferences": {
+  "settings": {
+    "smartCollections": [],
+    "savedThemes": [],
+    "fontScale": 1,
+    "motionPreference": "system",
     "theme": "midnight",
+    "customTheme": {
+      "background": "#0d0a17",
+      "container": "#0d0a17",
+      "sidebar": "#0d0a17",
+      "panel": "#171126",
+      "panelAlt": "#211a35",
+      "border": "#443762",
+      "text": "#f4f0ff",
+      "muted": "#aaa0bd",
+      "primary": "#a673ff",
+      "accent": "#61e7ff",
+      "success": "#7effa2",
+      "warning": "#ffd56a",
+      "danger": "#ff6f7d"
+    },
     "vocabularyProfile": "generic",
     "customVocabulary": {},
     "hidePrivateByDefault": true,
-    "activeView": "dashboard",
+    "activeView": "library",
     "activeSlotProfileId": "day-night",
     "slotProfiles": [
       {
@@ -87,8 +107,8 @@
     "confirmDestructiveActions": true,
     "autoSuggestNext": true,
     "rules": [],
+    "quickCopyPresetsReady": true,
     "quickCopyPresets": [],
-    "quickCopyPresetsReady": false,
     "ownershipDisplayRules": {}
   },
   "catalogs": {
@@ -200,15 +220,6 @@
         "description": "Curiosidad, regalo o título sin interés inmediato."
       }
     ],
-    "platforms": [],
-    "ownership": [
-      "Acceso propio",
-      "Acceso compartido",
-      "Suscripción",
-      "Gratuito/regalo",
-      "Pendiente de acceso"
-    ],
-    "deviceKinds": ["handheld", "console", "console-handheld", "computer", "emulation"],
     "queueStates": [
       {
         "id": "active",
@@ -260,13 +271,13 @@
         "label": "Wishlist",
         "description": "No está disponible todavía."
       }
-    ]
+    ],
+    "channels": [],
+    "accessMethods": [],
+    "resourceKinds": [],
+    "resources": []
   },
-  "platforms": [],
+  "activities": [],
   "queue": [],
-  "missions": [],
-  "scheduleRules": [],
-  "scheduleOverrides": [],
-  "activityLog": [],
-  "games": []
+  "events": []
 }

@@ -1,9 +1,8 @@
 import { createIndependentWorkspace } from "../../../shared/kernel/workspaceCreation";
 import defaultBacklog from "../../../data/backlog.json";
-import { serializeSpaceDocument } from "./spaceDocument";
+import { decodeSpaceDocument, serializeSpaceDocument } from "./spaceDocument";
 import type { QuestData } from "../../../shared/kernel/quest";
 import type { BacklogStorage } from "../application/ports";
-import { isCurrentBacklog, normalizeBacklog } from "./migration";
 import {
   describeWorkspace,
   emptyCatalogSelection,
@@ -69,9 +68,9 @@ function loadBacklog(fallback: QuestData): QuestData {
     } catch {
       /* The data key remains scoped for this page. */
     }
-    if (raw) return withWorkspaceName(normalizeBacklog(JSON.parse(raw)));
+    if (raw) return withWorkspaceName(decodeSpaceDocument(JSON.parse(raw)));
     if (activeId !== "default")
-      return createIndependentWorkspace(normalizeBacklog(defaultBacklog), fallback, {
+      return createIndependentWorkspace(decodeSpaceDocument(defaultBacklog), fallback, {
         name: listWorkspaces().find(item => item.id === activeId)?.name ?? "Espacio",
         sourceId: activeId,
         profile: "generic",
@@ -113,8 +112,8 @@ function replaceBacklog(data: QuestData): void {
   const previous = localStorage.getItem(STORAGE_KEY);
   if (previous !== observedRaw && !recoveryRequired)
     throw new Error("Otra pestaña modificó este espacio. Recarga antes de importar.");
-  if (previous !== null) localStorage.setItem(SAFETY_KEY, previous);
   const serialized = serializeSpaceDocument(withWorkspaceName(data));
+  if (previous !== null) localStorage.setItem(SAFETY_KEY, previous);
   localStorage.setItem(STORAGE_KEY, serialized);
   observedRaw = serialized;
   recoveryRequired = false;
@@ -153,7 +152,7 @@ function clearBacklog(): void {
 function loadDemoSnapshot(): QuestData | null {
   try {
     const raw = localStorage.getItem(DEMO_SNAPSHOT_KEY);
-    return raw ? normalizeBacklog(JSON.parse(raw)) : null;
+    return raw ? decodeSpaceDocument(JSON.parse(raw)) : null;
   } catch {
     return null;
   }
@@ -170,7 +169,7 @@ function clearDemoSnapshot(): void {
 }
 
 function parseBacklogJson(text: string): QuestData {
-  return normalizeBacklog(JSON.parse(text) as unknown);
+  return decodeSpaceDocument(JSON.parse(text) as unknown);
 }
 
 function exportBacklog(data: QuestData): void {
@@ -178,7 +177,6 @@ function exportBacklog(data: QuestData): void {
     ...data,
     meta: { ...data.meta, updatedAt: new Date().toISOString() },
   };
-  if (!isCurrentBacklog(updated)) throw new Error("No se pudo preparar el respaldo.");
   const blob = new Blob([serializeSpaceDocument(withWorkspaceName(updated), 2)], {
     type: "application/json;charset=utf-8",
   });
@@ -214,7 +212,7 @@ function workspaceSource(id: string, current: QuestData) {
 function createWorkspace(options: WorkspaceCreation, current: QuestData) {
   const source = sourceFor(options.sourceId, current);
   const candidate = createIndependentWorkspace(
-    normalizeBacklog(defaultBacklog),
+    decodeSpaceDocument(defaultBacklog),
     source.data,
     options
   );
@@ -262,7 +260,7 @@ function exportStoredWorkspaces() {
   }));
   const url = URL.createObjectURL(
     new Blob(
-      [JSON.stringify({ format: "backlog-quest-workspaces", version: 2, spaces }, null, 2)],
+      [JSON.stringify({ format: "backlog-quest-workspaces", version: 5, spaces }, null, 2)],
       { type: "application/json" }
     )
   );
@@ -305,7 +303,7 @@ function prepareSpaces(spaces: BundleSpace[], existing: WorkspaceInfo[]): Import
     let suffix = 2;
     while (names.has(name.toLocaleLowerCase())) name = `${baseName} (${suffix++})`;
     names.add(name.toLocaleLowerCase());
-    const parsed = item.data === null ? null : normalizeBacklog(JSON.parse(item.data));
+    const parsed = item.data === null ? null : decodeSpaceDocument(JSON.parse(item.data));
     const data =
       parsed === null
         ? null
@@ -338,7 +336,7 @@ function importWorkspaces(text: string): number {
   const bundle = JSON.parse(text) as { format?: string; version?: number; spaces?: BundleSpace[] };
   if (
     bundle.format !== "backlog-quest-workspaces" ||
-    ![1, 2].includes(bundle.version ?? 0) ||
+    bundle.version !== 5 ||
     !Array.isArray(bundle.spaces)
   )
     throw new Error("Formato de espacios no compatible.");

@@ -31,7 +31,7 @@ export function GamePlaythroughsPanel({
       {!draft.playthroughs.length && <EmptyState>Todavía no hay {terms.journeys}.</EmptyState>}
       <div className="relation-card-list">
         {draft.playthroughs.map(play => (
-          <GamePlaythroughCard key={play.id} data={data} play={play} editor={editor} />
+          <GamePlaythroughCard key={play.id} data={data} play={play} />
         ))}
       </div>
     </Stack>

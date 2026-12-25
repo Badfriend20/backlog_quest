@@ -1,19 +1,27 @@
-import { installSpaceReader } from "./space-smoke-helpers.mjs";
+import {
+  installSpaceReader,
+  projectSpaceForSmoke,
+  packSmokeSpace,
+} from "./space-smoke-helpers.mjs";
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import { chromium } from "playwright";
 import { createRequire } from "node:module";
 
 const browser = await chromium.launch();
-const key = "backlog-quest:data:v2";
-const registry = "backlog-quest:workspaces:v1";
+const key = "backlog-quest:data:v5";
+const registry = "backlog-quest:workspaces:v5";
 const base = "http://127.0.0.1:4173/";
-const data = JSON.parse(
-  await fs.readFile("public/examples/backlog-quest-ejemplo-videojuegos.json", "utf8")
+const data = projectSpaceForSmoke(
+  JSON.parse(await fs.readFile("public/examples/backlog-quest-ejemplo-videojuegos.json", "utf8"))
 );
 data.preferences.activeView = "library";
 const target = data.games.find(
-  game => !game.private && !game.archived && !game.dependencies.length
+  game =>
+    !game.private &&
+    !game.archived &&
+    !game.dependencies.length &&
+    !data.missions.some(mission => mission.gameId === game.id)
 );
 target.customFields = [{ id: "legacy", label: "Anterior", value: "Texto antiguo" }];
 const ctx = await browser.newContext({
@@ -29,7 +37,7 @@ await page.addInitScript(
   ({ data, key }) => {
     if (!localStorage.getItem(key)) localStorage.setItem(key, JSON.stringify(data));
   },
-  { data, key }
+  { data: packSmokeSpace(data), key }
 );
 const button = name => page.getByRole("button", { name, exact: true });
 const label = name => page.getByLabel(name, { exact: true });
@@ -156,16 +164,16 @@ try {
   await button("Preparar exportación parcial").click();
   const exported = await download("Descargar exportación parcial");
   assert.equal(exported.kind, "activities");
-  assert.equal(exported.games.length, 1);
-  assert.equal(exported.games[0].customFields.length, 6);
-  assert.equal(exported.games[0].measuredProgress.current, 0);
+  assert.equal(exported.activities.length, 1);
+  assert.equal(exported.activities[0].customFields.length, 6);
+  assert.equal(exported.activities[0].measuredProgress.current, 0);
   assert.ok(!("missions" in exported));
   for (const kind of ["catalogs", "settings"]) {
     await label("Tipo de exportación parcial").selectOption(kind);
     await button("Preparar exportación parcial").click();
     const partial = await download("Descargar exportación parcial");
     assert.equal(partial.kind, kind);
-    assert.ok(!("games" in partial));
+    assert.ok(!("activities" in partial));
     await partialImport(partial);
     await button("Aplicar exportación parcial").click();
     await page

@@ -111,7 +111,7 @@ export function useBacklogCommands(initialData: QuestData, storage: BacklogStora
     }
     setData(imported);
     setUndoSnapshots([]);
-    notify("Respaldo importado y migrado correctamente.");
+    notify("Respaldo importado correctamente.");
     return true;
   }
 

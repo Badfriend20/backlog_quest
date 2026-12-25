@@ -1,3 +1,4 @@
+import { trackedCompletions } from "../../../shared/kernel/spaceRecords";
 import { dependencyLabel, visibleActivity } from "../../../shared/kernel/privacy";
 import { wouldCreateDependencyCycle } from "../../../shared/kernel/activityTools";
 import type { QuestData } from "../../../shared/kernel/quest";
@@ -107,15 +108,21 @@ export function GameGeneralPanel({
         <span>Terminaciones</span>
         <input
           type="number"
-          min="0"
+          min={trackedCompletions(draft)}
           value={draft.progress.completions}
           onChange={event =>
             setDraft(current => ({
               ...current,
               progress: {
                 ...current.progress,
-                completions: Number(event.target.value),
-                replays: Math.max(0, Number(event.target.value) - 1),
+                completions: Math.max(
+                  trackedCompletions(current),
+                  Math.trunc(Number(event.target.value))
+                ),
+                replays: Math.max(
+                  0,
+                  Math.max(trackedCompletions(current), Math.trunc(Number(event.target.value))) - 1
+                ),
               },
             }))
           }
@@ -123,17 +130,8 @@ export function GameGeneralPanel({
       </label>
       <label>
         <span>{capitalizeTerm(terms.repetitions)}</span>
-        <input
-          type="number"
-          min="0"
-          value={draft.progress.replays}
-          onChange={event =>
-            setDraft(current => ({
-              ...current,
-              progress: { ...current.progress, replays: Number(event.target.value) },
-            }))
-          }
-        />
+        <input type="number" value={Math.max(0, draft.progress.completions - 1)} readOnly />
+        <small>Calculado a partir de las terminaciones.</small>
       </label>
       <CheckRow className="wide-field">
         <input

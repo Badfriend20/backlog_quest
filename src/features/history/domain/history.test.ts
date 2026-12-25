@@ -24,6 +24,24 @@ function fixture() {
     { ...first, id: "second", number: 2, finishedAt: "2026-01-15", status: "Completado" },
     { ...first, id: "third", number: 3, finishedAt: "2026-02-01", status: "Abandonado" },
   ];
+  one.playthroughs = one.playthroughs.map((play, index) => ({
+    ...play,
+    execution: {
+      id: play.id,
+      ordinal: play.number,
+      state: (["finished", "completed", "abandoned"] as const)[index],
+      scope: { kind: "content", contentId: "main-campaign" },
+      context: { accessId: play.copyId, resourceId: play.deviceId },
+      previousContexts: [],
+      endedOn: play.finishedAt!,
+      completion: index === 2 ? "none" : "activity",
+      snapshot: {
+        scopeTitle: "Campaña principal",
+        channelName: play.platform,
+        resourceName: play.device,
+      },
+    },
+  }));
   one.sessions = [
     { id: "s1", date: "2026-01-02", minutes: 35, notes: "" },
     { id: "s2", date: "2025-12-31", minutes: 90, notes: "" },
@@ -31,7 +49,25 @@ function fixture() {
   one.progress.completions = 99;
   two.private = true;
   two.title = "Dato privado";
-  two.playthroughs = [{ ...first, id: "private", finishedAt: "2026-01-12", status: "Terminado" }];
+  two.playthroughs = [
+    {
+      ...one.playthroughs[0],
+      id: "private",
+      finishedAt: "2026-01-12",
+      status: "Terminado",
+      execution: {
+        id: "private",
+        ordinal: 1,
+        state: "finished",
+        scope: { kind: "activity" },
+        context: {},
+        previousContexts: [],
+        endedOn: "2026-01-12",
+        completion: "activity",
+        snapshot: { scopeTitle: "Dato privado" },
+      },
+    },
+  ];
   two.sessions = [{ id: "p", date: "2026-01-12", minutes: 500, notes: "" }];
   return data;
 }

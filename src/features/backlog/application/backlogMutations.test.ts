@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import { copyDeviceIds, missionLinkState, normalize } from "../../../shared/kernel/questSelectors";
 import { createBacklogFixture } from "../../../shared/testing/backlogFixture";
 import {
-  linkMissionRelation,
   removeCopy,
   removeGameContent,
   removePlaythrough,
@@ -87,95 +86,6 @@ describe("contenidos vinculados", () => {
     expect(updatedMission.contentType).toBe("dlc");
     expect(updatedPlaythrough.contentTitle).toBe("Nombre actualizado");
     expect(updatedPlaythrough.contentType).toBe("dlc");
-  });
-});
-
-describe("vinculación de misiones", () => {
-  it("vincula una copia y sincroniza la partida ya existente", () => {
-    const data = createBacklogFixture();
-    const mission = data.missions[0];
-    const game = data.games.find(item => item.id === mission.gameId)!;
-    const copy = game.copies[0];
-    const detached = {
-      ...data,
-      missions: data.missions.map(item =>
-        item.id === mission.id ? { ...item, copyId: "" } : item
-      ),
-      games: data.games.map(item =>
-        item.id === game.id
-          ? {
-              ...item,
-              playthroughs: item.playthroughs.map(play =>
-                play.id === mission.playthroughId ? { ...play, copyId: undefined } : play
-              ),
-            }
-          : item
-      ),
-    };
-
-    const updated = linkMissionRelation(detached, mission.id, {
-      kind: "copy",
-      id: copy.id,
-    });
-    const updatedMission = updated.missions.find(item => item.id === mission.id)!;
-    const updatedGame = updated.games.find(item => item.id === game.id)!;
-    const updatedPlaythrough = updatedGame.playthroughs.find(
-      play => play.id === mission.playthroughId
-    );
-
-    expect(updatedMission.copyId).toBe(copy.id);
-    expect(updatedPlaythrough?.copyId).toBe(copy.id);
-    expect(updatedPlaythrough?.platform).toBe(copy.library);
-    expect(updated.queue.find(item => item.gameId === game.id)?.preferredCopyId).toBe(copy.id);
-  });
-
-  it("vincula una partida válida y deriva su copia", () => {
-    const data = createBacklogFixture();
-    const mission = data.missions[0];
-    const game = data.games.find(item => item.id === mission.gameId)!;
-    const playthrough = game.playthroughs.find(play => Boolean(play.copyId))!;
-    const detached = {
-      ...data,
-      missions: data.missions.map(item =>
-        item.id === mission.id ? { ...item, copyId: "", playthroughId: "" } : item
-      ),
-    };
-
-    const updated = linkMissionRelation(detached, mission.id, {
-      kind: "playthrough",
-      id: playthrough.id,
-    });
-    const updatedMission = updated.missions.find(item => item.id === mission.id)!;
-
-    expect(updatedMission.playthroughId).toBe(playthrough.id);
-    expect(updatedMission.copyId).toBe(playthrough.copyId);
-  });
-
-  it("rechaza vincular una partida que no tiene copia", () => {
-    const data = createBacklogFixture();
-    const mission = data.missions[0];
-    const game = data.games.find(item => item.id === mission.gameId)!;
-    const playthrough = game.playthroughs[0];
-    const withoutCopy = {
-      ...data,
-      games: data.games.map(item =>
-        item.id === game.id
-          ? {
-              ...item,
-              playthroughs: item.playthroughs.map(play =>
-                play.id === playthrough.id ? { ...play, copyId: undefined } : play
-              ),
-            }
-          : item
-      ),
-    };
-
-    expect(
-      linkMissionRelation(withoutCopy, mission.id, {
-        kind: "playthrough",
-        id: playthrough.id,
-      })
-    ).toBe(withoutCopy);
   });
 });
 

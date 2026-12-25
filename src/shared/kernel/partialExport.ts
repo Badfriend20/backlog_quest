@@ -1,11 +1,21 @@
-import type { Activity, AppPreferences, QuestData, Resource } from "./quest";
+import type { Activity, AppPreferences, QuestData } from "./quest";
 import { exportableSettings, validatePortableSettings } from "./portableSettings";
 import { clearWorkspaceTracking } from "./workspaces";
+import {
+  SPACE_FORMAT,
+  SPACE_VERSION,
+  storeActivity,
+  storeCatalogs,
+  type StoredActivity,
+  type StoredCatalogs,
+  type SpaceDocument,
+} from "./spaceRecords";
 
 const FORMAT = "backlog-quest-partial";
-type Header = { format: typeof FORMAT; version: 1 };
-type CatalogPayload = { catalogs: QuestData["catalogs"]; platforms: Resource[] };
-export type ActivityBundle = Header & CatalogPayload & { kind: "activities"; games: Activity[] };
+type Header = { format: typeof FORMAT; version: 5 };
+type CatalogPayload = { catalogs: StoredCatalogs };
+export type ActivityBundle = Header &
+  CatalogPayload & { kind: "activities"; activities: StoredActivity[] };
 export type CatalogBundle = Header & CatalogPayload & { kind: "catalogs" };
 export type SettingsBundle = Header & { kind: "settings"; preferences: Partial<AppPreferences> };
 export type PartialBundle = ActivityBundle | CatalogBundle | SettingsBundle;
@@ -35,7 +45,12 @@ function activityCatalogs(data: QuestData, games: Activity[]): CatalogPayload {
   const channels = data.catalogs.platforms.filter(channel => channelIds.has(channel.id));
   const resourceIds = new Set([
     ...copies.flatMap(copy => copy.deviceIds ?? []),
-    ...journeys.flatMap(play => (play.deviceId ? [play.deviceId] : [])),
+    ...journeys.flatMap(play =>
+      [
+        play.execution?.context.resourceId,
+        ...(play.execution?.previousContexts.map(item => item.context.resourceId) ?? []),
+      ].filter((id): id is string => Boolean(id))
+    ),
     ...channels.flatMap(channel => channel.compatibleResourceIds ?? []),
   ]);
   const platforms = data.platforms
@@ -53,14 +68,14 @@ function activityCatalogs(data: QuestData, games: Activity[]): CatalogPayload {
   ]);
   return {
     catalogs: {
-      platforms: channels,
+      channels,
+      resources: platforms,
       statuses: data.catalogs.statuses.filter(item => statuses.has(item.label)),
       priorities: data.catalogs.priorities.filter(item => priorities.has(item.label)),
-      ownership: [...new Set(copies.map(copy => copy.ownership))],
-      deviceKinds: [...new Set(platforms.map(resource => resource.kind))],
+      accessMethods: [...new Set(copies.map(copy => copy.ownership).filter(Boolean))],
+      resourceKinds: [...new Set(platforms.map(resource => resource.kind))],
       queueStates: [],
     },
-    platforms,
   };
 }
 
@@ -77,30 +92,35 @@ export function exportPartial(
   id = "",
   includePrivate = false
 ): PartialBundle {
-  const header = { format: FORMAT, version: 1 } as const;
+  const header = { format: FORMAT, version: 5 } as const;
   if (kind === "settings")
     return { ...header, kind, preferences: exportableSettings(data.preferences) };
   if (kind === "catalogs")
-    return structuredClone({ ...header, kind, catalogs: data.catalogs, platforms: data.platforms });
+    return structuredClone({ ...header, kind, catalogs: storeCatalogs(data) });
   const games = activityClosure(data, id, includePrivate);
   if (games.some(hasOpenExecution))
     throw new Error(
       "La selección tiene una ejecución abierta. Exporta el espacio completo para conservarla."
     );
-  return structuredClone({ ...header, kind, games, ...activityCatalogs(data, games) });
+  return structuredClone({
+    ...header,
+    kind,
+    activities: games.map(storeActivity),
+    ...activityCatalogs(data, games),
+  });
 }
 
 function hasCatalogs(value: CatalogPayload) {
   const catalogs = value.catalogs;
   return (
-    Array.isArray(value.platforms) &&
     catalogs &&
     [
-      catalogs.platforms,
+      catalogs.channels,
+      catalogs.resources,
       catalogs.statuses,
       catalogs.priorities,
-      catalogs.ownership,
-      catalogs.deviceKinds,
+      catalogs.accessMethods,
+      catalogs.resourceKinds,
       catalogs.queueStates,
     ].every(Array.isArray)
   );
@@ -108,7 +128,7 @@ function hasCatalogs(value: CatalogPayload) {
 
 export function parsePartial(text: string): PartialBundle {
   const value = JSON.parse(text) as PartialBundle;
-  if (!value || value.format !== FORMAT || value.version !== 1)
+  if (!value || value.format !== FORMAT || value.version !== 5)
     throw new Error("Formato de exportación parcial no compatible.");
   if (value.kind === "settings")
     return { ...value, preferences: validatePortableSettings(value.preferences) };
@@ -116,20 +136,48 @@ export function parsePartial(text: string): PartialBundle {
   if (
     value.kind === "activities" &&
     hasCatalogs(value) &&
-    Array.isArray(value.games) &&
-    value.games.length
+    Array.isArray(value.activities) &&
+    value.activities.length
   )
     return value;
   throw new Error("Contenido de exportación parcial inválido.");
 }
 
-export function partialImportCandidate(current: QuestData, bundle: ActivityBundle | CatalogBundle) {
+export function partialImportDocument(
+  current: QuestData,
+  bundle: ActivityBundle | CatalogBundle
+): SpaceDocument {
   const candidate = clearWorkspaceTracking(current, "Exportación parcial");
+  const activities = bundle.kind === "activities" ? bundle.activities : [];
+  if (
+    activities.some(activity =>
+      activity.journeys.some(
+        journey => !["finished", "completed", "abandoned"].includes(journey.state)
+      )
+    )
+  )
+    throw new Error("El archivo parcial contiene recorridos abiertos.");
   return {
-    ...candidate,
+    format: SPACE_FORMAT,
+    schemaVersion: SPACE_VERSION,
+    meta: candidate.meta,
+    settings: candidate.preferences,
     catalogs: bundle.catalogs,
-    platforms: bundle.platforms,
-    games: bundle.kind === "activities" ? bundle.games : [],
+    activities,
+    queue: activities.map((activity, index) => ({
+      activityId: activity.id,
+      preferredAccessId: null,
+      preferredSlotId: "flexible",
+      state: "queued",
+      position: index + 1,
+      replayIntent: "unknown",
+      availableFrom: activity.availableFrom,
+      pinned: false,
+      pinnedPosition: null,
+      deferredAt: null,
+      reason: "",
+    })),
+    events: [],
   };
 }
 

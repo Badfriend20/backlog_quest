@@ -89,9 +89,9 @@ export function PartialExportSettings({ data }: { data: QuestData }) {
           <h4>Vista previa de exportación</h4>
           {preview.kind === "activities" && (
             <>
-              <p>{preview.games.length} actividades, incluidas dependencias transitivas.</p>
+              <p>{preview.activities.length} actividades, incluidas dependencias transitivas.</p>
               <ul>
-                {preview.games.map(game => (
+                {preview.activities.map(game => (
                   <li key={game.id}>{game.title}</li>
                 ))}
               </ul>
@@ -102,8 +102,8 @@ export function PartialExportSettings({ data }: { data: QuestData }) {
           )}
           {preview.kind === "catalogs" && (
             <p>
-              {preview.catalogs.platforms.length} canales y {preview.platforms.length} recursos.
-              Incluye notas de recursos, no actividades.
+              {preview.catalogs.channels.length} canales y {preview.catalogs.resources.length}{" "}
+              recursos. Incluye notas de recursos, no actividades.
             </p>
           )}
           {preview.kind === "settings" && (

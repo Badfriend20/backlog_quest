@@ -1,4 +1,4 @@
-// Node 24: execute locally only. No upload and no private data in stdout.
+// Node 24: local validation of the final format. Never converts or prints private data.
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import os from "node:os";
@@ -7,7 +7,8 @@ import { spawnSync } from "node:child_process";
 import { createRequire } from "node:module";
 const require = createRequire(import.meta.url);
 const backupPath = process.argv[2];
-if (!backupPath) throw new Error("Uso: node scripts/audit-private-backup.mjs /ruta/respaldo.json");
+if (!backupPath)
+  throw new Error("Uso: node scripts/audit-private-backup.mjs /ruta/respaldo-v5.json");
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), "bq-audit-"));
 try {
   const result = spawnSync(
@@ -23,38 +24,28 @@ try {
       "--rootDir",
       "src",
       "--skipLibCheck",
-      "src/features/backlog/infrastructure/migration.ts",
-      "src/shared/kernel/integrity.ts",
+      "--strict",
+      "src/features/backlog/infrastructure/spaceDocument.ts",
     ],
     { stdio: "inherit" }
   );
-  if (result.status !== 0) throw new Error("No se pudo compilar el migrador.");
-  const { normalizeBacklog } = require(
-    path.join(dir, "features/backlog/infrastructure/migration.js")
+  if (result.status !== 0) throw new Error("No se pudo compilar el lector v5.");
+  const { decodeSpaceDocument, serializeSpaceDocument } = require(
+    path.join(dir, "features/backlog/infrastructure/spaceDocument.js")
   );
-  const { inspectIntegrity } = require(path.join(dir, "shared/kernel/integrity.js"));
   const raw = JSON.parse(fs.readFileSync(backupPath, "utf8"));
-  const migrated = normalizeBacklog(raw);
-  const ids = data => ({
-    games: data.games.map(g => g.id),
-    copies: data.games.flatMap(g => g.copies.map(c => c.id)),
-    journeys: data.games.flatMap(g => g.playthroughs.map(p => p.id)),
-    missions: data.missions.map(m => m.id),
-    queue: [...data.queue].sort((a, b) => a.position - b.position).map(q => [q.gameId, q.position]),
-  });
-  assert.ok(
-    JSON.stringify(ids(raw)) === JSON.stringify(ids(migrated)),
-    "La migración cambió identificadores u orden"
+  const first = JSON.parse(serializeSpaceDocument(decodeSpaceDocument(raw)));
+  const second = JSON.parse(serializeSpaceDocument(decodeSpaceDocument(first)));
+  // Use a generic error instead of leaking the private document.
+  try {
+    assert.deepStrictEqual(first, raw);
+    assert.deepStrictEqual(second, first);
+  } catch {
+    throw new Error("El documento no conserva todos los hechos al recorrer el ciclo v5.");
+  }
+  console.log(
+    "Auditoría local satisfactoria: formato v5, integridad y ciclo de lectura/escritura sin pérdida."
   );
-  assert.ok(
-    !inspectIntegrity(migrated).some(issue => issue.severity === "error"),
-    "La migración dejó errores de integridad"
-  );
-  assert.ok(
-    JSON.stringify(normalizeBacklog(migrated)) === JSON.stringify(migrated),
-    "La migración no es idempotente"
-  );
-  console.log("Auditoría local satisfactoria: identificadores, orden, integridad e idempotencia.");
 } finally {
   fs.rmSync(dir, { recursive: true, force: true });
 }

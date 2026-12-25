@@ -3,13 +3,13 @@ import fs from "node:fs/promises";
 import { chromium } from "playwright";
 const browser = await chromium.launch();
 const base = "http://127.0.0.1:4173/";
-const key = "backlog-quest:data:v2";
+const key = "backlog-quest:data:v5";
 const path = "dist/sw.js";
 const original = await fs.readFile(path, "utf8");
 const data = JSON.parse(
   await fs.readFile("public/examples/backlog-quest-ejemplo-generico.json", "utf8")
 );
-data.preferences.activeView = "library";
+data.settings.activeView = "library";
 try {
   const ctx = await browser.newContext({
     viewport: { width: 390, height: 844 },
@@ -48,7 +48,7 @@ try {
     .filter({ hasText: "Hay una actualización disponible." })
     .waitFor({ timeout: 30000 });
   assert.equal(await editor.getByLabel("Nombre", { exact: true }).inputValue(), "Borrador PWA");
-  const before = await page.evaluate(() => localStorage.getItem("backlog-quest:data:v2"));
+  const before = await page.evaluate(() => localStorage.getItem("backlog-quest:data:v5"));
   page.once("dialog", d => d.dismiss());
   await page.keyboard.press("Escape");
   await editor.waitFor();
@@ -59,7 +59,7 @@ try {
   await page.waitForLoadState("domcontentloaded");
   await page.locator("main h1").waitFor();
   await update.waitFor({ state: "hidden", timeout: 30000 });
-  assert.equal(await page.evaluate(() => localStorage.getItem("backlog-quest:data:v2")), before);
+  assert.equal(await page.evaluate(() => localStorage.getItem("backlog-quest:data:v5")), before);
   await ctx.setOffline(true);
   await page.reload();
   await page.locator("main h1").waitFor();

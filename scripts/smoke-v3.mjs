@@ -18,14 +18,14 @@ try {
     const data = JSON.parse(
       await fs.readFile(`public/examples/backlog-quest-ejemplo-${profile}.json`, "utf8")
     );
-    data.preferences.activeView = "dashboard";
+    data.settings.activeView = "dashboard";
     const context = await browser.newContext({ viewport: { width: 1280, height: 720 } });
     const page = await context.newPage();
     const errors = [];
     page.on("pageerror", error => errors.push(error.message));
     await page.addInitScript(value => {
-      if (!localStorage.getItem("backlog-quest:data:v2"))
-        localStorage.setItem("backlog-quest:data:v2", JSON.stringify(value));
+      if (!localStorage.getItem("backlog-quest:data:v5"))
+        localStorage.setItem("backlog-quest:data:v5", JSON.stringify(value));
     }, data);
     await page.goto(base);
     await page.locator("main h1").waitFor();
@@ -37,7 +37,7 @@ try {
       }
     }
     await nav.locator("button").nth(2).click();
-    const activity = data.games.find(game => !game.private);
+    const activity = data.activities.find(game => !game.private);
     if (activity) {
       await page.getByRole("button", { name: `Abrir ${activity.title}`, exact: true }).click();
       await page.getByRole("heading", { name: activity.title, exact: true }).waitFor();
@@ -97,15 +97,15 @@ try {
     const themeContext = await browser.newContext({ viewport: { width: 1024, height: 768 } });
     const themePage = await themeContext.newPage();
     await themePage.addInitScript(
-      value => localStorage.setItem("backlog-quest:data:v2", JSON.stringify(value)),
-      { ...data, preferences: { ...data.preferences, theme, activeView: "library" } }
+      value => localStorage.setItem("backlog-quest:data:v5", JSON.stringify(value)),
+      { ...data, settings: { ...data.settings, theme, activeView: "library" } }
     );
     await themePage.goto(base);
     await themePage.locator("main h1").waitFor();
     await themePage.screenshot({ path: `artifacts/v3/theme-${theme}.png` });
     await themeContext.close();
   }
-  data.preferences.activeView = "dashboard";
+  data.settings.activeView = "dashboard";
   const context = await browser.newContext({
     viewport: { width: 390, height: 844 },
     isMobile: true,
@@ -114,8 +114,8 @@ try {
   });
   const page = await context.newPage();
   await page.addInitScript(value => {
-    if (!localStorage.getItem("backlog-quest:data:v2"))
-      localStorage.setItem("backlog-quest:data:v2", JSON.stringify(value));
+    if (!localStorage.getItem("backlog-quest:data:v5"))
+      localStorage.setItem("backlog-quest:data:v5", JSON.stringify(value));
   }, data);
   await page.goto(base);
   await page.locator(".mobile-bottom-nav").waitFor();
@@ -130,7 +130,7 @@ try {
   await page.screenshot({ path: "artifacts/v3/mobile-filters.png", animations: "disabled" });
   await page.getByRole("button", { name: "Ver resultados", exact: true }).click();
   await page.getByRole("dialog", { name: "Filtros" }).waitFor({ state: "hidden" });
-  const activity = data.games.find(game => !game.private);
+  const activity = data.activities.find(game => !game.private);
   if (activity) {
     await page.getByRole("button", { name: `Abrir ${activity.title}`, exact: true }).click();
     await page.getByRole("heading", { name: activity.title, exact: true }).waitFor();

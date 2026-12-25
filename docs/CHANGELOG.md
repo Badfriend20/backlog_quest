@@ -1,5 +1,12 @@
 # Changelog
 
+## Refactorización de creación — bloque 5, implementación v5 (rama, sin desplegar)
+
+- Documento único v5 con accesos, recorridos, resultados, agenda y progreso canónicos, sin captura de legado ni migración automática.
+- Claves de espacio, importaciones, exportaciones parciales, paquetes, ejemplos y pruebas en el nuevo formato.
+- Eliminados escritores y lectores transitorios, historial y misiones como proyecciones de recorrido.
+- Conversión del respaldo real y publicación pendientes, ver seguimiento.
+
 ## Refactorización de creación (rama, sin desplegar) — bloque 4
 
 - Nuevo espacio vacío e independiente con perfil, catálogos y ajustes de reutilización opt-in.
