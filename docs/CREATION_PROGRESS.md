@@ -10,7 +10,7 @@ no se despliega un dominio a medio conectar. No es un fork permanente.
 | 1. Modelo y relaciones                  | Núcleo implementado  | Modelo canónico, comandos, proyecciones, invariantes, diagnóstico de transición                               |
 | 2. Creación de actividades y relaciones | Implementado en rama | Definir frontera persistente, altas contextualizadas y borrador transaccional; integrar operaciones de modelo |
 | 3. Partidas y misiones                  | Flujo implementado   | Nueva/continuar/registrar, proyecciones y planificación; documento de ejecuciones, retiro/restauración        |
-| 4. Espacios                             | Pendiente            | Inicio limpio, catálogos selectivos, duplicación intencional, vocabulario                                     |
+| 4. Espacios                             | En curso             | Inicio limpio, catálogos selectivos, duplicación intencional, vocabulario                                     |
 | 5. Verificación y corte                 | Pendiente            | Conversión puntual, regresión completa, pruebas móvil/escritorio, import/export, main y Pages                 |
 
 ## Punto de retoma — 25-12-2026
@@ -19,7 +19,10 @@ no se despliega un dominio a medio conectar. No es un fork permanente.
   Checkpoint anterior: `9987a4ea`; bloque 2: `1743db51`.
   Validación: `npm run validate` completa, 266 pruebas en 58 archivos, formato, lint, codificación,
   arquitectura, TypeScript, Vite/PWA y configuración de Pages correctos. Chromium físico pendiente.
-- Siguiente: bloque 4 (espacios). Leer «Cómo retomar el bloque 4» y los documentos enlazados.
+- Bloque actual: 4 (espacios). Base de trabajo `b69bc8d41c23f8eeb15fa306fac6d3c8128ea4d5`. Leer «Cómo retomar el bloque 4».
+  Criterios: inicio vacío independiente, perfil explícito, selección opt-in de catálogos y configuración,
+  duplicado con alcance visible e identidades independientes, guardado/recarga/importación por espacio,
+  recuperación y protección del origen. No copiar datos personales por defecto ni desplegar a main.
   El flujo de ejecución es funcional en la rama; el formato global del espacio y la conversión única
   aún no están terminados. No declarar el corte de producción aprobado.
 - Checkpoint: actualizar este documento **antes de empezar cada bloque**, después de cada incremento
