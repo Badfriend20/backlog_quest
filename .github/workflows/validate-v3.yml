@@ -41,9 +41,11 @@ jobs:
           done < <(npx prettier --list-different . 2>/dev/null || true)
       - name: Compile local audit package
         run: |
-          npx tsc --target ES2022 --module commonjs --outDir artifacts/private-audit --rootDir src --skipLibCheck src/features/backlog/infrastructure/migration.ts src/shared/kernel/integrity.ts
+          npx tsc --target ES2022 --module commonjs --outDir artifacts/private-audit --rootDir src --skipLibCheck --strict src/features/backlog/infrastructure/spaceDocument.ts
+      - name: Audit v5 example
+        run: node scripts/audit-private-backup.mjs public/examples/backlog-quest-ejemplo-videojuegos.json
       - uses: actions/upload-artifact@v6
         with:
-          name: v3-local-audit-code
+          name: v5-local-audit-code
           path: artifacts/private-audit
           retention-days: 3

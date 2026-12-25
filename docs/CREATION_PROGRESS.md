@@ -48,6 +48,20 @@ no se despliega un dominio a medio conectar. No es un fork permanente.
   del corte. El original se conserva intacto; la aplicación solo importa el documento nuevo.
   Ver [ADR 0004](adr/0004-evolucion-sin-compatibilidad-retroactiva.md).
 
+## Cierre del bloque 5 — respaldo y CI (25-12-2026)
+
+- CI remoto de `b501f80`: pruebas unitarias, compilación, lint, formato y arquitectura
+  aprobados; el paso de paquete de auditoría apuntaba al migrador eliminado y el smoke
+  de fase 4 reimportaba por error la proyección de prueba en vez del documento exportado.
+  Smoke de creación aprobado en Chromium. Corregir ambos casos y ejecutar todos los
+  smoke aunque uno falle para detectar posibles regresiones restantes.
+- Se recibió el respaldo más reciente para una conversión puntual en un archivo externo
+  al repositorio. El original no se modifica ni se publica. El análisis independiente
+  de inventario e integridad identifica decisiones puntuales de preferencias y estados;
+  las consultas y sus respuestas se conservan en el chat/entregable privado, no en Git.
+- Estado: aún no publicar a main; verificar CI nuevamente y finalizar la conversión
+  con el documento validado antes de realizar el corte.
+
 ## Evidencia de bloque 1
 
 - Contrato y decisiones: [CREATION_DOMAIN_MODEL](CREATION_DOMAIN_MODEL.md).

@@ -309,7 +309,8 @@ try {
   await button("Exportar JSON").click();
   const download = await dl;
   const path = await download.path();
-  const exported = projectSpaceForSmoke(JSON.parse(await fs.readFile(path, "utf8")));
+  const exportedDocument = JSON.parse(await fs.readFile(path, "utf8"));
+  const exported = projectSpaceForSmoke(exportedDocument);
   assert.equal(exported.games.find(g => g.id === target.id).favorite, true);
   assert.ok(exported.games.find(g => g.id === target.id).cover);
   assert.equal(exported.preferences.activityTemplates.length, 1);
@@ -319,7 +320,7 @@ try {
   await page.getByTestId("full-backup-input").setInputFiles({
     name: "phase4-backup.json",
     mimeType: "application/json",
-    buffer: Buffer.from(JSON.stringify(exported)),
+    buffer: Buffer.from(JSON.stringify(exportedDocument)),
   });
   await button("Reemplazar datos").click();
   await page.getByRole("region", { name: "Revisar respaldo" }).waitFor({ state: "hidden" });
