@@ -1,3 +1,4 @@
+import { installSpaceReader } from "./space-smoke-helpers.mjs";
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import { chromium } from "playwright";
@@ -20,6 +21,7 @@ const ctx = await browser.newContext({
   acceptDownloads: true,
 });
 const page = await ctx.newPage();
+await installSpaceReader(page);
 const errors = [];
 page.on("pageerror", error => errors.push(error.message));
 page.on("dialog", dialog => dialog.accept());
@@ -31,7 +33,7 @@ await page.addInitScript(
 );
 const button = name => page.getByRole("button", { name, exact: true });
 const label = name => page.getByLabel(name, { exact: true });
-const state = () => page.evaluate(key => JSON.parse(localStorage.getItem(key)), key);
+const state = () => page.evaluate(key => globalThis.readQuestSmoke(key), key);
 const spaces = () => page.evaluate(key => JSON.parse(localStorage.getItem(key) || "[]"), registry);
 const activity = async () => (await state()).games.find(game => game.id === target.id);
 async function download(name) {
@@ -86,7 +88,8 @@ try {
   await button("Registrar sesión").click();
   await page.waitForFunction(
     ({ key, id }) =>
-      JSON.parse(localStorage.getItem(key))
+      globalThis
+        .readQuestSmoke(key)
         .games.find(game => game.id === id)
         .sessions?.some(session => session.minutes === 45 && session.date === "2026-04-10"),
     { key, id: target.id }
@@ -111,14 +114,17 @@ try {
   await label("Métrica").selectOption("sessions");
   await button("Crear objetivo de periodo").click();
   await page.waitForFunction(
-    key => JSON.parse(localStorage.getItem(key)).preferences.periodGoals?.length === 2,
+    key => globalThis.readQuestSmoke(key).preferences.periodGoals?.length === 2,
     key
   );
   const count = (await state()).games.length;
   await button("Volver a configuración").click();
   await button("Espacios independientes").click();
-  await label("Nombre del duplicado").fill("Copia fase 8");
   await button("Duplicar espacio").click();
+  const duplicateDialog = page.getByRole("dialog");
+  await duplicateDialog.getByLabel("Nombre del duplicado").fill("Copia fase 8");
+  await duplicateDialog.getByRole("checkbox", { name: /Copiar todo/ }).check();
+  await duplicateDialog.getByRole("button", { name: "Duplicar espacio", exact: true }).click();
   const copy = (await spaces()).find(item => item.name === "Copia fase 8");
   assert.ok(copy);
   await label("Espacio a administrar").selectOption(copy.id);
@@ -128,10 +134,10 @@ try {
   assert.ok(bundle.spaces.some(item => item.name === copy.name && item.archived));
   await button("Restaurar espacio").click();
   await button("Vaciar espacio").click();
-  const emptied = await page.evaluate(
-    ({ key, id }) => JSON.parse(localStorage.getItem(key + ":" + id)),
-    { key, id: copy.id }
-  );
+  const emptied = await page.evaluate(({ key, id }) => globalThis.readQuestSmoke(key + ":" + id), {
+    key,
+    id: copy.id,
+  });
   assert.equal(emptied.games.length, 0);
   await button("Archivar espacio").click();
   await button("Eliminar espacio").click();

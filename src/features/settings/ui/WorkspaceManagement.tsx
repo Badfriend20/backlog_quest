@@ -1,6 +1,8 @@
 import { useState } from "react";
 import type { QuestData } from "../../../shared/kernel/quest";
 import type { BacklogStorage } from "../../backlog";
+import type { WorkspaceSource } from "../../../shared/kernel/workspaces";
+import { WorkspaceDuplicateModal } from "./WorkspaceDuplicateModal";
 import { Button, FormGrid } from "../../../shared/ui";
 
 export function WorkspaceManagement({
@@ -15,7 +17,7 @@ export function WorkspaceManagement({
   onChange(action: () => void): void;
 }) {
   const [selected, setSelected] = useState(storage.activeWorkspace?.() ?? "default");
-  const [name, setName] = useState("");
+  const [duplicating, setDuplicating] = useState<WorkspaceSource | null>(null);
   const list = storage.workspaces?.() ?? [];
   const item = list.find(entry => entry.id === selected) ?? list[0];
   if (!item || !storage.duplicateWorkspace) return null;
@@ -45,16 +47,12 @@ export function WorkspaceManagement({
             ))}
           </select>
         </label>
-        <label>
-          Nombre del duplicado
-          <input value={name} maxLength={60} onChange={event => setName(event.target.value)} />
-        </label>
         <Button
-          disabled={demoActive || !name.trim()}
+          disabled={demoActive || !storage.workspaceSource}
           onClick={() =>
             onChange(() => {
-              storage.duplicateWorkspace?.(item.id, name, data);
-              setName("");
+              const source = storage.workspaceSource?.(item.id, data);
+              if (source) setDuplicating(source);
             })
           }
         >
@@ -97,6 +95,16 @@ export function WorkspaceManagement({
           Eliminar espacio
         </Button>
       </FormGrid>
+      {duplicating && (
+        <WorkspaceDuplicateModal
+          source={duplicating}
+          onClose={() => setDuplicating(null)}
+          onConfirm={name => {
+            storage.duplicateWorkspace?.(duplicating.id, name, data);
+            onChange(() => {});
+          }}
+        />
+      )}
     </section>
   );
 }

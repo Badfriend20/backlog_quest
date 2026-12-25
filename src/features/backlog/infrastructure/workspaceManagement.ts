@@ -1,6 +1,7 @@
-import { serializeExecutionDocument } from "./executionDocument";
+import { duplicateWorkspaceData } from "../../../shared/kernel/workspaceCopy";
+import { serializeSpaceDocument } from "./spaceDocument";
 import type { QuestData } from "../../../shared/kernel/quest";
-import { emptyWorkspace, type WorkspaceInfo } from "../../../shared/kernel/workspaces";
+import { clearWorkspaceTracking, type WorkspaceInfo } from "../../../shared/kernel/workspaces";
 import { normalizeBacklog } from "./migration";
 import {
   assertUniqueWorkspaceName,
@@ -12,7 +13,7 @@ import {
   writeWorkspaceRegistry,
 } from "./workspaceRegistry";
 
-function dataFor(id: string): QuestData {
+export function dataFor(id: string): QuestData {
   const raw = localStorage.getItem(workspaceKey(DATA_KEY, id));
   if (!raw) throw new Error("No hay datos guardados para este espacio.");
   return normalizeBacklog(JSON.parse(raw));
@@ -37,7 +38,7 @@ export function addWorkspace(name: string, data: QuestData): WorkspaceInfo {
   const item = { id: crypto.randomUUID(), name: title };
   const key = workspaceKey(DATA_KEY, item.id);
   const copy = { ...data, meta: { ...data.meta, title, updatedAt: new Date().toISOString() } };
-  localStorage.setItem(key, serializeExecutionDocument(copy));
+  localStorage.setItem(key, serializeSpaceDocument(copy));
   try {
     writeWorkspaceRegistry([...list, item]);
   } catch (error) {
@@ -51,7 +52,7 @@ export function duplicateStoredWorkspace(id: string, name: string) {
   if (!readWorkspaceRegistry().some(item => item.id === id))
     throw new Error("Espacio no encontrado.");
   checkDemo(id);
-  addWorkspace(name, dataFor(id));
+  addWorkspace(name, duplicateWorkspaceData(dataFor(id), name));
 }
 
 export function changeWorkspaceArchive(id: string, archived: boolean, active: string) {
@@ -69,7 +70,7 @@ export function emptyStoredWorkspace(id: string, active: string) {
   const raw = localStorage.getItem(key);
   if (raw === null) throw new Error("No hay datos guardados para vaciar.");
   const data = normalizeBacklog(JSON.parse(raw));
-  const empty = JSON.stringify(emptyWorkspace(data, item.name));
+  const empty = serializeSpaceDocument(clearWorkspaceTracking(data, item.name));
   localStorage.setItem(workspaceKey(PREVIOUS_KEY, id), raw);
   localStorage.setItem(key, empty);
 }

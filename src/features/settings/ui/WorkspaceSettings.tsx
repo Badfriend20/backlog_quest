@@ -3,6 +3,8 @@ import type { QuestData } from "../../../shared/kernel/quest";
 import type { BacklogStorage } from "../../backlog";
 import { Button, Eyebrow } from "../../../shared/ui";
 import { SettingsCard } from "./SettingsStyles";
+import type { WorkspaceSource } from "../../../shared/kernel/workspaces";
+import { WorkspaceCreateModal } from "./WorkspaceCreateModal";
 import { WorkspaceManagement } from "./WorkspaceManagement";
 
 export function WorkspaceSettings({
@@ -14,7 +16,7 @@ export function WorkspaceSettings({
   storage: BacklogStorage;
   demoActive: boolean;
 }) {
-  const [name, setName] = useState("");
+  const [creating, setCreating] = useState<WorkspaceSource | null>(null);
   const [error, setError] = useState("");
   const [rename, setRename] = useState("");
   const [message, setMessage] = useState("");
@@ -34,8 +36,8 @@ export function WorkspaceSettings({
       <Eyebrow>ESPACIOS LOCALES</Eyebrow>
       <h2>Espacios independientes</h2>
       <p>
-        Cada espacio tiene sus propias actividades, historial, lista y configuración. Los nuevos
-        espacios copian los catálogos actuales, sin copiar actividades ni historial.
+        Cada espacio tiene sus propias actividades, historial, lista y configuración. Crea uno vacío
+        o selecciona qué catálogos reutilizar.
       </p>
       {demoActive && <p>Sal de la demostración para cambiar de espacio.</p>}
       <label>
@@ -58,16 +60,34 @@ export function WorkspaceSettings({
             ))}
         </select>
       </label>
-      <label>
-        Nuevo espacio
-        <input maxLength={60} value={name} onChange={event => setName(event.target.value)} />
-      </label>
-      <Button
-        disabled={demoActive || !name.trim()}
-        onClick={() => run(() => storage.createWorkspace?.(name, data))}
-      >
-        Crear y abrir espacio
-      </Button>
+      {storage.workspaceSource && storage.createWorkspace && (
+        <Button
+          variant="primary"
+          disabled={demoActive}
+          onClick={() =>
+            run(() => {
+              const source = storage.workspaceSource?.(
+                storage.activeWorkspace?.() ?? "default",
+                data
+              );
+              if (source) setCreating(source);
+            })
+          }
+        >
+          Nuevo espacio
+        </Button>
+      )}
+      {creating && (
+        <WorkspaceCreateModal
+          data={data}
+          storage={storage}
+          initialSource={creating}
+          onClose={() => {
+            setCreating(null);
+            refresh(value => value + 1);
+          }}
+        />
+      )}
       <label>
         Renombrar espacio activo
         <input maxLength={60} value={rename} onChange={event => setRename(event.target.value)} />

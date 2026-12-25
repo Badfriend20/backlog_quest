@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { createBacklogFixture } from "../testing/backlogFixture";
 import { exportPartial, parsePartial, partialImportCandidate } from "./partialExport";
 import { mergePortableCatalogs } from "./portableCatalogs";
-import { emptyWorkspace } from "./workspaces";
+import { clearWorkspaceTracking } from "./workspaces";
 import { mergeSelectedActivities } from "./selectiveImport";
 
 describe("exportaciones parciales", () => {
@@ -23,7 +23,7 @@ describe("exportaciones parciales", () => {
     expect(incoming.missions).toEqual([]);
     expect(incoming.scheduleRules).toEqual([]);
     expect(incoming.activityLog).toEqual([]);
-    const current = emptyWorkspace(data, "Destino");
+    const current = clearWorkspaceTracking(data, "Destino");
     const result = mergeSelectedActivities(current, incoming, [data.games[0].id]);
     expect(result.games).toEqual([data.games[0]]);
   });

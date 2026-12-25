@@ -1,5 +1,11 @@
 # Changelog
 
+## Refactorización de creación (rama, sin desplegar) — bloque 4
+
+- Nuevo espacio vacío e independiente con perfil, catálogos y ajustes de reutilización opt-in.
+- Duplicado completo explícito e identidades nuevas; cabecera con acceso a espacios.
+- Documento de espacio v4 único, ejecuciones sin espejos y paquete de espacios v2; la conversión puntual queda en el bloque 5.
+
 ## En desarrollo — refactorización de creación, bloque 2 (24-12-2026)
 
 - Alta mínima sin contenido artificial, acciones contextuales de copias y contenidos, altas inline y agregado rápido reutilizando el mismo editor.

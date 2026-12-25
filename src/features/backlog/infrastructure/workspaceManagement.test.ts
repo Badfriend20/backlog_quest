@@ -32,10 +32,18 @@ describe("administración avanzada de espacios", () => {
     const copy = readWorkspaceRegistry().find(item => item.name === "Copia")!;
     expect(copy.id).not.toBe(source.id);
     const raw = localStorage.getItem(workspaceKey(DATA_KEY, copy.id))!;
-    expect(JSON.parse(raw).games).toEqual(JSON.parse(JSON.stringify(normalizeBacklog(data))).games);
-    expect(JSON.parse(localStorage.getItem(workspaceKey(DATA_KEY, source.id))!).games).toEqual(
-      data.games
+    const duplicate = normalizeBacklog(JSON.parse(raw));
+    const original = normalizeBacklog(
+      JSON.parse(localStorage.getItem(workspaceKey(DATA_KEY, source.id))!)
     );
+    expect(duplicate.games.map(game => game.title)).toEqual(original.games.map(game => game.title));
+    expect(duplicate.games[0].id).not.toBe(original.games[0].id);
+    const mission = duplicate.missions[0];
+    const game = duplicate.games.find(item => item.id === mission.gameId)!;
+    expect(game.copies.some(item => item.id === mission.copyId)).toBe(true);
+    expect(game.playthroughs.some(item => item.id === mission.playthroughId)).toBe(true);
+    expect(duplicate.platforms.some(item => item.id === mission.activeDeviceId)).toBe(true);
+    expect(original.games.map(game => game.id)).toEqual(data.games.map(game => game.id));
   });
   it("protege principal y activo; permite archivar, restaurar y eliminar solo archivados", () => {
     const data = createBacklogFixture();
@@ -61,7 +69,7 @@ describe("administración avanzada de espacios", () => {
     const key = workspaceKey(DATA_KEY, source.id);
     const previous = localStorage.getItem(key);
     emptyStoredWorkspace(source.id, "default");
-    expect(JSON.parse(localStorage.getItem(key)!).games).toEqual([]);
+    expect(JSON.parse(localStorage.getItem(key)!).activities).toEqual([]);
     expect(localStorage.getItem(workspaceKey(PREVIOUS_KEY, source.id))).toBe(previous);
     expect(localStorage.getItem(DATA_KEY)).toBe(JSON.stringify(data));
   });

@@ -1,3 +1,4 @@
+import { installSpaceReader, projectSpaceForSmoke } from "./space-smoke-helpers.mjs";
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import { Buffer } from "node:buffer";
@@ -14,6 +15,7 @@ const context = await browser.newContext({
   acceptDownloads: true,
 });
 const page = await context.newPage();
+await installSpaceReader(page);
 const errors = [];
 page.on("pageerror", error => errors.push(error.message));
 let acceptConfirm = true;
@@ -22,7 +24,7 @@ await page.addInitScript(value => {
   if (!localStorage.getItem("backlog-quest:data:v2"))
     localStorage.setItem("backlog-quest:data:v2", JSON.stringify(value));
 }, seed);
-const state = () => page.evaluate(() => JSON.parse(localStorage.getItem("backlog-quest:data:v2")));
+const state = () => page.evaluate(() => globalThis.readQuestSmoke("backlog-quest:data:v2"));
 const button = name => page.getByRole("button", { name, exact: true });
 const dialog = () => page.getByRole("dialog").last();
 const startBulk = async () => {
@@ -85,16 +87,16 @@ try {
   await button("Registrar sesión").click();
   await waitState(
     ({ id, n }) =>
-      (JSON.parse(localStorage.getItem("backlog-quest:data:v2")).games.find(g => g.id === id)
-        .sessions?.length ?? 0) === n,
+      (globalThis.readQuestSmoke("backlog-quest:data:v2").games.find(g => g.id === id).sessions
+        ?.length ?? 0) === n,
     { id: target.id, n: beforeSessions + 1 }
   );
   await button("Duplicar sin historial").click();
   await waitState(
     title =>
-      JSON.parse(localStorage.getItem("backlog-quest:data:v2")).games.some(
-        g => g.title === title + " (copia)"
-      ),
+      globalThis
+        .readQuestSmoke("backlog-quest:data:v2")
+        .games.some(g => g.title === title + " (copia)"),
     target.title
   );
   const duplicate = (await state()).games.find(g => g.title === target.title + " (copia)");
@@ -130,8 +132,8 @@ try {
   await button("Deshacer").click();
   await waitState(
     id =>
-      JSON.parse(localStorage.getItem("backlog-quest:data:v2")).games.find(g => g.id === id)
-        .favorite === true,
+      globalThis.readQuestSmoke("backlog-quest:data:v2").games.find(g => g.id === id).favorite ===
+      true,
     target.id
   );
   await search.fill("");
@@ -140,8 +142,7 @@ try {
   await dialog().getByRole("button", { name: "Crear", exact: true }).click();
   await dialog().waitFor({ state: "hidden" });
   await waitState(
-    title =>
-      JSON.parse(localStorage.getItem("backlog-quest:data:v2")).games.some(g => g.title === title),
+    title => globalThis.readQuestSmoke("backlog-quest:data:v2").games.some(g => g.title === title),
     "Prueba rápida fase 4"
   );
   assert.equal(
@@ -168,8 +169,7 @@ try {
   await dialog().getByRole("button", { name: "Crear", exact: true }).click();
   await dialog().waitFor({ state: "hidden" });
   await waitState(
-    title =>
-      JSON.parse(localStorage.getItem("backlog-quest:data:v2")).games.some(g => g.title === title),
+    title => globalThis.readQuestSmoke("backlog-quest:data:v2").games.some(g => g.title === title),
     "Prueba avanzada fase 4"
   );
   assert.equal(
@@ -196,8 +196,7 @@ try {
   await dialog().getByRole("button", { name: "Crear", exact: true }).click();
   await dialog().waitFor({ state: "hidden" });
   await waitState(
-    title =>
-      JSON.parse(localStorage.getItem("backlog-quest:data:v2")).games.some(g => g.title === title),
+    title => globalThis.readQuestSmoke("backlog-quest:data:v2").games.some(g => g.title === title),
     "Aplicar plantilla fase 4"
   );
   assert.equal(
@@ -240,9 +239,9 @@ try {
   await dialog().waitFor({ state: "hidden" });
   await waitState(
     ({ id, copies, contents }) => {
-      const activity = JSON.parse(localStorage.getItem("backlog-quest:data:v2")).games.find(
-        g => g.id === id
-      );
+      const activity = globalThis
+        .readQuestSmoke("backlog-quest:data:v2")
+        .games.find(g => g.id === id);
       return activity.copies.length === copies && activity.contents.length === contents;
     },
     {
@@ -306,7 +305,7 @@ try {
   await button("Exportar JSON").click();
   const download = await dl;
   const path = await download.path();
-  const exported = JSON.parse(await fs.readFile(path, "utf8"));
+  const exported = projectSpaceForSmoke(JSON.parse(await fs.readFile(path, "utf8")));
   assert.equal(exported.games.find(g => g.id === target.id).favorite, true);
   assert.ok(exported.games.find(g => g.id === target.id).cover);
   assert.equal(exported.preferences.activityTemplates.length, 1);
@@ -322,8 +321,8 @@ try {
   await page.getByRole("region", { name: "Revisar respaldo" }).waitFor({ state: "hidden" });
   await waitState(
     id =>
-      JSON.parse(localStorage.getItem("backlog-quest:data:v2")).games.find(g => g.id === id)
-        .favorite === true,
+      globalThis.readQuestSmoke("backlog-quest:data:v2").games.find(g => g.id === id).favorite ===
+      true,
     target.id
   );
   await go(2);
@@ -340,8 +339,7 @@ try {
   await dialog().getByRole("button", { name: "Eliminar plantilla", exact: true }).click();
   await waitState(
     () =>
-      JSON.parse(localStorage.getItem("backlog-quest:data:v2")).preferences.activityTemplates
-        .length === 0
+      globalThis.readQuestSmoke("backlog-quest:data:v2").preferences.activityTemplates.length === 0
   );
   await dialog().getByRole("button", { name: "Cancelar", exact: true }).click();
   await dialog().waitFor({ state: "hidden" });

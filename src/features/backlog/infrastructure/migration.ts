@@ -1,3 +1,4 @@
+import { decodeSpaceDocument, restoreSpaceExecutions } from "./spaceDocument";
 import { restoreExecutionDocument } from "./executionDocument";
 import {
   DASHBOARD_MODULES,
@@ -245,6 +246,16 @@ export function isCurrentBacklog(value: unknown): value is QuestData {
 }
 
 export function normalizeBacklog(value: unknown): QuestData {
+  if (
+    value &&
+    typeof value === "object" &&
+    (value as { schemaVersion?: unknown }).schemaVersion === 4
+  ) {
+    const decoded = decodeSpaceDocument(value);
+    validatePrimaryIds(decoded.data);
+    return restoreSpaceExecutions(normalizeCurrentBacklog(decoded.data), decoded.executions);
+  }
+
   if (
     value &&
     typeof value === "object" &&

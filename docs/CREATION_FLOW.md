@@ -102,3 +102,5 @@ El bloque 3 asignó v3 al documento transitorio de ejecuciones; véase [CREATION
   También se actualizaron las pruebas históricas de fases 4, 6 y 7 por los cambios intencionales del contrato.
   Las workflows de validación y de navegador incluyen la rama de trabajo. El navegador real no estuvo
   disponible en el entorno local durante este bloque: su ejecución física y la revisión de capturas quedan pendientes.
+
+**Actualización del bloque 4:** la envoltura por espacio se implementó como v4, con una sola escritura normal. Véase [CREATION_WORKSPACE_FLOW](CREATION_WORKSPACE_FLOW.md). El bloque 5 elimina las estructuras de conversión y comprueba los datos.

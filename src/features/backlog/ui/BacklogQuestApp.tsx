@@ -168,6 +168,11 @@ export function BacklogQuestApp({
                 workspaceName={
                   storage.workspaces?.().find(item => item.id === storage.activeWorkspace?.())?.name
                 }
+                onManageWorkspaces={
+                  storage.workspaces
+                    ? () => settingsNavigation.onOpenSettingsSection("workspaces")
+                    : undefined
+                }
                 onExport={commands.exportData}
                 onPreferencesChange={(patch, message) =>
                   commands.commit(current => updatePreferences(current, patch), message, false)

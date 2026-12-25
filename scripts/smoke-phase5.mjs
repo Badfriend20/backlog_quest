@@ -1,3 +1,4 @@
+import { installSpaceReader } from "./space-smoke-helpers.mjs";
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import { chromium } from "playwright";
@@ -28,6 +29,7 @@ const context = await browser.newContext({
   acceptDownloads: true,
 });
 const page = await context.newPage();
+await installSpaceReader(page);
 const errors = [];
 page.on("pageerror", error => errors.push(error.message));
 page.on("dialog", dialog => dialog.accept("5"));
@@ -46,7 +48,7 @@ await page.addInitScript(() => {
     return animate.call(this, frames, options);
   };
 });
-const state = () => page.evaluate(() => JSON.parse(localStorage.getItem("backlog-quest:data:v2")));
+const state = () => page.evaluate(() => globalThis.readQuestSmoke("backlog-quest:data:v2"));
 const button = name => page.getByRole("button", { name, exact: true });
 const go = async index => page.locator(".sidebar nav button").nth(index).click();
 const search = page.getByRole("textbox", { name: "Buscar en la lista", exact: true });
@@ -69,8 +71,7 @@ try {
   await search.fill(target.title);
   await page.waitForFunction(
     value =>
-      JSON.parse(localStorage.getItem("backlog-quest:data:v2")).preferences.queueFilters?.query ===
-      value,
+      globalThis.readQuestSmoke("backlog-quest:data:v2").preferences.queueFilters?.query === value,
     target.title
   );
   await button("Ver resultados").click();
@@ -96,9 +97,7 @@ try {
   assert.equal(await search.inputValue(), target.title);
   await search.fill("");
   await page.waitForFunction(
-    () =>
-      JSON.parse(localStorage.getItem("backlog-quest:data:v2")).preferences.queueFilters?.query ===
-      ""
+    () => globalThis.readQuestSmoke("backlog-quest:data:v2").preferences.queueFilters?.query === ""
   );
   await button("Ver resultados").click();
   await page.getByRole("dialog", { name: "Filtros" }).waitFor({ state: "hidden" });
@@ -153,7 +152,7 @@ try {
   await button("Guardar pesos").click();
   await page.waitForFunction(
     () =>
-      JSON.parse(localStorage.getItem("backlog-quest:data:v2")).preferences.rotationWeights
+      globalThis.readQuestSmoke("backlog-quest:data:v2").preferences.rotationWeights
         ?.manualOrder === 2
   );
   await weightDisclosure.locator("summary").click();
@@ -161,7 +160,7 @@ try {
   await button("Guardar pesos").click();
   await page.waitForFunction(
     () =>
-      JSON.parse(localStorage.getItem("backlog-quest:data:v2")).preferences.rotationWeights
+      globalThis.readQuestSmoke("backlog-quest:data:v2").preferences.rotationWeights
         ?.manualOrder === 1
   );
   await page.screenshot({ path: "artifacts/v3/phase5-rotation.png", animations: "disabled" });
@@ -175,7 +174,7 @@ try {
   await button("Mover al principio").click();
   await page.waitForFunction(
     id =>
-      JSON.parse(localStorage.getItem("backlog-quest:data:v2")).queue.find(i => i.gameId === id)
+      globalThis.readQuestSmoke("backlog-quest:data:v2").queue.find(i => i.gameId === id)
         .position === 4,
     target.id
   );
@@ -186,7 +185,7 @@ try {
   await button("Deshacer").click();
   await page.waitForFunction(
     ({ id, pos }) =>
-      JSON.parse(localStorage.getItem("backlog-quest:data:v2")).queue.find(i => i.gameId === id)
+      globalThis.readQuestSmoke("backlog-quest:data:v2").queue.find(i => i.gameId === id)
         .position === pos,
     { id: target.id, pos: original[target.id] }
   );
@@ -198,7 +197,7 @@ try {
   await page.keyboard.press("Enter");
   await page.waitForFunction(
     id =>
-      JSON.parse(localStorage.getItem("backlog-quest:data:v2")).queue.find(i => i.gameId === id)
+      globalThis.readQuestSmoke("backlog-quest:data:v2").queue.find(i => i.gameId === id)
         .position === 5,
     target.id
   );
@@ -229,9 +228,11 @@ try {
   await button("Omitir solo esta sesión").click();
   await page.waitForFunction(
     id =>
-      JSON.parse(localStorage.getItem("backlog-quest:data:v2")).scheduleOverrides.some(
-        o => o.missionId === id && o.action === "skip" && o.slotId === "first"
-      ),
+      globalThis
+        .readQuestSmoke("backlog-quest:data:v2")
+        .scheduleOverrides.some(
+          o => o.missionId === id && o.action === "skip" && o.slotId === "first"
+        ),
     mission.id
   );
   assert.deepEqual((await state()).scheduleRules, ruleBefore);
@@ -245,8 +246,7 @@ try {
   );
   await button("Quitar excepción").click();
   await page.waitForFunction(
-    count =>
-      JSON.parse(localStorage.getItem("backlog-quest:data:v2")).scheduleOverrides.length === count,
+    count => globalThis.readQuestSmoke("backlog-quest:data:v2").scheduleOverrides.length === count,
     overridesBefore.length
   );
   assert.deepEqual((await state()).scheduleOverrides, overridesBefore);
@@ -263,8 +263,7 @@ try {
   await page.getByLabel("Minutos máximos").fill("75");
   await button("Cambiar solo esta sesión").click();
   await page.waitForFunction(
-    count =>
-      JSON.parse(localStorage.getItem("backlog-quest:data:v2")).scheduleOverrides.length === count,
+    count => globalThis.readQuestSmoke("backlog-quest:data:v2").scheduleOverrides.length === count,
     overridesBefore.length + 2
   );
   assert.deepEqual((await state()).scheduleRules, ruleBefore);
@@ -291,6 +290,7 @@ try {
     deviceScaleFactor: 1,
   });
   const mp = await mobile.newPage();
+  await installSpaceReader(mp);
   const mobileSeed = structuredClone(seed);
   mobileSeed.queue = mobileSeed.queue.slice(0, 4);
   mobileSeed.games = mobileSeed.games.filter(g => mobileSeed.queue.some(i => i.gameId === g.id));
@@ -326,7 +326,7 @@ try {
   await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
   await mp.waitForFunction(
     id =>
-      JSON.parse(localStorage.getItem("backlog-quest:data:v2")).queue.find(i => i.gameId === id)
+      globalThis.readQuestSmoke("backlog-quest:data:v2").queue.find(i => i.gameId === id)
         .position === 2,
     mobileSeed.queue[0].gameId
   );
@@ -337,6 +337,7 @@ try {
     reducedMotion: "reduce",
   });
   const reducedPage = await reduced.newPage();
+  await installSpaceReader(reducedPage);
   await install(reducedPage, mobileSeed);
   await reducedPage.addInitScript(() => {
     const animate = globalThis.Element.prototype.animate;
@@ -350,7 +351,7 @@ try {
   await reducedPage.locator(".queue-row").first().getByRole("button", { name: "Bajar" }).click();
   await reducedPage.waitForFunction(
     id =>
-      JSON.parse(localStorage.getItem("backlog-quest:data:v2")).queue.find(i => i.gameId === id)
+      globalThis.readQuestSmoke("backlog-quest:data:v2").queue.find(i => i.gameId === id)
         .position === 2,
     mobileSeed.queue[0].gameId
   );
@@ -364,6 +365,7 @@ try {
       deviceScaleFactor: 1,
     });
     const planPage = await planMobile.newPage();
+    await installSpaceReader(planPage);
     await install(planPage, {
       ...seed,
       preferences: { ...seed.preferences, activeView: "schedule" },

@@ -3,19 +3,14 @@ import type { Journey } from "../../../shared/kernel/journeyModel";
 import { projectPlay, missionProjection, projectAgenda } from "../application/executionProjection";
 import { isClosed, validateAgenda, requireRule } from "../domain/model/rules";
 
-interface ExecutionEntry {
+export interface ExecutionEntry {
   activityId: string;
   execution: Journey;
   missionId?: string;
 }
-type ExecutionDocument = Omit<QuestData, "schemaVersion"> & {
-  schemaVersion: 2 | 3;
-  executions?: ExecutionEntry[];
-};
 
-/** The branch's transition envelope: managed executions are stored once, without their
- * playthrough/mission/agenda mirrors. Unconverted legacy records remain untouched until cutover. */
-export function encodeExecutionDocument(data: QuestData): ExecutionDocument {
+/** Extract execution authority from the read projection; only the space document writes it. */
+export function splitExecutionRecords(data: QuestData) {
   const executions: ExecutionEntry[] = [];
   for (const game of data.games) {
     for (const play of game.playthroughs) {
@@ -26,11 +21,8 @@ export function encodeExecutionDocument(data: QuestData): ExecutionDocument {
       executions.push({ activityId: game.id, execution: play.execution, missionId: mission?.id });
     }
   }
-  if (!executions.length) return data;
   const missionIds = new Set(executions.map(item => item.missionId).filter(Boolean));
   return {
-    ...data,
-    schemaVersion: 3,
     executions,
     games: data.games.map(game => ({
       ...game,
@@ -40,10 +32,6 @@ export function encodeExecutionDocument(data: QuestData): ExecutionDocument {
     scheduleRules: data.scheduleRules.filter(item => !missionIds.has(item.missionId)),
     scheduleOverrides: data.scheduleOverrides.filter(item => !missionIds.has(item.missionId)),
   };
-}
-
-export function serializeExecutionDocument(data: QuestData, indent?: number) {
-  return JSON.stringify(encodeExecutionDocument(data), null, indent);
 }
 
 export function restoreExecutionDocument(data: QuestData, entries: unknown): QuestData {

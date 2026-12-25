@@ -1,6 +1,6 @@
 import type { Activity, AppPreferences, QuestData, Resource } from "./quest";
 import { exportableSettings, validatePortableSettings } from "./portableSettings";
-import { emptyWorkspace } from "./workspaces";
+import { clearWorkspaceTracking } from "./workspaces";
 
 const FORMAT = "backlog-quest-partial";
 type Header = { format: typeof FORMAT; version: 1 };
@@ -64,6 +64,13 @@ function activityCatalogs(data: QuestData, games: Activity[]): CatalogPayload {
   };
 }
 
+/** A partial bundle does not contain the agenda/mission of an open managed execution. */
+export function hasOpenExecution(game: Activity) {
+  return game.playthroughs.some(
+    play => play.execution && !["finished", "completed", "abandoned"].includes(play.execution.state)
+  );
+}
+
 export function exportPartial(
   data: QuestData,
   kind: PartialKind,
@@ -76,6 +83,10 @@ export function exportPartial(
   if (kind === "catalogs")
     return structuredClone({ ...header, kind, catalogs: data.catalogs, platforms: data.platforms });
   const games = activityClosure(data, id, includePrivate);
+  if (games.some(hasOpenExecution))
+    throw new Error(
+      "La selección tiene una ejecución abierta. Exporta el espacio completo para conservarla."
+    );
   return structuredClone({ ...header, kind, games, ...activityCatalogs(data, games) });
 }
 
@@ -113,7 +124,7 @@ export function parsePartial(text: string): PartialBundle {
 }
 
 export function partialImportCandidate(current: QuestData, bundle: ActivityBundle | CatalogBundle) {
-  const candidate = emptyWorkspace(current, "Exportación parcial");
+  const candidate = clearWorkspaceTracking(current, "Exportación parcial");
   return {
     ...candidate,
     catalogs: bundle.catalogs,

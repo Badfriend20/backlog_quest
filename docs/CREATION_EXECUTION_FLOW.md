@@ -64,3 +64,5 @@ con el preflight e informe de discrepancias, retiro de los antiguos escritores/e
 y validación de importación/exportación de espacios completos. No se debe fusionar a
 main hasta ese corte y las pruebas físicas de pantalla. El usuario no requiere mantener
 contratos antiguos; **preservar sus datos reales no implica preservar su representación**.
+
+**Actualización del bloque 4:** v3 fue sustituido como formato de escritura por el documento v4 de espacio; la ejecución sigue teniendo una sola representación persistente. Véase [CREATION_WORKSPACE_FLOW](CREATION_WORKSPACE_FLOW.md). Para los pendientes vigentes de corte, consultar el seguimiento.

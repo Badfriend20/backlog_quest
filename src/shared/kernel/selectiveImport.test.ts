@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { createBacklogFixture } from "../testing/backlogFixture";
-import { emptyWorkspace } from "./workspaces";
+import { clearWorkspaceTracking } from "./workspaces";
 import { mergeSelectedActivities } from "./selectiveImport";
 describe("importación selectiva", () => {
   it("conserva la colección de destino y no importa misiones", () => {
     const incoming = createBacklogFixture();
-    const current = emptyWorkspace(incoming, "Otro");
+    const current = clearWorkspaceTracking(incoming, "Otro");
     const game = incoming.games[1];
     const result = mergeSelectedActivities(current, incoming, [game.id]);
     expect(result.games).toEqual([game]);
@@ -17,7 +17,9 @@ describe("importación selectiva", () => {
     const incoming = createBacklogFixture();
     expect(() => mergeSelectedActivities(incoming, incoming, [incoming.games[1].id])).toThrow();
     expect(() =>
-      mergeSelectedActivities(emptyWorkspace(incoming, "Otro"), incoming, [incoming.games[0].id])
+      mergeSelectedActivities(clearWorkspaceTracking(incoming, "Otro"), incoming, [
+        incoming.games[0].id,
+      ])
     ).toThrow();
   });
 });

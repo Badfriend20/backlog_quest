@@ -3,7 +3,7 @@ import type { MissionFormValue, QuestData } from "../../../shared/kernel/quest";
 import { createBacklogFixture } from "../../../shared/testing/backlogFixture";
 import { closeExecution, saveExecution, transitionExecution } from "./executionCommands";
 import { normalizeBacklog } from "../infrastructure/migration";
-import { encodeExecutionDocument } from "../infrastructure/executionDocument";
+import { encodeSpaceDocument } from "../infrastructure/spaceDocument";
 import { generateSchedule } from "../../../shared/kernel/questSelectors";
 import { setRelationRetired } from "./relationLifecycle";
 import { executionModel } from "./executionModel";
@@ -35,7 +35,7 @@ function form(data: QuestData, patch: Partial<MissionFormValue> = {}): MissionFo
   };
 }
 function reload(data: QuestData) {
-  return normalizeBacklog(JSON.parse(JSON.stringify(encodeExecutionDocument(data))));
+  return normalizeBacklog(JSON.parse(JSON.stringify(encodeSpaceDocument(data))));
 }
 describe("recorridos canónicos desde la aplicación", () => {
   it("inicia sin relaciones y persiste un único recorrido sin espejos", () => {
@@ -52,10 +52,10 @@ describe("recorridos canónicos desde la aplicación", () => {
       copyId: "",
       contentId: "",
     });
-    const encoded = encodeExecutionDocument(data);
-    expect(encoded.schemaVersion).toBe(3);
-    expect(encoded.games[0].playthroughs).toEqual([]);
-    expect(encoded.missions).toEqual([]);
+    const encoded = encodeSpaceDocument(data);
+    expect(encoded.schemaVersion).toBe(4);
+    expect(encoded.activities[0]).not.toHaveProperty("playthroughs");
+    expect(encoded.pendingConversion).toBeUndefined();
     expect(encoded.executions).toHaveLength(1);
     expect(reload(data).games[0].playthroughs[0].execution).toEqual(
       JSON.parse(JSON.stringify(play.execution))
@@ -95,8 +95,8 @@ describe("recorridos canónicos desde la aplicación", () => {
     const mission = data.missions[0];
     expect(mission.status).toBe("planned");
     expect(data.games[0].playthroughs[0].startedAt).toBeNull();
-    const document = encodeExecutionDocument(data);
-    expect(document.scheduleRules).toEqual([]);
+    const document = encodeSpaceDocument(data);
+    expect(document.pendingConversion).toBeUndefined();
     data = reload(data);
     expect(
       generateSchedule(data, new Date("2026-12-28T12:00:00"), 1)[0].missions[0].mission.id

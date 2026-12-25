@@ -1,8 +1,15 @@
-import { serializeExecutionDocument } from "./executionDocument";
+import { createIndependentWorkspace } from "../../../shared/kernel/workspaceCreation";
+import defaultBacklog from "../../../data/backlog.json";
+import { serializeSpaceDocument } from "./spaceDocument";
 import type { QuestData } from "../../../shared/kernel/quest";
 import type { BacklogStorage } from "../application/ports";
 import { isCurrentBacklog, normalizeBacklog } from "./migration";
-import { emptyWorkspace, type WorkspaceInfo } from "../../../shared/kernel/workspaces";
+import {
+  describeWorkspace,
+  emptyCatalogSelection,
+  type WorkspaceInfo,
+  type WorkspaceCreation,
+} from "../../../shared/kernel/workspaces";
 import {
   ACTIVE_KEY,
   DATA_KEY,
@@ -18,6 +25,7 @@ import {
 } from "./workspaceRegistry";
 import {
   addWorkspace,
+  dataFor,
   changeWorkspaceArchive,
   deleteStoredWorkspace,
   duplicateStoredWorkspace,
@@ -43,6 +51,14 @@ const SAFETY_KEY = scopedKey(PREVIOUS_KEY);
 let recoveryRequired = false;
 let observedRaw: string | null = null;
 
+function withWorkspaceName(data: QuestData): QuestData {
+  const name =
+    activeId === "default"
+      ? localStorage.getItem(DEFAULT_NAME_KEY)
+      : readWorkspaceRegistry().find(item => item.id === activeId)?.name;
+  return name && name !== data.meta.title ? { ...data, meta: { ...data.meta, title: name } } : data;
+}
+
 function loadBacklog(fallback: QuestData): QuestData {
   recoveryRequired = false;
   try {
@@ -53,12 +69,18 @@ function loadBacklog(fallback: QuestData): QuestData {
     } catch {
       /* The data key remains scoped for this page. */
     }
-    if (raw) return normalizeBacklog(JSON.parse(raw));
+    if (raw) return withWorkspaceName(normalizeBacklog(JSON.parse(raw)));
     if (activeId !== "default")
-      return emptyWorkspace(
-        fallback,
-        listWorkspaces().find(item => item.id === activeId)?.name ?? "Espacio"
-      );
+      return createIndependentWorkspace(normalizeBacklog(defaultBacklog), fallback, {
+        name: listWorkspaces().find(item => item.id === activeId)?.name ?? "Espacio",
+        sourceId: activeId,
+        profile: "generic",
+        customVocabulary: {},
+        catalogs: emptyCatalogSelection(),
+        suggestedCatalogs: false,
+        appearance: false,
+        planning: false,
+      });
   } catch {
     recoveryRequired = true;
   }
@@ -71,7 +93,7 @@ function saveBacklog(data: QuestData): void {
     throw new Error(
       "El respaldo local no se pudo leer. Se conserva sin cambios; exporta o recupera los datos antes de continuar."
     );
-  const serialized = serializeExecutionDocument(data);
+  const serialized = serializeSpaceDocument(withWorkspaceName(data));
   const previous = localStorage.getItem(STORAGE_KEY);
   if (previous !== observedRaw && previous !== serialized)
     throw new Error(
@@ -92,7 +114,7 @@ function replaceBacklog(data: QuestData): void {
   if (previous !== observedRaw && !recoveryRequired)
     throw new Error("Otra pestaña modificó este espacio. Recarga antes de importar.");
   if (previous !== null) localStorage.setItem(SAFETY_KEY, previous);
-  const serialized = serializeExecutionDocument(data);
+  const serialized = serializeSpaceDocument(withWorkspaceName(data));
   localStorage.setItem(STORAGE_KEY, serialized);
   observedRaw = serialized;
   recoveryRequired = false;
@@ -139,7 +161,7 @@ function loadDemoSnapshot(): QuestData | null {
 
 function saveDemoSnapshot(data: QuestData): void {
   assertWorkspaceWritable(activeId);
-  localStorage.setItem(DEMO_SNAPSHOT_KEY, serializeExecutionDocument(data));
+  localStorage.setItem(DEMO_SNAPSHOT_KEY, serializeSpaceDocument(data));
 }
 
 function clearDemoSnapshot(): void {
@@ -157,7 +179,7 @@ function exportBacklog(data: QuestData): void {
     meta: { ...data.meta, updatedAt: new Date().toISOString() },
   };
   if (!isCurrentBacklog(updated)) throw new Error("No se pudo preparar el respaldo.");
-  const blob = new Blob([serializeExecutionDocument(updated, 2)], {
+  const blob = new Blob([serializeSpaceDocument(withWorkspaceName(updated), 2)], {
     type: "application/json;charset=utf-8",
   });
   const url = URL.createObjectURL(blob);
@@ -178,10 +200,31 @@ function selectWorkspace(id: string) {
   window.location.reload();
 }
 
-function createWorkspace(name: string, source: QuestData) {
-  saveBacklog(source);
-  const item = addWorkspace(name, emptyWorkspace(source, name.trim()));
-  selectWorkspace(item.id);
+function sourceFor(id: string, current: QuestData) {
+  const info = readWorkspaceRegistry().find(item => item.id === id);
+  if (!info) throw new Error("El espacio de origen ya no existe.");
+  if (localStorage.getItem(scopedKey(DEMO_KEY, id)) !== null)
+    throw new Error("Primero restaura o conserva la demostración del espacio de origen.");
+  return { info, data: id === activeId ? current : dataFor(id) };
+}
+function workspaceSource(id: string, current: QuestData) {
+  const source = sourceFor(id, current);
+  return describeWorkspace(source.info, source.data);
+}
+function createWorkspace(options: WorkspaceCreation, current: QuestData) {
+  const source = sourceFor(options.sourceId, current);
+  const candidate = createIndependentWorkspace(
+    normalizeBacklog(defaultBacklog),
+    source.data,
+    options
+  );
+  saveBacklog(current);
+  const item = addWorkspace(options.name, candidate);
+  try {
+    selectWorkspace(item.id);
+  } catch {
+    throw new Error("El espacio fue creado, pero no se pudo abrir. Selecciónalo en Espacios.");
+  }
 }
 
 function switchWorkspace(id: string, current: QuestData) {
@@ -219,7 +262,7 @@ function exportStoredWorkspaces() {
   }));
   const url = URL.createObjectURL(
     new Blob(
-      [JSON.stringify({ format: "backlog-quest-workspaces", version: 1, spaces }, null, 2)],
+      [JSON.stringify({ format: "backlog-quest-workspaces", version: 2, spaces }, null, 2)],
       { type: "application/json" }
     )
   );
@@ -257,15 +300,16 @@ function prepareSpaces(spaces: BundleSpace[], existing: WorkspaceInfo[]): Import
       [item.previous, item.demoSnapshot].some(raw => raw != null && typeof raw !== "string")
     )
       throw new Error("Espacio inválido.");
-    const data =
-      item.data === null
-        ? null
-        : serializeExecutionDocument(normalizeBacklog(JSON.parse(item.data)));
     const baseName = item.name.trim().slice(0, 50);
     let name = baseName;
     let suffix = 2;
     while (names.has(name.toLocaleLowerCase())) name = `${baseName} (${suffix++})`;
     names.add(name.toLocaleLowerCase());
+    const parsed = item.data === null ? null : normalizeBacklog(JSON.parse(item.data));
+    const data =
+      parsed === null
+        ? null
+        : serializeSpaceDocument({ ...parsed, meta: { ...parsed.meta, title: name } });
     return {
       id: crypto.randomUUID(),
       name,
@@ -294,7 +338,7 @@ function importWorkspaces(text: string): number {
   const bundle = JSON.parse(text) as { format?: string; version?: number; spaces?: BundleSpace[] };
   if (
     bundle.format !== "backlog-quest-workspaces" ||
-    bundle.version !== 1 ||
+    ![1, 2].includes(bundle.version ?? 0) ||
     !Array.isArray(bundle.spaces)
   )
     throw new Error("Formato de espacios no compatible.");
@@ -326,6 +370,7 @@ export const browserBacklogStorage: BacklogStorage = {
   workspaces: listWorkspaces,
   activeWorkspace: () => activeId,
   createWorkspace,
+  workspaceSource,
   switchWorkspace,
   load: loadBacklog,
   save: saveBacklog,

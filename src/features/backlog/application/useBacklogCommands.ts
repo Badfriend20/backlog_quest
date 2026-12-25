@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useUnsavedChanges } from "../../../shared/ui";
-import { emptyWorkspace } from "../../../shared/kernel/workspaces";
+import { clearWorkspaceTracking } from "../../../shared/kernel/workspaces";
 import type { QuestData } from "../../../shared/kernel/quest";
 import { beginDemoSession, restoreDemoSession } from "./demoSession";
 import type { BacklogStorage } from "./ports";
@@ -124,7 +124,7 @@ export function useBacklogCommands(initialData: QuestData, storage: BacklogStora
     }
     setData(
       storage.activeWorkspace?.() && storage.activeWorkspace() !== "default"
-        ? emptyWorkspace(data, data.meta.title)
+        ? clearWorkspaceTracking(data, data.meta.title)
         : structuredClone(initialData)
     );
     setUndoSnapshots([]);

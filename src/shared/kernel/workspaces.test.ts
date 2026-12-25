@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { createBacklogFixture } from "../testing/backlogFixture";
-import { emptyWorkspace } from "./workspaces";
+import { clearWorkspaceTracking } from "./workspaces";
 
 describe("espacios independientes", () => {
   it("conserva catálogos y preferencias sin copiar datos de seguimiento", () => {
     const source = createBacklogFixture();
-    const workspace = emptyWorkspace(source, "Lectura");
+    const workspace = clearWorkspaceTracking(source, "Lectura");
     expect(workspace.meta.title).toBe("Lectura");
     expect(workspace.games).toEqual([]);
     expect(workspace.queue).toEqual([]);

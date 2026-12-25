@@ -14,6 +14,20 @@ const Topbar = styled.header`
   border-bottom: 1px solid var(--border);
   margin-bottom: 12px;
 
+  .workspace-shortcut {
+    justify-content: flex-start;
+    max-width: 100%;
+    min-height: 32px;
+    padding: 2px 0;
+    font-size: 0.78rem;
+    text-align: left;
+    overflow-wrap: anywhere;
+  }
+
+  > div:first-child {
+    min-width: 0;
+  }
+
   .topbar-actions {
     display: flex;
     gap: 8px;
@@ -106,6 +120,7 @@ const compactActionViews: AppView[] = ["dashboard", "queue", "library", "schedul
 export function AppTopbar({
   view,
   workspaceName,
+  onManageWorkspaces,
   onSearch,
   onQuick,
   extraAction,
@@ -113,6 +128,7 @@ export function AppTopbar({
 }: {
   view: AppView;
   workspaceName?: string;
+  onManageWorkspaces?(): void;
   onSearch(): void;
   onQuick(): void;
   extraAction?: ReactNode;
@@ -122,7 +138,18 @@ export function AppTopbar({
   return (
     <Topbar className="topbar" data-view={view} data-extra-action={Boolean(extraAction)}>
       <div>
-        <Eyebrow>{workspaceName ? `ESPACIO · ${workspaceName}` : "PROGRESO LOCAL"}</Eyebrow>
+        {workspaceName && onManageWorkspaces ? (
+          <Button
+            variant="text"
+            className="workspace-shortcut"
+            onClick={onManageWorkspaces}
+            aria-label={`Administrar espacios · ${workspaceName}`}
+          >
+            ESPACIO · {workspaceName} <Icon name="down" size={14} />
+          </Button>
+        ) : (
+          <Eyebrow>{workspaceName ? `ESPACIO · ${workspaceName}` : "PROGRESO LOCAL"}</Eyebrow>
+        )}
         <h1>{navigationItems(terms).find(item => item.id === view)?.label}</h1>
       </div>
       <div className="topbar-actions">

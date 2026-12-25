@@ -17,6 +17,7 @@ type Props = {
   onStartLibrarySelection?(): void;
   onPlanToday(): void;
   workspaceName?: string;
+  onManageWorkspaces?(): void;
   data: QuestData;
   onExport(): void;
   onCreateGame(): void;
@@ -33,6 +34,7 @@ export function AppToolbar({
   onStartLibrarySelection,
   onPlanToday,
   workspaceName,
+  onManageWorkspaces,
   data,
   onExport,
   onCreateGame,
@@ -127,6 +129,7 @@ export function AppToolbar({
       <AppTopbar
         view={view}
         workspaceName={workspaceName}
+        onManageWorkspaces={onManageWorkspaces}
         onSearch={() => setPanel("search")}
         onQuick={() => setPanel("quick")}
         extraAction={extraAction}

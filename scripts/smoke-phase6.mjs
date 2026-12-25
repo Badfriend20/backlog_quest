@@ -1,3 +1,4 @@
+import { installSpaceReader } from "./space-smoke-helpers.mjs";
 import assert from "node:assert/strict";
 import fs from "node:fs/promises";
 import { chromium } from "playwright";
@@ -47,6 +48,7 @@ const context = await browser.newContext({
   colorScheme: "dark",
 });
 const page = await context.newPage();
+await installSpaceReader(page);
 const errors = [];
 page.on("pageerror", e => errors.push(e.message));
 page.on("dialog", d => d.accept());
@@ -57,7 +59,7 @@ async function install(p, data) {
   }, data);
 }
 await install(page, seed);
-const state = () => page.evaluate(() => JSON.parse(localStorage.getItem("backlog-quest:data:v2")));
+const state = () => page.evaluate(() => globalThis.readQuestSmoke("backlog-quest:data:v2"));
 const button = name => page.getByRole("button", { name, exact: true });
 const go = async i => page.locator(".sidebar nav button").nth(i).click();
 try {
@@ -134,19 +136,15 @@ try {
   await page.getByLabel("Nombre del tema", { exact: true }).fill("Paleta prueba");
   await button("Guardar paleta actual").click();
   await page.waitForFunction(
-    () =>
-      JSON.parse(localStorage.getItem("backlog-quest:data:v2")).preferences.savedThemes?.length ===
-      1
+    () => globalThis.readQuestSmoke("backlog-quest:data:v2").preferences.savedThemes?.length === 1
   );
   await button("Aplicar tema").click();
   await page.waitForFunction(
-    () => JSON.parse(localStorage.getItem("backlog-quest:data:v2")).preferences.theme === "custom"
+    () => globalThis.readQuestSmoke("backlog-quest:data:v2").preferences.theme === "custom"
   );
   await button("Duplicar tema").click();
   await page.waitForFunction(
-    () =>
-      JSON.parse(localStorage.getItem("backlog-quest:data:v2")).preferences.savedThemes?.length ===
-      2
+    () => globalThis.readQuestSmoke("backlog-quest:data:v2").preferences.savedThemes?.length === 2
   );
   await page.getByLabel("Nombre del tema", { exact: true }).fill("Paleta alternativa");
   await button("Renombrar tema").click();
@@ -168,13 +166,11 @@ try {
   await page.getByLabel("Nombre del tema", { exact: true }).fill("Paleta importada");
   await button("Guardar como nuevo tema").click();
   await page.waitForFunction(
-    () =>
-      JSON.parse(localStorage.getItem("backlog-quest:data:v2")).preferences.savedThemes.length === 3
+    () => globalThis.readQuestSmoke("backlog-quest:data:v2").preferences.savedThemes.length === 3
   );
   await button("Eliminar tema").click();
   await page.waitForFunction(
-    () =>
-      JSON.parse(localStorage.getItem("backlog-quest:data:v2")).preferences.savedThemes.length === 2
+    () => globalThis.readQuestSmoke("backlog-quest:data:v2").preferences.savedThemes.length === 2
   );
   await button("Volver a configuración").click();
   await page.getByPlaceholder("Tema, respaldo, privacidad…").fill("tamaño texto");
@@ -210,6 +206,7 @@ try {
       journeyPlural = journeys ?? custom.journeys ?? "recorridos";
     const ctx = await browser.newContext({ viewport: { width: 1024, height: 800 } });
     const p = await ctx.newPage();
+    await installSpaceReader(p);
     await install(p, data);
     await p.goto(base);
     await p.getByRole("button", { name: "+ " + heading, exact: true }).click();
@@ -225,12 +222,10 @@ try {
     await modal.getByRole("button", { name: "Crear", exact: true }).click();
     await p.waitForFunction(
       title =>
-        JSON.parse(localStorage.getItem("backlog-quest:data:v2")).games.some(
-          g => g.title === title
-        ),
+        globalThis.readQuestSmoke("backlog-quest:data:v2").games.some(g => g.title === title),
       "Registro fase seis"
     );
-    const after = await p.evaluate(() => JSON.parse(localStorage.getItem("backlog-quest:data:v2")));
+    const after = await p.evaluate(() => globalThis.readQuestSmoke("backlog-quest:data:v2"));
     assert.equal(after.games.find(g => g.title === "Registro fase seis").type, heading);
     assert.ok(data.games.every(g => after.games.some(a => a.id === g.id)));
     assert.equal(after.games.find(g => g.title === "Registro fase seis").contents.length, 0);

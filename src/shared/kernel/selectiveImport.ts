@@ -1,6 +1,7 @@
 import type { Activity, QuestData } from "./quest";
 import { normalize } from "./questSelectors";
 import { mergeNamedItems } from "./portableCatalogs";
+import { hasOpenExecution } from "./partialExport";
 
 function assertUniqueIds(existing: Set<string>, ids: string[], title: string, kind: string) {
   for (const id of ids) {
@@ -17,6 +18,8 @@ function validateSelection(current: QuestData, incoming: QuestData, selected: Ac
   if (selectedIds.size !== selected.length)
     throw new Error("El respaldo contiene actividades duplicadas.");
   for (const game of selected) {
+    if (hasOpenExecution(game))
+      throw new Error("La actividad contiene una ejecución abierta. Importa el espacio completo.");
     if (existing.has(game.id)) throw new Error(`ID de actividad existente: ${game.title}.`);
     if (
       incoming.missions.some(mission => mission.gameId === game.id && mission.status === "active")

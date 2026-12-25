@@ -6,6 +6,9 @@ import { BacklogQuestApp } from "./BacklogQuestApp";
 import { normalizeBacklog } from "../infrastructure/migration";
 import type { BacklogStorage } from "../application/ports";
 import type { QuestData } from "../../../shared/kernel/quest";
+import { describeWorkspace } from "../../../shared/kernel/workspaces";
+import { createIndependentWorkspace } from "../../../shared/kernel/workspaceCreation";
+import { createBacklogFixture } from "../../../shared/testing/backlogFixture";
 import rawBacklog from "../../../data/backlog.json";
 
 Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
@@ -23,13 +26,18 @@ let saved: QuestData;
 let failWrite: boolean;
 let storage: BacklogStorage;
 
-function mount(profile: "gaming" | "reading" = "gaming") {
+function mount(profile: "gaming" | "reading" = "gaming", workspaces = false) {
   const data = normalizeBacklog(structuredClone(rawBacklog));
   data.preferences.vocabularyProfile = profile;
   data.preferences.activeView = "library";
   data.catalogs.platforms = [];
   data.catalogs.ownership = [];
   data.platforms = [];
+  if (workspaces) {
+    const fixture = createBacklogFixture();
+    data.platforms = fixture.platforms;
+    data.catalogs = fixture.catalogs;
+  }
   saved = data;
   storage = {
     load: () => structuredClone(saved),
@@ -44,6 +52,18 @@ function mount(profile: "gaming" | "reading" = "gaming") {
     parse: JSON.parse,
     export: vi.fn(),
   };
+  if (workspaces) {
+    const principal = { id: "default", name: "Principal" };
+    Object.assign(storage, {
+      workspaces: () => [principal],
+      activeWorkspace: () => principal.id,
+      workspaceSource: (_id: string, current: QuestData) => describeWorkspace(principal, current),
+      createWorkspace: vi.fn((options, current) => {
+        saved = createIndependentWorkspace(normalizeBacklog(rawBacklog), current, options);
+      }),
+      duplicateWorkspace: vi.fn(),
+    });
+  }
   act(() => root.render(<BacklogQuestApp initialData={data} storage={storage} />));
 }
 function dialog() {
@@ -275,5 +295,47 @@ describe("creación interactiva", () => {
     expect(saved.games[0].playthroughs).toHaveLength(1);
     expect(saved.games[0].playthroughs[0].id).toBe(planned.id);
     expect(saved.games[0].playthroughs[0].execution?.state).toBe("active");
+  });
+});
+
+describe("creación interactiva de espacios", () => {
+  it("permite crear desde el encabezado, con perfil y un recurso elegido", () => {
+    mount("gaming", true);
+    const resource = saved.platforms[0];
+    click("Administrar espacios · Principal", container);
+    click("Nuevo espacio", container);
+    expect(button("Crear y abrir espacio").disabled).toBe(true);
+    input("Nombre del espacio", "Libros");
+    selectValue("¿Qué quieres organizar?", "reading");
+    const checkbox = [...dialog().querySelectorAll("label")]
+      .find(label => label.textContent?.trim() === resource.name)
+      ?.querySelector("input");
+    expect(checkbox?.checked).toBe(false);
+    act(() => checkbox?.click());
+    click("Crear y abrir espacio");
+    expect(storage.createWorkspace).toHaveBeenCalledTimes(1);
+    expect(saved.meta.title).toBe("Libros");
+    expect(saved.preferences.vocabularyProfile).toBe("reading");
+    expect(saved.platforms.map(item => item.name)).toEqual([resource.name]);
+    expect(saved.catalogs.platforms).toEqual([]);
+    expect(saved.games).toEqual([]);
+  });
+  it("requiere una confirmación del alcance para duplicar y descarta altas canceladas", () => {
+    mount("gaming", true);
+    click("Administrar espacios · Principal", container);
+    click("Nuevo espacio", container);
+    input("Nombre del espacio", "No guardar");
+    click("Cancelar");
+    expect(storage.createWorkspace).not.toHaveBeenCalled();
+    click("Duplicar espacio", container);
+    expect(button("Duplicar espacio").disabled).toBe(true);
+    const checkbox = dialog().querySelector<HTMLInputElement>("input[type=checkbox]")!;
+    act(() => checkbox.click());
+    click("Duplicar espacio");
+    expect(storage.duplicateWorkspace).toHaveBeenCalledWith(
+      "default",
+      "Principal (copia)",
+      expect.anything()
+    );
   });
 });
