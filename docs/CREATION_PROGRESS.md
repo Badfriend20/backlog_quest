@@ -1,7 +1,7 @@
 # Seguimiento de la refactorización de creación
 
 **Rama de trabajo histórica:** `refactor/creation-domain`. **Base anterior:** `ea8094e7`.
-**Versión de publicación:** 4.0.0, documento de espacio v5. Este checkpoint acompaña el corte
+**Versión de publicación:** 4.0.1, documento de espacio v5 (corte original 4.0.0). Este checkpoint acompaña el corte
 a main; la rama de refactorización no es un fork permanente.
 
 | Bloque                                  | Estado                       | Alcance                                                                                                       |
@@ -26,7 +26,12 @@ Validación general remota 51863867854 aprobada. En Browser 51863867913 pasan lo
 grupos; smoke-creation se detuvo al localizar el selector de propiedad durante la preparación
 del caso nuevo (antes de probar la corrección). Se ajusta la prueba y se repite.
 La auditoría del caso real en memoria preservó identidad, fecha y agenda; no se alteró
-el respaldo personal ni se versionan sus datos. Publicación pendiente de la comprobación final.
+el respaldo personal ni se versionan sus datos. Candidato final
+`727c6bdd55aeb4e0af79a95f47bfb831cc5485d5`: validación general
+[51864387145](https://github.com/Badfriend20/backlog_quest/actions/runs/51864387145) y los
+ocho grupos de Chromium [51864387118](https://github.com/Badfriend20/backlog_quest/actions/runs/51864387118)
+aprobados, incluyendo el flujo nuevo y su recarga en escritorio y móvil. Aprobado para
+main; la publicación se confirma mediante el workflow de Pages y el archivo de versión público.
 
 ## Punto de retoma — 25-12-2026
 
