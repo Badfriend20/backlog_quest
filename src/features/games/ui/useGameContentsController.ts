@@ -1,19 +1,29 @@
 import { useState } from "react";
 import type { ActivityContent } from "../../../shared/kernel/quest";
 import { nextGeneratedId } from "../../../shared/kernel/questSelectors";
-import type { GameEditorProps } from "./gameEditorTypes";
+import type { QuestData } from "../../../shared/kernel/quest";
 import type { GameDraftController } from "./gameEditorControllerTypes";
 
 export function useGameContentsController({
   draft,
   setDraft,
   data,
-  onSave,
-  onRemoveContent,
-}: Omit<GameDraftController, "setTab"> &
-  Pick<GameEditorProps, "data" | "onSave" | "onRemoveContent">) {
-  const [editingContentId, setEditingContentId] = useState<string | null>(null);
-  const [contentEditSnapshot, setContentEditSnapshot] = useState<ActivityContent[]>();
+  setTab,
+  initialEditingContentId,
+  initialSnapshot,
+  onDirectSave,
+}: GameDraftController & {
+  data: QuestData;
+  initialEditingContentId?: string;
+  initialSnapshot?: ActivityContent[];
+  onDirectSave?: (activity: GameDraftController["draft"]) => boolean;
+}) {
+  const [editingContentId, setEditingContentId] = useState<string | null>(
+    initialEditingContentId ?? null
+  );
+  const [contentEditSnapshot, setContentEditSnapshot] = useState<ActivityContent[] | undefined>(
+    initialSnapshot
+  );
 
   function addContent() {
     setContentEditSnapshot(structuredClone(draft.contents));
@@ -29,6 +39,7 @@ export function useGameContentsController({
     };
     setDraft(current => ({ ...current, contents: [content, ...current.contents] }));
     setEditingContentId(content.id);
+    setTab("contents");
   }
 
   function duplicateContent(contentId: string) {
@@ -68,9 +79,8 @@ export function useGameContentsController({
     const contents = draft.contents.map(item =>
       item.id === content.id ? { ...item, title: item.title.trim() } : item
     );
-    const stored = data.games.find(item => item.id === draft.id);
+    if (onDirectSave && !onDirectSave({ ...draft, contents })) return;
     setDraft(current => ({ ...current, contents }));
-    if (stored) onSave({ ...stored, contents }, false);
     setContentEditSnapshot(undefined);
     setEditingContentId(null);
   }
@@ -102,7 +112,6 @@ export function useGameContentsController({
           : playthrough
       ),
     }));
-    if (data.games.some(item => item.id === draft.id)) onRemoveContent(draft.id, contentId);
     setContentEditSnapshot(undefined);
     setEditingContentId(current => (current === contentId ? null : current));
   }
@@ -113,9 +122,7 @@ export function useGameContentsController({
     if (index < 0 || target < 0 || target >= draft.contents.length) return;
     const contents = [...draft.contents];
     [contents[index], contents[target]] = [contents[target], contents[index]];
-    const stored = data.games.find(item => item.id === draft.id);
     setDraft(current => ({ ...current, contents }));
-    if (stored) onSave({ ...stored, contents }, false);
   }
 
   return {

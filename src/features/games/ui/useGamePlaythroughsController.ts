@@ -8,7 +8,8 @@ import {
 import { createPlaythroughDraft } from "../domain/playthroughDraft";
 import type { GameDraftController } from "./gameEditorControllerTypes";
 import { UNKNOWN_GAME_RELATION } from "./gameEditorDraft";
-import type { GameEditorProps } from "./gameEditorTypes";
+import type { GameEditorProps, SavedMissionRelation } from "./gameEditorTypes";
+import type { Activity } from "../../../shared/kernel/quest";
 
 export function useGamePlaythroughsController({
   draft,
@@ -16,16 +17,16 @@ export function useGamePlaythroughsController({
   setTab,
   data,
   missionIntent,
-  onSave,
   onResolveMissionRelation,
-  onRemovePlaythrough,
   initialEditingPlaythroughId,
   initialSnapshot,
 }: GameDraftController &
-  Pick<
-    GameEditorProps,
-    "data" | "missionIntent" | "onSave" | "onResolveMissionRelation" | "onRemovePlaythrough"
-  > & {
+  Pick<GameEditorProps, "data" | "missionIntent"> & {
+    onResolveMissionRelation: (
+      activity: Activity,
+      missionId: string,
+      relation: SavedMissionRelation
+    ) => boolean;
     initialEditingPlaythroughId: string | null;
     initialSnapshot?: Journey[];
   }) {
@@ -85,17 +86,16 @@ export function useGamePlaythroughsController({
   }
 
   function savePlaythroughEdit() {
-    const stored = data.games.find(game => game.id === draft.id);
-    const saved = stored ? { ...stored, playthroughs: draft.playthroughs } : draft;
     if (missionIntent?.kind === "playthrough" && editingPlaythroughId) {
-      const playthrough = saved.playthroughs.find(item => item.id === editingPlaythroughId);
+      const playthrough = draft.playthroughs.find(item => item.id === editingPlaythroughId);
       if (!playthrough?.copyId) return;
-      onResolveMissionRelation(saved, missionIntent.mission.id, {
-        kind: "playthrough",
-        id: editingPlaythroughId,
-      });
-    } else if (stored) {
-      onSave(saved, false);
+      if (
+        !onResolveMissionRelation(draft, missionIntent.mission.id, {
+          kind: "playthrough",
+          id: editingPlaythroughId,
+        })
+      )
+        return;
     }
     setPlaythroughEditSnapshot(undefined);
     setEditingPlaythroughId(null);
@@ -117,7 +117,6 @@ export function useGamePlaythroughsController({
       ...current,
       playthroughs: current.playthroughs.filter(playthrough => playthrough.id !== playthroughId),
     }));
-    onRemovePlaythrough(draft.id, playthroughId);
     setPlaythroughEditSnapshot(undefined);
     setEditingPlaythroughId(current => (current === playthroughId ? null : current));
   }

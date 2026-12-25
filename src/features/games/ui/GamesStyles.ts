@@ -87,6 +87,11 @@ export const GamesScope = styled.div`
     width: 100%;
     margin-top: 8px;
   }
+  .creation-shortcuts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
   .editor-save-bar {
     position: sticky;
     bottom: 0;

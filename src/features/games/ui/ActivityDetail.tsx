@@ -7,6 +7,7 @@ import { ActivityCover } from "./ActivityCover";
 import { ActivityManagement } from "./ActivityManagement";
 import { ActivityExtras } from "./ActivityExtras";
 import styled from "styled-components";
+import type { GameEditorStart } from "./gameEditorTypes";
 
 const contentStatuses = {
   "not-started": "Pendiente",
@@ -35,6 +36,11 @@ const DetailGrid = styled.div`
     gap: 8px;
     overflow-wrap: anywhere;
   }
+  .creation-shortcuts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
   ul {
     padding-left: 20px;
     margin: 0;
@@ -47,6 +53,7 @@ export function ActivityDetail({
   onBack,
   onEdit,
   onActivate,
+  onManageRelations,
   onSave,
   onDuplicate,
   onCover,
@@ -56,6 +63,7 @@ export function ActivityDetail({
   onBack(): void;
   onEdit(): void;
   onActivate(): void;
+  onManageRelations?(start: GameEditorStart): void;
   onSave(game: Activity): void;
   onDuplicate?(): void;
   onCover?(cover: string | undefined): void;
@@ -103,12 +111,30 @@ export function ActivityDetail({
           <h3>
             {capitalizeTerm(terms.variants)} ({game.copies.length})
           </h3>
-          {!game.copies.length && <p>No hay {terms.variants}.</p>}
+          {onManageRelations && (
+            <div className="creation-shortcuts">
+              <Button
+                variant="primary"
+                size="compact"
+                onClick={() => onManageRelations({ tab: "copies", add: true })}
+              >
+                + Agregar {terms.variant}
+              </Button>
+              {!!game.copies.length && (
+                <Button size="compact" onClick={() => onManageRelations({ tab: "copies" })}>
+                  Administrar
+                </Button>
+              )}
+            </div>
+          )}
+          {!game.copies.length && (
+            <p>
+              Aún no has registrado cómo accedes a esta actividad. Puedes hacerlo cuando quieras.
+            </p>
+          )}
           {game.copies.map(copy => (
             <div key={copy.id}>
-              <strong>
-                {copy.library} · {copy.ownership}
-              </strong>
+              <strong>{[copy.library, copy.ownership].filter(Boolean).join(" · ")}</strong>
               <p>
                 {copy.device} · {activityStatusLabel(copy.status, terms)}
               </p>
@@ -119,7 +145,25 @@ export function ActivityDetail({
           <h3>
             {capitalizeTerm(terms.contents)} ({game.contents.length})
           </h3>
-          {!game.contents.length && <p>No hay {terms.contents}.</p>}
+          {onManageRelations && (
+            <div className="creation-shortcuts">
+              <Button
+                variant="primary"
+                size="compact"
+                onClick={() => onManageRelations({ tab: "contents", add: true })}
+              >
+                + Agregar {terms.content}
+              </Button>
+              {!!game.contents.length && (
+                <Button size="compact" onClick={() => onManageRelations({ tab: "contents" })}>
+                  Administrar
+                </Button>
+              )}
+            </div>
+          )}
+          {!game.contents.length && (
+            <p>Sin subdivisiones. Puedes agregarlas cuando las necesites.</p>
+          )}
           {game.contents.map(content => (
             <div key={content.id}>
               <strong>{content.title}</strong>
@@ -133,6 +177,11 @@ export function ActivityDetail({
           <h3>
             {capitalizeTerm(terms.journeys)} ({game.playthroughs.length})
           </h3>
+          {onManageRelations && (
+            <Button size="compact" onClick={() => onManageRelations({ tab: "playthroughs" })}>
+              Administrar {terms.journeys}
+            </Button>
+          )}
           {!game.playthroughs.length && <p>No hay {terms.journeys}.</p>}
           {game.playthroughs.map(play => (
             <div key={play.id}>

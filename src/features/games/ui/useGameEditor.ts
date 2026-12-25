@@ -1,12 +1,10 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import type React from "react";
 import type { Activity } from "../../../shared/kernel/quest";
-import { validCover } from "../../../shared/kernel/activityTools";
-import { nextGeneratedId } from "../../../shared/kernel/questSelectors";
-import { createPlaythroughDraft } from "../domain/playthroughDraft";
+import { readCreationCatalog, withCreationCatalog } from "../../../shared/kernel/creationDraft";
 import type { GameEditorTab } from "./gameEditorControllerTypes";
-import { createBlankCopy, createGameDraft } from "./gameEditorDraft";
-import type { GameEditorProps } from "./gameEditorTypes";
+import { initialGameEditor } from "./gameEditorInitial";
+import type { GameEditorProps, SavedMissionRelation } from "./gameEditorTypes";
 import { useGameContentsController } from "./useGameContentsController";
 import { useGameCopiesController } from "./useGameCopiesController";
 import { useGamePlaythroughsController } from "./useGamePlaythroughsController";
@@ -14,144 +12,98 @@ import { useGamePlaythroughsController } from "./useGamePlaythroughsController";
 export function useGameEditor({
   game,
   data,
+  start,
   missionIntent,
   onSave,
-  onCopyPlatformsChange,
+  createCatalogEntry,
   onResolveMissionRelation,
-  onRemoveContent,
-  onRemoveCopy,
-  onRemovePlaythrough,
 }: Pick<
   GameEditorProps,
   | "game"
   | "data"
+  | "start"
   | "missionIntent"
   | "onSave"
-  | "onCopyPlatformsChange"
+  | "createCatalogEntry"
   | "onResolveMissionRelation"
-  | "onRemoveContent"
-  | "onRemoveCopy"
-  | "onRemovePlaythrough"
 >) {
   const isNew = !game;
-  const initial = useMemo(() => createGameDraft(data, game), [data, game]);
-  const editorInitial = useMemo(() => {
-    const draft = structuredClone(initial);
-    const copyIds = data.games.flatMap(item => item.copies.map(copy => copy.id));
-    const playthroughIds = data.games.flatMap(item =>
-      item.playthroughs.map(playthrough => playthrough.id)
-    );
+  const [originalActivity] = useState(() => structuredClone(game));
+  const [originalCatalog] = useState(() => structuredClone(readCreationCatalog(data)));
+  const [catalog, setCatalog] = useState(originalCatalog);
+  const [initial] = useState(() => initialGameEditor(data, game, start, missionIntent));
+  const [draft, setDraft] = useState<Activity>(initial.draft);
+  const [tab, setTab] = useState<GameEditorTab>(initial.tab);
+  const [error, setError] = useState("");
+  const editorData = withCreationCatalog(data, catalog);
+  const directAdd = Boolean(
+    game && start?.add && (start.tab === "copies" || start.tab === "contents")
+  );
+  const shared = { draft, setDraft, setTab, data: editorData };
 
-    if (missionIntent?.kind === "copy") {
-      const copy = createBlankCopy(data, nextGeneratedId("C", copyIds));
-      return {
-        draft: { ...draft, copies: [copy, ...draft.copies] },
-        tab: "copies" as const,
-        editingCopyId: copy.id,
-        editingPlaythroughId: null,
-        copySnapshot: structuredClone({
-          copies: draft.copies,
-          playthroughs: draft.playthroughs,
-        }),
-        playthroughSnapshot: undefined,
-      };
+  function transaction(activity: Activity) {
+    return { activity, originalActivity, catalog, originalCatalog };
+  }
+  function save(activity: Activity) {
+    try {
+      onSave(transaction(activity));
+      return true;
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "No se pudieron guardar los cambios.");
+      return false;
     }
-
-    if (missionIntent?.kind === "playthrough") {
-      const playthrough = createPlaythroughDraft(data, draft, {
-        id: nextGeneratedId("P", playthroughIds),
-        preferredCopyId: missionIntent.mission.copyId,
-        contentId: missionIntent.mission.contentId,
-        startedAt: missionIntent.mission.startedAt,
-      });
-      return {
-        draft: playthrough
-          ? { ...draft, playthroughs: [playthrough, ...draft.playthroughs] }
-          : draft,
-        tab: "playthroughs" as const,
-        editingCopyId: null,
-        editingPlaythroughId: playthrough?.id ?? null,
-        copySnapshot: undefined,
-        playthroughSnapshot: structuredClone(draft.playthroughs),
-      };
+  }
+  function resolveMissionRelation(
+    activity: Activity,
+    missionId: string,
+    relation: SavedMissionRelation
+  ) {
+    try {
+      onResolveMissionRelation(transaction(activity), missionId, relation);
+      return true;
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "No se pudo vincular la relación.");
+      return false;
     }
-
-    return {
-      draft,
-      tab: "general" as const,
-      editingCopyId: null,
-      editingPlaythroughId: null,
-      copySnapshot: undefined,
-      playthroughSnapshot: undefined,
-    };
-  }, [data, initial, missionIntent]);
-  const [draft, setDraft] = useState<Activity>(editorInitial.draft);
-  const [tab, setTab] = useState<GameEditorTab>(editorInitial.tab);
-  const shared = { draft, setDraft, setTab };
+  }
   const contents = useGameContentsController({
     ...shared,
-    data,
-    onSave,
-    onRemoveContent,
+    initialEditingContentId: initial.contentId,
+    initialSnapshot: initial.contentSnapshot,
+    onDirectSave: directAdd ? save : undefined,
   });
   const copies = useGameCopiesController({
     ...shared,
-    data,
+    catalog,
+    setCatalog,
+    createCatalogEntry,
     missionIntent,
-    onSave,
-    onCopyPlatformsChange,
-    onResolveMissionRelation,
-    onRemoveCopy,
-    initialEditingCopyId: editorInitial.editingCopyId,
-    initialSnapshot: editorInitial.copySnapshot,
+    onResolveMissionRelation: resolveMissionRelation,
+    initialEditingCopyId: initial.copyId ?? null,
+    initialSnapshot: initial.copySnapshot,
+    onDirectSave: directAdd ? save : undefined,
   });
   const playthroughs = useGamePlaythroughsController({
     ...shared,
-    data,
     missionIntent,
-    onSave,
-    onResolveMissionRelation,
-    onRemovePlaythrough,
-    initialEditingPlaythroughId: editorInitial.editingPlaythroughId,
-    initialSnapshot: editorInitial.playthroughSnapshot,
+    onResolveMissionRelation: resolveMissionRelation,
+    initialEditingPlaythroughId: initial.journeyId ?? null,
+    initialSnapshot: initial.playthroughSnapshot,
   });
 
   function patch<K extends keyof Activity>(key: K, value: Activity[K]) {
     setDraft(current => ({ ...current, [key]: value }));
   }
-
+  const relationEditing = Boolean(
+    contents.editingContentId || copies.editingCopyId || playthroughs.editingPlaythroughId
+  );
   function submit(event: React.FormEvent) {
     event.preventDefault();
-    if (
-      draft.title.trim() &&
-      (!draft.cover || validCover(draft.cover)) &&
-      !contents.editingContentId &&
-      !copies.editingCopyId &&
-      !playthroughs.editingPlaythroughId
-    ) {
-      const contents =
-        isNew && !draft.contents.length
-          ? [
-              {
-                id: "main-campaign",
-                title: "Contenido principal",
-                type: "campaign" as const,
-                status: "not-started" as const,
-                notes: "",
-              },
-            ]
-          : draft.contents;
-      onSave(
-        {
-          ...draft,
-          contents,
-          title: draft.title.trim(),
-          tags: [...new Set(draft.tags.map(tag => tag.trim()).filter(Boolean))],
-        },
-        true
-      );
-    }
+    if (!relationEditing && draft.title.trim()) save(draft);
   }
+  const dirty =
+    JSON.stringify(draft) !== JSON.stringify(initial.draft) ||
+    JSON.stringify(catalog) !== JSON.stringify(originalCatalog);
 
   return {
     isNew,
@@ -161,6 +113,11 @@ export function useGameEditor({
     setTab,
     patch,
     submit,
+    editorData,
+    dirty,
+    directAdd,
+    error,
+    relationEditing,
     ...contents,
     ...copies,
     ...playthroughs,

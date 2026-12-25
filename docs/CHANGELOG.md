@@ -1,5 +1,11 @@
 # Changelog
 
+## En desarrollo — refactorización de creación, bloque 2 (24-12-2026)
+
+- Alta mínima sin contenido artificial, acciones contextuales de copias y contenidos, altas inline y agregado rápido reutilizando el mismo editor.
+- Transacción de creación sobre el núcleo objetivo: catálogos en borrador, cancelación sin efectos parciales, guardado persistente y deshacer único.
+- Pruebas del flujo con React y documentación del inventario de corte. Todavía en rama independiente, sin migrar ni publicar.
+
 ## En desarrollo — refactorización de creación, bloque 1 (24-12-2026)
 
 - Núcleo objetivo con actividad mínima, accesos/contenidos opcionales, recorridos canónicos, misiones derivadas, agenda opcional, historial y comprobación de invariantes.

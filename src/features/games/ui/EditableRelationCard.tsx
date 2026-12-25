@@ -7,7 +7,6 @@ import {
   RelationBadges,
   RelationCard,
   RelationHeader,
-  RelationId,
 } from "../../../shared/ui";
 
 export function EditableRelationCard({
@@ -25,6 +24,9 @@ export function EditableRelationCard({
   onDiscard,
   saveDisabled = false,
   editDisabled = false,
+  saveLabel = "Guardar y cerrar",
+  discardLabel = "Cerrar sin guardar",
+  canRemove = true,
 }: {
   editing: boolean;
   identifier: string;
@@ -40,6 +42,9 @@ export function EditableRelationCard({
   onDiscard(): void;
   saveDisabled?: boolean;
   editDisabled?: boolean;
+  saveLabel?: string;
+  discardLabel?: string;
+  canRemove?: boolean;
 }) {
   const [confirmingRemoval, setConfirmingRemoval] = useState(false);
 
@@ -53,7 +58,6 @@ export function EditableRelationCard({
       <RelationCard $editing={editing} data-reorder-id={identifier}>
         <RelationHeader>
           <div>
-            <RelationId>{identifier}</RelationId>
             <strong>{title}</strong>
           </div>
           {badges && <RelationBadges>{badges}</RelationBadges>}
@@ -64,15 +68,17 @@ export function EditableRelationCard({
         <RelationActions $split={editing}>
           {editing ? (
             <>
-              <Button variant="danger" size="compact" onClick={() => setConfirmingRemoval(true)}>
-                Eliminar {itemLabel}
-              </Button>
+              {canRemove && (
+                <Button variant="danger" size="compact" onClick={() => setConfirmingRemoval(true)}>
+                  Eliminar {itemLabel}
+                </Button>
+              )}
               <div className="relation-save-actions">
                 <Button size="compact" onClick={onDiscard}>
-                  Cerrar sin guardar
+                  {discardLabel}
                 </Button>
                 <Button variant="primary" size="compact" disabled={saveDisabled} onClick={onSave}>
-                  Guardar y cerrar
+                  {saveLabel}
                 </Button>
               </div>
             </>

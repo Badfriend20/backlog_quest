@@ -8,21 +8,28 @@ import { useVocabulary, capitalizeTerm as capitalizeFirst } from "../../../share
 export function GameCopiesPanel({
   data,
   editor,
+  onDirectCancel,
 }: {
   data: QuestData;
   editor: GameEditorController;
+  onDirectCancel?: () => void;
 }) {
   const terms = useVocabulary();
   const { draft, setShowQuickOptions, quickPresets, addBlankCopy, addCopyFromPreset } = editor;
+  if (editor.directAdd) {
+    const copy = draft.copies.find(item => item.id === editor.editingCopyId);
+    return copy ? (
+      <GameCopyCard data={data} copy={copy} editor={editor} onDirectCancel={onDirectCancel} />
+    ) : null;
+  }
   return (
     <Stack as="section" className="editor-panel">
       <div className="relation-toolbar">
         <div>
-          <Eyebrow>{terms.variants.toUpperCase()} Y VERSIONES</Eyebrow>
           <h3>
             {capitalizeFirst(terms.variants)} · {draft.title || terms.activity}
           </h3>
-          <p>Consulta cada {terms.variant} y abre su edición cuando sea necesario.</p>
+          <p>Registra cómo puedes acceder a {terms.activity}. No es necesario hacerlo ahora.</p>
         </div>
         <div>
           <Button variant="primary" disabled={Boolean(editor.editingCopyId)} onClick={addBlankCopy}>
@@ -35,12 +42,13 @@ export function GameCopiesPanel({
           <div>
             <Eyebrow>AGREGADO RÁPIDO</Eyebrow>
             <h3>Configuraciones usadas recientemente</h3>
-            <p>
-              Se generan desde {terms.channel} y {terms.accessMethod}. Guardar cambios mueve sus
-              combinaciones al frente.
-            </p>
+            <p>Agrega una configuración conocida al borrador con un toque.</p>
           </div>
-          <Button size="compact" onClick={() => setShowQuickOptions(true)}>
+          <Button
+            size="compact"
+            disabled={Boolean(editor.editingCopyId)}
+            onClick={() => setShowQuickOptions(true)}
+          >
             Configurar
           </Button>
         </div>
@@ -72,13 +80,15 @@ export function GameCopiesPanel({
       </section>
       {!draft.copies.length && (
         <EmptyState>
-          No hay {terms.variants}. Registra al menos una opción antes de activar {terms.mission}.
+          No hay {terms.variants}. Puedes agregar una ahora o guardar y hacerlo después.
         </EmptyState>
       )}
       <div className="relation-card-list">
-        {draft.copies.map(copy => (
-          <GameCopyCard key={copy.id} data={data} copy={copy} editor={editor} />
-        ))}
+        {draft.copies
+          .filter(copy => !editor.editingCopyId || copy.id === editor.editingCopyId)
+          .map(copy => (
+            <GameCopyCard key={copy.id} data={data} copy={copy} editor={editor} />
+          ))}
       </div>
     </Stack>
   );

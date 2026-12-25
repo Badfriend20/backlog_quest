@@ -3,7 +3,6 @@ import type { QuestData, QuickVariantPreset } from "../../../shared/kernel/quest
 import {
   CROSS_COPY_PROGRESS_HELP,
   CROSS_COPY_PROGRESS_OPTIONS,
-  accessMethodOptions,
   getSlotLabel,
   quickCopyKey,
   quickCopyLabel,
@@ -37,7 +36,7 @@ export function QuickCopyModal({
   const platforms = data.catalogs.platforms.filter(platform => platform.active);
   const [platformId, setPlatformId] = useState(platforms[0]?.id ?? "");
   const library = platforms.find(platform => platform.id === platformId)?.name ?? "";
-  const ownershipOptions = accessMethodOptions(data.catalogs.ownership);
+  const ownershipOptions = ["", ...data.catalogs.ownership];
   const [ownership, setOwnership] = useState(ownershipOptions[0]);
   const [priority, setPriority] = useState("Media");
   const [idealSession, setIdealSession] = useState(getSlotLabel(data, "flexible"));
@@ -107,7 +106,9 @@ export function QuickCopyModal({
             <span>{capitalizeTerm(terms.accessMethod)}</span>
             <select value={ownership} onChange={event => setOwnership(event.target.value)}>
               {ownershipOptions.map(item => (
-                <option key={item}>{item}</option>
+                <option key={item} value={item}>
+                  {item || "Sin especificar"}
+                </option>
               ))}
             </select>
           </label>

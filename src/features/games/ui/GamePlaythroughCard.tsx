@@ -86,6 +86,7 @@ export function GamePlaythroughCard({
       onEdit={() => beginPlaythroughEdit(play.id)}
       onRemove={() => removePlaythrough(play.id)}
       onSave={savePlaythroughEdit}
+      saveLabel="Listo"
       onDiscard={discardPlaythroughEdit}
       summary={
         <>

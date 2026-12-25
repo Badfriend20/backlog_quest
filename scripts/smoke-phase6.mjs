@@ -216,18 +216,13 @@ try {
     const modal = p.getByRole("dialog");
     await modal.getByRole("heading", { name: "Agregar " + noun, exact: true }).waitFor();
     await modal.getByPlaceholder("Nombre de " + noun, { exact: true }).fill("Registro fase seis");
-    await modal.getByRole("button", { name: "Edición avanzada", exact: true }).click();
+    await modal.getByRole("button", { name: "Más datos", exact: true }).click();
     assert.ok(
       (await modal.getByRole("tab").nth(1).textContent())
         .toLowerCase()
         .includes(variantPlural.toLowerCase())
     );
-    assert.ok(
-      (await modal.getByRole("tab").nth(2).textContent())
-        .toLowerCase()
-        .includes(journeyPlural.toLowerCase())
-    );
-    await modal.getByRole("button", { name: "Crear " + noun, exact: true }).click();
+    await modal.getByRole("button", { name: "Crear", exact: true }).click();
     await p.waitForFunction(
       title =>
         JSON.parse(localStorage.getItem("backlog-quest:data:v2")).games.some(
@@ -238,6 +233,16 @@ try {
     const after = await p.evaluate(() => JSON.parse(localStorage.getItem("backlog-quest:data:v2")));
     assert.equal(after.games.find(g => g.title === "Registro fase seis").type, heading);
     assert.ok(data.games.every(g => after.games.some(a => a.id === g.id)));
+    assert.equal(after.games.find(g => g.title === "Registro fase seis").contents.length, 0);
+    const view = p.getByRole("dialog");
+    const target = data.games.find(game => !game.private && !game.archived);
+    await p.getByRole("button", { name: "Abrir " + target.title, exact: true }).click();
+    await p.getByRole("button", { name: "Editar " + noun, exact: true }).click();
+    assert.ok(
+      (await view.getByRole("tab").nth(3).textContent())
+        .toLowerCase()
+        .includes(journeyPlural.toLowerCase())
+    );
     await ctx.close();
   }
   console.log(

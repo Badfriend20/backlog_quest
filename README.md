@@ -54,6 +54,7 @@ aplicación importa y normaliza respaldos compatibles con el formato actual (`sc
 - [Creación y relaciones](docs/CREATION_AND_RELATIONS.md): mapa del modelo y guía de uso actual.
 - [Auditoría de creación y relaciones](docs/CREATION_UX_AUDIT.md): problemas reproducidos y prioridades.
 - [Plan de autonomía de creación](docs/CREATION_UX_ROADMAP.md): fases y casos de aceptación.
+- [Creación contextual](docs/CREATION_FLOW.md): contrato de borradores, altas y guardado en la rama de trabajo.
 - [Modelo objetivo](docs/CREATION_DOMAIN_MODEL.md) y [seguimiento](docs/CREATION_PROGRESS.md): contrato en desarrollo, recorrido de trabajo y límites.
 - [Estilos y temas](docs/STYLING.md): propiedad visual, temas y comportamiento responsivo.
 - [Modo offline y caché](docs/OFFLINE_AND_CACHE.md): PWA, Workbox y actualizaciones.

@@ -1,11 +1,16 @@
 import { useState } from "react";
 import { ThemeProvider } from "styled-components";
-import type { AppView, QuestData, Activity } from "../../../shared/kernel/quest";
+import type { AppView, QuestData } from "../../../shared/kernel/quest";
 import { editActivities } from "../../../shared/kernel/activityTools";
 import { findScheduleConflicts } from "../../../shared/kernel/schedule";
 import { getThemeColors, themeStyle, useSystemTheme } from "../../settings";
 import { VocabularyProvider } from "../../../shared/vocabulary";
-import { GameEditor, type GameEditorMissionIntent, type SavedMissionRelation } from "../../games";
+import {
+  GameEditor,
+  type GameEditorMissionIntent,
+  type GameEditorStart,
+  type SavedMissionRelation,
+} from "../../games";
 import { useFontScale } from "./useFontScale";
 import { useViewPresentation } from "./useViewPresentation";
 import { useAppRoute } from "./useAppRoute";
@@ -17,16 +22,12 @@ import { recommendationMoveMessage, useQueueMode } from "../../queue";
 import type { BacklogStorage } from "../application/ports";
 import { moveRecommendation } from "../application/recommendationMovement";
 import { useBacklogCommands } from "../application/useBacklogCommands";
+import type { CreationTransaction } from "../../../shared/kernel/creationDraft";
+import { createCatalogEntry } from "../application/creationCatalog";
+import { applyCreationTransaction } from "../application/creationTransaction";
 import { createCatalogCommands } from "../application/catalogCommands";
 import { createMissionActions } from "../application/missionActions";
-import {
-  appendGame,
-  linkMissionRelation,
-  removeCopy,
-  removeGameContent,
-  removePlaythrough,
-  replaceGame,
-} from "../application/backlogMutations";
+import { linkMissionRelation } from "../application/backlogMutations";
 import { BacklogView } from "./BacklogView";
 import {
   activateMission,
@@ -64,6 +65,7 @@ export function BacklogQuestApp({
   const [selectedGameId, setSelectedGameId] = useState<string | null>(null);
   const [gameEditorIntent, setGameEditorIntent] = useState<GameEditorMissionIntent>();
   const [creatingGame, setCreatingGame] = useState(false);
+  const [editorStart, setEditorStart] = useState<GameEditorStart>();
   const [completionMissionId, setCompletionMissionId] = useState<string | null>(null);
   const [missionEditor, setMissionEditor] = useState<MissionEditorState>(null);
   const selectedGame = data.games.find(game => game.id === selectedGameId) ?? null;
@@ -75,23 +77,32 @@ export function BacklogQuestApp({
     setView(nextView);
     commands.update(current => updatePreferences(current, { activeView: nextView }));
   }
-  function updateGame(updated: Activity, closeEditor: boolean) {
-    commands.commit(
-      current => replaceGame(current, updated),
-      "Actividad, modalidades y recorridos actualizados localmente."
-    );
-    if (closeEditor) {
-      setSelectedGameId(null);
-      setCreatingGame(false);
-    }
-  }
-  function addGame(game: Activity, closeEditor: boolean) {
-    commands.commit(
-      current => appendGame(current, game),
-      "Actividad agregada al catálogo y al final de la lista."
-    );
+  function closeGameEditor() {
+    setSelectedGameId(null);
     setCreatingGame(false);
-    setSelectedGameId(closeEditor ? null : game.id);
+    setGameEditorIntent(undefined);
+    setEditorStart(undefined);
+  }
+  function openNewGame() {
+    setEditorStart(undefined);
+    setGameEditorIntent(undefined);
+    setSelectedGameId(null);
+    setCreatingGame(true);
+  }
+  function openGameEditor(gameId: string, start?: GameEditorStart) {
+    setCreatingGame(false);
+    setGameEditorIntent(undefined);
+    setEditorStart(start);
+    setSelectedGameId(gameId);
+  }
+  function saveGame(transaction: CreationTransaction) {
+    commands.commitPersisted(
+      current => applyCreationTransaction(current, transaction),
+      transaction.originalActivity
+        ? "Cambios guardados."
+        : "Actividad agregada al catálogo y a la lista."
+    );
+    closeGameEditor();
   }
   const { updatePlatforms, updateCopyPlatforms, updateOwnershipCatalog } = createCatalogCommands(
     commands.commit
@@ -104,6 +115,7 @@ export function BacklogQuestApp({
       commands.notify("Agrega una modalidad y un contenido antes de crear un recorrido.");
       return;
     }
+    setEditorStart(undefined);
     setCreatingGame(false);
     setGameEditorIntent({ kind, mission });
     setSelectedGameId(game.id);
@@ -111,9 +123,7 @@ export function BacklogQuestApp({
 
   function openContentManager(gameId: string) {
     setMissionEditor(null);
-    setCreatingGame(false);
-    setGameEditorIntent(undefined);
-    setSelectedGameId(gameId);
+    openGameEditor(gameId, { tab: "contents" });
   }
 
   function manageMissionContents(missionId: string) {
@@ -122,18 +132,22 @@ export function BacklogQuestApp({
   }
 
   function resolveMissionRelation(
-    updatedGame: Activity,
+    transaction: CreationTransaction,
     missionId: string,
     relation: SavedMissionRelation
   ) {
-    commands.commit(
-      current => linkMissionRelation(replaceGame(current, updatedGame), missionId, relation),
+    commands.commitPersisted(
+      current => {
+        const prepared = applyCreationTransaction(current, transaction);
+        const linked = linkMissionRelation(prepared, missionId, relation);
+        if (linked === prepared) throw new Error("No se pudo vincular la relación a la misión.");
+        return linked;
+      },
       relation.kind === "copy"
         ? "Modalidad agregada y vinculada a la misión."
         : "Recorrido agregado y vinculado a la misión."
     );
-    setGameEditorIntent(undefined);
-    setSelectedGameId(null);
+    closeGameEditor();
   }
 
   const sharedActions = createMissionActions(data, commands.commit, {
@@ -178,7 +192,7 @@ export function BacklogQuestApp({
                 onPreferencesChange={(patch, message) =>
                   commands.commit(current => updatePreferences(current, patch), message, false)
                 }
-                onCreateGame={() => setCreatingGame(true)}
+                onCreateGame={openNewGame}
               />
               {detail && (
                 <AppActivityDetail
@@ -186,7 +200,8 @@ export function BacklogQuestApp({
                   game={detail}
                   commands={commands}
                   onBack={closeDetail}
-                  onEdit={() => setSelectedGameId(detail.id)}
+                  onEdit={() => openGameEditor(detail.id)}
+                  onManageRelations={start => openGameEditor(detail.id, start)}
                   onActivate={() => setMissionEditor({ missionId: null, gameId: detail.id })}
                 />
               )}
@@ -200,7 +215,7 @@ export function BacklogQuestApp({
                   storage={storage}
                   onOpenView={changeView}
                   onSelectGame={openDetail}
-                  onCreateGame={() => setCreatingGame(true)}
+                  onCreateGame={openNewGame}
                   onBulkEdit={(ids, patch) =>
                     commands.commit(
                       current => editActivities(current, ids, patch),
@@ -266,32 +281,11 @@ export function BacklogQuestApp({
                 onPreferencesChange={(patch, message) =>
                   commands.commit(current => updatePreferences(current, patch), message, false)
                 }
-                onClose={() => {
-                  setSelectedGameId(null);
-                  setCreatingGame(false);
-                  setGameEditorIntent(undefined);
-                }}
-                onSave={selectedGame ? updateGame : addGame}
-                onCopyPlatformsChange={updateCopyPlatforms}
+                onClose={closeGameEditor}
+                start={editorStart}
+                createCatalogEntry={createCatalogEntry}
+                onSave={saveGame}
                 onResolveMissionRelation={resolveMissionRelation}
-                onRemoveContent={(gameId, contentId) =>
-                  commands.commit(
-                    current => removeGameContent(current, gameId, contentId),
-                    "Contenido eliminado; misiones y recorridos conservaron su descripción histórica."
-                  )
-                }
-                onRemoveCopy={(gameId, copyId) =>
-                  commands.commit(
-                    current => removeCopy(current, gameId, copyId),
-                    "Modalidad eliminada; las misiones y recorridos vinculados permanecen desacoplados."
-                  )
-                }
-                onRemovePlaythrough={(gameId, playthroughId) =>
-                  commands.commit(
-                    current => removePlaythrough(current, gameId, playthroughId),
-                    "Recorrido eliminado; las misiones vinculadas permanecen sin recorrido."
-                  )
-                }
               />
             )}
             {completionMission && (

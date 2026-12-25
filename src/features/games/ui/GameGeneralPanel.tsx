@@ -4,7 +4,6 @@ import type { QuestData } from "../../../shared/kernel/quest";
 import { CheckRow, FormGrid } from "../../../shared/ui";
 import { getSlotLabel } from "../../../shared/kernel/questSelectors";
 import type { GameEditorController } from "./useGameEditor";
-import { GameContentsSection } from "./GameContentsSection";
 import { CoverField } from "./CoverField";
 import { activityStatusLabel, capitalizeTerm, useVocabulary } from "../../../shared/vocabulary";
 
@@ -159,7 +158,6 @@ export function GameGeneralPanel({
           onChange={event => patch("notes", event.target.value)}
         />
       </label>
-      <GameContentsSection editor={editor} />
       <fieldset className="wide-field planning-fields">
         <legend>Planificación</legend>
         <FormGrid $compact>

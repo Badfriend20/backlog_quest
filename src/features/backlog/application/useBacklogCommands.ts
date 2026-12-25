@@ -70,6 +70,15 @@ export function useBacklogCommands(initialData: QuestData, storage: BacklogStora
     setNotification({ message, undo: canUndo });
   }
 
+  /** Validate and persist a complete draft before closing its editor. A failed write leaves UI state unchanged. */
+  function commitPersisted(updater: (current: QuestData) => QuestData, message: string) {
+    const previous = latest.current;
+    const next = updater(previous);
+    if (next === previous) return;
+    storage.save(next);
+    commit(() => next, message);
+  }
+
   function notify(message: string) {
     setNotification({ message, undo: false });
   }
@@ -86,6 +95,7 @@ export function useBacklogCommands(initialData: QuestData, storage: BacklogStora
         ...current.preferences,
         quickCopyPresets: undoSnapshot.preferences.quickCopyPresets,
         quickCopyPresetsReady: undoSnapshot.preferences.quickCopyPresetsReady,
+        ownershipDisplayRules: undoSnapshot.preferences.ownershipDisplayRules,
       },
     }));
     setUndoSnapshots(previous => previous.slice(0, -1));
@@ -172,6 +182,7 @@ export function useBacklogCommands(initialData: QuestData, storage: BacklogStora
     demoActive: Boolean(demoSnapshot),
     update,
     commit,
+    commitPersisted,
     notify,
     dismissNotification,
     undo,

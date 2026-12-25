@@ -8,9 +8,16 @@ import {
   nextGeneratedId,
   selectExistingQuickCopyKeys,
   selectQuickCopyPresets,
+  resolveCopyPlatform,
 } from "../../../shared/kernel/questSelectors";
 import { createGameCopyFromPreset } from "../domain/quickCopy";
-import { addChannel } from "../../../shared/kernel/channelCatalog";
+import type { Dispatch, SetStateAction } from "react";
+import {
+  withCreationCatalog,
+  type CreationCatalog,
+  type CreateCatalogEntry,
+} from "../../../shared/kernel/creationDraft";
+import type { SavedMissionRelation } from "./gameEditorTypes";
 import type { GameDraftController } from "./gameEditorControllerTypes";
 import { createBlankCopy, UNKNOWN_GAME_RELATION } from "./gameEditorDraft";
 import type { GameEditorProps } from "./gameEditorTypes";
@@ -21,22 +28,24 @@ export function useGameCopiesController({
   setTab,
   data,
   missionIntent,
-  onSave,
-  onCopyPlatformsChange,
+  catalog,
+  setCatalog,
+  createCatalogEntry,
   onResolveMissionRelation,
-  onRemoveCopy,
+  onDirectSave,
   initialEditingCopyId,
   initialSnapshot,
 }: GameDraftController &
-  Pick<
-    GameEditorProps,
-    | "data"
-    | "missionIntent"
-    | "onSave"
-    | "onCopyPlatformsChange"
-    | "onResolveMissionRelation"
-    | "onRemoveCopy"
-  > & {
+  Pick<GameEditorProps, "data" | "missionIntent"> & {
+    catalog: CreationCatalog;
+    setCatalog: Dispatch<SetStateAction<CreationCatalog>>;
+    createCatalogEntry: CreateCatalogEntry;
+    onResolveMissionRelation: (
+      activity: Activity,
+      missionId: string,
+      relation: SavedMissionRelation
+    ) => boolean;
+    onDirectSave?: (activity: Activity) => boolean;
     initialEditingCopyId: string | null;
     initialSnapshot?: Pick<Activity, "copies" | "playthroughs">;
   }) {
@@ -44,6 +53,9 @@ export function useGameCopiesController({
   const [copyEditSnapshot, setCopyEditSnapshot] = useState<
     Pick<Activity, "copies" | "playthroughs"> | undefined
   >(initialSnapshot);
+  const [catalogSnapshot, setCatalogSnapshot] = useState<CreationCatalog | undefined>(
+    initialEditingCopyId ? catalog : undefined
+  );
   const [showQuickOptions, setShowQuickOptions] = useState(false);
   const [sessionPresets, setSessionPresets] = useState<QuickVariantPreset[]>([]);
   const missionCopyIds = useMemo(
@@ -54,7 +66,11 @@ export function useGameCopiesController({
     [data.missions, draft.id]
   );
   const quickPresets = useMemo(
-    () => selectQuickCopyPresets(data, sessionPresets),
+    () =>
+      selectQuickCopyPresets(data, sessionPresets).filter(
+        preset =>
+          resolveCopyPlatform(data.catalogs.platforms, preset.platformId, preset.library)?.active
+      ),
     [data, sessionPresets]
   );
   const existingQuickKeys = useMemo(
@@ -77,6 +93,7 @@ export function useGameCopiesController({
   }
 
   function beginCopy(copy: ActivityVariant) {
+    setCatalogSnapshot(catalog);
     setCopyEditSnapshot(
       structuredClone({ copies: draft.copies, playthroughs: draft.playthroughs })
     );
@@ -90,14 +107,25 @@ export function useGameCopiesController({
   }
 
   function addCopyFromPreset(preset: QuickVariantPreset) {
-    const allowed = new Set(compatibleResourceIds(data, preset.platformId));
+    const channel = resolveCopyPlatform(data.catalogs.platforms, preset.platformId, preset.library);
+    const allowed = new Set(compatibleResourceIds(data, channel?.id));
     const deviceIds = preset.deviceIds.filter(id => allowed.has(id));
     const copy = createGameCopyFromPreset(
-      { ...preset, deviceIds },
+      { ...preset, platformId: channel?.id, library: channel?.name ?? preset.library, deviceIds },
       nextCopyId(),
       getSlotLabel(data, "flexible")
     );
-    beginCopy({ ...copy, device: deviceLabel(data, deviceIds) });
+    const prepared = { ...copy, deviceIds, device: deviceLabel(data, deviceIds) };
+    // A preset with changed compatibility must be reviewed, not silently accepted.
+    if (
+      deviceIds.length !== preset.deviceIds.length ||
+      !copy.platformId ||
+      (copy.ownership && !catalog.accessMethods.includes(copy.ownership))
+    ) {
+      beginCopy(prepared);
+    } else {
+      setDraft(current => ({ ...current, copies: [...current.copies, prepared] }));
+    }
     setSessionPresets(current => [preset, ...current.filter(item => item.key !== preset.key)]);
     setShowQuickOptions(false);
   }
@@ -123,7 +151,7 @@ export function useGameCopiesController({
   }
 
   function updateCopyPlatform(copyId: string, platformId: string) {
-    const platform = data.catalogs.platforms.find(item => item.id === platformId);
+    const platform = catalog.channels.find(item => item.id === platformId);
     const copy = draft.copies.find(item => item.id === copyId);
     const allowed = new Set(compatibleResourceIds(data, platform?.id));
     const deviceIds = copyDeviceIds(data, copy).filter(id => allowed.has(id));
@@ -132,13 +160,33 @@ export function useGameCopiesController({
   }
 
   function addCopyPlatform(copyId: string, name: string) {
-    const result = addChannel(data.catalogs.platforms, name);
-    onCopyPlatformsChange(result.channels);
-    updateCopy(copyId, { platformId: result.channel.id, library: result.channel.name });
+    const result = createCatalogEntry(catalog, "channel", name);
+    setCatalog(result.catalog);
+    const allowed = new Set(
+      compatibleResourceIds(withCreationCatalog(data, result.catalog), result.id)
+    );
+    const copy = draft.copies.find(item => item.id === copyId);
+    const deviceIds = copyDeviceIds(data, copy).filter(id => allowed.has(id));
+    updateCopy(copyId, { platformId: result.id, library: result.name });
+    updateCopyDevices(copyId, deviceIds);
   }
 
-  function updateCopyDevices(copyId: string, deviceIds: string[]) {
-    updateCopy(copyId, { deviceIds, device: deviceLabel(data, deviceIds) });
+  function addCopyMethod(copyId: string, name: string) {
+    const result = createCatalogEntry(catalog, "accessMethod", name);
+    setCatalog(result.catalog);
+    updateCopy(copyId, { ownership: result.name });
+  }
+
+  function addCopyResource(copyId: string, name: string) {
+    const copy = draft.copies.find(item => item.id === copyId);
+    const result = createCatalogEntry(catalog, "resource", name, copy?.platformId);
+    setCatalog(result.catalog);
+    const deviceIds = [...new Set([...copyDeviceIds(data, copy), result.id])];
+    updateCopyDevices(copyId, deviceIds, withCreationCatalog(data, result.catalog));
+  }
+
+  function updateCopyDevices(copyId: string, deviceIds: string[], selectedData = data) {
+    updateCopy(copyId, { deviceIds, device: deviceLabel(selectedData, deviceIds) });
     setDraft(current => ({
       ...current,
       playthroughs: current.playthroughs.map(playthrough => {
@@ -156,6 +204,7 @@ export function useGameCopiesController({
   }
 
   function beginCopyEdit(copyId: string) {
+    setCatalogSnapshot(catalog);
     setCopyEditSnapshot(
       structuredClone({ copies: draft.copies, playthroughs: draft.playthroughs })
     );
@@ -164,24 +213,24 @@ export function useGameCopiesController({
 
   function saveCopyEdit() {
     const copy = draft.copies.find(item => item.id === editingCopyId);
-    if (!copy?.platformId || !copy.library.trim()) return;
-    const stored = data.games.find(game => game.id === draft.id);
-    const saved = stored
-      ? { ...stored, copies: draft.copies, playthroughs: draft.playthroughs }
-      : draft;
+    if (!copy || (!copy.platformId && !copy.ownership.trim())) return;
     if (missionIntent?.kind === "copy" && editingCopyId) {
-      onResolveMissionRelation(saved, missionIntent.mission.id, {
-        kind: "copy",
-        id: editingCopyId,
-      });
-    } else if (stored) {
-      onSave(saved, false);
-    }
+      if (
+        !onResolveMissionRelation(draft, missionIntent.mission.id, {
+          kind: "copy",
+          id: editingCopyId,
+        })
+      )
+        return;
+    } else if (onDirectSave && !onDirectSave(draft)) return;
+    setCatalogSnapshot(undefined);
     setCopyEditSnapshot(undefined);
     setEditingCopyId(null);
   }
 
   function discardCopyEdit() {
+    if (catalogSnapshot) setCatalog(catalogSnapshot);
+    setCatalogSnapshot(undefined);
     if (copyEditSnapshot) {
       setDraft(current => ({ ...current, ...structuredClone(copyEditSnapshot) }));
     }
@@ -200,8 +249,6 @@ export function useGameCopiesController({
     const copies = [...draft.copies];
     [copies[index], copies[target]] = [copies[target], copies[index]];
     setDraft(current => ({ ...current, copies }));
-    const stored = data.games.find(game => game.id === draft.id);
-    if (stored) onSave({ ...stored, copies }, false);
   }
   function removeCopy(copyId: string) {
     setDraft(current => ({
@@ -211,7 +258,6 @@ export function useGameCopiesController({
         playthrough.copyId === copyId ? { ...playthrough, copyId: undefined } : playthrough
       ),
     }));
-    onRemoveCopy(draft.id, copyId);
     setCopyEditSnapshot(undefined);
     setEditingCopyId(current => (current === copyId ? null : current));
   }
@@ -232,6 +278,8 @@ export function useGameCopiesController({
     updateCopy,
     updateCopyPlatform,
     addCopyPlatform,
+    addCopyMethod,
+    addCopyResource,
     updateCopyDevices,
     removeCopy,
     duplicateCopy,

@@ -1,6 +1,6 @@
 # Modelo objetivo de creación y relaciones
 
-**Bloque 1 — 24-12-2026.** Contrato de dominio implementado en
+**Bloque 1 — 24-12-2026; altas conectadas en bloque 2.** Contrato de dominio implementado en
 `src/features/backlog/domain/model/`. No es todavía el esquema persistido por la aplicación.
 Se desarrolla en `refactor/creation-domain`; la interfaz, el almacenamiento y los flujos
 publicados permanecen intactos hasta integrar un incremento completo. No se mantienen dos
@@ -143,11 +143,12 @@ La comprobación automatizada usa seis perfiles de ejemplo públicos y datos sin
 el almacenamiento personal de Alberto. La herramienta se retira cuando termine el corte y
 no supone compromiso de importación indefinida de versiones previas.
 
-## Límites de esta etapa
+## Integración por etapas
 
-No se cambian formularios, rutas visuales, storage, importación/exportación ni despliegue.
-Los módulos objetivo ya se ejecutan en pruebas; el código productivo todavía consume el
-contrato anterior. La validación de esta entrega no equivale a validar los casos desde UI.
-No se considera resuelto el guardado compuesto, las altas inline, la edición del catálogo
-completo ni la configuración de espacios. La [continuación](CREATION_PROGRESS.md) fija el
-punto de retoma y el orden para eliminar el modelo anterior.
+En el bloque 2 las operaciones de catálogo, actividad mínima, acceso y contenido se conectaron a
+los formularios existentes mediante la [transacción de creación](CREATION_FLOW.md). El resultado
+se proyecta únicamente en los registros editados del documento de trabajo anterior; el almacenamiento
+aún no es canónico y no hay dos documentos en paralelo. Las partidas, misiones, proyecciones y
+agenda productivas aún consultan el modelo anterior. La conversión única, el cambio de envoltura
+y la eliminación del puente permanecen pendientes. No se interpretan respaldos personales durante las pruebas.
+Consultar el [seguimiento](CREATION_PROGRESS.md).

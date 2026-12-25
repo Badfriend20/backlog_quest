@@ -2,7 +2,7 @@ name: Validate renovation
 
 on:
   push:
-    branches: [v3-renovacion]
+    branches: [v3-renovacion, refactor/creation-domain]
   pull_request:
     branches: [main]
 

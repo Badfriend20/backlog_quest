@@ -1,11 +1,9 @@
-import type {
-  QuestData,
-  Activity,
-  Channel,
-  Mission,
-  AppPreferences,
-} from "../../../shared/kernel/quest";
+import type { QuestData, Activity, Mission, AppPreferences } from "../../../shared/kernel/quest";
 
+import type { CreateCatalogEntry, CreationTransaction } from "../../../shared/kernel/creationDraft";
+import type { GameEditorTab } from "./gameEditorControllerTypes";
+
+export type GameEditorStart = { tab: GameEditorTab; add?: boolean };
 export interface GameEditorMissionIntent {
   kind: "copy" | "playthrough";
   mission: Mission;
@@ -22,14 +20,12 @@ export interface GameEditorProps {
   missionIntent?: GameEditorMissionIntent;
   onClose: () => void;
   onPreferencesChange?: (patch: Partial<AppPreferences>, message: string) => void;
-  onSave: (game: Activity, closeEditor: boolean) => void;
-  onCopyPlatformsChange: (platforms: Channel[]) => void;
+  start?: GameEditorStart;
+  createCatalogEntry: CreateCatalogEntry;
+  onSave: (transaction: CreationTransaction) => void;
   onResolveMissionRelation: (
-    game: Activity,
+    transaction: CreationTransaction,
     missionId: string,
     relation: SavedMissionRelation
   ) => void;
-  onRemoveContent: (gameId: string, contentId: string) => void;
-  onRemoveCopy: (gameId: string, copyId: string) => void;
-  onRemovePlaythrough: (gameId: string, playthroughId: string) => void;
 }

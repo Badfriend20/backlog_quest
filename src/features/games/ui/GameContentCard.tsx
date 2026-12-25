@@ -16,11 +16,13 @@ export function GameContentCard({
   index,
   total,
   editor,
+  onDirectCancel,
 }: {
   content: ActivityContent;
   index: number;
   total: number;
   editor: GameEditorController;
+  onDirectCancel?: () => void;
 }) {
   const terms = useVocabulary();
   const {
@@ -34,6 +36,11 @@ export function GameContentCard({
     duplicateContent,
   } = editor;
   const editing = editingContentId === content.id;
+  const linked =
+    editor.draft?.playthroughs.some(play => play.contentId === content.id) ||
+    editor.editorData?.missions.some(
+      mission => mission.gameId === editor.draft?.id && mission.contentId === content.id
+    );
   const statuses = {
     "not-started": "Pendiente",
     active: "En curso",
@@ -65,10 +72,16 @@ export function GameContentCard({
       onRemove={() => removeContent(content.id)}
       onSave={saveContentEdit}
       saveDisabled={!content.title.trim()}
-      onDiscard={discardContentEdit}
+      saveLabel={editor.directAdd ? "Guardar y cerrar" : "Listo"}
+      discardLabel="Descartar"
+      canRemove={!editor.directAdd && !linked}
+      onDiscard={onDirectCancel ?? discardContentEdit}
       summary={
         <>
           {content.notes && <p className="copy-summary-notes">{content.notes}</p>}
+          {linked && (
+            <small>Este contenido conserva historial; no se puede eliminar desde el editor.</small>
+          )}
           <Button
             size="compact"
             disabled={Boolean(editingContentId)}
@@ -105,7 +118,9 @@ export function GameContentCard({
                 })
               }
             >
-              {CONTENT_TYPES.map(option => (
+              {CONTENT_TYPES.filter(
+                option => option.value !== "replay" || content.type === "replay"
+              ).map(option => (
                 <option key={option.value} value={option.value}>
                   {option.value === "replay" ? capitalizeTerm(terms.repetition) : option.label}
                 </option>

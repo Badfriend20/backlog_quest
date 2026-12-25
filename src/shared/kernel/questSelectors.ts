@@ -368,7 +368,7 @@ export function selectGlobalQuickCopyPresets(
         data.games.flatMap(game => game.copies)
       );
   if (!data.catalogs?.ownership) return presets;
-  const allowed = new Set(accessMethodOptions(data.catalogs.ownership).map(normalize));
+  const allowed = new Set(["", ...data.catalogs.ownership.map(normalize)]);
   return presets.filter(preset => allowed.has(normalize(preset.ownership)));
 }
 

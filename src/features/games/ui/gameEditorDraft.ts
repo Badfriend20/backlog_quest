@@ -1,9 +1,5 @@
 import type { Activity, ActivityVariant } from "../../../shared/kernel/quest";
-import {
-  accessMethodOptions,
-  getSlotLabel,
-  nextGeneratedId,
-} from "../../../shared/kernel/questSelectors";
+import { getSlotLabel, nextGeneratedId } from "../../../shared/kernel/questSelectors";
 import { resolveVocabulary, capitalizeTerm } from "../../../shared/vocabulary";
 import type { GameEditorProps } from "./gameEditorTypes";
 
@@ -16,7 +12,7 @@ export function createBlankCopy(data: GameEditorProps["data"], id: string): Acti
     library: "",
     device: UNKNOWN_GAME_RELATION,
     deviceIds: [],
-    ownership: accessMethodOptions(data.catalogs.ownership)[0],
+    ownership: "",
     status: "Disponible",
     priority: "Media",
     idealSession: getSlotLabel(data, "flexible"),

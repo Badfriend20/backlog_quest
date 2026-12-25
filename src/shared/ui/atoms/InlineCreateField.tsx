@@ -38,13 +38,19 @@ export function InlineCreateField({
 }) {
   const [open, setOpen] = useState(false);
   const [name, setName] = useState("");
+  const [error, setError] = useState("");
 
   function create() {
     const trimmed = name.trim();
     if (!trimmed) return;
-    onCreate(trimmed);
-    setName("");
-    setOpen(false);
+    try {
+      onCreate(trimmed);
+      setError("");
+      setName("");
+      setOpen(false);
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : "No se pudo agregar.");
+    }
   }
 
   if (!open) {
@@ -65,7 +71,10 @@ export function InlineCreateField({
           maxLength={40}
           value={name}
           placeholder={placeholder}
-          onChange={event => setName(event.target.value)}
+          onChange={event => {
+            setName(event.target.value);
+            setError("");
+          }}
           onKeyDown={event => {
             if (event.key !== "Enter") return;
             event.preventDefault();
@@ -73,11 +82,19 @@ export function InlineCreateField({
           }}
         />
       </label>
+      {error && <p role="alert">{error}</p>}
       <div>
         <Button variant="primary" size="compact" disabled={!name.trim()} onClick={create}>
           Agregar
         </Button>
-        <Button size="compact" onClick={() => setOpen(false)}>
+        <Button
+          size="compact"
+          onClick={() => {
+            setOpen(false);
+            setError("");
+            setName("");
+          }}
+        >
           Cancelar
         </Button>
       </div>

@@ -10,10 +10,12 @@ export function ActivityTemplateTools({
   draft,
   onApply,
   onPreferencesChange,
+  allowSave = true,
 }: {
   data: QuestData;
   draft: Activity;
   onApply?(game: Activity): void;
+  allowSave?: boolean;
   onPreferencesChange(patch: Partial<AppPreferences>, message: string): void;
 }) {
   const [selected, setSelected] = useState("");
@@ -78,7 +80,7 @@ export function ActivityTemplateTools({
           <input value={name} onChange={e => setName(e.target.value)} />
         </label>
         <Button
-          disabled={!name.trim()}
+          disabled={!name.trim() || !allowSave}
           onClick={() => {
             onPreferencesChange(
               { activityTemplates: [...templates, createActivityTemplate(name, draft)] },
@@ -87,9 +89,15 @@ export function ActivityTemplateTools({
             setName("");
           }}
         >
-          Guardar borrador como plantilla
+          Guardar configuración como plantilla
         </Button>
       </FormGrid>
+      {!allowSave && (
+        <small>
+          Guarda primero la actividad para crear una plantilla que no dependa de opciones
+          pendientes.
+        </small>
+      )}
     </details>
   );
 }

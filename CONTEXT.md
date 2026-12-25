@@ -35,8 +35,8 @@ aplicar la mejor; trabajar solo la pantalla solicitada y publicar cada entrega v
 Al trabajar en creación, relaciones, copias, partidas o espacios, consultar primero
 [modelo y guía actual](docs/CREATION_AND_RELATIONS.md), [auditoría de autonomía](docs/CREATION_UX_AUDIT.md)
 y [plan](docs/CREATION_UX_ROADMAP.md). Para el trabajo en la rama de refactorización, leer además
-[modelo objetivo](docs/CREATION_DOMAIN_MODEL.md) y [seguimiento de bloques](docs/CREATION_PROGRESS.md).
-El contrato objetivo no está integrado aún; conservar esta rama hasta un incremento funcional
+[modelo objetivo](docs/CREATION_DOMAIN_MODEL.md), [creación contextual](docs/CREATION_FLOW.md) y [seguimiento de bloques](docs/CREATION_PROGRESS.md).
+Las altas se conectaron al núcleo nuevo en la rama; recorridos, misiones y el corte siguen pendientes; conservar esta rama hasta un incremento funcional
 y un corte de datos comprobado. No confundir el contrato actual con la UX objetivo.
 Preservar el lenguaje visual; evaluar recorridos desde datos vacíos, no solo desde respaldos
 poblados. El usuario debe poder crear o resolver relaciones en contexto sin conocer IDs ni

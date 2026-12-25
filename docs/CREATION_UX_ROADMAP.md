@@ -1,6 +1,6 @@
 # Plan de mejora: crear por intención, no por estructura de datos
 
-**Plan revisado el 24-12-2026 — bloque 1 (núcleo de dominio) implementado en rama de refactorización; UI pendiente.**
+**Plan revisado el 24-12-2026 — bloques 1 y 2 (modelo y creación) implementados en rama de refactorización; recorridos y corte final pendientes.**
 Consultar el [modelo objetivo](CREATION_DOMAIN_MODEL.md) y el [seguimiento](CREATION_PROGRESS.md). Derivada de la [auditoría de creación](CREATION_UX_AUDIT.md).
 El objetivo es poder iniciar un espacio y mantener títulos, relaciones y recorridos sin crear
 o modificar JSON a mano ni conocer el modelo técnico. Esta propuesta debe validarse por
@@ -140,7 +140,7 @@ iniciar una misión.
   Decidir el alcance de la primera entrega de código; no construir la UI nueva sobre relaciones
   que ya sabemos que van a desaparecer.
 
-### Fase 1 — rutas directas y primer alta completo (P0/P1: UX-01/02/03/04/06/07/08)
+### Fase 1 — rutas directas y primer alta completo (bloque 2 en rama; P0/P1: UX-01/02/03/04/06/07/08)
 
 1. En el detalle, cada tarjeta Copias, Contenidos y Partidas muestra acción contextual para
    añadir o administrar sin navegar siempre por General. En el estado vacío explicar para qué
@@ -161,6 +161,8 @@ iniciar una misión.
 6. Evitar iniciar misión desde una copia incompatible sin salida. El estado de preparación
    debe derivarse de las reglas de dominio y distinguir motivo, reparación y opción de guardar
    para más tarde.
+
+Resultado de esta etapa: [CREATION_FLOW.md](CREATION_FLOW.md). El inicio de recorridos y el corte completo siguen en los bloques siguientes.
 
 Archivos iniciales: `ActivityDetail`, `GameEditor`, sus paneles/controladores, `MissionEditor`,
 `DeviceEditorModal`, selectores de recurso, fachada `useBacklogCommands`. Las reglas se deben

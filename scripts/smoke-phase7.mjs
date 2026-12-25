@@ -186,7 +186,7 @@ try {
   await page.getByRole("button", { name: "+ Juego", exact: true }).click();
   const editor = page.getByRole("dialog", { name: "Agregar juego", exact: true });
   await editor.getByLabel("Nombre", { exact: true }).fill("Borrador protegido");
-  await editor.getByRole("button", { name: "Edición avanzada" }).click();
+  await editor.getByRole("button", { name: "Más datos" }).click();
   const tabs = editor.getByRole("tab");
   await tabs.first().focus();
   await page.keyboard.press("ArrowRight");

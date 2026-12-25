@@ -226,3 +226,26 @@ export function restoreContent(model: QuestModel, activityId: Id, contentId: Id)
     ),
   });
 }
+
+/** Explicitly allow a resource on a restricted channel. Unrestricted channels stay unrestricted. */
+export function enableChannelResource(
+  model: QuestModel,
+  channelId: Id,
+  resourceId: Id
+): QuestModel {
+  const channel = model.channels.find(item => item.id === channelId);
+  requireRule(channel && !channel.retired, "not-found", "Canal no disponible.");
+  validateResources(model, [resourceId]);
+  if (!channel.allowedResourceIds || channel.allowedResourceIds.includes(resourceId)) return model;
+  return {
+    ...model,
+    channels: model.channels.map(item =>
+      item.id === channelId
+        ? {
+            ...item,
+            allowedResourceIds: [...channel.allowedResourceIds!, resourceId],
+          }
+        : item
+    ),
+  };
+}

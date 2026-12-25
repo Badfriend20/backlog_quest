@@ -1,7 +1,7 @@
 import type { Activity } from "../../../shared/kernel/quest";
 import { duplicateActivity } from "../../../shared/kernel/activityTools";
 import { updateActivityExtras } from "../../../shared/kernel/activityExtras";
-import { ActivityDetail } from "../../games";
+import { ActivityDetail, type GameEditorStart } from "../../games";
 import { appendGame } from "../application/backlogMutations";
 import type { useBacklogCommands } from "../application/useBacklogCommands";
 export function AppActivityDetail({
@@ -10,12 +10,14 @@ export function AppActivityDetail({
   onBack,
   onEdit,
   onActivate,
+  onManageRelations,
 }: {
   game: Activity;
   commands: ReturnType<typeof useBacklogCommands>;
   onBack(): void;
   onEdit(): void;
   onActivate(): void;
+  onManageRelations(start: GameEditorStart): void;
 }) {
   return (
     <ActivityDetail
@@ -24,6 +26,7 @@ export function AppActivityDetail({
       onBack={onBack}
       onEdit={onEdit}
       onActivate={onActivate}
+      onManageRelations={onManageRelations}
       onCover={cover =>
         commands.commit(current => {
           const stored = current.games.find(item => item.id === game.id);

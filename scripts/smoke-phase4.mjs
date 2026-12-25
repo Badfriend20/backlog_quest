@@ -141,11 +141,11 @@ try {
   );
   assert.equal(
     (await state()).games.find(g => g.title === "Prueba rápida fase 4").contents.length,
-    1
+    0
   );
   await button("+ Juego").click();
   await dialog().getByLabel("Nombre", { exact: true }).fill("Prueba avanzada fase 4");
-  await dialog().getByRole("button", { name: "Edición avanzada", exact: true }).click();
+  await dialog().getByRole("button", { name: "Más datos", exact: true }).click();
   await dialog().getByRole("tab").nth(1).click();
   await dialog()
     .getByRole("button", { name: /^\+ Agregar / })
@@ -155,16 +155,12 @@ try {
     false
   );
   await dialog().locator("select:visible").first().selectOption(seed.catalogs.platforms[0].id);
-  await dialog().getByRole("button", { name: "Guardar y cerrar", exact: true }).click();
+  await dialog().getByRole("button", { name: "Listo", exact: true }).click();
   assert.equal(
     (await state()).games.some(g => g.title === "Prueba avanzada fase 4"),
     false
   );
-  await dialog().getByRole("tab", { name: "General" }).click();
-  await dialog().getByText("Plantillas reutilizables", { exact: true }).click();
-  await dialog().getByLabel("Nombre de plantilla").fill("Plantilla fase cuatro");
-  await dialog().getByRole("button", { name: "Guardar borrador como plantilla" }).click();
-  await dialog().getByRole("button", { name: "Crear juego", exact: true }).click();
+  await dialog().getByRole("button", { name: "Crear", exact: true }).click();
   await dialog().waitFor({ state: "hidden" });
   await waitState(
     title =>
@@ -175,8 +171,18 @@ try {
     (await state()).games.find(g => g.title === "Prueba avanzada fase 4").copies.length,
     1
   );
+  await open("Prueba avanzada fase 4");
+  await button("Editar juego").click();
+  await dialog().getByText("Plantillas reutilizables", { exact: true }).click();
+  await dialog().getByLabel("Nombre de plantilla").fill("Plantilla fase cuatro");
+  await dialog().getByRole("button", { name: "Guardar configuración como plantilla" }).click();
+  await dialog().getByRole("button", { name: "Cancelar", exact: true }).click();
+  await dialog().waitFor({ state: "hidden" });
+  await back();
+  await search.fill("");
   await button("+ Juego").click();
   await dialog().getByLabel("Nombre", { exact: true }).fill("Aplicar plantilla fase 4");
+  await dialog().getByRole("button", { name: "Más datos", exact: true }).click();
   await dialog().getByText("Plantillas reutilizables", { exact: true }).click();
   await dialog()
     .getByRole("combobox", { name: "Plantilla de actividad" })
@@ -196,13 +202,14 @@ try {
   // Relation editing is exercised on the duplicate, not the original.
   await open(duplicate.title);
   await button("Editar juego").click();
+  await dialog()
+    .getByRole("tab", { name: /^Contenidos/ })
+    .click();
   await dialog().getByRole("button", { name: "Duplicar contenido", exact: true }).first().click();
-  await dialog().getByRole("button", { name: "Guardar y cerrar", exact: true }).click();
-  await waitState(
-    ({ id, n }) =>
-      JSON.parse(localStorage.getItem("backlog-quest:data:v2")).games.find(g => g.id === id)
-        .contents.length === n,
-    { id: duplicate.id, n: duplicate.contents.length + 1 }
+  await dialog().getByRole("button", { name: "Listo", exact: true }).click();
+  assert.equal(
+    (await state()).games.find(g => g.id === duplicate.id).contents.length,
+    duplicate.contents.length
   );
   await page.evaluate(() => {
     const animate = globalThis.Element.prototype.animate;
@@ -218,14 +225,28 @@ try {
     .getByRole("button", { name: /^Duplicar / })
     .first()
     .click();
-  await dialog().getByRole("button", { name: "Guardar y cerrar", exact: true }).click();
-  await waitState(
-    ({ id, n }) =>
-      JSON.parse(localStorage.getItem("backlog-quest:data:v2")).games.find(g => g.id === id).copies
-        .length === n,
-    { id: duplicate.id, n: duplicate.copies.length + 1 }
+  await dialog().getByRole("button", { name: "Listo", exact: true }).click();
+  assert.equal(
+    (await state()).games.find(g => g.id === duplicate.id).copies.length,
+    duplicate.copies.length
   );
   await dialog().getByRole("button", { name: "Bajar", exact: true }).first().click();
+  await dialog().getByRole("button", { name: "Guardar cambios", exact: true }).click();
+  await dialog().waitFor({ state: "hidden" });
+  await waitState(
+    ({ id, copies, contents }) => {
+      const activity = JSON.parse(localStorage.getItem("backlog-quest:data:v2")).games.find(
+        g => g.id === id
+      );
+      return activity.copies.length === copies && activity.contents.length === contents;
+    },
+    {
+      id: duplicate.id,
+      copies: duplicate.copies.length + 1,
+      contents: duplicate.contents.length + 1,
+    }
+  );
+  await button("Editar juego").click();
   await dialog().getByRole("tab", { name: "General", exact: true }).click();
   await dialog().getByLabel("Nombre", { exact: true }).fill("No guardar este título");
   acceptConfirm = false;
@@ -300,6 +321,7 @@ try {
   await button("Quitar portada").waitFor();
   await back();
   await button("+ Juego").click();
+  await dialog().getByRole("button", { name: "Más datos", exact: true }).click();
   await dialog().getByText("Plantillas reutilizables", { exact: true }).click();
   await dialog()
     .getByRole("combobox", { name: "Plantilla de actividad" })
