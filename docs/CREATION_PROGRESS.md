@@ -11,7 +11,7 @@ no se despliega un dominio a medio conectar. No es un fork permanente.
 | 2. Creación de actividades y relaciones | Implementado en rama | Definir frontera persistente, altas contextualizadas y borrador transaccional; integrar operaciones de modelo |
 | 3. Partidas y misiones                  | Flujo implementado   | Nueva/continuar/registrar, proyecciones y planificación; documento de ejecuciones, retiro/restauración        |
 | 4. Espacios                             | Flujo implementado   | Inicio limpio, catálogos selectivos, duplicación intencional, vocabulario                                     |
-| 5. Verificación y corte                 | Pendiente            | Conversión puntual, regresión completa, pruebas móvil/escritorio, import/export, main y Pages                 |
+| 5. Verificación y corte                 | En curso             | Conversión puntual, regresión completa, pruebas móvil/escritorio, import/export, main y Pages                 |
 
 ## Punto de retoma — 25-12-2026
 
@@ -19,7 +19,7 @@ no se despliega un dominio a medio conectar. No es un fork permanente.
   Checkpoint de entrada: `56ccaf8605c14c044c15554a66d07298fdf40a30`; bloque 3: `36a87d32a4249ad5b754cde603a77191287e6c35`.
   Validación: `npm run validate` completa, 276 pruebas en 60 archivos, formato, lint, codificación,
   arquitectura, TypeScript, Vite/PWA y configuración de Pages. Pendiente Chromium físico.
-- Siguiente: **bloque 5**, todavía no iniciado. Leer «Cómo retomar el bloque 5» y
+- Actual: **bloque 5**, iniciado desde `952ff07a06ba539ffe0a229f08ccf7e4f18a6a72`. Primero se valida el modelo definitivo sin esperar respaldo personal; después se solicita el último JSON para conversión externa. El corte y la publicación quedan al final, tras verificar los datos. Leer «Cómo retomar el bloque 5» y
   [CREATION_WORKSPACE_FLOW](CREATION_WORKSPACE_FLOW.md). La escritura completa normal es el
   documento v4; no hay segundo escritor v2/v3. Las proyecciones internas y el área de conversión
   aún contienen estructuras previas y deben retirarse en el corte único.
