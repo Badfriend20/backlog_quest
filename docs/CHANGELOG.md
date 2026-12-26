@@ -1,5 +1,11 @@
 # Changelog
 
+## 4.0.3 — Consistencia visual de prioridad y estado
+
+- Píldora de prioridad con la misma altura y los mismos tokens de estado; área pulsable independiente de 44 px y chevron compacto.
+- Alineación estable de ambos indicadores en la Biblioteca, incluso cuando cambian los valores.
+- El mismo selector se mantiene en Misiones, Próximos y Lista; no se altera la prioridad, la lógica de rotación ni el esquema v5.
+
 ## 4.0.2 — Prioridad rápida y rotación de dispositivos
 
 - Editar prioridad con el control de Misiones desde Próximos y Lista sugerida; el orden manual conserva el suyo.

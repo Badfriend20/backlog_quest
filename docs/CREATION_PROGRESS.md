@@ -12,6 +12,16 @@ a main; la rama de refactorización no es un fork permanente.
 | 4. Espacios                             | Flujo implementado           | Inicio limpio, catálogos selectivos, duplicación intencional, vocabulario                                     |
 | 5. Verificación y corte                 | Completado; Pages verificado | Conversión puntual del JSON real, revisión Chromium móvil/escritorio, import/export, main y Pages             |
 
+## Consistencia visual de chips — 25-12-2026 (4.0.3)
+
+Base: main `6044692e3a78e7c6cfe7398011aaf9e605f4cfcb`. Una captura de Biblioteca
+muestra la píldora de prioridad de 44 px de altura frente al estado compacto; sus
+distintos anchos provocan saltos de renglón. Se separa la superficie visual del
+target táctil, se reutiliza PriorityChip, se reduce el chevron, se reserva el ancho de los cuatro valores de prioridad y se alinean ambos
+indicadores en columnas estables de Biblioteca. Se conserva el selector compartido
+en todas sus vistas, el área táctil mínima de 44 px, la accesibilidad, la lógica de
+prioridad/rotación y el esquema v5. No se requiere reimportar. Validación pendiente.
+
 ## Refinamiento de prioridades y rotación — 25-12-2026 (4.0.2)
 
 Base: main `6fff86cf46b1b7b62608df4dd2415e8359dd4539` (4.0.1). Alberto necesita

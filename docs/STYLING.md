@@ -33,6 +33,9 @@ Las variantes de acción se expresan con `Button`: `primary`, `ghost`, `danger`,
 `PriorityChip` es una etiqueta pasiva y puede representar prioridades de distintos conceptos.
 `PrioritySelectChip` conserva esa apariencia, pero es un botón accesible con menú; no conoce datos
 de dominio y solo se usa como editor cuando su consumidor conecta explícitamente una mutación.
+La píldora visible reutiliza `PriorityChip` y sus dimensiones compartidas con estado; el botón
+transparente mantiene el target táctil de 44 × 44 px como mínimo sin agrandar la píldora. La
+flecha compacta indica edición, y el foco de teclado y el menú siguen perteneciendo al botón.
 
 `ReorderControls` presenta Subir/Bajar como dos targets de 34 píxeles con etiquetas accesibles. Los
 menús contextuales usan panel, borde, texto y sombra mediante tokens; ninguna superficie de menú

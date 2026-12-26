@@ -1,7 +1,7 @@
 import { useId } from "react";
 import styled, { keyframes } from "styled-components";
 import { useDismissiblePopover } from "../hooks";
-import { chipBaseStyles } from "./Chip";
+import { PriorityChip } from "./Chip";
 import { Icon } from "./Icon";
 
 export interface PrioritySelectOption {
@@ -21,26 +21,37 @@ const PriorityMenuRoot = styled.div`
   max-width: 100%;
 `;
 
-const PriorityTrigger = styled.button`
-  ${chipBaseStyles}
-  min-height: 44px;
-  gap: 5px;
-  border-color: var(--yellow);
-  background: rgba(255, 213, 106, 0.08);
-  color: var(--yellow);
-  cursor: pointer;
-  transition:
-    background var(--duration-fast) ease,
-    border-color var(--duration-fast) ease;
+const PriorityFace = styled(PriorityChip)`
+  gap: 3px;
+  /* Reserve the canonical five-character value plus padding, border and chevron. */
+  min-inline-size: calc(5ch + 27px);
+  justify-content: center;
   svg {
     transition: transform var(--duration-fast) ease;
   }
+`;
+
+// Keep a comfortable touch target without drawing an oversized badge.
+const PriorityTrigger = styled.button`
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  min-width: 44px;
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  cursor: pointer;
+
   &[aria-expanded="true"] svg {
     transform: rotate(180deg);
   }
 
-  &:hover {
+  &:hover ${PriorityFace}, &[aria-expanded="true"] ${PriorityFace} {
     background: var(--panel-2);
+    border-color: var(--yellow);
   }
 
   &:focus-visible {
@@ -122,7 +133,9 @@ export function PrioritySelectChip({
         aria-controls={menuId}
         onClick={toggle}
       >
-        {value} <Icon name="down" size={16} />
+        <PriorityFace data-priority-face="">
+          {value} <Icon name="down" size={12} />
+        </PriorityFace>
       </PriorityTrigger>
       {open && (
         <PriorityMenu id={menuId} role="menu">

@@ -146,9 +146,20 @@ export const LibraryScope = styled.div`
     overflow-wrap: anywhere;
   }
   .library-card-status {
-    flex-wrap: wrap;
-    gap: 4px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 4px;
     margin: 0;
+    min-width: 0;
+  }
+  .library-card-status > span {
+    min-width: 0;
+    justify-self: start;
+  }
+  .library-card-status > div {
+    min-width: 0;
+    justify-self: end;
   }
   .library-activity-card > button:last-child {
     min-height: 44px;

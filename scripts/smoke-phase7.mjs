@@ -50,6 +50,24 @@ async function navigate(page, index, mobile = false) {
     .nth(index - 4)
     .click();
 }
+async function inspectPriorityPair(card, width) {
+  const measurements = await card.locator(".library-card-status").evaluate(row => {
+    const status = row.querySelector(":scope > span");
+    const trigger = row.querySelector("button[aria-haspopup='menu']");
+    const face = row.querySelector("[data-priority-face]");
+    const bounds = node => {
+      const { x, y, width, height, right } = node.getBoundingClientRect();
+      return { x, y, width, height, right };
+    };
+    return { status: bounds(status), trigger: bounds(trigger), face: bounds(face) };
+  });
+  const { status, trigger, face } = measurements;
+  const message = `Chips a ${width}px: ${JSON.stringify(measurements)}`;
+  assert.ok(Math.abs(status.y + status.height / 2 - (face.y + face.height / 2)) < 1, message);
+  assert.ok(status.right <= face.x, message);
+  assert.ok(trigger.width >= 44 && trigger.height >= 44 && face.height < trigger.height, message);
+  return measurements;
+}
 async function inspect(page, label) {
   await page.addScriptTag({ path: axePath });
   const result = await page.evaluate(async () => {
@@ -600,6 +618,23 @@ try {
     assert.ok(searchAction && layoutAction);
     assert.equal(Math.abs(searchAction.y - layoutAction.y) < 1, width >= 384);
     assert.equal(await page.getByRole("textbox", { name: "Buscar en biblioteca" }).count(), 0);
+    const available = cards.filter({
+      has: page.getByRole("button", { name: "Abrir Cartógrafos del vacío", exact: true }),
+    });
+    await available.waitFor();
+    const initialPair = await inspectPriorityPair(available, width);
+    assert.ok(Math.abs(initialPair.status.height - initialPair.face.height) < 1);
+    const priority = available.getByRole("button", { name: /^Cambiar prioridad/ });
+    if (width === 384) {
+      await priority.click();
+      await page.getByRole("menuitemradio", { name: "Media", exact: true }).click();
+      await available.getByRole("button", { name: "Cambiar prioridad. Actual: Media" }).waitFor();
+      const updatedPair = await inspectPriorityPair(available, width);
+      assert.ok(Math.abs(initialPair.face.width - updatedPair.face.width) < 1);
+      assert.ok(Math.abs(updatedPair.status.height - updatedPair.face.height) < 1);
+      await priority.click();
+      await page.getByRole("menuitemradio", { name: "Baja", exact: true }).click();
+    }
     await inspect(page, width + "-library-grid");
     await page
       .locator(".topbar-actions")
@@ -607,6 +642,7 @@ try {
       .click();
     assert.equal(await page.locator(".library-list-mode").count(), 1);
     assert.ok((await cards.nth(1).boundingBox()).y > (await cards.first().boundingBox()).y);
+    await inspectPriorityPair(available, width);
     await inspect(page, width + "-library-list");
     await page
       .locator(".topbar-actions")

@@ -14,7 +14,8 @@ export const chipBaseStyles = css`
   display: inline-flex;
   align-items: center;
   width: fit-content;
-  padding: 4px 7px;
+  min-height: 24px;
+  padding: 4px 5px;
   border: 1px solid color-mix(in srgb, currentColor 48%, transparent);
   border-radius: 999px;
   max-width: 100%;

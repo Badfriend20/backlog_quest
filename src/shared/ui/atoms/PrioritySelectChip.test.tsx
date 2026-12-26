@@ -21,5 +21,7 @@ describe("PrioritySelectChip", () => {
     expect(markup).toContain('aria-expanded="false"');
     expect(markup).toContain('title="Interés fuerte."');
     expect(markup).toContain("Alta");
+    expect(markup).toMatch(/<button[^>]*>[\s\S]*<span[^>]*data-priority-face=""/);
+    expect(markup).toContain('width="12"');
   });
 });
