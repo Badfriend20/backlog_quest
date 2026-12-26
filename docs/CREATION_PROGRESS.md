@@ -1,7 +1,7 @@
 # Seguimiento de la refactorización de creación
 
 **Rama de trabajo histórica:** `refactor/creation-domain`. **Base anterior:** `ea8094e7`.
-**Versión candidata para publicación:** 4.0.3, documento de espacio v5 (corte original 4.0.0). Este checkpoint acompaña el corte
+**Versión publicada y verificada:** 4.0.3, documento de espacio v5 (corte original 4.0.0). Este checkpoint acompaña el corte
 a main; la rama de refactorización no es un fork permanente.
 
 | Bloque                                  | Estado                       | Alcance                                                                                                       |
@@ -20,7 +20,7 @@ distintos anchos provocan saltos de renglón. Se separa la superficie visual del
 target táctil, se reutiliza PriorityChip, se reduce el chevron, se reserva el ancho de los cuatro valores de prioridad y se alinean ambos
 indicadores en columnas estables de Biblioteca. Se conserva el selector compartido
 en todas sus vistas, el área táctil mínima de 44 px, la accesibilidad, la lógica de
-prioridad/rotación y el esquema v5. No se requiere reimportar. Candidato `3dbf5049f6aeb1d9fd160596218b6f1bb3285c7f`. Validación local completa: 266 pruebas, formato, lint, arquitectura, build y PWA. Validación general [51869535261](https://github.com/Badfriend20/backlog_quest/actions/runs/51869535261) y Chromium [51869535268](https://github.com/Badfriend20/backlog_quest/actions/runs/51869535268), ocho grupos aprobados. La prueba fase 7 comprueba a 360/384/412/1280 px alineación y altura de las píldoras, target táctil de 44 px, cambio de Baja a Media sin variación de ancho, y listas y cuadrícula. Candidato aprobado; falta verificar Pages.
+prioridad/rotación y el esquema v5. No se requiere reimportar. Candidato `3dbf5049f6aeb1d9fd160596218b6f1bb3285c7f`. Validación local completa: 266 pruebas, formato, lint, arquitectura, build y PWA. Validación general [51869535261](https://github.com/Badfriend20/backlog_quest/actions/runs/51869535261) y Chromium [51869535268](https://github.com/Badfriend20/backlog_quest/actions/runs/51869535268), ocho grupos aprobados. La prueba fase 7 comprueba a 360/384/412/1280 px alineación y altura de las píldoras, target táctil de 44 px, cambio de Baja a Media sin variación de ancho, y listas y cuadrícula. Integrado a main en `3b99a0ee6fd81914f3e9635c5cc1e77a9bd244f6`. Despliegue [51869905347](https://github.com/Badfriend20/backlog_quest/actions/runs/51869905347) aprobado y verificado directamente: version.json 4.0.3/esquema 5 y HTML idéntico al build con `assets/index-Bw07jeBi.js`. Pendiente únicamente la aceptación física de Alberto. Este checkpoint solo modifica documentación.
 
 ## Refinamiento de prioridades y rotación — 25-12-2026 (4.0.2)
 
