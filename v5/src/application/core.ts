@@ -365,14 +365,22 @@ export const removeSession = (w: Workspace, aid: string, sid: string) =>
 export const saveGoal = (w: Workspace, aid: string, goal: Goal | null, gid: string) =>
   editActive(w, s => {
     const a = activityOf(s, aid);
-    a.goals = (a.goals ?? []).filter(x => x.id !== gid);
-    if (goal) a.goals.push({ ...goal, title: required(goal.title) });
+    const list = a.goals ?? (a.goals = []);
+    const index = list.findIndex(x => x.id === gid);
+    if (!goal) {
+      if (index >= 0) list.splice(index, 1);
+    } else if (index >= 0) list[index] = { ...goal, title: required(goal.title) };
+    else list.push({ ...goal, title: required(goal.title) });
   });
 export const saveCustomField = (w: Workspace, aid: string, field: Field | null, fid: string) =>
   editActive(w, s => {
     const a = activityOf(s, aid);
-    a.customFields = (a.customFields ?? []).filter(x => x.id !== fid);
-    if (field) a.customFields.push(field);
+    const list = a.customFields ?? (a.customFields = []);
+    const index = list.findIndex(x => x.id === fid);
+    if (!field) {
+      if (index >= 0) list.splice(index, 1);
+    } else if (index >= 0) list[index] = field;
+    else list.push(field);
   });
 export const saveLibraryView = (w: Workspace, view: SavedView) =>
   editActive(w, s => {

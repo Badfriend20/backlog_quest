@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import type { SpaceDocument } from "../domain/model";
-import { completionCount, progressLabel } from "../domain/compatibility";
+import { completionCount, progressLabel, snapshotFor } from "../domain/compatibility";
 import { Button, Empty, Field } from "./primitives";
 import { Check } from "./core-shared";
 export function RunLibrary({
@@ -33,7 +33,11 @@ export function RunLibrary({
             .toLowerCase()
             .includes(query.toLowerCase())
         )
-        .map(x => ({ a, x }))
+        .map(x => ({
+          a,
+          x,
+          caption: x.state === "planned" ? snapshotFor(space, a, x.scope, x.context) : x.snapshot,
+        }))
     )
     .sort(
       (a, b) =>
@@ -86,14 +90,15 @@ export function RunLibrary({
         </div>
       )}
       {rows.length ? (
-        rows.map(({ a, x }) => (
+        rows.map(({ a, x, caption }) => (
           <article className="panel" key={x.id}>
             <strong>{x.snapshot?.activityTitle ?? a.title}</strong>
             <small>
               {x.label ?? x.snapshot?.partTitle ?? "Actividad completa"} · {progressLabel(x)}
             </small>
             <p>
-              {[x.snapshot?.platformName, x.snapshot?.resourceName, x.snapshot?.environmentName]
+              {x.state === "planned" ? "Previsto: " : ""}
+              {[caption?.platformName, caption?.resourceName, caption?.environmentName]
                 .filter(Boolean)
                 .join(" · ") || "Sin contexto registrado"}
             </p>

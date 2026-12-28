@@ -129,6 +129,10 @@ export function Library({
               >
                 <option value="title">Título</option>
                 <option value="priority">Prioridad</option>
+                <option value="recent">Actividad reciente</option>
+                <option value="date">Fecha conocida (reciente primero)</option>
+                <option value="manual">Orden de lista</option>
+                <option value="pending-title">Pendientes primero</option>
               </select>
             </Field>
             <Field label="Prioridad">
@@ -198,6 +202,69 @@ export function Library({
                 </select>
               </Field>
             ))}
+            <Field label="Buscar parte">
+              <input
+                value={f.partQuery ?? ""}
+                onChange={e => patch({ partQuery: e.target.value || undefined })}
+              />
+            </Field>
+            <Field label="Disponibilidad">
+              <select
+                value={f.availability ?? ""}
+                onChange={e =>
+                  patch({ availability: (e.target.value || undefined) as Filter["availability"] })
+                }
+              >
+                <option value="">Toda</option>
+                <option value="ready">Disponible</option>
+                <option value="future">Futura</option>
+                <option value="blocked">Bloqueada</option>
+                <option value="unknown">Por confirmar</option>
+              </select>
+            </Field>
+            <Field label="Intención de lista">
+              <select
+                value={f.intent ?? ""}
+                onChange={e => patch({ intent: (e.target.value || undefined) as Filter["intent"] })}
+              >
+                <option value="">Todas</option>
+                <option value="next">Próxima</option>
+                <option value="repeat">Repetir</option>
+                <option value="later">Después</option>
+                <option value="wishlist">Deseada</option>
+                <option value="undecided">Sin decidir</option>
+              </select>
+            </Field>
+            <Field
+              label="Contexto previsto o abierto"
+              hint="Elegibilidad del contexto registrado; no simula combinaciones nuevas."
+            >
+              <select
+                value={f.eligibility ?? ""}
+                onChange={e =>
+                  patch({ eligibility: (e.target.value || undefined) as Filter["eligibility"] })
+                }
+              >
+                <option value="">Todos</option>
+                <option value="ready">Listo</option>
+                <option value="blocked">Bloqueado</option>
+                <option value="unknown">Por resolver</option>
+              </select>
+            </Field>
+            <Field label="Actividad registrada desde">
+              <input
+                type="date"
+                value={f.dateFrom ?? ""}
+                onChange={e => patch({ dateFrom: e.target.value || undefined })}
+              />
+            </Field>
+            <Field label="Actividad registrada hasta">
+              <input
+                type="date"
+                value={f.dateTo ?? ""}
+                onChange={e => patch({ dateTo: e.target.value || undefined })}
+              />
+            </Field>
             <Check
               label="Solo favoritos"
               checked={!!f.favoriteOnly}
@@ -251,7 +318,11 @@ export function Library({
               </div>
             ))}
           <Field label="Nombre de la vista">
-            <input value={viewName} onChange={e => setViewName(e.target.value)} />
+            <input
+              value={viewName}
+              onChange={e => setViewName(e.target.value)}
+              placeholder="Escribe un nombre para guardar"
+            />
           </Field>
           <Button
             disabled={busy}

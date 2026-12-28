@@ -59,7 +59,7 @@ try {
             .map(x => x.textContent || x.getAttribute("aria-label") || x.tagName),
         };
       });
-      await page.screenshot({ path: output + "/" + width + "-" + name + ".png", fullPage: true });
+      await page.screenshot({ path: output + "/" + width + "-" + name + ".png", fullPage: false });
       assert.equal(geometry.overflow, false, name + " overflow");
       assert.deepEqual(geometry.small, [], name + " touch targets");
       await page.addScriptTag({ path: require.resolve("axe-core/axe.min.js") });
@@ -130,13 +130,11 @@ try {
     );
     assert.equal(created.activities[0].executions.length, 1);
     assert.equal(created.activities[0].executions[0].state, "closed");
-    await page
-      .getByLabel("Importar respaldo v6")
-      .setInputFiles({
-        name: "synthetic.json",
-        mimeType: "application/json",
-        buffer: Buffer.from(JSON.stringify(fixture)),
-      });
+    await page.getByLabel("Importar respaldo v6").setInputFiles({
+      name: "synthetic.json",
+      mimeType: "application/json",
+      buffer: Buffer.from(JSON.stringify(fixture)),
+    });
     await button("Importar 1 espacios", dialog()).click();
     await page.getByRole("heading", { name: "Biblioteca", exact: true }).waitFor();
     await page.getByLabel("Espacio activo").selectOption({ label: fixture.space.name });

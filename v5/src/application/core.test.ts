@@ -23,6 +23,8 @@ import {
 import { applyCatalog, previewCatalog, saveCatalog } from "./catalogs";
 import { compatibility, completionCount, eligibility } from "../domain/compatibility";
 import { libraryResults } from "../domain/library";
+import gaming from "../../../docs/transformation/contract/examples/02-gaming.json";
+import reading from "../../../docs/transformation/contract/examples/03-reading.json";
 import mergeExample from "../../../docs/transformation/contract/examples/07-merge-before.json";
 import { validateDocument } from "../domain/validate";
 
@@ -238,5 +240,45 @@ describe("B4 core commands", () => {
     );
     w = next(w, saveSession(w, aid, { ...session, notes: "Corregida" }));
     expect(doc(w).activities[0].sessions[0].snapshot).toEqual(session.snapshot);
+  });
+});
+
+describe("B4 specification and saved filters", () => {
+  const d = validateDocument(gaming) as SpaceDocument;
+  it.each([
+    ["a-steam", "r-a", "env-win", "allow"],
+    ["a-steam", "r-a", "env-baz", "deny"],
+    ["a-steam", "r-b", "env-baz", "allow"],
+    ["a-app", "r-b", "env-baz", "deny"],
+    ["a-app", "r-b", "env-win", "allow"],
+    ["a-steam", "r-console", "env-win", "deny"],
+    ["a-steam", "r-unknown", "env-win", "unknown"],
+  ])("matches specification for %s %s %s", (accessId, resourceId, environmentId, expected) => {
+    expect(compatibility(d, d.activities[0], { accessId, resourceId, environmentId }).kind).toBe(
+      expected
+    );
+  });
+  it("read without a physical device, preserve explicit no-apply axes", () => {
+    const r = validateDocument(reading) as SpaceDocument;
+    expect(
+      compatibility(r, r.activities[0], {
+        accessId: "a-paper",
+        resourceId: null,
+        environmentId: null,
+      }).kind
+    ).toBe("allow");
+  });
+  it("honors saved date, intention, eligibility, privacy and manual order", () => {
+    const w = bulkFixture(),
+      data = doc(w);
+    expect(libraryResults(data, { intent: "next" })).toHaveLength(85);
+    expect(libraryResults(data, { intent: "repeat" })).toHaveLength(0);
+    expect(libraryResults(data, { dateFrom: "2026-11-01", dateTo: "2026-11-03" })).toHaveLength(1);
+    expect(libraryResults(data, { eligibility: "ready" })).toHaveLength(85);
+    data.activities[0].private = true;
+    expect(libraryResults(data, { dateFrom: "2026-11-01" })).toHaveLength(0);
+    expect(libraryResults(data, { dateFrom: "2026-11-01", includePrivate: true })).toHaveLength(1);
+    data.planning.queue.reverse();
+    expect(libraryResults(data, {}, "manual")[0].id).toBe("activity-84");
   });
 });

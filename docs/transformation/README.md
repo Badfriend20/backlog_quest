@@ -58,6 +58,9 @@ Documentos nuevos de B2, fuente del diseño de UI:
 En B3: [ARCHITECTURE.md](ARCHITECTURE.md), runtime nuevo bajo `v5/`; ejecutar
 `npm run dev:v5` y `npm run validate:v5`. Gate navegador/aceptación según PROGRESS.
 
+En B4: [B4_CORE.md](B4_CORE.md), implementación funcional, decisiones de catálogo,
+pruebas y pendientes exactos de cierre. Consultar PROGRESS para checkpoint vigente.
+
 Los documentos existentes en `docs/`, las pruebas y el código de 4.0.6 son evidencia
 del producto precedente, no requisitos de compatibilidad. En caso de discrepancia por
 evolución, manda la decisión más reciente documentada en transformación. Las necesidades

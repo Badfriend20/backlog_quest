@@ -427,6 +427,10 @@ small {
   border-radius: 12px;
   margin-bottom: 12px;
 }
+.notice--success {
+  border-color: var(--success);
+  color: var(--success);
+}
 .notice--error {
   border-color: var(--danger);
   color: var(--danger);

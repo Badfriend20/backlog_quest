@@ -458,8 +458,12 @@ export function AccessEditor({
       </details>
       {Object.values(additions).some(x => x.length > 0) && (
         <p role="status">
-          {Object.values(additions).reduce((sum, x) => sum + x.length, 0)} catálogos nuevos se
-          guardarán juntos con este acceso. Cancelar no crea nada.
+          Se guardarán juntos con este acceso:{" "}
+          {Object.values(additions)
+            .flat()
+            .map(x => x.name)
+            .join(" · ")}
+          . Cancelar no crea nada.
         </p>
       )}
       <Button variant="primary" type="submit" disabled={busy}>

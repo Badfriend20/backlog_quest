@@ -38,6 +38,7 @@ import {
   eligibility,
   canUse,
   progressLabel,
+  snapshotFor,
 } from "../domain/compatibility";
 import { Button, Dialog, Field } from "./primitives";
 import { Check, priorityName } from "./core-shared";
@@ -92,6 +93,8 @@ export function ActivityDetail({
     [field, setField] = useState<CustomField>(),
     [goal, setGoal] = useState("");
   const run = a.executions.find(x => x.id === runId),
+    contextCaption =
+      run?.state === "planned" ? snapshotFor(space, a, run.scope, run.context) : run?.snapshot,
     caps = space.settings.capabilities,
     has = (cap: (typeof caps)[number], count = 0) => caps.includes(cap) || count > 0;
   const save = async (
@@ -212,7 +215,9 @@ export function ActivityDetail({
               <h2>Ejecuciones</h2>
             </div>
             {a.executions.length ? (
-              a.executions.map(x => <RunCard key={x.id} run={x} onEdit={() => showRun(x)} />)
+              a.executions.map(x => (
+                <RunCard key={x.id} run={x} space={space} activity={a} onEdit={() => showRun(x)} />
+              ))
             ) : (
               <p>Aún no hay ejecuciones. Puedes registrar una real o preparar una futura.</p>
             )}
@@ -491,10 +496,11 @@ export function ActivityDetail({
                     "Parte"))}
             </p>
             <p>
+              {run.state === "planned" ? "Previsto: " : ""}
               {[
-                run.snapshot?.accessLabel ?? run.snapshot?.platformName,
-                run.snapshot?.resourceName,
-                run.snapshot?.environmentName,
+                contextCaption?.accessLabel ?? contextCaption?.platformName,
+                contextCaption?.resourceName,
+                contextCaption?.environmentName,
               ]
                 .filter(Boolean)
                 .join(" · ") || "Sin contexto registrado"}

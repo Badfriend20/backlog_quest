@@ -5,8 +5,8 @@
 **Base funcional estable:** 4.0.6, `e9a49e9c44f000a3aa6c3e86f45f2f70adac89cb`.
 **Versión objetivo:** app 5.0, contrato v6 en runtime aislado 5.0.0-alpha.4.
 **Estado actual:** B0–B2 cerrados en diseño; B3 cerrado a su alcance técnico; B4 en implementación y verificación.
-Gate visual real B2/B3 en CI aprobado y capturas revisadas; aceptación física en B6.
-25 de 43 tareas cerradas; B4 tiene implementación local y gate en preparación. No se declara cerrado hasta comprobar evidencia.
+Gate visual real B2/B3 y gate inicial B4 en CI aprobados y capturas revisadas; aceptación física en B6.
+29 de 43 tareas cerradas a nivel de implementación técnica (B4.01–04); B4.05–06 en verificación. No se declara cerrado el bloque completo.
 Runtime nuevo en v5/, independiente de src y dist; main sigue sirviendo 4.0.6.
 
 ## Resumen por fase
@@ -169,14 +169,18 @@ de identidad física o compatibilidades ambiguas.
 
 - Base verificada: `937670342eda9af8b1f63dcbc9a3b404aeba640f` en transformation/v5.
   Main permanece en 4.0.6 y no se consulta ni modifica el respaldo real.
-- B4.01–04: implementación nueva en v5, Biblioteca/detalle, catálogos y
+- B4.01–04: implementación técnica comprobada en v5, Biblioteca/detalle, catálogos y
   operaciones masivas, partes y accesos, ejecuciones y hechos. Pruebas de
-  dominio 64/64 antes de gate real. No confundir tests de dominio con UI.
+  dominio 64/64 y gate real CI 52385916158 exitoso sobre 6b95df0; 10 capturas B4 revisadas.
+  Tras revisar capturas y límites: 73/73 tests, filtros importados completos,
+  contexto previsto diferenciado, acceso histórico retirado y feedback con
+  color correcto. Segundo gate pendiente de este refinamiento.
 - [B4_CORE.md](B4_CORE.md) detalla archivos, operaciones, límites, evidencia
-  y lista de pendientes específicos. B4.05 parcial, B4.06 aún requiere CI
-  y revisión visual. Se registra este checkpoint para no perder código.
-- Próximo paso exacto: **B4.06, ejecutar/revisar gate real y corregir cualquier
-  fallo; retomar pendientes B4.03/B4.05 en B4_CORE antes de empezar B5**.
+  y lista de pendientes específicos. B4.05 y B4.06 siguen abiertos por los
+  casos de perfiles/extensiones y revisión completa. Se registra avance
+  incremental para no perder código.
+- Próximo paso exacto: **B4.05, terminar perfiles/vocabulario y verificación de extensiones;
+  B4.06, confirmar segundo gate y matriz de aceptación antes de B5**.
   No promover a main, no migrar datos ni inferir identidad física.
 
 ## Riesgos y pendientes transversales

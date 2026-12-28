@@ -106,7 +106,28 @@ export function CatalogPage({
                           .join(" · ")
                       : "Sin entorno separado"}
                 </p>
-                <small>Prioridad de uso: {priorityName(space, (x as Resource).priority)}</small>
+                <Field label="Prioridad de uso">
+                  <select
+                    value={(x as Resource).priority}
+                    disabled={busy}
+                    onChange={e =>
+                      void commit(
+                        w =>
+                          saveCatalog(w, "resources", {
+                            ...x,
+                            priority: e.target.value as Resource["priority"],
+                          } as Resource),
+                        "Prioridad de recurso guardada."
+                      )
+                    }
+                  >
+                    {(["critical", "high", "normal", "low"] as const).map(p => (
+                      <option value={p} key={p}>
+                        {priorityName(space, p)}
+                      </option>
+                    ))}
+                  </select>
+                </Field>
               </>
             )}
             <small>{catalogImpact(space, key, x.id)} referencias</small>

@@ -9,28 +9,39 @@ import type {
   Progress,
   Session,
 } from "../domain/model";
-import { canUse, eligibility, localDay, progressLabel } from "../domain/compatibility";
+import { canUse, eligibility, localDay, progressLabel, snapshotFor } from "../domain/compatibility";
 import type { NewRun } from "../application/core";
 import { id } from "../application/commands";
 import { Button, Field } from "./primitives";
 import { Check, ContextFields } from "./core-shared";
 import { ProgressEditor } from "./detail-editors";
 
-export function RunCard({ run, onEdit }: { run: Execution; onEdit: () => void }) {
+export function RunCard({
+  run,
+  space,
+  activity,
+  onEdit,
+}: {
+  run: Execution;
+  space: SpaceDocument;
+  activity: Activity;
+  onEdit: () => void;
+}) {
+  const caption =
+    run.state === "planned" ? snapshotFor(space, activity, run.scope, run.context) : run.snapshot;
   return (
     <div className="inset">
       <strong>
         {run.label ??
-          (run.scope.kind === "activity"
-            ? "Actividad completa"
-            : (run.snapshot?.partTitle ?? "Parte"))}
+          (run.scope.kind === "activity" ? "Actividad completa" : (caption?.partTitle ?? "Parte"))}
       </strong>
       <span className="pill">{progressLabel(run)}</span>
       <p>
+        {run.state === "planned" ? "Previsto: " : ""}
         {[
-          run.snapshot?.accessLabel ?? run.snapshot?.platformName,
-          run.snapshot?.resourceName,
-          run.snapshot?.environmentName,
+          caption?.accessLabel ?? caption?.platformName,
+          caption?.resourceName,
+          caption?.environmentName,
         ]
           .filter(Boolean)
           .join(" · ") || "Sin contexto registrado"}
@@ -163,10 +174,19 @@ export function NewRunEditor({
       </Field>
       <details open={activity.accesses.length > 0}>
         <summary>Contexto opcional</summary>
-        <ContextFields space={space} activity={activity} value={context} onChange={setContext} />
+        <ContextFields
+          space={space}
+          activity={activity}
+          value={context}
+          onChange={setContext}
+          allowRetired={mode === "closed"}
+        />
       </details>
       {mode !== "closed" && (
-        <p className={canUse(gate) ? "notice" : "notice notice--warning"} role="status">
+        <p
+          className={canUse(gate) ? "notice notice--success" : "notice notice--warning"}
+          role="status"
+        >
           {gate.reason}
           {mode === "planned" && !canUse(gate)
             ? " Puedes guardar el plan; la condición deberá resolverse al iniciar."
@@ -239,7 +259,13 @@ export function RunContextEditor({
           </select>
         </Field>
       )}
-      <ContextFields space={space} activity={activity} value={context} onChange={setContext} />
+      <ContextFields
+        space={space}
+        activity={activity}
+        value={context}
+        onChange={setContext}
+        allowRetired={mode === "correct" && run.state !== "planned"}
+      />
       {mode === "change" && (
         <>
           <Check
@@ -388,7 +414,13 @@ export function SessionEditor({
       </Field>
       <details open={Object.keys(context).length > 0}>
         <summary>Contexto de esta sesión (opcional)</summary>
-        <ContextFields space={space} activity={activity} value={context} onChange={setContext} />
+        <ContextFields
+          space={space}
+          activity={activity}
+          value={context}
+          onChange={setContext}
+          allowRetired
+        />
       </details>
       <p>Registra solo lo que ocurrió; no se heredarán minutos ni recurso desde la agenda.</p>
       <Button type="submit" variant="primary" disabled={busy}>

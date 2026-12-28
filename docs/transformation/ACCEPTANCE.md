@@ -122,7 +122,8 @@ Los AC que cruzan varios bloques no se declaran aprobados para todo 5.0.
 ## Evidencia inicial B4 (28-12-2026)
 
 Ver [B4_CORE.md](B4_CORE.md). Las pruebas de comandos cubren escenarios de
-AC-04, 05, 07–15 parcialmente con fixtures sintéticos; B4 gate de navegador
-añadido, pendiente de ejecutar y revisar, ninguna nueva aprobación física.
+AC-04, 05, 07–15 parcialmente con fixtures sintéticos; B4 gate inicial de navegador
+aprobado (CI 52385916158; 384/1280, diez capturas revisadas). Sin nueva
+aprobación física. Refinamiento posterior requiere nuevo CI.
 B4.06 no se cierra hasta la verificación correspondiente. AC-17–19, 29, agenda
 y rotación siguen en B5; corte/portabilidad real y aceptación física B6.

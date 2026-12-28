@@ -133,18 +133,18 @@ según alcance. Runtime y CI existentes de 4.0.6 no son evidencia de la nueva ap
 
 ## B4 · Núcleo funcional y relaciones (en implementación/verificación)
 
-Checkpoint y pendientes: [B4_CORE.md](B4_CORE.md). Los seis checks siguen abiertos
-hasta confirmar implementación y gates de aceptación.
+Checkpoint y pendientes: [B4_CORE.md](B4_CORE.md). B4.01–04 cerrados en implementación técnica y recorrido inicial; B4.05–06
+siguen abiertos hasta completar verificación y los límites de extensiones.
 
-- [ ] B4.01 Biblioteca y detalle único: alta/edición, portadas, metadatos, filtros,
+- [x] B4.01 Biblioteca y detalle único: alta/edición, portadas, metadatos, filtros,
       grid/lista, prioridad, privacidad, archivo, dependencias, selección/duplicación.
-- [ ] B4.02 Catálogos contextuales, reglas compatibles por recurso/entorno/plataforma/acceso,
+- [x] B4.02 Catálogos contextuales, reglas compatibles por recurso/entorno/plataforma/acceso,
       opciones y excepciones, altas transaccionales, conteos de impacto, fusión/reasignación/
       retiro/eliminación en lote y recuperación. Incluye el problema de las 85 referencias
       como escenario sintético sin copiar datos privados.
-- [ ] B4.03 Contenidos opcionales, accesos/ediciones y contexto/preferencia. Crear actividad
+- [x] B4.03 Contenidos opcionales, accesos/ediciones y contexto/preferencia. Crear actividad
       completa sin hijos, o partes cuando sean reales; corrección y mantenimiento de relaciones.
-- [ ] B4.04 Ejecuciones canónicas: iniciar, continuar, planificar, registrar pasado, cambios
+- [x] B4.04 Ejecuciones canónicas: iniciar, continuar, planificar, registrar pasado, cambios
       de contexto, transiciones, resultado/scope, deshacer y feedback. Vistas de en curso,
       historial y métricas derivadas, medidas y sesiones según alcance decidido.
 - [ ] B4.05 Funciones de extensión acordadas en D15/Q07 y datos existentes. Pruebas

@@ -45,6 +45,7 @@ export function AxisSelect({
   onChange,
   unknown = "Sin registrar",
   none = "No aplica",
+  allowRetired = false,
 }: {
   label: string;
   value: string | null | undefined;
@@ -52,6 +53,7 @@ export function AxisSelect({
   onChange: (v: string) => void;
   unknown?: string;
   none?: string;
+  allowRetired?: boolean;
 }) {
   return (
     <Field label={label}>
@@ -62,7 +64,7 @@ export function AxisSelect({
           <option value={value}>Referencia histórica ({value})</option>
         )}
         {items
-          .filter(x => !x.retired || x.id === value)
+          .filter(x => allowRetired || !x.retired || x.id === value)
           .map(x => (
             <option key={x.id} value={x.id}>
               {x.name}
@@ -78,15 +80,18 @@ export function ContextFields({
   activity,
   value,
   onChange,
+  allowRetired = false,
 }: {
   space: SpaceDocument;
   activity: Activity;
   value: Context;
   onChange: (v: Context) => void;
+  allowRetired?: boolean;
 }) {
   return (
     <div className="fields">
       <AxisSelect
+        allowRetired={allowRetired}
         label={space.settings.vocabulary?.access ?? "Acceso"}
         value={value.accessId}
         items={activity.accesses.map(x => ({
@@ -97,12 +102,14 @@ export function ContextFields({
         onChange={v => onChange(setAxis(value, "accessId", v))}
       />
       <AxisSelect
+        allowRetired={allowRetired}
         label={space.settings.vocabulary?.resource ?? "Recurso físico"}
         value={value.resourceId}
         items={space.catalogs.resources}
         onChange={v => onChange(setAxis(value, "resourceId", v))}
       />
       <AxisSelect
+        allowRetired={allowRetired}
         label={space.settings.vocabulary?.environment ?? "Entorno"}
         value={value.environmentId}
         items={space.catalogs.environments}

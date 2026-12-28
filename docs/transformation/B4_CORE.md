@@ -45,7 +45,7 @@ adaptadores v4, ni modifica main o el respaldo real.
 
 ## Pruebas y estado de aceptación
 
-`npm run validate:v5`: suite de contrato/repository más nueve pruebas B4.
+`npm run validate:v5`: suite de contrato/repository más 18 pruebas B4 (73 totales).
 Caso artificial compuesto desde fixture 07 (85 asignaciones futuras, 1 referencia
 estructural, 1 histórica), merge preserva snapshot, transfer solo compatibles,
 retirar, bloquear eliminación en uso, limpiar relaciones vivas, CAS, guardar
@@ -56,8 +56,12 @@ sesiones opcionales. Sin datos privados.
 Se ejecuta en Chromium a 384 y 1280 (B2/B3 siguen cubriendo cinco anchos).
 Prueba el flujo desde espacio vacío, cancelación, alta contextual, ciclo de
 ejecución, importación de escenario sintético, preview 87 referencias,
-confirmación, exportación y snapshots. Capturas y axe/targets. **Pendiente
-resultado CI y revisión visual al guardar este checkpoint.** No sustituye la
+confirmación, exportación y snapshots. Capturas y axe/targets. **CI inicial aprobado** (run 52385916158, commit 6b95df0, artefacto
+18086929699): 10 capturas B4 revisadas, 384 y 1280, 85 referencias futuras
+remapeadas y snapshot intacto, sin violaciones en axe/targets de los estados
+probados. También B2/B3 aprobados. Se detectó el indicador de combinación
+permitida en amarillo y se corrigió a verde; segundo gate pendiente para
+los refinamientos de filtros, feedback y prioridad inline. No sustituye la
 validación móvil física B6.
 
 ## Pendientes explícitos antes del cierre
@@ -65,15 +69,16 @@ validación móvil física B6.
 - B4.06: resultados de navegador, completar casos AC-04–15 y regresión de
   capacidades, privacidad, copia/portabilidad, revisar consistencia de diálogo.
 - B4.05: revisión de vocabulario completo (no todas las etiquetas restantes
-  usan términos configurables), filtros guardados importados con intención,
-  elegibilidad/fecha y orden distinto de título/prioridad; ampliar soporte o
-  advertir lo que no está aplicado. Tema personalizado (D37) conservado, no se
+  usan términos configurables), filtros guardados con intención,
+  fecha, elegibilidad del contexto registrado y órdenes soportados en el
+  refinamiento. Probar el conjunto de perfiles desde vistas vacías. Tema personalizado (D37) conservado, no se
   aplica aún; editor y comprobación contraste antes del corte. Plantillas aún
   usan prompt nativo; confirmar UX final. Agenda, planificación, rotación,
   objetivos de periodo y disposición de la cola tras cierre de partida son B5.
 - B4.03: preferencia/selección de contexto futuro queda enlazada al plan de B5;
-  verificar contexto previsto visible y selección/corrección histórica de
-  entidades retiradas, además de excepciones de compatibilidad. No declarar
+  el contexto previsto ya es visible como plan; selección/corrección
+  histórica permite entidades retiradas. Excepciones incluidas en pruebas
+  con oracle B1; faltan más recorridos de edición y verificación de perfil. No declarar
   B4 totalmente aceptado mientras existan estos gaps.
 - No se ha decidido identidad de ninguna Ally. El usuario la confirma al fusionar.
   No hay conversión automática ni cambio de schemaVersion. Corte y respaldo
