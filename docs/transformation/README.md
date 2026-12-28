@@ -45,8 +45,17 @@ Documentos nuevos de B1, fuente autoritativa de dominio y datos:
 | [space-v6.schema.json](contract/space-v6.schema.json) | Esquema verificable, 11 ejemplos sintéticos en contract/examples                          |
 | [verify_contract.py](contract/verify_contract.py)     | Comprobación estructural y semántica de ejemplos y contraejemplos (Python 3 + jsonschema) |
 
-Del bloque 2 se incorporarán USER_FLOWS.md y DESIGN_SYSTEM.md; del bloque 3,
-ARCHITECTURE.md y los contratos técnicos de runtime.
+Documentos nuevos de B2, fuente del diseño de UI:
+
+| Documento                                              | Función                                                                 |
+| ------------------------------------------------------ | ----------------------------------------------------------------------- |
+| [VISUAL_AUDIT.md](VISUAL_AUDIT.md)                     | Inventario de UI y componentes a reutilizar/adaptar/reemplazar          |
+| [USER_FLOWS.md](USER_FLOWS.md)                         | Arquitectura, perfiles, flujos UX-01–07 y 12 extensiones                |
+| [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md)                   | Tokens, composición, componentes, estado y criterios QA                 |
+| [prototype/index.html](prototype/index.html)           | Prototipo autónomo con datos ficticios (descargar y abrir localmente)   |
+| [prototype/VERIFICATION.md](prototype/VERIFICATION.md) | Escenarios verificados, comandos, límites y gate de navegador pendiente |
+
+Del bloque 3 se incorporarán ARCHITECTURE.md y los contratos técnicos de runtime.
 No crear archivos vacíos para aparentar avance.
 
 Los documentos existentes en `docs/`, las pruebas y el código de 4.0.6 son evidencia

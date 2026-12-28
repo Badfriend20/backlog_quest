@@ -4,21 +4,22 @@
 **Rama autoritativa para continuar:** `transformation/v5`.
 **Base funcional estable:** 4.0.6, `e9a49e9c44f000a3aa6c3e86f45f2f70adac89cb`.
 **Versión objetivo:** app 5.0, contrato de datos v6 especificado (no implementado).
-**Estado actual:** B0 y B1 cerrados a nivel de especificación; B2 es el próximo bloque.
-13 de 43 tareas completadas; 30 pendientes.
+**Estado actual:** B0–B2 cerrados a nivel de especificación y prototipo; B3 es el próximo bloque.
+Gate visual real B2 trasladado explícitamente a B3.03/B3.06; aceptación física en B6.
+19 de 43 tareas completadas a su alcance de diseño; 24 pendientes.
 No se ha iniciado ni implementado el nuevo runtime. Main sigue sirviendo la app 4.0.6.
 
 ## Resumen por fase
 
-| Bloque                 | Estado    | Alcance                                                                        | Salida pendiente                                                               |
-| ---------------------- | --------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------ |
-| B0 Producto            | Cerrado   | Inventario, problemas, decisiones, roadmap, aceptación y continuidad           | Ninguna                                                                        |
-| B1 Dominio y JSON      | Cerrado   | Modelo, estados, esquema v6, comandos, invariantes, mapa de conversión; Q01–06 | Ninguna a nivel de especificación; implementación pendiente                    |
-| B2 UX y sistema visual | Siguiente | Flujos, navegación, prototipos y auditoría de componentes; Q07–08              | USER_FLOWS.md, DESIGN_SYSTEM.md, prototipos y criterios visuales               |
-| B3 Base nueva          | Pendiente | Fundación, store, comandos, UI, espacios, datos, offline; Q09                  | ARCHITECTURE.md, primera sección vertical, CI e import/export nuevo            |
-| B4 Núcleo              | Pendiente | Biblioteca, relaciones/catálogos, ejecuciones, historial                       | AC de creación y relaciones aprobados, operaciones en lote                     |
-| B5 Planificación       | Pendiente | Lista, asignación, rotación, agenda, Inicio; Q10                               | AC de planificación/ranking, regresión y extensiones resueltas                 |
-| B6 Corte               | Pendiente | último respaldo, conversión puntual, aceptación/publicación y rollback; Q11–12 | Informe privado, evidencia CI/navegador, versión publicada y aceptación física |
+| Bloque                 | Estado            | Alcance                                                                        | Salida pendiente                                                               |
+| ---------------------- | ----------------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------ |
+| B0 Producto            | Cerrado           | Inventario, problemas, decisiones, roadmap, aceptación y continuidad           | Ninguna                                                                        |
+| B1 Dominio y JSON      | Cerrado           | Modelo, estados, esquema v6, comandos, invariantes, mapa de conversión; Q01–06 | Ninguna a nivel de especificación; implementación pendiente                    |
+| B2 UX y sistema visual | Cerrado en diseño | Auditoría, UX-01–07, tokens, prototipo y Q07–08                                | Gate real layout/teclado/capturas B3.03/B3.06; aceptación B6                   |
+| B3 Base nueva          | Siguiente         | Fundación, store, comandos, UI, espacios, datos, offline; Q09                  | ARCHITECTURE.md, primera sección vertical, CI e import/export nuevo            |
+| B4 Núcleo              | Pendiente         | Biblioteca, relaciones/catálogos, ejecuciones, historial                       | AC de creación y relaciones aprobados, operaciones en lote                     |
+| B5 Planificación       | Pendiente         | Lista, asignación, rotación, agenda, Inicio; Q10                               | AC de planificación/ranking, regresión y extensiones resueltas                 |
+| B6 Corte               | Pendiente         | último respaldo, conversión puntual, aceptación/publicación y rollback; Q11–12 | Informe privado, evidencia CI/navegador, versión publicada y aceptación física |
 
 ## B0 — subtareas
 
@@ -74,23 +75,58 @@ de identidad física o compatibilidades ambiguas.
   remoto y árbol limpio al retomar. La copia B0 en main es punto de descubrimiento,
   no la autoridad de avance.
 
-### Siguiente tarea exacta (B2.01)
+## B2 — subtareas (cerrado en diseño)
 
-**Inventario visual y reutilización selectiva de UI 4.0.6.**
+| Tarea | Resultado                                                                                                                                                                                    |
+| ----- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| B2.01 | [VISUAL_AUDIT.md](VISUAL_AUDIT.md): 20 familias de UI y hallazgos; conservar identidad, adaptar primitives, reemplazar composición/controladores                                             |
+| B2.02 | [USER_FLOWS.md](USER_FLOWS.md): arquitectura por intención, seis perfiles y capacidades, una ruta por operación                                                                              |
+| B2.03 | UX-01–05, demo de alta mínima, acceso/plataforma contextual, partes, estados, cambio de entorno, error, excepción, continuidad y cierre                                                      |
+| B2.04 | UX-06–07: revisión, prioridad, orden/pin, asignación, catálogos y preview de relaciones; escenario de 85 asignaciones                                                                        |
+| B2.05 | [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md): tokens y temas, roles, 44 px, interacción, estados, responsive y accesibilidad                                                                         |
+| B2.06 | [Prototipo autónomo](prototype/index.html), [verificación](prototype/VERIFICATION.md), D25–D32 y Q07–Q08 resueltas en diseño; gate real trasladado a B3.03/B3.06 (D32), aprobación física B6 |
 
-1. Traer rama autoritativa, comprobar HEAD y git status; leer README, PROGRESS,
-   ROADMAP B2, DECISIONS D12/D15–D24 y Q07/Q08, DOMAIN_MODEL, COMMANDS y AC.
-2. Inventariar `src/shared/ui/`, tokens/temas, shell y componentes por feature;
-   clasificar reutilizar, adaptar, reemplazar (solo UI desacoplada). Revisar
-   contraste, botones/iconos/selects/chips, cards, toolbar, formulario, modal,
-   navegación, feedback y responsive; documentar estados y variantes problemáticas.
-3. B2.02–B2.06: definir arquitectura de navegación, flujos desde espacio vacío
-   y operaciones de recurso/lote/lista; especificar USER_FLOWS.md y DESIGN_SYSTEM.md,
-   prototipos propios sin datos privados en móvil 360/384/412, tablet/escritorio,
-   temas y estados. Resolver Q07/Q08 a nivel de UX, verificar contra AC-20–22 y
-   flujos, registrar decisiones y límites. No generar nuevo runtime antes de B2.
-4. Actualizar roadmap, progreso, decisiones, aceptación, evidencias y checkpoint
-   remoto. La siguiente orden después de cerrar B2 será B3.01, sin tocar main.
+### Validaciones y checkpoint B2
+
+- Rama `transformation/v5`, base B1 comprobada `c3878447b464ec02a066a5799892040ea9555091`.
+  Cambios sólo `docs/transformation/`. No se implementa ni despliega nuevo runtime;
+  no modificación de main, configuración de despliegue ni respaldo privado.
+- `node --test docs/transformation/prototype/verify.mjs` aprobado: 13 tests
+  (11 recorridos DOM, suite padre y prueba de contraste/CSS), 32 pares de contraste
+  y 7 comprobaciones estáticas. Caso de 85 asignaciones verificadas en demo y
+  hecho histórico intacto. El prototipo no serializa v6 ni pretende ser runtime.
+- Chromium/Playwright están sin binario disponible en el entorno; prueba de arranque
+  fallida. `verify-browser.mjs` queda preparado para 360/384/412/768/1280 y seis
+  estados por tamaño. No hay revisión de capturas ni geometría exitosa, no afirmar AC
+  20–22 aprobados, no hay aceptación de Alberto. Gate pendiente explícito B3.03/B3.06;
+  aprobación física y corte B6. Ver documentación de límites y comando.
+- Baseline: npm run validate aprobada (278/278 tests, 59 archivos, formato,
+  lint, texto, arquitectura, TS, build, check:pages/PWA; asset index-CJ52UtD0.js
+  sin cambios); format/lint local de los archivos posteriores.
+- Contrato B1 se vuelve a validar; 43 IDs y enlaces locales verificados.
+  El checkpoint es el commit que contiene esta revisión; confirmar remoto y árbol limpio.
+- Q07: 12 extensiones clasificadas a nivel de diseño en USER_FLOWS §5; B3–B6
+  implementan y acuerdan equivalencias/diferimientos con Alberto. Q09–Q12 pendientes.
+
+### Siguiente tarea exacta (B3.01)
+
+**Elegir arquitectura y stack de la fundación nueva.**
+
+1. Traer rama autoritativa y comprobar ref, estado limpio; leer README, PROGRESS,
+   ROADMAP B3, DECISIONS D01–D32 (Q09), DOMAIN_MODEL, DATA_SCHEMA, COMMANDS,
+   USER_FLOWS y DESIGN_SYSTEM, ACCEPTANCE. Revisar pruebas/infra del runtime 4.0.6
+   únicamente como evidencia; no trasplantar controladores/modelo.
+2. Crear ARCHITECTURE.md con elección justificada de stack, módulos y fronteras,
+   repositorio y escritura atómica, revision/concurrencia, errores/undo, espacios,
+   PWA, storage separado de v4, proyecciones de lectura y estrategia de pruebas/CI.
+   Resolver Q09 y actualizar router según nueva organización; no backward compatibility.
+3. B3.02–B3.06: implementar fundación aislada, sistema visual/primera sección vertical,
+   espacios, respaldo v6, PWA/actualizaciones y pruebas. En B3.03/B3.06 ejecutar gate
+   visual real pendiente (prototipo y runtime) y registrar capturas/estado, incluida
+   geometría 360/384/412/768/1280, teclado/foco/Back y accesibilidad. Si no hay binario,
+   resolver bloqueo o documentar antes de marcar aceptación, sin publicar a main.
+4. Cerrar B3 con prueba de persistencia, importación/exportación y recarga, errores,
+   arquitectura/CI y checkpoint remoto. Siguiente orden tras B3 será B4.01.
 
 ## Riesgos y pendientes transversales
 
@@ -98,8 +134,8 @@ de identidad física o compatibilidades ambiguas.
   un dispositivo va a venderse. Confirmar último respaldo previo a conversión; no
   mezclar historial de máquinas distintas. Los casos de recorrido sin fechas o
   progreso desconocido deben conservar ausencia, no inventar valores.
-- Q07/F Ext.: confirmar alcance y preservar hechos/configuración útil aunque se posponga
-  presentación. Q12: la aceptación en el móvil normalmente requiere main; no prometer una
+- Q07/F Ext.: propuesta de alcance B2 registrada; confirmar equivalencias y
+  diferimientos B6 y preservar hechos/configuración útil. Gate visual D32 en B3. Q12: la aceptación en el móvil normalmente requiere main; no prometer una
   preview que no existe. Elegir estrategia segura de revisión/corte y rollback.
 - Pruebas físicas de 4.0.6 aún pendientes; no trasladar su estado a 5.0 ni basarse en
   ellas para aceptar la reconstrucción. No hay datos privados en este paquete ni se alteraron.

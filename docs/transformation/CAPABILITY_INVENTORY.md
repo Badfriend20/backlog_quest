@@ -156,3 +156,12 @@ Todo F de extensión debe recibir decisión conservar en corte / posponer con da
 preservados / retirar con equivalencia antes de B6, anotada en DECISIONS/PROGRESS y
 acordada cuando afecte uso o información real. No etiquetar como completada la
 reconstrucción mientras existan F de corte pendientes sin resolución documentada.
+
+## Resolución de diseño B2 (extensiones)
+
+Q07 se concreta en la tabla de 12 Ext. de [USER_FLOWS.md](USER_FLOWS.md) §5
+y D31. La clasificación histórica de B0 se conserva para trazabilidad.
+Cada fila tiene destino de UI y bloque; diferimiento no elimina datos ni
+implica aceptación del corte. B6 confirma equivalencia, preservación y
+diferimientos con Alberto. F61 requiere validador/preview propio antes de
+habilitar importación parcial; no añadir retrocompatibilidad.

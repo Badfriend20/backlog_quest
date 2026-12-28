@@ -1,0 +1,3823 @@
+<!doctype html>
+<html lang="es" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Backlog Quest · Prototipo 5.0</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --canvas: #13111d;
+        --surface: #1d192a;
+        --elevated: #272136;
+        --border: #433b57;
+        --control-border: #7a6c90;
+        --text: #f5f0ff;
+        --muted: #b9b0c8;
+        --primary: #b48cf4;
+        --on-primary: #201431;
+        --accent: #7ce3f1;
+        --success: #86e3a6;
+        --warning: #f0d48a;
+        --danger: #ffa0aa;
+        --neutral: #b9b0c8;
+        --radius: 12px;
+        --card: 16px;
+        --shadow: 0 16px 42px #07040a70;
+        --scale: 1;
+      }
+      :root[data-theme="light"] {
+        color-scheme: light;
+        --canvas: #f4f0f9;
+        --surface: #ffffff;
+        --elevated: #efe9f7;
+        --border: #cfc5df;
+        --control-border: #796989;
+        --text: #21182e;
+        --muted: #5a506a;
+        --primary: #6844ac;
+        --on-primary: #ffffff;
+        --accent: #146c86;
+        --success: #216940;
+        --warning: #815800;
+        --danger: #9f2847;
+        --neutral: #5a506a;
+        --shadow: 0 16px 42px #21182e28;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        font-size: calc(16px * var(--scale));
+        background: var(--canvas);
+        color: var(--text);
+      }
+      body {
+        margin: 0;
+        min-width: 0;
+        font-family:
+          Inter,
+          system-ui,
+          -apple-system,
+          "Segoe UI",
+          sans-serif;
+        line-height: 1.45;
+      }
+      button,
+      input,
+      select,
+      textarea {
+        font: inherit;
+        color: inherit;
+        min-width: 0;
+      }
+      button {
+        cursor: pointer;
+      }
+      button:disabled {
+        cursor: not-allowed;
+        opacity: 0.58;
+      }
+      button:focus-visible,
+      input:focus-visible,
+      select:focus-visible,
+      textarea:focus-visible,
+      a:focus-visible,
+      [tabindex]:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+      button,
+      input,
+      select,
+      textarea {
+        border: 1px solid var(--control-border);
+        background: var(--elevated);
+        border-radius: var(--radius);
+        min-height: 44px;
+        padding: 10px 12px;
+      }
+      button {
+        font-weight: 650;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        overflow-wrap: anywhere;
+        text-align: center;
+        line-height: 1.25;
+      }
+      button:hover:not(:disabled) {
+        border-color: var(--accent);
+      }
+      button.primary {
+        background: var(--primary);
+        color: var(--on-primary);
+        border: 1px solid var(--primary);
+      }
+      button.quiet {
+        background: transparent;
+        border-color: transparent;
+        color: var(--accent);
+      }
+      button.danger {
+        border-color: var(--danger);
+        color: var(--danger);
+        background: color-mix(in srgb, var(--danger) 9%, var(--surface));
+      }
+      button.icon {
+        width: 44px;
+        min-width: 44px;
+        padding: 0;
+        flex: none;
+      }
+      button.icon svg {
+        width: 20px;
+        height: 20px;
+      }
+      button:active:not(:disabled) {
+        transform: translateY(1px);
+      }
+      svg {
+        width: 20px;
+        height: 20px;
+        flex: none;
+        vertical-align: middle;
+      }
+      input:not([type="checkbox"]):not([type="radio"]),
+      select,
+      textarea {
+        width: 100%;
+        background: var(--canvas);
+        font-size: 1rem;
+      }
+      input[type="checkbox"],
+      input[type="radio"] {
+        accent-color: var(--primary);
+        min-height: auto;
+        margin: 0;
+        width: 19px;
+        height: 19px;
+        flex: none;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+        overflow-wrap: anywhere;
+      }
+      h1 {
+        font-size: clamp(1.625rem, 4vw, 2rem);
+        line-height: 1.2;
+      }
+      h2 {
+        font-size: 1.25rem;
+        line-height: 1.3;
+      }
+      h3 {
+        font-size: 1rem;
+        line-height: 1.35;
+      }
+      small,
+      .muted {
+        color: var(--muted);
+        font-size: 0.875rem;
+      }
+      strong {
+        overflow-wrap: anywhere;
+      }
+      a {
+        color: var(--accent);
+      }
+      .skip {
+        position: absolute;
+        top: 0;
+        left: 8px;
+        transform: translateY(-200%);
+        z-index: 10;
+        padding: 12px;
+        background: var(--surface);
+      }
+      .skip:focus {
+        transform: none;
+      }
+      .shell {
+        display: grid;
+        grid-template-columns: 224px minmax(0, 1fr);
+        min-height: 100dvh;
+      }
+      aside {
+        background: var(--surface);
+        border-right: 1px solid var(--border);
+        position: sticky;
+        top: 0;
+        height: 100dvh;
+        padding: 18px 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+      }
+      .brand {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        min-width: 0;
+      }
+      .brandmark {
+        width: 38px;
+        height: 38px;
+        border: 2px solid var(--primary);
+        border-radius: 12px;
+        display: grid;
+        place-items: center;
+        background: var(--elevated);
+        flex: none;
+      }
+      .brandmark svg {
+        width: 21px;
+        height: 21px;
+      }
+      .brand strong {
+        font-family: ui-monospace, monospace;
+        letter-spacing: 0.015em;
+        line-height: 1.1;
+        font-size: 1rem;
+      }
+      aside nav {
+        display: grid;
+        gap: 6px;
+      }
+      nav button {
+        justify-content: flex-start;
+        color: var(--muted);
+        background: transparent;
+        border-color: transparent;
+      }
+      nav button[aria-current="page"] {
+        background: color-mix(in srgb, var(--primary) 15%, var(--surface));
+        border-color: var(--primary);
+        color: var(--text);
+      }
+      aside .note {
+        margin-top: auto;
+        padding: 10px;
+        color: var(--muted);
+        font-size: 0.8rem;
+      }
+      .app {
+        min-width: 0;
+      }
+      header.top {
+        height: auto;
+        min-height: 64px;
+        position: sticky;
+        top: 0;
+        z-index: 4;
+        background: var(--surface);
+        border-bottom: 1px solid var(--border);
+        padding: 10px clamp(14px, 3vw, 28px);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+      }
+      header.top .brand {
+        display: none;
+      }
+      .space {
+        color: var(--accent);
+        background: transparent;
+        border-color: transparent;
+        min-width: 0;
+        justify-content: flex-start;
+        padding-inline: 8px;
+        text-align: left;
+      }
+      .space span {
+        overflow-wrap: anywhere;
+      }
+      main {
+        max-width: 1248px;
+        margin: auto;
+        padding: 24px clamp(16px, 3vw, 32px) 42px;
+        display: grid;
+        align-content: start;
+        gap: 20px;
+        min-width: 0;
+      }
+      main:focus {
+        outline: none;
+      }
+      .pagehead,
+      .sectionhead,
+      .toolbar,
+      .actions,
+      .row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-width: 0;
+        flex-wrap: wrap;
+      }
+      .pagehead,
+      .sectionhead {
+        justify-content: space-between;
+      }
+      .pagehead > .heading {
+        flex: 1;
+        min-width: 0;
+      }
+      .heading {
+        display: grid;
+        gap: 4px;
+      }
+      .toolbar {
+        justify-content: space-between;
+      }
+      .toolbar .grow {
+        flex: 1;
+        min-width: 120px;
+      }
+      .actions > button {
+        max-width: 100%;
+      }
+      .stack {
+        display: grid;
+        gap: 12px;
+        min-width: 0;
+      }
+      .panel {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--card);
+        padding: 16px;
+        min-width: 0;
+        display: grid;
+        gap: 12px;
+      }
+      .library {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr));
+        gap: 12px;
+      }
+      .library.list {
+        grid-template-columns: 1fr;
+      }
+      .card {
+        display: grid;
+        grid-template-rows: 1fr auto auto;
+        gap: 8px;
+        padding: 12px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--card);
+        min-width: 0;
+      }
+      .open {
+        display: grid;
+        align-content: start;
+        gap: 8px;
+        text-align: left;
+        justify-items: start;
+        justify-content: stretch;
+        background: transparent;
+        border: 0;
+        padding: 0;
+        width: 100%;
+        min-width: 0;
+        font-weight: 400;
+      }
+      .open:hover {
+        color: var(--accent);
+      }
+      .open .title {
+        font-size: 1rem;
+        font-weight: 700;
+        overflow-wrap: anywhere;
+        line-height: 1.35;
+      }
+      .cover {
+        aspect-ratio: 16/9;
+        width: 100%;
+        border-radius: 8px;
+        background: var(--elevated);
+        border: 1px solid var(--border);
+        display: grid;
+        place-items: center;
+        color: var(--muted);
+        overflow: hidden;
+      }
+      .cover svg {
+        width: 34px;
+        height: 34px;
+        opacity: 0.8;
+      }
+      .cover[data-tone="0"] {
+        background: color-mix(in srgb, var(--primary) 16%, var(--elevated));
+        color: var(--primary);
+      }
+      .cover[data-tone="1"] {
+        background: color-mix(in srgb, var(--accent) 12%, var(--elevated));
+        color: var(--accent);
+      }
+      .cover[data-tone="2"] {
+        background: color-mix(in srgb, var(--success) 10%, var(--elevated));
+        color: var(--success);
+      }
+      .library.list .card {
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-rows: auto auto;
+        align-items: center;
+      }
+      .library.list .open {
+        grid-row: 1/3;
+        grid-template-columns: 80px minmax(0, 1fr);
+        align-items: center;
+      }
+      .library.list .open .cover {
+        grid-row: 1/4;
+        width: 80px;
+      }
+      .library.list .card > .badge {
+        justify-self: end;
+      }
+      .badge {
+        display: inline-flex;
+        gap: 5px;
+        align-items: center;
+        width: fit-content;
+        max-width: 100%;
+        font-size: 0.75rem;
+        font-weight: 650;
+        background: color-mix(in srgb, var(--tone, var(--neutral)) 9%, var(--surface));
+        color: var(--tone, var(--neutral));
+        border: 1px solid color-mix(in srgb, var(--tone, var(--neutral)) 48%, var(--surface));
+        border-radius: 999px;
+        padding: 4px 8px;
+        overflow-wrap: anywhere;
+      }
+      .status-success {
+        --tone: var(--success);
+      }
+      .status-warning {
+        --tone: var(--warning);
+      }
+      .status-danger {
+        --tone: var(--danger);
+      }
+      .status-info {
+        --tone: var(--accent);
+      }
+      .prio {
+        border-color: var(--control-border);
+        background: transparent;
+        justify-content: space-between;
+        padding: 8px 10px;
+        min-height: 44px;
+        font-size: 0.875rem;
+        width: fit-content;
+        max-width: 100%;
+        color: var(--text);
+      }
+      .card > .prio {
+        width: 100%;
+      }
+      .prio .pmark {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--p, var(--muted));
+        flex: none;
+      }
+      .prio[data-level="critical"] {
+        --p: var(--danger);
+      }
+      .prio[data-level="high"] {
+        --p: var(--warning);
+      }
+      .prio[data-level="normal"] {
+        --p: var(--primary);
+      }
+      .prio[data-level="low"] {
+        --p: var(--neutral);
+      }
+      .prio span:nth-child(2) {
+        text-align: left;
+        overflow-wrap: anywhere;
+      }
+      .prio svg {
+        width: 16px;
+        height: 16px;
+      }
+      .segment {
+        display: flex;
+        gap: 3px;
+        border-radius: var(--radius);
+        background: var(--elevated);
+        padding: 3px;
+        min-width: 0;
+        flex-wrap: wrap;
+      }
+      .segment button {
+        background: transparent;
+        border-color: transparent;
+        min-height: 44px;
+        padding: 8px 12px;
+        flex: 1;
+      }
+      .segment button[aria-pressed="true"] {
+        background: var(--primary);
+        color: var(--on-primary);
+      }
+      .seg-icon button {
+        flex: none;
+      }
+      .count {
+        color: var(--muted);
+        font-size: 0.875rem;
+      }
+      .empty {
+        border: 1px dashed var(--control-border);
+        border-radius: var(--card);
+        padding: 32px 20px;
+        text-align: center;
+        display: grid;
+        gap: 12px;
+        justify-items: center;
+      }
+      .empty svg {
+        width: 36px;
+        height: 36px;
+        color: var(--primary);
+      }
+      .empty p {
+        max-width: 46ch;
+        color: var(--muted);
+      }
+      .detailhead {
+        display: grid;
+        grid-template-columns: 135px minmax(0, 1fr);
+        gap: 16px;
+        align-items: start;
+      }
+      .detailhead .cover {
+        align-self: start;
+      }
+      .detailhead .stack {
+        gap: 8px;
+      }
+      .detailhead h1 {
+        font-size: clamp(1.4rem, 4vw, 2rem);
+      }
+      .listrow {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 8px;
+        padding: 12px 0;
+        border-bottom: 1px solid var(--border);
+        align-items: center;
+      }
+      .listrow:last-child {
+        border-bottom: 0;
+        padding-bottom: 0;
+      }
+      .listrow .stack {
+        gap: 4px;
+      }
+      .listrow .open {
+        min-height: 44px;
+      }
+      .listrow .open > strong {
+        font-size: 1rem;
+      }
+      .checkline {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-height: 44px;
+        padding: 8px;
+        cursor: pointer;
+        overflow-wrap: anywhere;
+      }
+      .checkline:has(input:checked) {
+        background: color-mix(in srgb, var(--primary) 10%, var(--surface));
+        border-radius: var(--radius);
+      }
+      .queuecard {
+        display: grid;
+        grid-template-columns: 44px minmax(0, 1fr) auto;
+        gap: 10px;
+        align-items: start;
+      }
+      .order {
+        width: 44px;
+        min-height: 44px;
+        padding: 5px;
+        display: grid;
+        gap: 1px;
+        font-variant-numeric: tabular-nums;
+        font-size: 0.875rem;
+      }
+      .order svg {
+        width: 13px;
+        height: 13px;
+      }
+      .qcontext {
+        justify-content: flex-start;
+        text-align: left;
+        padding: 8px 4px;
+        border-color: transparent;
+        background: transparent;
+        color: var(--muted);
+        font-size: 0.81rem;
+        min-height: 44px;
+      }
+      .queuecard .qname {
+        min-height: 44px;
+        text-align: left;
+        display: flex;
+        align-items: center;
+        background: none;
+        border: 0;
+        padding: 0;
+        font-weight: 700;
+        justify-content: flex-start;
+      }
+      .queuecard .qcontrols {
+        display: grid;
+        justify-items: end;
+        gap: 3px;
+      }
+      .reviewrow {
+        display: grid;
+        grid-template-columns: 44px minmax(0, 1fr);
+        gap: 8px;
+        align-items: start;
+      }
+      .reviewrow .review-controls {
+        grid-column: 2;
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      .reviewrow .review-controls button {
+        flex: 1;
+        min-width: 105px;
+        justify-content: space-between;
+      }
+      .selectionbar {
+        position: sticky;
+        top: 78px;
+        background: var(--surface);
+        border: 1px solid var(--primary);
+        border-radius: var(--card);
+        z-index: 2;
+        padding: 12px;
+        display: grid;
+        gap: 8px;
+      }
+      .selectionbar .actions {
+        justify-content: flex-start;
+      }
+      .resourcegrid {
+        display: grid;
+        gap: 12px;
+        grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+      }
+      .resourcehead {
+        display: flex;
+        gap: 10px;
+        align-items: flex-start;
+      }
+      .resourcehead .brandmark {
+        background: var(--elevated);
+        border-color: var(--border);
+      }
+      .resourcehead .stack {
+        gap: 5px;
+        flex: 1;
+      }
+      .resourcehead button.open {
+        min-height: 44px;
+      }
+      .notice {
+        border: 1px solid var(--border);
+        background: var(--elevated);
+        border-radius: 12px;
+        padding: 12px;
+        display: grid;
+        gap: 6px;
+        overflow-wrap: anywhere;
+      }
+      .notice.error {
+        border-color: var(--danger);
+        color: var(--danger);
+      }
+      .notice.warning {
+        border-color: var(--warning);
+        color: var(--warning);
+      }
+      .notice.success {
+        border-color: var(--success);
+        color: var(--success);
+      }
+      .kv {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 8px;
+        border-bottom: 1px solid var(--border);
+        padding: 8px 0;
+        align-items: center;
+      }
+      .kv:last-child {
+        border-bottom: 0;
+      }
+      .kv strong {
+        font-variant-numeric: tabular-nums;
+      }
+      .bottom {
+        display: none;
+      }
+      dialog {
+        padding: 0;
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        max-width: min(620px, calc(100vw - 32px));
+        width: 100%;
+        max-height: 90dvh;
+        background: var(--surface);
+        color: var(--text);
+        box-shadow: var(--shadow);
+        overflow: hidden;
+      }
+      dialog::backdrop {
+        background: #090611b8;
+      }
+      dialog[open] {
+        display: flex;
+        flex-direction: column;
+      }
+      .dhead,
+      .dfoot {
+        padding: 16px 20px;
+        background: var(--surface);
+        flex: none;
+      }
+      .dhead {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+        justify-content: space-between;
+        border-bottom: 1px solid var(--border);
+      }
+      .dhead h2 {
+        min-width: 0;
+      }
+      .dbody {
+        overflow: auto;
+        min-height: 0;
+        padding: 20px;
+        display: grid;
+        align-content: start;
+        gap: 16px;
+        overscroll-behavior: contain;
+      }
+      .dfoot {
+        border-top: 1px solid var(--border);
+        display: grid;
+        gap: 8px;
+      }
+      .dfoot .actions {
+        justify-content: flex-end;
+      }
+      .dfoot .actions button {
+        flex: 1;
+      }
+      .dfoot:empty {
+        display: none;
+      }
+      .field {
+        display: grid;
+        gap: 5px;
+        min-width: 0;
+      }
+      .field > span:first-child,
+      .field > label:first-child {
+        font-weight: 650;
+        font-size: 0.875rem;
+      }
+      .field small {
+        line-height: 1.35;
+      }
+      .field .error {
+        color: var(--danger);
+      }
+      fieldset {
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        margin: 0;
+        min-width: 0;
+        padding: 12px;
+        display: grid;
+        gap: 6px;
+      }
+      legend {
+        font-weight: 650;
+        padding: 0 4px;
+      }
+      .choice {
+        min-height: 48px;
+        border: 1px solid var(--control-border);
+        border-radius: 12px;
+        display: flex;
+        gap: 10px;
+        padding: 10px;
+        align-items: center;
+        background: var(--canvas);
+      }
+      .choice .stack {
+        gap: 3px;
+      }
+      .choice:has(input:checked) {
+        border-color: var(--primary);
+        background: color-mix(in srgb, var(--primary) 10%, var(--surface));
+      }
+      #toast {
+        position: fixed;
+        z-index: 9;
+        bottom: 20px;
+        right: 20px;
+        max-width: min(430px, calc(100vw - 32px));
+        background: var(--surface);
+        border: 1px solid var(--success);
+        border-radius: 12px;
+        padding: 12px;
+        box-shadow: var(--shadow);
+        display: none;
+        gap: 8px;
+        align-items: center;
+      }
+      #toast.show {
+        display: flex;
+      }
+      #toast span {
+        flex: 1;
+        min-width: 0;
+        overflow-wrap: anywhere;
+      }
+      @media (max-width: 1024px) and (min-width: 761px) {
+        .shell {
+          grid-template-columns: 100px minmax(0, 1fr);
+        }
+        aside {
+          padding: 14px 8px;
+          align-items: stretch;
+        }
+        aside .brand {
+          justify-content: center;
+        }
+        aside .brand strong,
+        aside .note {
+          display: none;
+        }
+        aside nav button {
+          flex-direction: column;
+          justify-content: center;
+          font-size: 0.75rem;
+          gap: 4px;
+          padding: 8px 3px;
+          min-height: 58px;
+        }
+      }
+      @media (max-width: 760px) {
+        .shell {
+          display: block;
+        }
+        aside {
+          display: none;
+        }
+        header.top {
+          padding: 9px 12px;
+          gap: 6px;
+          min-height: 64px;
+        }
+        header.top .brand {
+          display: flex;
+          gap: 7px;
+        }
+        header.top .brandmark {
+          width: 34px;
+          height: 34px;
+          border-radius: 10px;
+        }
+        header.top .brand strong {
+          max-width: 110px;
+          font-size: 0.83rem;
+        }
+        header.top .space {
+          max-width: 52%;
+          font-size: 0.82rem;
+          padding-inline: 5px;
+        }
+        header.top > .right {
+          margin-left: auto;
+        }
+        .bottom {
+          display: flex;
+          position: fixed;
+          z-index: 5;
+          bottom: 0;
+          left: 0;
+          right: 0;
+          background: var(--surface);
+          border-top: 1px solid var(--border);
+          padding: 4px 5px calc(4px + env(safe-area-inset-bottom));
+          gap: 2px;
+          min-height: 64px;
+        }
+        .bottom button {
+          flex: 1;
+          min-width: 0;
+          display: flex;
+          flex-direction: column;
+          gap: 3px;
+          justify-content: center;
+          padding: 6px 2px;
+          min-height: 52px;
+          font-size: 0.69rem;
+          line-height: 1.15;
+          border: 0;
+        }
+        .bottom button[aria-current="page"] {
+          border: 0;
+          background: color-mix(in srgb, var(--primary) 16%, var(--surface));
+          border-radius: 12px;
+          color: var(--text);
+        }
+        main {
+          padding: 18px 14px calc(94px + env(safe-area-inset-bottom));
+          gap: 16px;
+        }
+        .panel {
+          padding: 12px;
+        }
+        .library {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 10px;
+        }
+        .library.list {
+          grid-template-columns: 1fr;
+        }
+        .card {
+          padding: 10px;
+          gap: 8px;
+        }
+        .card .badge {
+          font-size: 0.71rem;
+        }
+        .card .prio {
+          padding-inline: 8px;
+        }
+        .toolbar .grow {
+          flex-basis: 100%;
+        }
+        .detailhead {
+          grid-template-columns: 92px minmax(0, 1fr);
+          gap: 12px;
+        }
+        .queuecard {
+          grid-template-columns: 44px minmax(0, 1fr) auto;
+          gap: 8px;
+        }
+        .queuecard .prio {
+          padding-inline: 7px;
+        }
+        .queuecard .qcontrols .prio span:nth-child(2) {
+          max-width: 80px;
+        }
+        .selectionbar {
+          top: 70px;
+        }
+        .reviewrow .review-controls button {
+          flex: 1;
+        }
+        .dhead,
+        .dfoot {
+          padding: 14px 16px;
+        }
+        .dbody {
+          padding: 16px;
+        }
+        .dhead {
+          padding-top: max(14px, env(safe-area-inset-top));
+        }
+        .dfoot {
+          padding-bottom: max(14px, env(safe-area-inset-bottom));
+        }
+        dialog.editor {
+          max-width: 100vw;
+          width: 100%;
+          max-height: 100dvh;
+          height: 100dvh;
+          margin: 0;
+          border: 0;
+          border-radius: 0;
+        }
+        dialog.sheet {
+          max-width: 100vw;
+          width: 100%;
+          max-height: 88dvh;
+          margin: auto 0 0;
+          border-radius: 20px 20px 0 0;
+          border-bottom: 0;
+        }
+        #toast {
+          bottom: 78px;
+          right: 12px;
+        }
+      }
+      @media (max-width: 340px) {
+        .library {
+          grid-template-columns: 1fr;
+        }
+        .queuecard {
+          grid-template-columns: 44px minmax(0, 1fr);
+        }
+        .queuecard .qcontrols {
+          grid-column: 2;
+          display: flex;
+        }
+      }
+      @media (min-width: 761px) {
+        .reviewrow {
+          grid-template-columns: 44px minmax(0, 1fr) minmax(235px, auto);
+          align-items: center;
+        }
+        .reviewrow .review-controls {
+          grid-column: 3;
+        }
+        .reviewrow .review-controls button {
+          flex: 0 1 auto;
+        }
+      }
+      :root[data-large="true"] .library {
+        grid-template-columns: 1fr;
+      }
+      :root[data-large="true"] .queuecard {
+        grid-template-columns: 44px minmax(0, 1fr);
+      }
+      :root[data-large="true"] .queuecard .qcontrols {
+        grid-column: 2;
+        display: flex;
+        justify-content: flex-start;
+      }
+      :root[data-large="true"] .bottom button {
+        font-size: 0.55rem;
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        button {
+          transition:
+            background 0.14s,
+            border-color 0.14s;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <a class="skip" href="#main">Ir al contenido</a>
+    <div class="shell">
+      <aside>
+        <div class="brand" id="desktopBrand"></div>
+        <nav aria-label="Navegación principal" id="desktopNav"></nav>
+        <span class="note">Prototipo · datos ficticios</span>
+      </aside>
+      <div class="app">
+        <header class="top">
+          <div class="brand" id="mobileBrand"></div>
+          <button class="space" id="spaceButton" data-act="spaces"></button
+          ><button
+            class="icon"
+            aria-label="Buscar en el espacio"
+            data-act="global-search"
+            id="searchButton"
+          ></button>
+        </header>
+        <main id="main" tabindex="-1"></main>
+        <nav class="bottom" aria-label="Navegación principal" id="mobileNav"></nav>
+      </div>
+    </div>
+    <dialog id="dialog" aria-labelledby="dialogTitle">
+      <div class="dhead">
+        <h2 id="dialogTitle"></h2>
+        <button class="icon" aria-label="Cerrar" data-act="close" id="closeButton"></button>
+      </div>
+      <div class="dbody" id="dialogBody"></div>
+      <div class="dfoot" id="dialogFooter"></div>
+    </dialog>
+    <div id="toast" role="status" aria-live="polite">
+      <span id="toastText"></span
+      ><button class="quiet" data-act="undo" id="undoButton">Deshacer</button
+      ><button
+        class="icon"
+        aria-label="Cerrar mensaje"
+        data-act="dismiss-toast"
+        id="toastClose"
+      ></button>
+    </div>
+    <script>
+      "use strict";
+      const paths = {
+        grid: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+        home: '<path d="m3 10 9-7 9 7v11h-6v-7H9v7H3z"/>',
+        list: '<path d="M9 5h12M9 12h12M9 19h12M3 5h1M3 12h1M3 19h1"/>',
+        calendar:
+          '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4M17 3v4M3 10h18M7 14h3M14 14h3"/>',
+        more: '<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>',
+        search: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/>',
+        down: '<path d="m6 9 6 6 6-6"/>',
+        right: '<path d="m9 6 6 6-6 6"/>',
+        back: '<path d="m14 6-6 6 6 6"/>',
+        close: '<path d="m6 6 12 12M18 6 6 18"/>',
+        filter: '<path d="M3 4h18l-7 8v7l-4 2v-9z"/>',
+        device:
+          '<rect x="2" y="5" width="20" height="13" rx="3"/><path d="M6 9v5M3.5 11.5h5M16 10h.1M19 13h.1"/>',
+        monitor: '<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M12 17v4M8 21h8"/>',
+        book: '<path d="M4 4h7q1 0 1 2v15q-1-2-4-2H4zM20 4h-7q-1 0-1 2v15q1-2 4-2h4z"/>',
+        box: '<path d="m12 3 9 5-9 5-9-5zM3 8v8l9 5 9-5V8M12 13v8"/>',
+        pin: '<path d="m15 3 6 6-4 1-3 4v3l-3 1-3-3-5 5 5-5-3-3 1-3h3l4-3z"/>',
+        check: '<path d="m5 12 4 4L19 6"/>',
+        play: '<path d="m8 4 13 8-13 8z"/>',
+        settings:
+          '<path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="2" fill="currentColor"/><circle cx="15" cy="12" r="2" fill="currentColor"/><circle cx="10" cy="18" r="2" fill="currentColor"/>',
+        history: '<path d="M3 12a9 9 0 1 1 3 7M3 5v7h7M12 7v6l4 2"/>',
+        plus: '<path d="M12 5v14M5 12h14"/>',
+        sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>',
+      };
+      const I = n =>
+        '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' +
+        (paths[n] || paths.box) +
+        "</svg>";
+      const e = v =>
+        String(v ?? "").replace(
+          /[&<>"']/g,
+          c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]
+        );
+      const $ = id => document.getElementById(id);
+      const labels = { critical: "Crítica", high: "Alta", normal: "Media", low: "Baja" };
+      const names = {
+        generic: {
+          unit: "actividad",
+          plural: "Actividades",
+          run: "realización",
+          runs: "Realizaciones",
+          part: "Parte",
+          icon: "box",
+          caps: [],
+        },
+        gaming: {
+          unit: "juego",
+          plural: "Juegos",
+          run: "partida",
+          runs: "Partidas",
+          part: "Contenido",
+          icon: "device",
+          caps: ["accesses", "parts", "resources", "environments", "planning", "progress"],
+        },
+        reading: {
+          unit: "libro",
+          plural: "Libros",
+          run: "lectura",
+          runs: "Lecturas",
+          part: "Capítulo",
+          icon: "book",
+          caps: ["accesses", "planning", "progress"],
+        },
+        learning: {
+          unit: "curso",
+          plural: "Cursos",
+          run: "estudio",
+          runs: "Estudios",
+          part: "Módulo",
+          icon: "book",
+          caps: ["parts", "progress", "sessions", "goals"],
+        },
+        projects: {
+          unit: "proyecto",
+          plural: "Proyectos",
+          run: "ejecución",
+          runs: "Ejecuciones",
+          part: "Entregable",
+          icon: "box",
+          caps: ["parts", "planning", "progress", "goals"],
+        },
+        custom: {
+          unit: "actividad",
+          plural: "Actividades",
+          run: "realización",
+          runs: "Realizaciones",
+          part: "Parte",
+          icon: "box",
+          caps: [],
+        },
+      };
+      const profiles = {
+        generic: "Genérico",
+        gaming: "Videojuegos",
+        reading: "Lectura",
+        learning: "Aprendizaje",
+        projects: "Proyectos",
+        custom: "Personalizado",
+      };
+      let serial = 100;
+      const uid = () => String(++serial);
+      const newActivity = (
+        id,
+        title,
+        priority = "normal",
+        accesses = [],
+        parts = [],
+        runs = []
+      ) => ({ id, title, priority, accesses, parts, runs, notes: "" });
+      const newSpace = (id, name, profile) => ({
+        id,
+        name,
+        profile,
+        caps: [...names[profile].caps],
+        activities: [],
+        queue: [],
+        resources: [],
+        platforms: [],
+        environments: [],
+      });
+      const run = (id, state, scope, context, resourceSnapshot = "", result = "") => ({
+        id,
+        state,
+        scope,
+        context,
+        resourceSnapshot,
+        result,
+        previous: [],
+      });
+      const resource = (id, name, envs, priority = "normal") => ({
+        id,
+        name,
+        envs,
+        priority,
+        retired: false,
+      });
+      const access = (id, platform, method = "Propio", availability = "available") => ({
+        id,
+        platform,
+        method,
+        availability,
+      });
+      const gaming = newSpace("gaming", "Biblioteca de prueba", "gaming");
+      gaming.environments = ["Windows", "Bazzite"];
+      gaming.platforms = [
+        { name: "Steam", policy: "allow", envs: ["Windows", "Bazzite"] },
+        { name: "Xbox App", policy: "deny", envs: ["Windows"] },
+        { name: "Consola N", policy: "deny", envs: ["No aplica"] },
+      ];
+      gaming.resources = [
+        resource("r-a", "Portátil A", ["Windows", "Bazzite"], "high"),
+        resource("r-b", "Portátil B", ["Windows", "Bazzite"], "low"),
+        resource("r-old", "Portátil A · registro duplicado", ["Bazzite"]),
+        resource("r-n", "Consola N", ["No aplica"]),
+      ];
+      gaming.activities = [
+        newActivity(
+          "a1",
+          "Nebulosa",
+          "high",
+          [access("ac1", "Steam"), access("ac2", "Xbox App", "Suscripción")],
+          ["Campaña", "Expansión"],
+          [
+            run(
+              "x1",
+              "active",
+              "Campaña",
+              { access: "ac1", resource: "r-a", env: "Windows" },
+              "Portátil A · Windows"
+            ),
+          ]
+        ),
+        newActivity(
+          "a2",
+          "El valle de las luces perdidas",
+          "normal",
+          [access("ac3", "Steam")],
+          [],
+          []
+        ),
+        newActivity("a3", "Órbita", "low", [access("ac4", "Steam")], [], []),
+        newActivity(
+          "a4",
+          "Caverna",
+          "critical",
+          [access("ac5", "Consola N")],
+          [],
+          [
+            run(
+              "x2",
+              "closed",
+              "Completa",
+              { access: "ac5", resource: "r-n", env: "No aplica" },
+              "Consola N",
+              "Terminado"
+            ),
+          ]
+        ),
+        newActivity("a5", "Horizonte", "normal", [access("ac6", "Steam", "Propio", "wanted")]),
+        newActivity(
+          "a6",
+          "Viajero: una historia de mundos extraordinariamente lejanos",
+          "normal",
+          [access("ac7", "Steam")],
+          [],
+          [
+            run(
+              "x3",
+              "closed",
+              "Completa",
+              { access: "ac7", resource: "r-old", env: "Bazzite" },
+              "Portátil A · Bazzite",
+              "Completado"
+            ),
+          ]
+        ),
+      ];
+      gaming.queue = [
+        { id: "a1", pinned: true, mode: "fixed", resource: "r-a", env: "Windows" },
+        { id: "a2", pinned: false, mode: "auto", resource: "" },
+        { id: "a3", pinned: false, mode: "fixed", resource: "r-old", env: "Bazzite" },
+        { id: "a4", pinned: false, mode: "auto", resource: "" },
+        { id: "a6", pinned: false, mode: "auto", resource: "" },
+      ];
+      const reading = newSpace("reading", "Lectura de prueba", "reading");
+      reading.activities = [
+        newActivity(
+          "b1",
+          "El jardín imaginario",
+          "normal",
+          [access("b-ac", "Papel", "Préstamo")],
+          [],
+          []
+        ),
+      ];
+      reading.platforms = [{ name: "Papel", policy: "none", envs: [] }];
+      reading.queue = [{ id: "b1", mode: "auto", resource: "", pinned: false }];
+      const demo = newSpace("batch", "Práctica en lote · 85", "gaming");
+      demo.environments = ["Windows", "Bazzite"];
+      demo.platforms = [{ name: "Steam", policy: "allow", envs: ["Windows", "Bazzite"] }];
+      demo.resources = [
+        resource("lot-old", "Portátil anterior", ["Windows", "Bazzite"]),
+        resource("lot-new", "Portátil nuevo", ["Windows", "Bazzite"], "high"),
+      ];
+      for (let i = 1; i <= 85; i++) {
+        const id = "l" + i;
+        demo.activities.push(
+          newActivity(id, "Juego de prueba " + String(i).padStart(2, "0"), "normal", [
+            access("la" + i, "Steam"),
+          ])
+        );
+        demo.queue.push({
+          id,
+          mode: "fixed",
+          resource: "lot-old",
+          env: "Windows",
+          pinned: i === 1,
+        });
+      }
+      demo.activities[0].runs.push(
+        run(
+          "lot-history",
+          "closed",
+          "Completa",
+          { access: "la1", resource: "lot-old", env: "Bazzite" },
+          "Portátil anterior · Bazzite",
+          "Terminado"
+        )
+      );
+      let spaces = [
+        gaming,
+        newSpace("empty", "Espacio vacío", "generic"),
+        reading,
+        newSpace("study", "Aprendizaje de prueba", "learning"),
+        newSpace("projects", "Proyectos de prueba", "projects"),
+        demo,
+      ];
+      let active = "gaming",
+        page = "library",
+        previousPage = "library",
+        detailId = "",
+        query = "",
+        filter = "all",
+        layout = "grid",
+        review = false,
+        reviewSort = "position",
+        queueTab = "manual",
+        selected = new Set(),
+        catTab = "resources",
+        limit = 12,
+        modal = null,
+        undo = null,
+        focusBefore = null,
+        toastTimer = 0;
+      const S = () => spaces.find(s => s.id === active);
+      const T = () => names[S().profile];
+      const has = c => S().caps.includes(c);
+      const A = id => S().activities.find(a => a.id === id);
+      const R = id => S().resources.find(r => r.id === id);
+      const Q = id => S().queue.find(q => q.id === id);
+      const cap = s => s[0].toUpperCase() + s.slice(1);
+      const unit = () => T().unit;
+      const runs = () => S().activities.flatMap(a => a.runs.map(x => ({ a, x })));
+      const navItems = () => [
+        ["home", "Inicio", "home"],
+        ...(has("planning") ? [["queue", "Lista", "list"]] : []),
+        ["library", "Biblioteca", "grid"],
+        ["plan", has("planning") ? "Plan" : "En curso", "calendar"],
+        ["more", "Más", "more"],
+      ];
+      const b = (text, act, opts = {}) =>
+        '<button type="button" class="' +
+        e(opts.cls || "") +
+        '" data-act="' +
+        e(act) +
+        '"' +
+        (opts.id ? ' data-id="' + e(opts.id) + '"' : "") +
+        (opts.arg ? ' data-arg="' + e(opts.arg) + '"' : "") +
+        (opts.label ? ' aria-label="' + e(opts.label) + '"' : "") +
+        (opts.disabled ? " disabled" : "") +
+        (opts.pressed !== undefined ? ' aria-pressed="' + opts.pressed + '"' : "") +
+        ">" +
+        text +
+        "</button>";
+      const icon = (name, act, label, opts = {}) =>
+        b(I(name), act, { ...opts, cls: "icon " + (opts.cls || ""), label });
+      const badge = (v, t = "") => '<span class="badge status-' + t + '">' + e(v) + "</span>";
+      const field = (label, key, value = "", hint = "", type = "text") =>
+        '<label class="field"><span>' +
+        e(label) +
+        '</span><input name="' +
+        key +
+        '" type="' +
+        type +
+        '" value="' +
+        e(value) +
+        '" ' +
+        (key === "title" || key === "name" ? "required" : "") +
+        "><small>" +
+        e(hint) +
+        "</small></label>";
+      const select = (label, key, options, value, hint = "") =>
+        '<label class="field"><span>' +
+        e(label) +
+        '</span><select name="' +
+        key +
+        '">' +
+        options
+          .map(
+            o =>
+              '<option value="' +
+              e(o[0]) +
+              '" ' +
+              (value === o[0] ? "selected" : "") +
+              ">" +
+              e(o[1]) +
+              "</option>"
+          )
+          .join("") +
+        "</select>" +
+        (hint ? "<small>" + e(hint) + "</small>" : "") +
+        "</label>";
+      const choice = (key, val, title, description, current) =>
+        '<label class="choice"><input type="radio" name="' +
+        key +
+        '" value="' +
+        e(val) +
+        '" ' +
+        (current === val ? "checked" : "") +
+        '><span class="stack"><strong>' +
+        e(title) +
+        "</strong>" +
+        (description ? "<small>" + e(description) + "</small>" : "") +
+        "</span></label>";
+      const checkbox = (key, label, checked = false) =>
+        '<label class="checkline"><input type="checkbox" name="' +
+        key +
+        '" ' +
+        (checked ? "checked" : "") +
+        "><span>" +
+        e(label) +
+        "</span></label>";
+      const heading = (title, actions = "", desc = "") =>
+        '<div class="pagehead"><div class="heading"><h1>' +
+        e(title) +
+        "</h1>" +
+        (desc ? "<small>" + e(desc) + "</small>" : "") +
+        "</div>" +
+        actions +
+        "</div>";
+      const section = (title, actions, body) =>
+        '<section class="panel"><div class="sectionhead"><h2>' +
+        e(title) +
+        "</h2>" +
+        actions +
+        "</div>" +
+        body +
+        "</section>";
+      const empty = (title, desc, act, label, ico = "box") =>
+        '<div class="empty">' +
+        I(ico) +
+        "<h2>" +
+        e(title) +
+        "</h2><p>" +
+        e(desc) +
+        "</p>" +
+        (act ? b(e(label), act, { cls: "primary" }) : "") +
+        "</div>";
+      const cover = a =>
+        '<div class="cover" data-tone="' +
+        (a.id.charCodeAt(a.id.length - 1) % 3) +
+        '">' +
+        I(T().icon) +
+        "</div>";
+      const status = a =>
+        a.runs.some(x => x.state === "active")
+          ? ["En curso", "info"]
+          : a.runs.some(x => x.state === "paused")
+            ? ["En pausa", "warning"]
+            : a.runs.some(
+                  x =>
+                    x.state === "closed" &&
+                    x.result !== "Abandonado" &&
+                    (x.credit === "activity" || (!x.credit && x.scope === "Completa"))
+                )
+              ? ["Terminado", "success"]
+              : a.accesses.length && a.accesses.every(x => x.availability === "wanted")
+                ? ["Deseado", "warning"]
+                : ["Pendiente", ""];
+      const prio = (id, priority, resource = false) =>
+        b(
+          '<span class="pmark"></span><span>' + e(labels[priority]) + "</span>" + I("down"),
+          resource ? "resource-priority" : "priority",
+          {
+            id,
+            cls: "prio",
+            label: "Prioridad " + (resource ? "de uso" : "de actividad") + ": " + labels[priority],
+          }
+        ).replace('class="prio"', 'class="prio" data-level="' + priority + '"');
+      const contextLabel = q =>
+        q.mode === "fixed"
+          ? "Fijo · " +
+            (R(q.resource)?.name || "Revisar recurso") +
+            (R(q.resource)?.retired ? " (retirado)" : "") +
+            (q.env && q.env !== "No aplica" ? " · " + q.env : "")
+          : q.resource
+            ? "Preferencia · " +
+              (R(q.resource)?.name || "Revisar recurso") +
+              (R(q.resource)?.retired ? " (retirado)" : "")
+            : "Automático";
+      const success = (message, backup = null) => {
+        undo = backup;
+        $("toastText").textContent = message;
+        $("undoButton").hidden = !backup;
+        $("toast").classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => $("toast").classList.remove("show"), 6500);
+      };
+      const snapshot = () => JSON.parse(JSON.stringify(S()));
+      function refresh(message = "", backup = null) {
+        render();
+        if (message) success(message, backup);
+      }
+      function go(p, id = "") {
+        if (p === "detail") previousPage = page;
+        page = p;
+        detailId = id || detailId;
+        query = "";
+        filter = "all";
+        selected.clear();
+        review = false;
+        limit = 12;
+        render();
+        window.scrollTo(0, 0);
+        $("main").focus({ preventScroll: true });
+      }
+      function setSpace(id) {
+        active = id;
+        catTab = "resources";
+        go("library");
+        close(true);
+        success("Espacio cambiado: " + S().name);
+      }
+      function card(a) {
+        const [st, t] = status(a);
+        return (
+          '<article class="card">' +
+          b(
+            cover(a) +
+              '<span class="title">' +
+              e(a.title) +
+              "</span>" +
+              (a.accesses.length
+                ? "<small>" +
+                  e([...new Set(a.accesses.map(x => x.platform || "Acceso"))].join(" · ")) +
+                  "</small>"
+                : ""),
+            "detail",
+            { id: a.id, cls: "open", label: "Abrir " + a.title }
+          ) +
+          badge(st, t) +
+          prio(a.id, a.priority) +
+          "</article>"
+        );
+      }
+      function filteredActs() {
+        return S().activities.filter(
+          a =>
+            a.title.toLowerCase().includes(query.toLowerCase()) &&
+            (filter === "all" || a.priority === filter)
+        );
+      }
+      function library() {
+        const list = filteredActs();
+        return (
+          heading("Biblioteca", b(I("plus") + " " + cap(unit()), "create", { cls: "primary" })) +
+          '<div class="toolbar"><label class="grow field"><span class="muted">Buscar ' +
+          e(T().plural.toLowerCase()) +
+          '</span><input id="localSearch" type="search" placeholder="Buscar por nombre" value="' +
+          e(query) +
+          '" aria-label="Buscar en biblioteca"></label><div class="actions">' +
+          b(I("filter") + " Filtros", "filters") +
+          '<div class="segment seg-icon" aria-label="Presentación">' +
+          b(I("grid"), "layout", {
+            arg: "grid",
+            pressed: layout === "grid",
+            label: "Vista cuadrícula",
+          }) +
+          b(I("list"), "layout", {
+            arg: "list",
+            pressed: layout === "list",
+            label: "Vista lista",
+          }) +
+          '</div></div></div><div class="row"><strong>' +
+          list.length +
+          " " +
+          (list.length === 1 ? "resultado" : "resultados") +
+          "</strong>" +
+          (filter !== "all"
+            ? badge("Prioridad: " + labels[filter]) + b("Limpiar", "clear-filter", { cls: "quiet" })
+            : "") +
+          "</div>" +
+          (!S().activities.length
+            ? empty(
+                "Tu biblioteca está vacía",
+                "Crea " +
+                  (unit() === "actividad" ? "una actividad" : "tu primer " + unit()) +
+                  ". No necesitas relaciones ni catálogos.",
+                "create",
+                "Crear " + unit(),
+                T().icon
+              )
+            : !list.length
+              ? empty(
+                  "Sin resultados",
+                  "Prueba otra búsqueda o limpia los filtros.",
+                  "clear-filter",
+                  "Limpiar filtros",
+                  "search"
+                )
+              : '<div class="library ' +
+                layout +
+                '">' +
+                list.slice(0, limit).map(card).join("") +
+                "</div>" +
+                (list.length > limit
+                  ? b("Mostrar más (" + (list.length - limit) + ")", "load-more")
+                  : ""))
+        );
+      }
+      function detail() {
+        const a = A(detailId);
+        if (!a) return library();
+        const [st, t] = status(a),
+          open = a.runs.find(x => x.state === "active" || x.state === "paused");
+        return (
+          '<div class="row">' +
+          b(I("back") + " Volver", "back", { cls: "quiet" }) +
+          '</div><div class="detailhead">' +
+          cover(a) +
+          '<div class="stack"><h1>' +
+          e(a.title) +
+          '</h1><div class="row">' +
+          badge(st, t) +
+          prio(a.id, a.priority) +
+          '</div><div class="actions">' +
+          b(
+            I("play") + " " + (open ? "Continuar" : "Empezar " + T().run),
+            open ? "run-detail" : "begin",
+            { id: open ? open.id : a.id, cls: "primary" }
+          ) +
+          (has("planning") && !Q(a.id) ? b("Agregar a Lista", "add-queue", { id: a.id }) : "") +
+          icon("more", "activity-menu", "Más acciones de " + a.title, { id: a.id }) +
+          "</div></div></div>" +
+          (has("accesses") || a.accesses.length
+            ? section(
+                "Accesos",
+                b(I("plus") + " Acceso", "access", { id: a.id }),
+                a.accesses.length
+                  ? a.accesses
+                      .map(
+                        x =>
+                          '<div class="listrow"><div class="stack"><strong>' +
+                          e(x.platform || "Acceso sin plataforma") +
+                          "</strong><small>" +
+                          e(x.method) +
+                          "</small></div>" +
+                          badge(
+                            x.availability === "available"
+                              ? "Disponible"
+                              : x.availability === "wanted"
+                                ? "Deseado"
+                                : "Por revisar",
+                            x.availability === "available" ? "success" : "warning"
+                          ) +
+                          "</div>"
+                      )
+                      .join("")
+                  : '<p class="muted">Opcional. Registra cómo tienes este ' +
+                      e(unit()) +
+                      "; no necesitas un acceso para empezar.</p>"
+              )
+            : "") +
+          (has("parts") || a.parts.length
+            ? section(
+                T().part === "Contenido" ? "Contenido" : T().part + "s",
+                b(I("plus") + " " + T().part, "part", { id: a.id }),
+                a.parts.length
+                  ? a.parts
+                      .map(
+                        p =>
+                          '<div class="listrow"><strong>' +
+                          e(p) +
+                          "</strong>" +
+                          badge(
+                            a.runs.some(
+                              x =>
+                                x.scope === p && x.state === "closed" && x.result !== "Abandonado"
+                            )
+                              ? "Terminado"
+                              : "Sin terminar"
+                          ) +
+                          "</div>"
+                      )
+                      .join("")
+                  : '<p class="muted">Agrega solo las partes que quieras seguir.</p>'
+              )
+            : "") +
+          section(
+            T().runs,
+            b("Registrar pasado", "past", { id: a.id }),
+            a.runs.length
+              ? a.runs
+                  .map(
+                    x =>
+                      '<div class="listrow">' +
+                      b(
+                        "<strong>" +
+                          e(x.scope) +
+                          "</strong><small>" +
+                          e(x.resourceSnapshot || "Sin contexto registrado") +
+                          "</small>",
+                        "run-detail",
+                        { id: x.id, cls: "open", label: "Abrir " + T().run + " " + x.scope }
+                      ) +
+                      badge(
+                        x.state === "closed"
+                          ? x.result
+                          : x.state === "active"
+                            ? "En curso"
+                            : x.state === "paused"
+                              ? "En pausa"
+                              : "Planificada",
+                        x.state === "closed" ? "success" : "info"
+                      ) +
+                      "</div>"
+                  )
+                  .join("")
+              : '<p class="muted">Todavía no hay ' + e(T().runs.toLowerCase()) + ".</p>"
+          )
+        );
+      }
+      function queueEntries() {
+        let arr = S().queue.filter(q => {
+          const a = A(q.id);
+          return (
+            a &&
+            a.title.toLowerCase().includes(query.toLowerCase()) &&
+            (filter === "all" ||
+              (filter === "unassigned" && !q.resource) ||
+              (filter.startsWith("r:") && q.resource === filter.slice(2)) ||
+              filter === a.priority)
+          );
+        });
+        if (reviewSort === "title" && review)
+          arr.sort((x, y) => A(x.id).title.localeCompare(A(y.id).title));
+        if (reviewSort === "priority" && review)
+          arr.sort(
+            (x, y) =>
+              Object.keys(labels).indexOf(A(x.id).priority) -
+              Object.keys(labels).indexOf(A(y.id).priority)
+          );
+        if (reviewSort === "resource" && review)
+          arr.sort((x, y) => contextLabel(x).localeCompare(contextLabel(y)));
+        return arr;
+      }
+      function queue() {
+        const arr = queueEntries(),
+          all = arr.length > 0 && arr.every(q => selected.has(q.id));
+        return (
+          heading(
+            "Lista",
+            b(review ? "Terminar revisión" : I("settings") + " Revisar", "review", {
+              cls: review ? "primary" : "",
+            }),
+            S().queue.length + " en lista"
+          ) +
+          (review
+            ? '<div class="stack"><label class="field"><span>Buscar</span><input type="search" id="localSearch" value="' +
+              e(query) +
+              '" placeholder="Buscar en toda la lista"></label>' +
+              select(
+                "Filtrar por",
+                "review-filter",
+                [
+                  ["all", "Todos"],
+                  ["unassigned", "Sin asignar"],
+                  ...Object.entries(labels),
+                  ...S().resources.map(r => ["r:" + r.id, r.name]),
+                ],
+                filter
+              ) +
+              select(
+                "Orden de revisión",
+                "review-sort",
+                [
+                  ["position", "Posición manual"],
+                  ["title", "Nombre"],
+                  ["priority", "Prioridad"],
+                  ["resource", "Dispositivo"],
+                ],
+                reviewSort,
+                "No modifica la posición manual."
+              ) +
+              '</div><div class="selectionbar"><label class="checkline"><input type="checkbox" id="selectAll" ' +
+              (all ? "checked" : "") +
+              "><span>Seleccionar los " +
+              arr.length +
+              " resultados</span></label><small>" +
+              selected.size +
+              ' seleccionados</small><div class="actions">' +
+              b("Prioridad", "batch-priority", { disabled: !selected.size }) +
+              b("Asignar", "batch-assign", { disabled: !selected.size }) +
+              "</div></div>"
+            : '<div class="segment">' +
+              b("Manual", "queue-tab", { arg: "manual", pressed: queueTab === "manual" }) +
+              b("Sugerida", "queue-tab", { arg: "suggested", pressed: queueTab === "suggested" }) +
+              "</div>" +
+              (queueTab === "suggested"
+                ? '<div class="notice"><strong>Sugerencias explicables</strong><small>Vista ilustrativa. La fórmula de rotación se definirá en B5; no cambia tu orden manual.</small></div>'
+                : "")) +
+          (!arr.length
+            ? empty(
+                "No hay actividades en la lista",
+                "Agrega lo que quieres hacer desde Biblioteca.",
+                "nav-library",
+                "Ir a Biblioteca",
+                "list"
+              )
+            : '<div class="stack">' +
+              arr
+                .slice(0, review ? Math.max(limit, 12) : limit)
+                .map(q => {
+                  const a = A(q.id),
+                    pos = S().queue.indexOf(q) + 1;
+                  return review
+                    ? '<article class="panel reviewrow"><label class="checkline"><input type="checkbox" data-select="' +
+                        e(a.id) +
+                        '" aria-label="Seleccionar ' +
+                        e(a.title) +
+                        '" ' +
+                        (selected.has(a.id) ? "checked" : "") +
+                        '></label><div class="stack">' +
+                        b(
+                          "<strong>" +
+                            e(a.title) +
+                            "</strong><small>Posición " +
+                            pos +
+                            (q.pinned ? " · Fijada" : "") +
+                            "</small>",
+                          "detail",
+                          { id: a.id, cls: "open" }
+                        ) +
+                        '</div><div class="review-controls">' +
+                        prio(a.id, a.priority) +
+                        b(e(contextLabel(q)) + I("down"), "assignment", {
+                          id: q.id,
+                          label: "Asignación de " + a.title,
+                        }) +
+                        "</div></article>"
+                    : '<article class="panel queuecard">' +
+                        b((q.pinned ? I("pin") : "") + "<span>" + pos + "</span>", "order", {
+                          id: q.id,
+                          cls: "order",
+                          label: "Posición " + pos + (q.pinned ? ", fijada" : ""),
+                        }) +
+                        '<div class="stack">' +
+                        b(e(a.title), "detail", { id: a.id, cls: "qname" }) +
+                        b(e(contextLabel(q)) + I("down"), "assignment", {
+                          id: q.id,
+                          cls: "qcontext",
+                          label: "Asignación de " + a.title,
+                        }) +
+                        '</div><div class="qcontrols">' +
+                        prio(a.id, a.priority) +
+                        icon("more", "queue-menu", "Acciones de " + a.title, {
+                          id: a.id,
+                          cls: "quiet",
+                        }) +
+                        "</div></article>";
+                })
+                .join("") +
+              "</div>" +
+              (arr.length > limit
+                ? b("Mostrar más (" + (arr.length - limit) + ")", "load-more")
+                : ""))
+        );
+      }
+      function home() {
+        const open = runs().filter(({ x }) => x.state === "active" || x.state === "paused");
+        return (
+          heading(
+            "Inicio",
+            b(I("plus") + " " + cap(unit()), "create", { cls: "primary" }),
+            S().name
+          ) +
+          (open.length
+            ? section(
+                "Continuar",
+                "",
+                open
+                  .map(
+                    ({ a, x }) =>
+                      '<div class="listrow"><div class="stack"><strong>' +
+                      e(a.title) +
+                      "</strong><small>" +
+                      e(x.scope + " · " + (x.resourceSnapshot || "Sin contexto")) +
+                      "</small></div>" +
+                      b("Continuar", "run-detail", { id: x.id, cls: "primary" }) +
+                      "</div>"
+                  )
+                  .join("")
+              )
+            : empty(
+                "¿Qué quieres hacer?",
+                "Todavía no tienes una actividad en curso.",
+                "nav-library",
+                "Ver biblioteca"
+              )) +
+          (has("planning") && S().queue.length
+            ? section(
+                "Próximos",
+                b("Ver lista", "nav-queue", { cls: "quiet" }),
+                S()
+                  .queue.slice(0, 3)
+                  .map(
+                    q =>
+                      '<div class="listrow"><div class="stack">' +
+                      b("<strong>" + e(A(q.id).title) + "</strong>", "detail", {
+                        id: q.id,
+                        cls: "open",
+                      }) +
+                      "<small>" +
+                      e(contextLabel(q)) +
+                      "</small></div>" +
+                      prio(q.id, A(q.id).priority) +
+                      "</div>"
+                  )
+                  .join("")
+              )
+            : "")
+        );
+      }
+      function plan() {
+        const o = runs().filter(({ x }) => x.state !== "closed");
+        return (
+          heading(has("planning") ? "Plan" : "En curso", b("Historial", "nav-history")) +
+          (o.length
+            ? o
+                .map(
+                  ({ a, x }) =>
+                    '<article class="panel"><div class="sectionhead"><h2>' +
+                    e(a.title) +
+                    "</h2>" +
+                    badge(
+                      x.state === "planned"
+                        ? "Planificada"
+                        : x.state === "paused"
+                          ? "En pausa"
+                          : "En curso",
+                      "info"
+                    ) +
+                    '</div><p class="muted">' +
+                    e(x.scope + " · " + (x.resourceSnapshot || "Sin contexto registrado")) +
+                    '</p><div class="actions">' +
+                    b(x.state === "planned" ? "Empezar" : "Abrir " + T().run, "run-detail", {
+                      id: x.id,
+                      cls: "primary",
+                    }) +
+                    prio(a.id, a.priority) +
+                    "</div></article>"
+                )
+                .join("")
+            : empty(
+                "Sin " + T().runs.toLowerCase() + " abiertas",
+                "Puedes empezar desde cualquier " + unit() + ".",
+                "nav-library",
+                "Ver biblioteca"
+              ))
+        );
+      }
+      function history() {
+        const h = runs().filter(({ x }) => x.state === "closed");
+        return (
+          heading("Historial", b(I("back") + " Más", "nav-more", { cls: "quiet" })) +
+          (h.length
+            ? h
+                .map(
+                  ({ a, x }) =>
+                    '<article class="panel">' +
+                    b(
+                      "<strong>" +
+                        e(a.title) +
+                        "</strong><small>" +
+                        e(x.scope + " · " + (x.resourceSnapshot || "Sin contexto")) +
+                        "</small>",
+                      "run-detail",
+                      { id: x.id, cls: "open" }
+                    ) +
+                    badge(x.result || "Cerrada", "success") +
+                    "</article>"
+                )
+                .join("")
+            : empty(
+                "Sin historial",
+                "Las ejecuciones cerradas aparecerán aquí.",
+                "nav-library",
+                "Ver biblioteca"
+              ))
+        );
+      }
+      function more() {
+        return (
+          heading("Más") +
+          section(
+            "Espacio",
+            "",
+            '<div class="listrow"><div class="stack"><strong>' +
+              e(S().name) +
+              "</strong><small>" +
+              e(profiles[S().profile]) +
+              "</small></div>" +
+              b("Administrar", "spaces") +
+              '</div><div class="listrow"><div class="stack"><strong>Capacidades</strong><small>' +
+              S().caps.length +
+              " habilitadas</small></div>" +
+              b("Configurar", "capabilities") +
+              "</div>"
+          ) +
+          (has("resources") || has("accesses") || has("environments")
+            ? section(
+                "Catálogos",
+                "",
+                '<div class="listrow"><div class="stack"><strong>Recursos y relaciones</strong><small>Identidades, entornos y compatibilidad</small></div>' +
+                  b("Abrir", "nav-resources") +
+                  "</div>"
+              )
+            : "") +
+          section(
+            "Preferencias",
+            "",
+            '<div class="listrow"><div class="stack"><strong>Apariencia</strong><small>Temas y escala de texto</small></div>' +
+              b("Configurar", "theme") +
+              '</div><div class="listrow"><strong>Historial</strong>' +
+              b("Abrir", "nav-history") +
+              "</div>"
+          ) +
+          section(
+            "Prototipo",
+            "",
+            '<p class="muted">Datos ficticios en memoria. No se importan ni se guardan archivos; recargar restablece el ejemplo.</p>' +
+              b("Reiniciar demostración", "reset-demo")
+          )
+        );
+      }
+      function resources() {
+        const tabs = [
+          ...(has("resources") ? [["resources", "Dispositivos"]] : []),
+          ...(has("accesses") ? [["platforms", "Plataformas"]] : []),
+          ...(has("environments") ? [["environments", "Entornos"]] : []),
+        ];
+        if (!tabs.some(t => t[0] === catTab)) catTab = tabs[0]?.[0] || "resources";
+        return (
+          heading(
+            "Catálogos",
+            b(
+              I("plus") +
+                " " +
+                (catTab === "resources"
+                  ? "Dispositivo"
+                  : catTab === "platforms"
+                    ? "Plataforma"
+                    : "Entorno"),
+              "catalog-create",
+              { cls: "primary", arg: catTab }
+            )
+          ) +
+          '<div class="segment">' +
+          tabs.map(t => b(t[1], "cat-tab", { arg: t[0], pressed: catTab === t[0] })).join("") +
+          "</div>" +
+          (catTab === "resources"
+            ? '<div class="resourcegrid">' +
+              S()
+                .resources.map(
+                  r =>
+                    '<article class="panel"><div class="resourcehead"><span class="brandmark">' +
+                    I("monitor") +
+                    '</span><div class="stack">' +
+                    b("<strong>" + e(r.name) + "</strong>", "resource-detail", {
+                      id: r.id,
+                      cls: "open",
+                    }) +
+                    badge(r.retired ? "Retirado" : "Activo", r.retired ? "warning" : "success") +
+                    '</div></div><div class="row">' +
+                    r.envs.map(x => badge(x)).join("") +
+                    '</div><div class="row"><small>Prioridad de uso</small>' +
+                    prio(r.id, r.priority, true) +
+                    "</div>" +
+                    b("Administrar relaciones", "resource-impact", { id: r.id }) +
+                    "</article>"
+                )
+                .join("") +
+              "</div>" +
+              (S().resources.length
+                ? ""
+                : empty(
+                    "Sin dispositivos",
+                    "Crea uno solo por equipo físico.",
+                    "catalog-resource",
+                    "Crear dispositivo",
+                    "monitor"
+                  ))
+            : catTab === "platforms"
+              ? '<div class="stack">' +
+                S()
+                  .platforms.map(
+                    p =>
+                      '<article class="panel"><div class="sectionhead"><h2>' +
+                      e(p.name) +
+                      "</h2>" +
+                      b("Editar", "platform-edit", { id: p.name }) +
+                      "</div><small>" +
+                      e(
+                        p.policy === "none"
+                          ? "Sin política de equipo"
+                          : p.policy === "unknown"
+                            ? "Compatibilidad por revisar"
+                            : p.envs.join(", ") || "Sin entornos definidos"
+                      ) +
+                      "</small></article>"
+                  )
+                  .join("") +
+                "</div>"
+              : '<div class="stack">' +
+                S()
+                  .environments.map(
+                    n =>
+                      '<article class="panel"><strong>' +
+                      e(n) +
+                      "</strong><small>" +
+                      S().resources.filter(r => r.envs.includes(n)).length +
+                      " dispositivos relacionados</small></article>"
+                  )
+                  .join("") +
+                "</div>")
+        );
+      }
+      function render() {
+        const prior = document.activeElement;
+        const focusAction = prior?.closest("button[data-act]");
+        const previousScope = focusAction?.closest("main, nav, header")?.id || "";
+        const brand =
+          '<span class="brandmark">' + I("grid") + "</span><strong>Backlog Quest</strong>";
+        $("desktopBrand").innerHTML = brand;
+        $("mobileBrand").innerHTML = brand;
+        $("spaceButton").innerHTML = "<span>" + e(S().name) + "</span>" + I("down");
+        $("spaceButton").setAttribute("aria-label", "Cambiar espacio: " + S().name);
+        $("searchButton").innerHTML = I("search");
+        const nav = navItems()
+          .map(
+            ([key, name, ico]) =>
+              '<button type="button" data-act="nav-' +
+              key +
+              '" ' +
+              (page === key ||
+              (page === "detail" && key === "library") ||
+              (["history", "resources"].includes(page) && key === "more")
+                ? 'aria-current="page"'
+                : "") +
+              ">" +
+              I(ico) +
+              "<span>" +
+              e(name) +
+              "</span></button>"
+          )
+          .join("");
+        $("desktopNav").innerHTML = nav;
+        $("mobileNav").innerHTML = nav;
+        $("main").innerHTML = (
+          { library, detail, queue, home, plan, more, history, resources }[page] || library
+        )();
+        if (focusAction && !focusAction.isConnected) {
+          const root = previousScope ? $(previousScope) : document;
+          [...(root || document).querySelectorAll("button[data-act]")]
+            .find(
+              node =>
+                node.dataset.act === focusAction.dataset.act &&
+                node.dataset.id === focusAction.dataset.id &&
+                node.dataset.arg === focusAction.dataset.arg
+            )
+            ?.focus({ preventScroll: true });
+        }
+      }
+      const capLabels = {
+        parts: "Partes o contenidos",
+        accesses: "Accesos",
+        resources: "Dispositivos o recursos",
+        environments: "Entornos",
+        planning: "Lista y planificación",
+        agenda: "Agenda",
+        progress: "Progreso",
+        sessions: "Sesiones reales",
+        goals: "Metas",
+        customFields: "Campos personalizados",
+      };
+      function show(type, id = "", data = {}) {
+        if (!$("dialog").open) focusBefore = document.activeElement;
+        modal = { type, id, data, dirty: false, error: "" };
+        draw();
+        if (!$("dialog").open) $("dialog").showModal();
+        (
+          $("dialogBody").querySelector(
+            "input:not([type=radio]):not([type=checkbox]),select,input[type=radio],button"
+          ) || $("closeButton")
+        ).focus();
+      }
+      function close(force = false) {
+        if (!modal) return true;
+        if (modal.dirty && !force && !window.confirm("¿Descartar los cambios de este borrador?"))
+          return false;
+        modal = null;
+        if ($("dialog").open) $("dialog").close();
+        if (focusBefore?.isConnected) focusBefore.focus();
+        else $("main").focus({ preventScroll: true });
+        return true;
+      }
+      function fail(msg) {
+        modal.error = msg;
+        draw(false);
+        const invalid = [...$("dialogBody").querySelectorAll("input[required]")].find(
+          el => !el.value.trim()
+        );
+        if (invalid) {
+          invalid.setAttribute("aria-invalid", "true");
+          invalid.setAttribute("aria-describedby", "dialogError");
+          invalid.focus();
+        } else $("dialogError")?.focus();
+        return false;
+      }
+      const fieldNotice = (msg, kind = "") =>
+        '<div class="notice ' + kind + '">' + e(msg) + "</div>";
+      const capchoices = caps =>
+        Object.entries(capLabels)
+          .map(([k, v]) => checkbox("cap-" + k, v, caps.includes(k)))
+          .join("");
+      const termResource = r => (r?.retired ? " (retirado)" : "");
+      const envOptions = rid => [
+        ["", "No registrado"],
+        ["No aplica", "No aplica"],
+        ...(R(rid)?.envs || S().environments).filter(x => x !== "No aplica").map(n => [n, n]),
+      ];
+      const resourceOptions = () => [
+        ["", "No registrado"],
+        ["none", "No aplica"],
+        ...S().resources.map(r => [r.id, r.name + termResource(r)]),
+      ];
+      const getRun = id => runs().find(o => o.x.id === id);
+      function compatibility(a, d, assignment = false) {
+        if (d.contextMode === "none" && !assignment)
+          return { kind: "ok", text: "Sin contexto registrado. No se afirma compatibilidad." };
+        if (d.mode === "auto" && assignment && !d.resource)
+          return { kind: "ok", text: "El sistema podrá sugerir un contexto compatible." };
+        let ac = a?.accesses.find(x => x.id === d.access),
+          r = R(d.resource),
+          p = ac && S().platforms.find(x => x.name === ac.platform);
+        if (!ac && assignment && a?.accesses?.length === 1)
+          ((ac = a.accesses[0]), (p = S().platforms.find(x => x.name === ac.platform)));
+        if (!ac && assignment && a?.accesses?.length > 1) {
+          const alternatives = a.accesses.map(x => compatibility(a, { ...d, access: x.id }, true));
+          if (alternatives.some(x => x.kind === "ok"))
+            return {
+              kind: "ok",
+              text: "Existe un acceso compatible; se mantiene la elección de acceso.",
+            };
+          return (
+            alternatives.find(x => x.kind === "warning") || {
+              kind: "error",
+              text: "Ningún acceso registrado es compatible con este contexto.",
+            }
+          );
+        }
+        if (r?.retired)
+          return {
+            kind: "error",
+            text: "El dispositivo está retirado. Elige otro dispositivo o usa Automático.",
+          };
+        if (
+          d.mode === "fixed" &&
+          assignment &&
+          (!d.resource || d.resource === "none") &&
+          !d.access &&
+          (!d.env || d.env === "No aplica")
+        )
+          return {
+            kind: "error",
+            text: "Elige al menos un acceso, dispositivo o entorno concreto para fijar.",
+          };
+        if (ac && ac.availability !== "available")
+          return {
+            kind: "error",
+            text: "Este acceso no está disponible. Elige otro o registra solo la intención.",
+          };
+        if (r && d.env && !r.envs.includes(d.env))
+          return {
+            kind: "error",
+            text: "El entorno no está registrado en este dispositivo. Elige otro o edita sus entornos.",
+          };
+        if (
+          ac &&
+          r &&
+          d.env &&
+          r.envs.includes(d.env) &&
+          (d.exception || ac.exceptions?.some(x => x.resource === r.id && x.env === d.env))
+        ) {
+          return { kind: "ok", text: "Excepción confirmada para este acceso y combinación." };
+        }
+        if (p && p.policy !== "none" && p.envs.length) {
+          if (!d.env || !d.resource || d.resource === "none")
+            return {
+              kind: "warning",
+              text: "Falta confirmar el dispositivo y el entorno para " + p.name + ".",
+            };
+          if (!p.envs.includes(d.env))
+            return {
+              kind: "error",
+              text:
+                p.name +
+                " no tiene permiso en " +
+                d.env +
+                ". Elige otro entorno o revisa la regla de compatibilidad.",
+            };
+          return {
+            kind: "ok",
+            text:
+              "Compatible según la regla de " +
+              p.name +
+              " · " +
+              d.env +
+              ". No se crea otra licencia.",
+          };
+        }
+        if (p?.policy === "unknown")
+          return {
+            kind: "warning",
+            text: "Compatibilidad desconocida. Revisa la regla o deja el plan pendiente.",
+          };
+        if (!assignment && has("resources") && d.resource && d.resource !== "none" && !d.env)
+          return { kind: "warning", text: "Selecciona un entorno registrado o No aplica." };
+        return { kind: "ok", text: "No hay una restricción de contexto registrada." };
+      }
+      function contextFields(a, d, assignment = false) {
+        const c = compatibility(a, d, assignment);
+        const selectedAccess = a?.accesses.find(x => x.id === d.access);
+        const selectedResource = R(d.resource);
+        const canConfirm =
+          !assignment &&
+          selectedAccess?.availability === "available" &&
+          selectedResource &&
+          !selectedResource.retired &&
+          selectedResource.envs.includes(d.env) &&
+          (c.kind !== "ok" || d.exception);
+        return (
+          (a?.accesses.length
+            ? select(
+                "Acceso",
+                "access",
+                [
+                  ["", "No registrado"],
+                  ...a.accesses.map(x => [
+                    x.id,
+                    (x.platform || "Acceso") +
+                      " · " +
+                      x.method +
+                      (x.availability !== "available" ? " (por revisar)" : ""),
+                  ]),
+                ],
+                d.access || ""
+              )
+            : "") +
+          (has("resources") || S().resources.length
+            ? select(
+                "Dispositivo físico",
+                "resource",
+                resourceOptions(),
+                d.resource || "",
+                "Un equipo puede tener varios entornos."
+              )
+            : "") +
+          (has("environments") || S().environments.length
+            ? select("Entorno", "env", envOptions(d.resource), d.env || "")
+            : "") +
+          '<div id="compatibilityNote" class="notice ' +
+          (c.kind === "error" ? "error" : c.kind === "warning" ? "warning" : "") +
+          '"><strong>' +
+          { ok: "Contexto", warning: "Por revisar", error: "No compatible" }[c.kind] +
+          "</strong><small>" +
+          e(c.text) +
+          "</small></div>" +
+          (canConfirm
+            ? checkbox(
+                "exception",
+                "Confirmo que esta combinación funciona; permitir solo este acceso",
+                !!d.exception
+              )
+            : "")
+        );
+      }
+      function impact(r, d) {
+        const target = R(d.target),
+          queue = S().queue.filter(q => q.resource === r.id),
+          live = runs().filter(({ x }) => x.state !== "closed" && x.context.resource === r.id),
+          historical = runs().filter(
+            ({ x }) => x.state === "closed" && x.context.resource === r.id
+          ),
+          affected = queue.filter(
+            q => target && compatibility(A(q.id), { ...q, resource: target.id }, true).kind !== "ok"
+          );
+        let body =
+          '<div class="notice"><strong>Vista previa · ' +
+          e(r.name) +
+          '</strong><div class="kv"><span>Asignaciones futuras</span><strong>' +
+          queue.length +
+          '</strong></div><div class="kv"><span>Ejecuciones abiertas / planes</span><strong>' +
+          live.length +
+          '</strong></div><div class="kv"><span>Ejecuciones históricas</span><strong>' +
+          historical.length +
+          "</strong></div></div>";
+        if (d.operation === "merge")
+          body += fieldNotice(
+            "Se consolidan las referencias de la misma identidad física. Se conservan las etiquetas históricas y se combinan los entornos confirmados."
+          );
+        if (d.operation === "transfer")
+          body += fieldNotice(
+            "Solo se reasignan preferencias futuras. Las ejecuciones abiertas requieren una decisión propia; el historial queda intacto."
+          );
+        if (d.operation === "retire")
+          body += fieldNotice(
+            "Las asignaciones futuras quedan pendientes de revisión; el recurso no se recomendará. Se puede restaurar."
+          );
+        if (d.operation === "delete")
+          body += fieldNotice(
+            "Se quitarán las asignaciones futuras al recurso y se conservarán los hechos cerrados. Si hay ejecuciones abiertas, resuélvelas primero.",
+            "warning"
+          );
+        if (target && affected.length && d.operation === "transfer")
+          body += fieldNotice(
+            affected.length +
+              " asignaciones no tienen el entorno en destino. Se excluyen de la transferencia.",
+            "warning"
+          );
+        if (d.operation === "merge")
+          body += checkbox(
+            "same",
+            "Confirmo que ambos registros representan el mismo equipo físico",
+            d.same
+          );
+        return body;
+      }
+      function draw(setFocus = false) {
+        if (!modal) return;
+        const m = modal,
+          d = m.data,
+          a = A(m.id),
+          r = R(m.id);
+        let title = "",
+          body = "",
+          save = "",
+          style = "editor";
+        switch (m.type) {
+          case "spaces":
+            title = "Espacios";
+            style = "sheet";
+            body =
+              spaces
+                .map(
+                  s =>
+                    '<div class="listrow"><div class="stack"><strong>' +
+                    e(s.name) +
+                    "</strong><small>" +
+                    e(profiles[s.profile]) +
+                    " · " +
+                    s.activities.length +
+                    " actividades</small></div>" +
+                    b(s.id === active ? "Activo" : "Abrir", "switch-space", {
+                      id: s.id,
+                      disabled: s.id === active,
+                    }) +
+                    "</div>"
+                )
+                .join("") + b(I("plus") + " Nuevo espacio", "new-space", { cls: "primary" });
+            break;
+          case "new-space":
+            title = "Nuevo espacio";
+            body =
+              field("Nombre del espacio", "name", d.name || "", "") +
+              select(
+                "Perfil",
+                "profile",
+                Object.entries(profiles),
+                d.profile || "generic",
+                "El perfil sugiere capacidades, no obliga a crear relaciones."
+              ) +
+              "<fieldset><legend>Capacidades iniciales</legend>" +
+              capchoices(d.caps || []) +
+              "</fieldset>";
+            save = "Crear espacio";
+            break;
+          case "capabilities":
+            title = "Capacidades";
+            body =
+              '<p class="muted">Ocultar una capacidad no borra sus datos. Puedes volver a habilitarla.</p>' +
+              capchoices(d.caps);
+            save = "Guardar cambios";
+            break;
+          case "create":
+            title = "Nuevo " + unit();
+            body =
+              field("Nombre", "title", d.title || "", "Único campo obligatorio.") +
+              '<details><summary>Más detalles (opcional)</summary><div class="stack" style="margin-top:12px">' +
+              field("Notas", "notes", d.notes || "") +
+              select("Prioridad", "priority", Object.entries(labels), d.priority || "normal") +
+              "</div></details>";
+            save = "Crear " + unit();
+            break;
+          case "activity-menu":
+            title = a.title;
+            style = "sheet";
+            body =
+              b("Editar nombre y notas", "activity-edit", { id: a.id }) +
+              b("Registrar " + T().run + " pasada", "past", { id: a.id }) +
+              (has("planning") ? b("Planificar " + T().run, "schedule", { id: a.id }) : "");
+            break;
+          case "activity-edit":
+            title = "Editar " + unit();
+            body = field("Nombre", "title", d.title) + field("Notas", "notes", d.notes);
+            save = "Guardar cambios";
+            break;
+          case "access":
+            title = "Nuevo acceso";
+            body =
+              select(
+                "Plataforma (opcional)",
+                "platform",
+                [
+                  ["", "Sin plataforma"],
+                  ...S().platforms.map(p => [p.name, p.name]),
+                  ["new", "＋ Crear plataforma"],
+                ],
+                d.platform || "",
+                "Registra de dónde obtienes el " + unit() + ", no dónde lo utilizas."
+              ) +
+              (d.platform === "new"
+                ? field(
+                    "Nombre de plataforma",
+                    "newPlatform",
+                    d.newPlatform || "",
+                    "Se crea junto con el acceso al guardar."
+                  )
+                : "") +
+              select(
+                "Método",
+                "method",
+                [
+                  ["Propio", "Propio"],
+                  ["Suscripción", "Suscripción"],
+                  ["Préstamo", "Préstamo"],
+                  ["Otro", "Otro"],
+                ],
+                d.method || "Propio"
+              ) +
+              select(
+                "Disponibilidad",
+                "availability",
+                [
+                  ["available", "Disponible"],
+                  ["wanted", "Deseado"],
+                  ["unknown", "Por confirmar"],
+                  ["unavailable", "No disponible"],
+                ],
+                d.availability || "available"
+              ) +
+              '<div class="notice"><strong>Compatibilidad heredada</strong><small>No necesitas seleccionar cada dispositivo. Puedes revisar las reglas de la plataforma al elegir un contexto.</small></div>';
+            save = "Agregar acceso";
+            break;
+          case "part":
+            title = "Agregar " + T().part.toLowerCase();
+            body = field("Nombre", "name", d.name || "", "Solo las partes que quieras seguir.");
+            save = "Agregar";
+            break;
+          case "priority":
+          case "resource-priority":
+            title = m.type === "priority" ? "Prioridad del " + unit() : "Prioridad de uso";
+            style = "sheet";
+            body =
+              '<p class="muted">' +
+              e(m.type === "priority" ? a.title : r.name) +
+              "</p>" +
+              Object.entries(labels)
+                .map(([k, v]) =>
+                  choice(
+                    "priority",
+                    k,
+                    v,
+                    m.type === "resource-priority" && k === "low"
+                      ? "Reduce su peso de uso, no lo retira."
+                      : "",
+                    d.priority
+                  )
+                )
+                .join("");
+            save = "Guardar prioridad";
+            break;
+          case "batch-priority":
+            title = "Cambiar prioridad";
+            style = "sheet";
+            body =
+              '<div class="notice"><strong>' +
+              selected.size +
+              " actividades seleccionadas</strong><small>No cambia posiciones ni asignaciones.</small></div>" +
+              Object.entries(labels)
+                .map(([k, v]) => choice("priority", k, v, "", d.priority))
+                .join("");
+            save = "Aplicar a selección";
+            break;
+          case "begin":
+          case "schedule":
+          case "past":
+          case "start-planned":
+          case "context":
+          case "correct": {
+            const target = ["context", "correct", "start-planned"].includes(m.type)
+              ? getRun(m.id)
+              : null;
+            const act = target?.a || a;
+            const historical = m.type === "past";
+            title = historical
+              ? "Registrar " + T().run + " pasada"
+              : m.type === "schedule"
+                ? "Planificar " + T().run
+                : m.type === "context"
+                  ? "Cambiar contexto"
+                  : m.type === "correct"
+                    ? "Corregir contexto"
+                    : "Empezar " + T().run;
+            body =
+              '<p class="muted">' +
+              e(act.title) +
+              "</p>" +
+              (!target
+                ? select(
+                    "Qué vas a realizar",
+                    "scope",
+                    [
+                      [
+                        "Completa",
+                        cap(unit()) + (unit() === "actividad" ? " completa" : " completo"),
+                      ],
+                      ...act.parts.map(p => [p, p]),
+                    ],
+                    d.scope || "Completa"
+                  )
+                : fieldNotice(
+                    m.type === "start-planned"
+                      ? "Se inicia esta misma ejecución planificada, sin registrar un uso anterior."
+                      : m.type === "correct"
+                        ? "Corrige un dato que era incorrecto; no se crea un nuevo segmento."
+                        : "Un cambio real conserva el contexto anterior."
+                  )) +
+              "<fieldset><legend>Contexto</legend>" +
+              choice(
+                "contextMode",
+                "none",
+                "Sin contexto registrado",
+                "Puedes registrar solo la actividad.",
+                d.contextMode
+              ) +
+              choice(
+                "contextMode",
+                "known",
+                "Elegir contexto",
+                "Acceso, dispositivo y entorno cuando aplican.",
+                d.contextMode
+              ) +
+              "</fieldset>" +
+              (d.contextMode === "known" ? contextFields(act, d) : "");
+            if (target && m.type === "context" && d.access && d.access !== target.x.context.access)
+              body +=
+                "<fieldset><legend>¿Conservaste el progreso?</legend>" +
+                choice(
+                  "continuity",
+                  "same",
+                  "Es la misma " + T().run,
+                  "Conservar el ID y el avance.",
+                  d.continuity
+                ) +
+                choice(
+                  "continuity",
+                  "new",
+                  "Es una nueva " + T().run,
+                  "No modificar la anterior.",
+                  d.continuity
+                ) +
+                "</fieldset>";
+            if (historical)
+              body +=
+                select(
+                  "Resultado",
+                  "result",
+                  [
+                    ["Terminado", "Terminado"],
+                    ["Completado", "Completado"],
+                    ["Abandonado", "Abandonado"],
+                  ],
+                  d.result || "Terminado"
+                ) +
+                field("Fecha (si la conoces)", "date", d.date || "", "", "date") +
+                select(
+                  "Acreditar",
+                  "credit",
+                  [
+                    [
+                      "activity",
+                      cap(unit()) + (unit() === "actividad" ? " completa" : " completo"),
+                    ],
+                    ...(d.scope !== "Completa" ? [["part", "Solo esta parte"]] : []),
+                    ["none", "Sin crédito"],
+                  ],
+                  d.credit || "activity"
+                );
+            if (m.type === "schedule")
+              body += fieldNotice("Puedes dejar el contexto pendiente y programar sin horario.");
+            save = historical
+              ? "Registrar"
+              : m.type === "schedule"
+                ? "Planificar"
+                : target
+                  ? "Guardar contexto"
+                  : "Empezar";
+            break;
+          }
+          case "run-detail": {
+            const { a: act, x } = getRun(m.id);
+            title = cap(T().run) + " · " + x.scope;
+            body =
+              '<div class="stack"><h2>' +
+              e(act.title) +
+              "</h2>" +
+              badge(
+                x.state === "closed"
+                  ? x.result
+                  : x.state === "active"
+                    ? "En curso"
+                    : x.state === "paused"
+                      ? "En pausa"
+                      : "Planificada",
+                x.state === "closed" ? "success" : "info"
+              ) +
+              "<p>" +
+              e(x.resourceSnapshot || "Sin contexto registrado") +
+              "</p>" +
+              (x.date ? "<small>" + e(x.date) + "</small>" : "") +
+              "</div>" +
+              (x.previous.length
+                ? '<div class="notice"><strong>Contextos anteriores</strong>' +
+                  x.previous.map(p => "<small>" + e(p) + "</small>").join("") +
+                  "</div>"
+                : "");
+            if (x.state === "closed") {
+              body += b("Corregir contexto", "correct", { id: x.id });
+            } else {
+              body +=
+                b(x.state === "active" ? "Pausar" : "Continuar", "toggle-run", {
+                  id: x.id,
+                  cls: "primary",
+                }) +
+                b("Cambiar contexto", "context", { id: x.id }) +
+                b("Corregir dato", "correct", { id: x.id }) +
+                b("Finalizar " + T().run, "finish", { id: x.id });
+            }
+            break;
+          }
+          case "finish": {
+            const { a: act, x } = getRun(m.id);
+            title = "Finalizar " + T().run;
+            body =
+              '<p class="muted">' +
+              e(act.title + " · " + x.scope) +
+              "</p>" +
+              select(
+                "Resultado",
+                "result",
+                [
+                  ["Terminado", "Terminado"],
+                  ["Completado", "Completado"],
+                  ["Abandonado", "Abandonado"],
+                ],
+                d.result || "Terminado"
+              ) +
+              select(
+                "Acreditar",
+                "credit",
+                [
+                  ["activity", cap(unit()) + (unit() === "actividad" ? " completa" : " completo")],
+                  ...(x.scope !== "Completa" ? [["part", "Solo esta parte"]] : []),
+                  ["none", "Sin crédito"],
+                ],
+                d.credit || "activity"
+              ) +
+              (has("planning") && Q(act.id)
+                ? select(
+                    "Qué hacer con Lista",
+                    "future",
+                    [
+                      ["keep", "Mantener entrada"],
+                      ["remove", "Quitar de Lista"],
+                      ["repeat", "Repetir más adelante"],
+                    ],
+                    d.future || "keep"
+                  )
+                : "");
+            save = "Registrar resultado";
+            break;
+          }
+          case "order": {
+            const q = Q(m.id);
+            title = "Orden en Lista";
+            style = "sheet";
+            body =
+              '<p class="muted">' +
+              e(a.title) +
+              "</p>" +
+              field("Posición (1–" + S().queue.length + ")", "position", d.position, "", "number") +
+              checkbox("pinned", "Fijar esta posición", d.pinned) +
+              fieldNotice(
+                "Fijar protege frente a movimientos manuales. Si se retira otra entrada, la lista se compacta."
+              );
+            if (q.pinned && d.pinned)
+              body += fieldNotice("Libera la fijación para mover esta entrada.", "warning");
+            save = "Guardar orden";
+            break;
+          }
+          case "queue-menu":
+            title = a.title;
+            style = "sheet";
+            body =
+              b("Orden y fijación", "order", { id: a.id }) +
+              b("Asignación futura", "assignment", { id: a.id }) +
+              b("Quitar de Lista", "remove-queue", { id: a.id, cls: "danger" });
+            break;
+          case "assignment":
+          case "batch-assign": {
+            const batch = m.type === "batch-assign",
+              act = batch ? null : a;
+            title = batch ? "Asignar selección" : "Asignación futura";
+            body =
+              '<p class="muted">' +
+              (batch
+                ? selected.size + " actividades · vista previa antes de aplicar"
+                : e(a.title)) +
+              "</p>" +
+              choice(
+                "mode",
+                "auto",
+                "Automático",
+                "Dejar elegir al sistema; puede tener preferencia.",
+                d.mode
+              ) +
+              choice(
+                "mode",
+                "fixed",
+                "Fijo",
+                "Restringir la asignación futura al contexto seleccionado.",
+                d.mode
+              ) +
+              contextFields(act, d, true);
+            if (batch) {
+              const xs = [...selected].map(id => A(id)).filter(Boolean),
+                ok = xs.filter(ac => compatibility(ac, d, true).kind === "ok");
+              body +=
+                '<div class="notice"><strong>Vista previa</strong><div class="kv"><span>Compatibles</span><strong>' +
+                ok.length +
+                '</strong></div><div class="kv"><span>Por revisar o excluidos</span><strong>' +
+                (xs.length - ok.length) +
+                "</strong></div><small>Solo se aplicará a compatibles; no modifica la ejecución ni el pin.</small></div>";
+            }
+            save = batch ? "Aplicar compatibles" : "Guardar asignación";
+            break;
+          }
+          case "resource-detail":
+            title = r.name;
+            body =
+              field("Nombre", "name", d.name) +
+              "<fieldset><legend>Entornos de este equipo</legend>" +
+              checkbox("env-none", "No aplica", d.envs.includes("No aplica")) +
+              S()
+                .environments.map(n => checkbox("env-" + n, n, d.envs.includes(n)))
+                .join("") +
+              "</fieldset>" +
+              fieldNotice("Cambiar entornos modifica opciones futuras, no el historial.") +
+              b("Administrar relaciones", "resource-impact", { id: r.id });
+            save = "Guardar cambios";
+            break;
+          case "resource-impact":
+            title = "Administrar relaciones";
+            body =
+              '<p class="muted">' +
+              e(r.name) +
+              "</p>" +
+              choice(
+                "operation",
+                "merge",
+                "Fusionar duplicados",
+                "Misma unidad física, no un reemplazo.",
+                d.operation
+              ) +
+              choice(
+                "operation",
+                "transfer",
+                "Reasignar uso futuro",
+                "Mover preferencias a otro equipo.",
+                d.operation
+              ) +
+              choice(
+                "operation",
+                "retire",
+                r.retired ? "Restaurar" : "Retirar",
+                "Mantener historia y excluir futuras sugerencias.",
+                d.operation
+              ) +
+              choice(
+                "operation",
+                "delete",
+                "Eliminar",
+                "Resolver las referencias vivas, conservar hechos.",
+                d.operation
+              ) +
+              (["merge", "transfer"].includes(d.operation)
+                ? select(
+                    "Dispositivo de destino",
+                    "target",
+                    [
+                      ["", "Elegir destino"],
+                      ...S()
+                        .resources.filter(x => x.id !== r.id && !x.retired)
+                        .map(x => [x.id, x.name]),
+                    ],
+                    d.target || ""
+                  )
+                : "") +
+              impact(r, d);
+            save =
+              d.operation === "merge"
+                ? "Confirmar fusión"
+                : d.operation === "transfer"
+                  ? "Reasignar futuro"
+                  : d.operation === "retire"
+                    ? r.retired
+                      ? "Restaurar"
+                      : "Retirar dispositivo"
+                    : "Eliminar dispositivo";
+            break;
+          case "catalog-create":
+            title =
+              "Nuevo " +
+              (d.kind === "resources"
+                ? "dispositivo"
+                : d.kind === "platforms"
+                  ? "plataforma"
+                  : "entorno");
+            body =
+              field("Nombre", "name", d.name || "", "") +
+              (d.kind === "resources"
+                ? "<fieldset><legend>Entornos opcionales</legend>" +
+                  checkbox("env-none", "No aplica", d.envs?.includes("No aplica")) +
+                  S()
+                    .environments.map(n => checkbox("env-" + n, n, d.envs?.includes(n)))
+                    .join("") +
+                  "</fieldset>" +
+                  field(
+                    "Crear entorno (opcional)",
+                    "newEnvironment",
+                    d.newEnvironment || "",
+                    "Se guarda con el dispositivo."
+                  )
+                : d.kind === "platforms"
+                  ? select(
+                      "Política general",
+                      "policy",
+                      [
+                        ["unknown", "Desconocida"],
+                        ["none", "No requiere equipo"],
+                        ["deny", "Restringida"],
+                      ],
+                      d.policy || "unknown"
+                    )
+                  : "");
+            save = "Crear";
+            break;
+          case "platform-edit":
+            title = "Compatibilidad · " + m.id;
+            body =
+              select(
+                "Política general",
+                "policy",
+                [
+                  ["unknown", "Desconocida"],
+                  ["none", "No requiere equipo"],
+                  ["deny", "Permitir solo entornos elegidos"],
+                  ["allow", "Permiso declarado por entorno"],
+                ],
+                d.policy
+              ) +
+              "<fieldset><legend>Entornos permitidos</legend>" +
+              checkbox("env-none", "No aplica", d.envs.includes("No aplica")) +
+              S()
+                .environments.map(n => checkbox("env-" + n, n, d.envs.includes(n)))
+                .join("") +
+              "</fieldset>" +
+              fieldNotice("Se aplica a los accesos de esta plataforma. No reescribe usos pasados.");
+            save = "Guardar regla";
+            break;
+          case "filters":
+            title = "Filtros de Biblioteca";
+            style = "sheet";
+            body = select(
+              "Prioridad",
+              "filter",
+              [["all", "Todas"], ...Object.entries(labels)],
+              d.filter
+            );
+            save = "Aplicar filtros";
+            break;
+          case "global-search":
+            title = "Buscar en este espacio";
+            body =
+              field("Buscar por nombre", "search", d.search || "", "") +
+              '<div class="stack">' +
+              S()
+                .activities.filter(a =>
+                  a.title.toLowerCase().includes((d.search || "").toLowerCase())
+                )
+                .slice(0, 12)
+                .map(a => b(e(a.title), "search-open", { id: a.id, cls: "open" }))
+                .join("") +
+              "</div>";
+            break;
+          case "theme":
+            title = "Apariencia";
+            style = "sheet";
+            body =
+              choice("theme", "dark", "Midnight", "Oscuro, violeta y cian", d.theme) +
+              choice("theme", "light", "Claro", "Superficies claras y acentos violeta", d.theme) +
+              checkbox("large", "Texto grande (125%)", d.large);
+            save = "Aplicar";
+            break;
+          default:
+            title = "Acción";
+            body = "";
+            break;
+        }
+        $("dialog").className = style;
+        $("dialogTitle").textContent = title;
+        $("closeButton").innerHTML = I("close");
+        $("dialogBody").innerHTML = body;
+        $("dialogFooter").innerHTML =
+          (m.error
+            ? '<div id="dialogError" class="notice error" role="alert" tabindex="-1">' +
+              e(m.error) +
+              "</div>"
+            : "") +
+          (save
+            ? '<div class="actions">' +
+              b("Cancelar", "close") +
+              b(e(save), "save", {
+                cls:
+                  m.type === "resource-impact" && d.operation === "delete" ? "danger" : "primary",
+              }) +
+              "</div>"
+            : "");
+        if (setFocus) $("dialogBody").querySelector("input,select,button")?.focus();
+      }
+      function setData(el) {
+        if (!modal || !el.name) return;
+        const d = modal.data,
+          key = el.name;
+        if (key.startsWith("cap-")) {
+          d.caps = d.caps || [];
+          const k = key.slice(4);
+          d.caps = el.checked ? [...new Set([...d.caps, k])] : d.caps.filter(x => x !== k);
+        } else if (key.startsWith("env-")) {
+          d.envs = d.envs || [];
+          const k = key === "env-none" ? "No aplica" : key.slice(4);
+          d.envs = el.checked ? [...new Set([...d.envs, k])] : d.envs.filter(x => x !== k);
+        } else d[key] = el.type === "checkbox" ? el.checked : el.value;
+        modal.dirty = true;
+        modal.error = "";
+        if (key === "profile") d.caps = [...names[d.profile].caps];
+        if (key === "resource") d.env = "";
+        if (["resource", "env", "access"].includes(key)) d.exception = false;
+        if (key === "result" && d.result === "Abandonado") d.credit = "none";
+        if (key === "scope" && d.scope === "Completa" && d.credit === "part") d.credit = "activity";
+      }
+      function persistException(a, d) {
+        if (!d.exception || d.contextMode !== "known") return;
+        const ac = a.accesses.find(x => x.id === d.access);
+        if (!ac) return;
+        ac.exceptions = ac.exceptions || [];
+        if (!ac.exceptions.some(x => x.resource === d.resource && x.env === d.env))
+          ac.exceptions.push({ resource: d.resource, env: d.env });
+      }
+      const saveContext = d =>
+        d.contextMode === "none"
+          ? {}
+          : { access: d.access || "", resource: d.resource || "", env: d.env || "" };
+      const snap = d =>
+        d.contextMode === "none"
+          ? ""
+          : (R(d.resource)?.name || "") +
+            (d.env && d.env !== "No aplica" ? (R(d.resource) ? " · " : "") + d.env : "");
+      function save() {
+        const m = modal;
+        if (!m) return;
+        const d = m.data,
+          a = A(m.id),
+          r = R(m.id),
+          old = snapshot();
+        let msg = "Cambios guardados";
+        switch (m.type) {
+          case "new-space":
+            if (!d.name?.trim()) return fail("Escribe un nombre para el espacio.");
+            if (spaces.some(s => s.name.toLowerCase() === d.name.trim().toLowerCase()))
+              return fail("Ya existe un espacio con ese nombre.");
+            {
+              const s = newSpace(uid(), d.name.trim(), d.profile || "generic");
+              s.caps = d.caps || [];
+              spaces.push(s);
+              setSpace(s.id);
+              return;
+            }
+          case "capabilities":
+            S().caps = d.caps;
+            close(true);
+            go("library");
+            success("Capacidades guardadas");
+            return;
+          case "create":
+            if (!d.title?.trim()) return fail("Escribe un nombre para continuar.");
+            {
+              const a = newActivity(uid(), d.title.trim(), d.priority || "normal");
+              a.notes = d.notes || "";
+              S().activities.push(a);
+              close(true);
+              go("detail", a.id);
+              success(cap(unit()) + " creado", old);
+              return;
+            }
+          case "activity-edit":
+            if (!d.title?.trim()) return fail("Escribe un nombre para continuar.");
+            a.title = d.title.trim();
+            a.notes = d.notes || "";
+            break;
+          case "access": {
+            let pn = d.platform || "";
+            if (pn === "new") {
+              pn = d.newPlatform?.trim();
+              if (!pn) return fail("Escribe el nombre de la nueva plataforma.");
+              if (!S().platforms.some(p => p.name === pn))
+                S().platforms.push({ name: pn, policy: "unknown", envs: [] });
+            }
+            a.accesses.push(access(uid(), pn, d.method || "Propio", d.availability || "available"));
+            msg = "Acceso agregado";
+            break;
+          }
+          case "part":
+            if (!d.name?.trim()) return fail("Escribe un nombre para la parte.");
+            if (a.parts.includes(d.name.trim())) return fail("Ya existe esta parte.");
+            a.parts.push(d.name.trim());
+            msg = "Parte agregada";
+            break;
+          case "priority":
+            a.priority = d.priority;
+            msg = "Prioridad actualizada";
+            break;
+          case "resource-priority":
+            r.priority = d.priority;
+            msg = "Prioridad de uso actualizada";
+            break;
+          case "batch-priority":
+            [...selected].forEach(id => {
+              if (A(id)) A(id).priority = d.priority;
+            });
+            msg = "Prioridad actualizada en " + selected.size + " actividades";
+            break;
+          case "begin":
+          case "schedule":
+          case "past": {
+            const c = compatibility(a, d);
+            if (m.type === "begin" && c.kind !== "ok") return fail(c.text);
+            const x = run(
+              uid(),
+              m.type === "schedule" ? "planned" : m.type === "past" ? "closed" : "active",
+              d.scope || "Completa",
+              saveContext(d),
+              m.type === "schedule" ? "" : snap(d),
+              m.type === "past" ? d.result || "Terminado" : ""
+            );
+            if (m.type === "past") {
+              x.credit = d.result === "Abandonado" ? "none" : d.credit || "activity";
+              x.date = d.date || "";
+            }
+            if (m.type !== "past") persistException(a, d);
+            a.runs.push(x);
+            msg =
+              m.type === "begin"
+                ? cap(T().run) + " iniciada"
+                : m.type === "schedule"
+                  ? "Plan creado"
+                  : "Registro añadido al historial";
+            break;
+          }
+          case "start-planned":
+          case "context":
+          case "correct": {
+            const { a: act, x } = getRun(m.id),
+              c = compatibility(act, d);
+            if (["context", "start-planned"].includes(m.type) && c.kind !== "ok")
+              return fail(c.text);
+            if (m.type === "start-planned") {
+              persistException(act, d);
+              x.context = saveContext(d);
+              x.resourceSnapshot = snap(d);
+              x.state = "active";
+              msg = cap(T().run) + " iniciada desde el plan";
+              break;
+            }
+            if (m.type === "context" && d.access && d.access !== x.context.access && !d.continuity)
+              return fail("Confirma si conservaste el progreso o es una nueva " + T().run + ".");
+            if (m.type === "context") persistException(act, d);
+            if (m.type === "context" && d.continuity === "new") {
+              act.runs.push(run(uid(), "active", x.scope, saveContext(d), snap(d)));
+              msg = "Nueva " + T().run + " iniciada";
+              break;
+            }
+            if (m.type === "context" && x.resourceSnapshot) x.previous.push(x.resourceSnapshot);
+            x.context = saveContext(d);
+            x.resourceSnapshot = snap(d);
+            msg =
+              m.type === "correct"
+                ? "Dato corregido"
+                : "Contexto actualizado; se conservó el anterior";
+            break;
+          }
+          case "finish": {
+            const { a: act, x } = getRun(m.id);
+            x.state = "closed";
+            x.result = d.result || "Terminado";
+            x.credit = x.result === "Abandonado" ? "none" : d.credit || "activity";
+            if (d.future === "remove") S().queue = S().queue.filter(q => q.id !== act.id);
+            if (d.future === "repeat" && Q(act.id)) Q(act.id).intent = "repeat";
+            msg = "Resultado registrado";
+            break;
+          }
+          case "order": {
+            const q = Q(m.id),
+              index = S().queue.indexOf(q),
+              pos = Number(d.position) - 1;
+            if (!Number.isInteger(pos) || pos < 0 || pos >= S().queue.length)
+              return fail("Elige una posición entre 1 y " + S().queue.length + ".");
+            if (q.pinned && d.pinned && index !== pos)
+              return fail("Libera la fijación antes de mover esta entrada.");
+            if (index !== pos) {
+              if (S().queue[pos].pinned)
+                return fail("Esa posición está fijada. Elige otra posición.");
+              const slots = S()
+                  .queue.map((z, i) => (!z.pinned || z.id === q.id ? i : -1))
+                  .filter(i => i >= 0),
+                free = slots.map(i => S().queue[i]);
+              free.splice(free.indexOf(q), 1);
+              free.splice(slots.indexOf(pos), 0, q);
+              slots.forEach((p, i) => (S().queue[p] = free[i]));
+            }
+            q.pinned = !!d.pinned;
+            msg = "Orden guardado";
+            break;
+          }
+          case "assignment":
+          case "batch-assign": {
+            const list = m.type === "batch-assign" ? [...selected] : [m.id],
+              ok = list.filter(id => compatibility(A(id), d, true).kind === "ok");
+            if (!ok.length)
+              return fail("No hay asignaciones válidas. Revisa el contexto y el modo.");
+            for (const id of ok) {
+              const q = Q(id);
+              if (q) {
+                q.mode = d.mode;
+                q.resource = d.resource === "none" ? "" : d.resource || "";
+                q.env = d.env || "";
+                q.access = d.access || "";
+              }
+            }
+            msg = "Asignación guardada en " + ok.length + " actividad(es)";
+            break;
+          }
+          case "resource-detail":
+            if (!d.name?.trim()) return fail("Escribe un nombre para el dispositivo.");
+            r.name = d.name.trim();
+            r.envs = d.envs || [];
+            msg = "Dispositivo guardado";
+            break;
+          case "resource-impact": {
+            const target = R(d.target),
+              qs = S().queue.filter(q => q.resource === r.id),
+              live = runs().filter(({ x }) => x.state !== "closed" && x.context.resource === r.id);
+            if (["merge", "transfer"].includes(d.operation) && !target)
+              return fail("Elige el dispositivo de destino.");
+            if (d.operation === "merge") {
+              if (!d.same)
+                return fail("Confirma que ambos registros corresponden al mismo equipo físico.");
+              target.envs = [...new Set([...target.envs, ...r.envs])];
+              qs.forEach(q => (q.resource = target.id));
+              runs().forEach(({ x }) => {
+                if (x.context.resource === r.id) x.context.resource = target.id;
+              });
+              S().resources = S().resources.filter(z => z.id !== r.id);
+              msg = "Identidad fusionada; historial conservado";
+            } else if (d.operation === "transfer") {
+              const ok = qs.filter(
+                q => compatibility(A(q.id), { ...q, resource: target.id }, true).kind === "ok"
+              );
+              if (!ok.length)
+                return fail("No hay asignaciones futuras compatibles para transferir.");
+              ok.forEach(q => (q.resource = target.id));
+              msg = ok.length + " asignaciones reasignadas; historial intacto";
+            } else if (d.operation === "retire") {
+              r.retired = !r.retired;
+              msg = r.retired
+                ? "Dispositivo retirado; historial conservado"
+                : "Dispositivo restaurado";
+            } else {
+              if (live.length)
+                return fail(
+                  "Hay ejecuciones abiertas que usan este recurso. Resuelve su contexto o retíralo."
+                );
+              qs.forEach(q => {
+                q.resource = "";
+                q.env = "";
+                q.mode = "auto";
+              });
+              S().resources = S().resources.filter(z => z.id !== r.id);
+              msg = "Recurso eliminado; historial conservado";
+            }
+            break;
+          }
+          case "catalog-create":
+            if (!d.name?.trim()) return fail("Escribe un nombre.");
+            {
+              const n = d.name.trim();
+              if (d.kind === "resources") {
+                if (S().resources.some(x => x.name === n))
+                  return fail("Ya existe este dispositivo. Si es el mismo equipo, edítalo.");
+                const envs = d.envs || [];
+                if (d.newEnvironment?.trim()) {
+                  const en = d.newEnvironment.trim();
+                  if (!S().environments.includes(en)) S().environments.push(en);
+                  if (!envs.includes(en)) envs.push(en);
+                }
+                S().resources.push(resource(uid(), n, envs));
+              } else if (d.kind === "platforms") {
+                if (S().platforms.some(p => p.name === n))
+                  return fail("Ya existe esta plataforma.");
+                S().platforms.push({ name: n, policy: d.policy || "unknown", envs: [] });
+              } else {
+                if (S().environments.includes(n)) return fail("Ya existe este entorno.");
+                S().environments.push(n);
+              }
+              msg = "Catálogo actualizado";
+              break;
+            }
+          case "platform-edit": {
+            const p = S().platforms.find(p => p.name === m.id);
+            p.policy = d.policy;
+            p.envs = d.envs || [];
+            msg = "Regla guardada";
+            break;
+          }
+          case "filters":
+            filter = d.filter;
+            close(true);
+            render();
+            return;
+          case "theme":
+            document.documentElement.dataset.theme = d.theme;
+            document.documentElement.style.setProperty("--scale", d.large ? "1.25" : "1");
+            document.documentElement.dataset.large = String(!!d.large);
+            close(true);
+            render();
+            return;
+          default:
+            return;
+        }
+        close(true);
+        refresh(msg, old);
+      }
+      function openContext(type, id) {
+        const target = ["context", "correct", "start-planned"].includes(type) ? getRun(id) : null,
+          act = target?.a || A(id),
+          c = target?.x.context || {};
+        show(type, id, {
+          scope: target?.x.scope || "Completa",
+          contextMode: target
+            ? Object.keys(c).length
+              ? "known"
+              : "none"
+            : act.accesses.length || S().resources.length
+              ? "known"
+              : "none",
+          access: c.access || act.accesses[0]?.id || "",
+          resource: c.resource || "",
+          env: c.env || "",
+          continuity: "",
+          result: "Terminado",
+          credit: "activity",
+        });
+      }
+      function selectScope(q) {
+        return {
+          mode: q?.mode || "auto",
+          resource: q?.resource || "",
+          env: q?.env || "",
+          access: q?.access || "",
+        };
+      }
+      function handle(act, id, arg) {
+        if (act.startsWith("nav-")) {
+          if (close()) go(act.slice(4));
+          return;
+        }
+        switch (act) {
+          case "detail":
+            go("detail", id);
+            break;
+          case "back":
+            go(previousPage);
+            break;
+          case "spaces":
+            show("spaces");
+            break;
+          case "switch-space":
+            setSpace(id);
+            break;
+          case "new-space":
+            show("new-space", "", { name: "", profile: "generic", caps: [] });
+            break;
+          case "capabilities":
+            show("capabilities", "", { caps: [...S().caps] });
+            break;
+          case "create":
+            show("create", "", { priority: "normal" });
+            break;
+          case "activity-menu":
+            show("activity-menu", id);
+            break;
+          case "activity-edit":
+            show("activity-edit", id, { title: A(id).title, notes: A(id).notes });
+            break;
+          case "access":
+            show("access", id, { platform: "", method: "Propio", availability: "available" });
+            break;
+          case "part":
+            show("part", id);
+            break;
+          case "begin":
+          case "schedule":
+          case "past":
+          case "context":
+          case "correct":
+            openContext(act, id);
+            break;
+          case "run-detail":
+            show("run-detail", id);
+            break;
+          case "toggle-run": {
+            const { a, x } = getRun(id);
+            if (x.state === "planned") {
+              openContext("start-planned", id);
+              return;
+            }
+            if (x.state !== "active" && x.context.resource && R(x.context.resource)?.retired) {
+              show("context", id, {
+                contextMode: "known",
+                scope: x.scope,
+                access: x.context.access,
+                resource: "",
+                env: "",
+              });
+              return;
+            }
+            const backup = snapshot();
+            x.state = x.state === "active" ? "paused" : "active";
+            close(true);
+            refresh(x.state === "active" ? "Continuada" : "Pausada", backup);
+            break;
+          }
+          case "finish":
+            show("finish", id, { result: "Terminado", credit: "activity", future: "keep" });
+            break;
+          case "priority":
+            show("priority", id, { priority: A(id).priority });
+            break;
+          case "resource-priority":
+            show("resource-priority", id, { priority: R(id).priority });
+            break;
+          case "batch-priority":
+            show("batch-priority", "", { priority: "normal" });
+            break;
+          case "add-queue": {
+            const backup = snapshot();
+            S().queue.push({ id, mode: "auto", resource: "", env: "", pinned: false });
+            refresh("Agregado a Lista", backup);
+            break;
+          }
+          case "remove-queue": {
+            const backup = snapshot();
+            S().queue = S().queue.filter(q => q.id !== id);
+            close(true);
+            refresh("Retirado de Lista", backup);
+            break;
+          }
+          case "order": {
+            const q = Q(id);
+            show("order", id, { position: String(S().queue.indexOf(q) + 1), pinned: q.pinned });
+            break;
+          }
+          case "assignment":
+            show("assignment", id, selectScope(Q(id)));
+            break;
+          case "batch-assign":
+            show("batch-assign", "", selectScope(null));
+            break;
+          case "queue-menu":
+            show("queue-menu", id);
+            break;
+          case "review":
+            review = !review;
+            selected.clear();
+            filter = "all";
+            query = "";
+            render();
+            break;
+          case "queue-tab":
+            queueTab = arg;
+            render();
+            break;
+          case "resource-detail": {
+            const r = R(id);
+            show("resource-detail", id, { name: r.name, envs: [...r.envs] });
+            break;
+          }
+          case "resource-impact":
+            if (modal?.dirty && !close()) return;
+            show("resource-impact", id, { operation: "transfer", target: "", same: false });
+            break;
+          case "cat-tab":
+            catTab = arg;
+            render();
+            break;
+          case "catalog-resource":
+            show("catalog-create", "", { kind: "resources", envs: [] });
+            break;
+          case "catalog-create":
+            show("catalog-create", "", { kind: arg, envs: [], policy: "unknown" });
+            break;
+          case "platform-edit": {
+            const p = S().platforms.find(p => p.name === id);
+            show("platform-edit", id, { policy: p.policy, envs: [...p.envs] });
+            break;
+          }
+          case "filters":
+            show("filters", "", { filter });
+            break;
+          case "clear-filter":
+            filter = "all";
+            query = "";
+            render();
+            break;
+          case "layout":
+            layout = arg;
+            render();
+            break;
+          case "load-more":
+            limit += 12;
+            render();
+            break;
+          case "global-search":
+            show("global-search", "", { search: "" });
+            break;
+          case "search-open":
+            close(true);
+            go("detail", id);
+            break;
+          case "theme":
+            show("theme", "", {
+              theme: document.documentElement.dataset.theme,
+              large: document.documentElement.dataset.large === "true",
+            });
+            break;
+          case "save":
+            save();
+            break;
+          case "close":
+            close();
+            break;
+          case "dismiss-toast":
+            $("toast").classList.remove("show");
+            break;
+          case "undo":
+            if (undo) {
+              spaces[spaces.findIndex(s => s.id === active)] = undo;
+              undo = null;
+              if (page === "detail" && !A(detailId)) go("library");
+              else render();
+              success("Cambio deshecho");
+            }
+            break;
+          case "reset-demo":
+            if (window.confirm("¿Restablecer los datos ficticios de demostración?"))
+              location.reload();
+            break;
+        }
+      }
+      document.addEventListener("click", ev => {
+        const btn = ev.target.closest("button[data-act]");
+        if (btn && !btn.disabled) handle(btn.dataset.act, btn.dataset.id, btn.dataset.arg);
+      });
+      document.addEventListener("input", ev => {
+        const el = ev.target;
+        if (el.id === "localSearch") {
+          const pos = el.selectionStart;
+          query = el.value;
+          selected.clear();
+          render();
+          const n = $("localSearch");
+          n?.focus();
+          try {
+            n?.setSelectionRange(pos, pos);
+          } catch {}
+          return;
+        }
+        if (
+          $("dialog").contains(el) &&
+          el.matches("input:not([type=radio]):not([type=checkbox]),textarea")
+        ) {
+          setData(el);
+          if (el.name === "search") {
+            const pos = el.selectionStart;
+            draw();
+            const n = $("dialogBody").querySelector("[name=search]");
+            n.focus();
+            n.setSelectionRange(pos, pos);
+          }
+        }
+      });
+      document.addEventListener("change", ev => {
+        const el = ev.target;
+        if (el.id === "selectAll") {
+          selected = el.checked ? new Set(queueEntries().map(q => q.id)) : new Set();
+          render();
+          return;
+        }
+        if (el.dataset.select) {
+          const id = el.dataset.select;
+          el.checked ? selected.add(id) : selected.delete(id);
+          render();
+          [...document.querySelectorAll("[data-select]")]
+            .find(x => x.dataset.select === id)
+            ?.focus();
+          return;
+        }
+        if (el.name === "review-filter") {
+          filter = el.value;
+          selected.clear();
+          render();
+          return;
+        }
+        if (el.name === "review-sort") {
+          reviewSort = el.value;
+          render();
+          return;
+        }
+        if ($("dialog").contains(el) && el.name) {
+          setData(el);
+          if (el.matches("select,input[type=radio],input[type=checkbox]")) {
+            const key = el.name,
+              value = el.value;
+            draw();
+            [...$("dialogBody").querySelectorAll("[name]")]
+              .find(n => n.name === key && (n.type !== "radio" || n.value === value))
+              ?.focus();
+          }
+        }
+      });
+      $("dialog").addEventListener("cancel", ev => {
+        ev.preventDefault();
+        close();
+      });
+      document.addEventListener("keydown", ev => {
+        if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === "k") {
+          ev.preventDefault();
+          if (!modal) show("global-search", "", { search: "" });
+        }
+        if (ev.altKey && ev.key.toLowerCase() === "n" && !modal) {
+          ev.preventDefault();
+          show("create", "", { priority: "normal" });
+        }
+        if (
+          ev.key === "Enter" &&
+          modal &&
+          ev.target.matches("input:not([type=radio]):not([type=checkbox])") &&
+          modal.type !== "global-search"
+        ) {
+          ev.preventDefault();
+          save();
+        }
+      });
+      $("toastClose").innerHTML = I("close");
+      render();
+    </script>
+    <style>
+      [hidden] {
+        display: none !important;
+      }
+      summary {
+        cursor: pointer;
+        min-height: 44px;
+        padding: 11px 0;
+        font-weight: 650;
+        color: var(--accent);
+      }
+      .choice small {
+        display: block;
+      }
+      .notice small {
+        color: inherit;
+      }
+      .space:focus-visible {
+        outline-offset: 0;
+      }
+    </style>
+  </body>
+</html>

@@ -83,3 +83,19 @@ jsonschema): forma, referencias/integridad I01–I20 de COMMANDS, 11 ejemplos,
 31 contraejemplos rechazados, 15 casos de compatibilidad y 6 comprobaciones de
 identidad/transferencia/crédito. El verificador es oráculo documental y **no**
 sustituye pruebas de todos los comandos ni implementación del nuevo importador.
+
+## B2 · Evidencia de diseño, no aceptación de runtime
+
+| Casos            | Evidencia                                                                                       | Pendiente                                                           |
+| ---------------- | ----------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| AC-01–05, 16, 23 | UX-01–03: alta mínima, espacios, borrador y validación, demo contextual                         | Persistencia/importación y fallos reales B3/B4                      |
+| AC-06–11, 29     | UX-04/05: plan sin contexto, comenzar, incompatibilidad, excepción, cambio/continuidad y cierre | Compatibilidad completa, agenda, crédito, datos reales B4/B5        |
+| AC-12–15         | UX-07: fusión, retiro, reasignación y preview 85 sintéticas                                     | Transacciones y todas las referencias/clases B4                     |
+| AC-17–19         | UX-06: revisión y selección de 85, prioridad/pin/contexto separados                             | Ranking/rotación y lote real B5                                     |
+| AC-20–22         | Auditoría fuente, sistema visual, cinco tamaños especificados, 32 contrastes, 11 recorridos DOM | Gate real de navegador y capturas B3.03/B3.06; aceptación física B6 |
+| AC-24–28, 30     | Flujos/alcance y estados especificados; no implementados en demo                                | B3–B6                                                               |
+
+Ver [VERIFICATION.md](prototype/VERIFICATION.md). No se aprueban AC de la app por
+prototipo. Chromium no disponible en este entorno; el script real queda preparado
+y se ejecutará en B3.03/B3.06. El usuario puede revisar/ajustar dirección; no se
+declaró su aceptación ni se publicó a main.

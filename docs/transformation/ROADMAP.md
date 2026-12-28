@@ -70,34 +70,39 @@ implementada ni UI lista). AC-01–19, 23–27 y 29 a nivel de contrato. Documen
 [verificador](contract/verify_contract.py). Q01–Q06 cerradas en diseño; Q07 parcial,
 UI/extensiones pendientes. No hay aceptación de runtime ni conversión real.
 
-## B2 · Experiencia de usuario y sistema de diseño (siguiente)
+## B2 · Experiencia de usuario y sistema de diseño (cerrado en diseño)
 
 **Entrada:** B1 cerrado y datos/relaciones acordados; resolver Q07–Q08.
 
-- [ ] B2.01 Inventario visual de 4.0.6: primitives, tokens/temas, cards, selectores, acciones,
+- [x] B2.01 Inventario visual de 4.0.6: primitives, tokens/temas, cards, selectores, acciones,
       toolbar, modales, navegación y estados. Clasificar reutilizar/adaptar/reemplazar; usar
       solo UI desacoplada, no controladores legacy. Capturas/prototipos propios, sin datos reales.
-- [ ] B2.02 Arquitectura de información y navegación por intención; definir qué resuelve cada
+- [x] B2.02 Arquitectura de información y navegación por intención; definir qué resuelve cada
       vista, buscador, ubicación catálogos y cuándo se muestran capacidades; probar varios perfiles.
-- [ ] B2.03 Prototipar flujos completos desde espacio vacío: alta mínima, detalle/alta contextual,
+- [x] B2.03 Prototipar flujos completos desde espacio vacío: alta mínima, detalle/alta contextual,
       cambio de entorno, multi-acceso y partes, iniciar/continuar/registrar, finalizar y editar
       futuro. Asegurar que el botón de guardar siempre explica lo que falta.
-- [ ] B2.04 Prototipar organización general de Lista y recurso: revisión, prioridad, movimiento
+- [x] B2.04 Prototipar organización general de Lista y recurso: revisión, prioridad, movimiento
       exacto, pin, asignación fija/automática, selección por filtros, preview de fusionar/
       reasignar/retirar/eliminar y confirmación; no agregar controles redundantes a las cards.
-- [ ] B2.05 Especificar tokens, paleta y contraste, tipografía, escala adaptable, espaciado,
+- [x] B2.05 Especificar tokens, paleta y contraste, tipografía, escala adaptable, espaciado,
       iconografía, estados, componentes semánticos (Button/IconButton, chip vs select,
       card/toolbar, layout/editor/drawer/selector, confirmación/feedback, empty/error/loading).
       Definir target ≥44 px, teclado/foco, navegación Back, responsive, largo de cadenas.
-- [ ] B2.06 Prototipos móvil 360/384/412, tablet/desktop y temas; casos de contenido largo,
+- [x] B2.06 Prototipos móvil 360/384/412, tablet/desktop y temas; casos de contenido largo,
       interacción, accesibilidad y cancelación. Mostrar alternativas solo si resuelven algo;
-      validar dirección con Alberto y cerrar USER_FLOWS.md/DESIGN_SYSTEM.md y decisiones.
+      cerrar USER_FLOWS.md/DESIGN_SYSTEM.md y decisiones. Dirección de diseño entregada;
+      por falta de binario de navegador, gate geométrico y revisión de capturas se trasladan
+      explícitamente a B3.03/B3.06; aceptación física y feedback de Alberto pendientes B6.
 
 Salida: flujos con prototipo verificable, componentes/variantes/estados y criterios de
-aceptación visual acordados (AC-20–22 y flujos de uso), sin recrear pantallas por
-costumbre. Persistir decisiones visuales, límites y aceptación pendiente si no existe física.
+aceptación visual especificados (AC-20–22 y flujos de uso), sin recrear pantallas por
+costumbre. Evidencia: [auditoría visual](VISUAL_AUDIT.md), [flujos](USER_FLOWS.md),
+[sistema visual](DESIGN_SYSTEM.md), [prototipo](prototype/index.html) y
+[verificación](prototype/VERIFICATION.md). 13 pruebas DOM/contraste, sin navegador real.
+La decisión D32 registra el traslado de la revisión visual, no aceptación de runtime.
 
-## B3 · Fundación desde cero
+## B3 · Fundación desde cero (siguiente)
 
 **Entrada:** B1 y B2 cerrados. Q09. No copiar la app anterior.
 
@@ -111,6 +116,8 @@ costumbre. Persistir decisiones visuales, límites y aceptación pendiente si no
       Confirmar ergonomía, cuotas y errores simulados, concurrencia de pestañas.
 - [ ] B3.03 Sistema visual reutilizable según B2, temas y accesibilidad, navegación y shell
       responsive, formularios/gestión de estado/feedback comunes; probar con muestra sintética.
+      Ejecutar gate visual pendiente de B2 (layout real, contraste, focus/Back, capturas y
+      revisión) y verificar primitives/runtime a 360/384/412/768/1280; no aprobar AC por DOM.
 - [ ] B3.04 Crear/cambiar/archivar/restaurar espacios, alta limpia de diferentes perfiles,
       reutilización/copia explícita, demo como espacio aislado, configuración portable.
 - [ ] B3.05 Exportar/importar restringido al contrato nuevo, revisión de impacto, respaldo
