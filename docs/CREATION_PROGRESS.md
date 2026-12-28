@@ -29,7 +29,11 @@ de cambio y verificación de objetivos táctiles. Validación general remota
 Chromium [52224654079](https://github.com/Badfriend20/backlog_quest/actions/runs/52224654079)
 detectó un timeout de navegación inmediatamente después del arrastre táctil de Lista;
 la verificación del catálogo se aísla en un contexto móvil independiente. El código
-de aplicación no cambia. Nueva comprobación y publicación pendientes.
+de aplicación no cambia. Candidato final `6d167138ff02a36b70f935ff36f4b77fc2a52330`:
+validación general [52225343766](https://github.com/Badfriend20/backlog_quest/actions/runs/52225343766)
+y Chromium [52225343778](https://github.com/Badfriend20/backlog_quest/actions/runs/52225343778)
+aprobados (ocho grupos; selector directo de dispositivo en escritorio y táctil de 390 px,
+objetivo mínimo de 44 px y guardado). Integración a main y verificación de Pages pendientes.
 
 ## Revisión de Lista y asignaciones — 27-12-2026 (4.0.4)
 
