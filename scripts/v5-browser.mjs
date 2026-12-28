@@ -78,6 +78,10 @@ try {
     await page.keyboard.press("Escape");
     await page.getByRole("dialog").waitFor({ state: "hidden" });
     assert.equal(await page.evaluate(() => document.activeElement?.textContent?.trim()), "+ Juego");
+    await page.getByRole("button", { name: "+ Juego", exact: true }).click();
+    await page.getByRole("dialog").waitFor();
+    await page.goBack();
+    await page.getByRole("dialog").waitFor({ state: "hidden" });
     await page.getByRole("button", { name: "Configuración", exact: true }).click();
     await page.getByLabel("Tema", { exact: true }).selectOption("light");
     await page.getByText("Cambios guardados.", { exact: true }).waitFor();
@@ -163,6 +167,64 @@ try {
         0
       );
       await page.getByRole("heading", { name: long }).waitFor();
+      // Large-library budget using the full UI and actual IDB; synthetic only.
+      const large = {
+        format: "backlog-quest-space",
+        schemaVersion: 6,
+        space: { id: "benchmark-v6", name: "Rendimiento sintético" },
+        settings: { profile: "generic", capabilities: [] },
+        catalogs: { resources: [], environments: [], platforms: [], accessMethods: [], slots: [] },
+        activities: Array.from({ length: 1000 }, (_, i) => ({
+          id: "benchmark-" + i,
+          title: "Título sintético " + String(i).padStart(4, "0"),
+          priority: "normal",
+          availability: "unrestricted",
+          parts: [],
+          accesses: [],
+          executions: [],
+          sessions: [],
+        })),
+        planning: { queue: [] },
+        events: [],
+      };
+      await page.getByRole("button", { name: "Configuración", exact: true }).click();
+      const start = performance.now();
+      await page
+        .getByLabel("Importar respaldo v6")
+        .setInputFiles({
+          name: "benchmark.json",
+          mimeType: "application/json",
+          buffer: Buffer.from(JSON.stringify(large)),
+        });
+      await page.getByRole("dialog").getByRole("button", { name: "Importar 1 espacios" }).click();
+      await page.getByLabel("Espacio activo").selectOption("benchmark-v6");
+      await page.getByText("1000 resultados", { exact: true }).waitFor();
+      const entry = Math.round(performance.now() - start);
+      const samples = [];
+      for (let i = 0; i < 3; i++) {
+        const t = performance.now();
+        await page.getByLabel("Buscar", { exact: true }).fill("0999");
+        await page.getByText("1 resultados", { exact: true }).waitFor();
+        samples.push(Math.round(performance.now() - t));
+        await page.getByLabel("Buscar", { exact: true }).fill("");
+        await page.getByText("1000 resultados", { exact: true }).waitFor();
+      }
+      const saveStart = performance.now();
+      await page.getByRole("button", { name: "+ Actividad", exact: true }).click();
+      await page.getByRole("dialog").getByLabel("Título").fill("Registro nuevo");
+      await page.getByRole("dialog").getByRole("button", { name: "Guardar", exact: true }).click();
+      await page.getByText("1001 resultados", { exact: true }).waitFor();
+      const saved = Math.round(performance.now() - saveStart);
+      const reloadStart = performance.now();
+      await page.reload();
+      await page.getByRole("navigation").getByRole("button", { name: "Biblioteca" }).click();
+      await page.getByText("1001 resultados", { exact: true }).waitFor();
+      const reloaded = Math.round(performance.now() - reloadStart);
+      console.log("PERF 1000", { entry, filterMs: samples, saveMs: saved, reloadMs: reloaded });
+      assert(
+        entry < 8000 && Math.max(...samples) < 3000 && saved < 5000 && reloaded < 5000,
+        "Synthetic browser budget exceeded"
+      );
     }
     assert.deepEqual(errors, [], `${width}: page errors`);
     await ctx.close();

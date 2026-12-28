@@ -137,7 +137,14 @@ de identidad física o compatibilidades ambiguas.
   tamaños (30 capturas), B3 falló al localizar campo Tema tras aprobar alta/recarga/
   búsqueda/grid/list/Escape a 360px. Artefacto 18071390309. Se corrige Field con
   label/for y descripción programática; se añade axe y recuperación real al gate.
-  Volver a ejecutar CI del checkpoint, no afirmar gate completo.
+  [CI 52344389489](https://github.com/Badfriend20/backlog_quest/actions/runs/52344389489)
+  en f73dd6e: verde (55 tests, build, B2 y B3 a 360/384/412/768/1280);
+  B3 axe grid/claro sin violaciones, recarga/IDB, export/import, CAS, cuota
+  simulada, recuperación y offline comprobados. Revisadas 55 capturas (artefacto
+  18068954107). Se detectó margen vertical excesivo en escritorio/tablet, tarjeta
+  única demasiado ancha y texto comprimido en lista tablet; corrección CSS,
+  navegación Back del diálogo y benchmark 1.000 registros agregados al gate.
+  Volver a ejecutar CI para ese cambio antes de cerrar B3.03/B3.06.
 - Sin datos privados, sin conversión, sin despliegue ni cambios en main.
 - Temas base Midnight, claro, sistema, grafito, bosque; tema custom importado
   conservado pero fallback Midnight; revisar aplicación segura de colores y

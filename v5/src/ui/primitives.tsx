@@ -28,18 +28,34 @@ export function Dialog({
   const ref = useRef<HTMLDialogElement>(null);
   const label = useId();
   const close = () => {
-    if (!busy && (!dirty || window.confirm("¿Descartar los cambios sin guardar?"))) onClose();
+    if (busy || (dirty && !window.confirm("¿Descartar los cambios sin guardar?"))) return false;
+    onClose();
+    return true;
   };
+  const closeRef = useRef(close);
+  useEffect(() => {
+    closeRef.current = close;
+  });
   useEffect(() => {
     const dialog = ref.current!;
     const old = document.activeElement as HTMLElement | null;
     dialog.showModal();
     dialog.querySelector<HTMLElement>("input:not([type=checkbox]), select")?.focus();
+    // One same-document history entry per modal, so Android/browser Back does
+    // not immediately exit the app while an editor is open.
+    const push = () => window.history.pushState({ ...window.history.state, bqDialog: label }, "");
+    push();
+    const pop = () => {
+      if (window.history.state?.bqDialog !== label && !closeRef.current()) push();
+    };
+    window.addEventListener("popstate", pop);
     return () => {
+      window.removeEventListener("popstate", pop);
+      if (window.history.state?.bqDialog === label) window.history.back();
       dialog.close();
       old?.focus();
     };
-  }, []);
+  }, [label]);
   return (
     <dialog
       ref={ref}
