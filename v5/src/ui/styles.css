@@ -591,3 +591,110 @@ dd {
     align-items: stretch;
   }
 }
+
+/* B4 feature primitives — all inherit the existing tokens. */
+textarea {
+  width: 100%;
+  min-height: 88px;
+  resize: vertical;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px;
+  color: var(--text);
+  background: var(--elevated);
+  font: inherit;
+  box-sizing: border-box;
+}
+.fields {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.fields .field {
+  min-width: 0;
+}
+.inset {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--elevated);
+  overflow-wrap: anywhere;
+}
+.detail-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 14px;
+}
+.detail-section h2,
+.detail-section .result-row {
+  margin: 0;
+}
+.detail-section .result-row {
+  align-items: center;
+}
+.detail-hero {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.detail-hero img {
+  width: 100%;
+  max-height: 200px;
+  object-fit: contain;
+  border-radius: 12px;
+  background: var(--elevated);
+}
+.detail-hero > div {
+  display: grid;
+  gap: 8px;
+}
+details {
+  min-width: 0;
+}
+summary {
+  min-height: 44px;
+  display: list-item;
+  cursor: pointer;
+  padding: 9px 6px;
+  font-weight: 650;
+}
+details[open] > *:not(summary) {
+  margin-top: 8px;
+}
+.pill {
+  display: inline-block;
+  align-self: flex-start;
+  font-size: 0.86em;
+  padding: 5px 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin: 16px 0;
+}
+.notice--warning {
+  border-color: var(--warning);
+  color: var(--warning);
+}
+@media (min-width: 1040px) {
+  .fields {
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  }
+  .fields .inset {
+    grid-column: 1/-1;
+  }
+}

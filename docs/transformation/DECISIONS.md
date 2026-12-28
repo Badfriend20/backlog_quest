@@ -116,3 +116,16 @@ o retirará ni se ha cambiado ningún dato de Alberto.
 Q09: arquitectura decidida y fundación comprobada en CI. Revisar alcance de
 extensión de temas con Alberto antes del corte. No confundir navegador con
 aceptación física.
+
+## Decisiones B4 (implementación)
+
+- D38: separar explícitamente identidad física, entorno y acceso; las altas
+  contextuales son borradores atómicos. Confirmación de identidad indispensable
+  al fusionar; transferencia entre recursos reales solo futura y compatible.
+- D39: preview de impacto ligado a revisión y espacio, detalle de cada referencia
+  y avisos; eliminar no destruye historia y bloquea ejecuciones en uso.
+- D40: corrección rectifica ejes modificados y conserva nombres históricos
+  independientes; un cambio real necesita confirmación de continuidad.
+- D41: el alcance de edición de extensiones y aceptación pendiente se registra
+  en [B4_CORE.md](B4_CORE.md); mantener datos y no aplicar filtros/temas sin
+  soporte explícito. No declarar compatibilidad legacy ni aceptación física.

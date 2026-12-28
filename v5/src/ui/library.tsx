@@ -1,0 +1,396 @@
+import { useMemo, useState } from "react";
+import type { Filter, Priority, SavedView, SpaceDocument } from "../domain/model";
+import { libraryResults } from "../domain/library";
+import {
+  archiveActivities,
+  bulkPriority,
+  duplicateActivities,
+  saveLibraryView,
+  deleteLibraryView,
+} from "../application/core";
+import { changeActivityPriority, id } from "../application/commands";
+import { ActivityCard } from "./activity-card";
+import { Button, Empty, Field } from "./primitives";
+import { Check, priorityKeys, priorityName } from "./core-shared";
+import type { StageProps } from "./core-shared";
+const size = 36;
+export function Library({
+  space,
+  busy,
+  commit,
+  onCreate,
+  onOpen,
+  activityLabel,
+  collection,
+}: {
+  space: SpaceDocument;
+  onCreate: () => void;
+  onOpen: (id: string) => void;
+  activityLabel: string;
+  collection: string;
+} & StageProps) {
+  const [f, setF] = useState<Filter>({});
+  const [sort, setSort] = useState<SavedView["sort"]>("title");
+  const [view, setView] = useState<"grid" | "list">("grid");
+  const [advanced, setAdvanced] = useState(false),
+    [selecting, setSelecting] = useState(false),
+    [selected, setSelected] = useState<string[]>([]),
+    [page, setPage] = useState(0),
+    [viewName, setViewName] = useState("");
+  const results = useMemo(() => libraryResults(space, f, sort), [space, f, sort]),
+    pages = Math.max(1, Math.ceil(results.length / size)),
+    current = Math.min(page, pages - 1);
+  const patch = (p: Partial<Filter>) => {
+    setF(old => ({ ...old, ...p }));
+    setPage(0);
+    setSelected([]);
+  };
+  const selectedIds = selected.filter(i => results.some(a => a.id === i));
+  const selection = (id: string, checked: boolean) =>
+    setSelected(old => (checked ? [...new Set([...old, id])] : old.filter(x => x !== id)));
+  const save = async (fn: Parameters<StageProps["commit"]>[0], text: string) => {
+    if (await commit(fn, text)) setSelected([]);
+  };
+  return (
+    <>
+      <h1>{collection}</h1>
+      <div className="toolbar">
+        <Field label="Buscar">
+          <input
+            type="search"
+            placeholder="Título, etiqueta o nota"
+            value={f.query ?? ""}
+            onChange={e => patch({ query: e.target.value })}
+          />
+        </Field>
+        <Button variant="primary" onClick={onCreate} disabled={busy}>
+          + {activityLabel}
+        </Button>
+        <div className="segmented">
+          <Button
+            aria-label="Vista de cuadrícula"
+            aria-pressed={view === "grid"}
+            variant={view === "grid" ? "primary" : "secondary"}
+            onClick={() => setView("grid")}
+          >
+            ▦
+          </Button>
+          <Button
+            aria-label="Vista de lista"
+            aria-pressed={view === "list"}
+            variant={view === "list" ? "primary" : "secondary"}
+            onClick={() => setView("list")}
+          >
+            ☰
+          </Button>
+        </div>
+      </div>
+      <div className="result-row">
+        <strong>{results.length} resultados</strong>
+        <div className="actions">
+          <Button aria-expanded={advanced} onClick={() => setAdvanced(x => !x)}>
+            Filtros
+          </Button>
+          <Button
+            aria-pressed={selecting}
+            onClick={() => {
+              setSelecting(x => !x);
+              setSelected([]);
+            }}
+          >
+            Seleccionar
+          </Button>
+        </div>
+      </div>
+      <div className="actions">
+        {(space.settings.hidePrivateByDefault ?? true) && (
+          <Check
+            label="Privados"
+            checked={!!f.includePrivate}
+            onChange={v => patch({ includePrivate: v })}
+          />
+        )}
+        <Check
+          label="Archivados"
+          checked={!!f.includeArchived}
+          onChange={v => patch({ includeArchived: v })}
+        />
+      </div>
+      {advanced && (
+        <section className="panel">
+          <div className="fields">
+            <Field label="Orden">
+              <select
+                value={sort}
+                onChange={e => {
+                  setSort(e.target.value as SavedView["sort"]);
+                  setPage(0);
+                }}
+              >
+                <option value="title">Título</option>
+                <option value="priority">Prioridad</option>
+              </select>
+            </Field>
+            <Field label="Prioridad">
+              <select
+                value={f.priority ?? ""}
+                onChange={e =>
+                  patch({ priority: (e.target.value || undefined) as Priority | undefined })
+                }
+              >
+                <option value="">Todas</option>
+                {priorityKeys.map(p => (
+                  <option key={p} value={p}>
+                    {priorityName(space, p)}
+                  </option>
+                ))}
+              </select>
+            </Field>
+            <Field label="Estado">
+              <select
+                value={f.state ?? ""}
+                onChange={e => patch({ state: (e.target.value || undefined) as Filter["state"] })}
+              >
+                <option value="">Todos</option>
+                {Object.entries({
+                  pending: "Pendiente",
+                  planned: "Planificada",
+                  active: "En curso",
+                  paused: "Pausada",
+                  closed: "Cerrada",
+                  credited: "Con terminación",
+                }).map(([v, l]) => (
+                  <option key={v} value={v}>
+                    {l}
+                  </option>
+                ))}
+              </select>
+            </Field>
+            <Field label="Etiqueta">
+              <select
+                value={f.tag ?? ""}
+                onChange={e => patch({ tag: e.target.value || undefined })}
+              >
+                <option value="">Todas</option>
+                {[...new Set(space.activities.flatMap(a => a.tags ?? []))].sort().map(t => (
+                  <option key={t}>{t}</option>
+                ))}
+              </select>
+            </Field>
+            {(
+              [
+                ["platformId", "Plataforma", space.catalogs.platforms],
+                ["resourceId", "Recurso físico", space.catalogs.resources],
+                ["environmentId", "Entorno", space.catalogs.environments],
+              ] as const
+            ).map(([key, label, items]) => (
+              <Field key={key} label={label}>
+                <select
+                  value={f[key] ?? ""}
+                  onChange={e => patch({ [key]: e.target.value || undefined })}
+                >
+                  <option value="">Todos</option>
+                  {items.map(x => (
+                    <option key={x.id} value={x.id}>
+                      {x.name}
+                    </option>
+                  ))}
+                </select>
+              </Field>
+            ))}
+            <Check
+              label="Solo favoritos"
+              checked={!!f.favoriteOnly}
+              onChange={v => patch({ favoriteOnly: v })}
+            />
+          </div>
+          <Button
+            onClick={() => {
+              setF({});
+              setPage(0);
+              setSelected([]);
+            }}
+          >
+            Limpiar filtros
+          </Button>
+          <Field label="Vistas guardadas">
+            <select
+              value=""
+              onChange={e => {
+                const v = space.settings.savedViews?.find(x => x.id === e.target.value);
+                if (v) {
+                  setF(v.filters);
+                  setSort(v.sort ?? "title");
+                  setSelected([]);
+                  setPage(0);
+                }
+              }}
+            >
+              <option value="">Cargar vista…</option>
+              {space.settings.savedViews
+                ?.filter(x => x.area === "library")
+                .map(v => (
+                  <option key={v.id} value={v.id}>
+                    {v.name}
+                  </option>
+                ))}
+            </select>
+          </Field>
+          {space.settings.savedViews
+            ?.filter(x => x.area === "library")
+            .map(v => (
+              <div className="result-row" key={v.id}>
+                <span>{v.name}</span>
+                <Button
+                  variant="danger"
+                  disabled={busy}
+                  onClick={() => void commit(w => deleteLibraryView(w, v.id))}
+                >
+                  Eliminar vista
+                </Button>
+              </div>
+            ))}
+          <Field label="Nombre de la vista">
+            <input value={viewName} onChange={e => setViewName(e.target.value)} />
+          </Field>
+          <Button
+            disabled={busy}
+            onClick={() => {
+              if (!viewName.trim()) return;
+              const filters = Object.fromEntries(
+                Object.entries(f).filter(([, v]) => v !== undefined && v !== "")
+              ) as Filter;
+              void commit(w =>
+                saveLibraryView(w, {
+                  id: id(),
+                  name: viewName.trim(),
+                  area: "library",
+                  filters,
+                  sort,
+                })
+              ).then(ok => {
+                if (ok) setViewName("");
+              });
+            }}
+          >
+            Guardar filtros
+          </Button>
+        </section>
+      )}
+      {selecting && (
+        <section className="panel">
+          <strong>{selectedIds.length} seleccionadas</strong>
+          <Button onClick={() => setSelected(results.map(a => a.id))}>
+            Seleccionar los {results.length} resultados
+          </Button>
+          <Button onClick={() => setSelected([])}>Limpiar selección</Button>
+          <Field label="Asignar prioridad al grupo">
+            <select
+              value=""
+              disabled={!selectedIds.length || busy}
+              onChange={e => {
+                if (e.target.value)
+                  void save(
+                    w => bulkPriority(w, selectedIds, e.target.value as Priority),
+                    "Prioridades actualizadas."
+                  );
+              }}
+            >
+              <option value="">Elegir prioridad…</option>
+              {priorityKeys.map(p => (
+                <option key={p} value={p}>
+                  {priorityName(space, p)}
+                </option>
+              ))}
+            </select>
+          </Field>
+          <div className="actions">
+            <Button
+              disabled={!selectedIds.length || busy}
+              onClick={() => {
+                if (window.confirm("¿Duplicar sin historial las actividades seleccionadas?"))
+                  void save(
+                    w => duplicateActivities(w, selectedIds),
+                    "Copias independientes creadas."
+                  );
+              }}
+            >
+              Duplicar
+            </Button>
+            <Button
+              disabled={!selectedIds.length || busy}
+              onClick={() => {
+                if (
+                  window.confirm(
+                    "¿Archivar la selección? Las ejecuciones y dependencias se conservan."
+                  )
+                )
+                  void save(w => archiveActivities(w, selectedIds, true), "Selección archivada.");
+              }}
+            >
+              Archivar
+            </Button>
+            <Button
+              disabled={!selectedIds.length || busy}
+              onClick={() =>
+                void save(w => archiveActivities(w, selectedIds, false), "Selección restaurada.")
+              }
+            >
+              Restaurar
+            </Button>
+          </div>
+        </section>
+      )}
+      {results.length ? (
+        <>
+          <div className={`library library--${view}`}>
+            {results.slice(current * size, (current + 1) * size).map(a => (
+              <ActivityCard
+                key={a.id}
+                activity={a}
+                priorityLabel={p => priorityName(space, p)}
+                busy={busy}
+                onPriority={p => void commit(w => changeActivityPriority(w, a.id, p))}
+                onOpen={() => onOpen(a.id)}
+                selection={
+                  selecting
+                    ? { checked: selectedIds.includes(a.id), onChange: v => selection(a.id, v) }
+                    : undefined
+                }
+              />
+            ))}
+          </div>
+          {pages > 1 && (
+            <div className="pagination">
+              <Button disabled={current === 0} onClick={() => setPage(current - 1)}>
+                Anterior
+              </Button>
+              <span>
+                Página {current + 1} de {pages}
+              </span>
+              <Button disabled={current === pages - 1} onClick={() => setPage(current + 1)}>
+                Siguiente
+              </Button>
+            </div>
+          )}
+        </>
+      ) : (
+        <Empty
+          title={f.query || Object.keys(f).length ? "Sin resultados" : "Tu biblioteca está vacía"}
+          description={
+            f.query
+              ? "Prueba con otro término."
+              : "Agrega un título. Los demás datos son opcionales."
+          }
+          action={
+            !f.query && (
+              <Button variant="primary" onClick={onCreate}>
+                Agregar {activityLabel.toLocaleLowerCase()}
+              </Button>
+            )
+          }
+        />
+      )}
+    </>
+  );
+}

@@ -131,7 +131,10 @@ Salida: base nueva ejecutable, aislada, transaccional, visualmente coherente, ro
 con ejemplos nuevos y fallos comprobados. AC-01–03,16,20–26 parciales o aprobados
 según alcance. Runtime y CI existentes de 4.0.6 no son evidencia de la nueva app.
 
-## B4 · Núcleo funcional y relaciones (siguiente)
+## B4 · Núcleo funcional y relaciones (en implementación/verificación)
+
+Checkpoint y pendientes: [B4_CORE.md](B4_CORE.md). Los seis checks siguen abiertos
+hasta confirmar implementación y gates de aceptación.
 
 - [ ] B4.01 Biblioteca y detalle único: alta/edición, portadas, metadatos, filtros,
       grid/lista, prioridad, privacidad, archivo, dependencias, selección/duplicación.

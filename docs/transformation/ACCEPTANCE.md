@@ -118,3 +118,11 @@ No es aceptación de los flujos de B4/B5 ni del teléfono de Alberto.
 | AC-04–15, 17–19, 27–30 | Pendiente                  | Alcance B4–B6 según matriz. Custom theme preservado, fallback Midnight hasta resolver extensión AC-30; no se promueve main                                                                     |
 
 Los AC que cruzan varios bloques no se declaran aprobados para todo 5.0.
+
+## Evidencia inicial B4 (28-12-2026)
+
+Ver [B4_CORE.md](B4_CORE.md). Las pruebas de comandos cubren escenarios de
+AC-04, 05, 07–15 parcialmente con fixtures sintéticos; B4 gate de navegador
+añadido, pendiente de ejecutar y revisar, ninguna nueva aprobación física.
+B4.06 no se cierra hasta la verificación correspondiente. AC-17–19, 29, agenda
+y rotación siguen en B5; corte/portabilidad real y aceptación física B6.

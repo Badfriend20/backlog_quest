@@ -1,5 +1,6 @@
 import type { Activity, Priority } from "../domain/model";
 import { priorities } from "./labels";
+import { completionCount } from "../domain/compatibility";
 import { Button, Field } from "./primitives";
 export function ActivityCard({
   activity: a,
@@ -7,15 +8,27 @@ export function ActivityCard({
   onOpen,
   onPriority,
   busy,
+  selection,
 }: {
   activity: Activity;
   priorityLabel: (p: Priority) => string;
   onOpen: () => void;
   onPriority: (p: Priority) => void;
   busy: boolean;
+  selection?: { checked: boolean; onChange: (v: boolean) => void };
 }) {
   return (
     <article className="activity-card">
+      {selection && (
+        <label className="check">
+          <input
+            type="checkbox"
+            checked={selection.checked}
+            onChange={e => selection.onChange(e.target.checked)}
+          />
+          Seleccionar
+        </label>
+      )}
       <div className="cover" aria-hidden>
         {a.cover && /^https?:\/\//i.test(a.cover) ? (
           <img
@@ -32,7 +45,10 @@ export function ActivityCard({
       </div>
       <h2>{a.title}</h2>
       <small>
-        {a.accesses.length} accesos · {a.executions.length} ejecuciones
+        {completionCount(a)} terminaciones · {Math.max(0, completionCount(a) - 1)} repeticiones
+        {a.archived ? " · Archivada" : ""}
+        {a.private ? " · Privada" : ""}
+        {a.favorite ? " · Favorita" : ""}
       </small>
       <div className="card-actions">
         <Field label="Prioridad">

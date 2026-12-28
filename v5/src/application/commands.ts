@@ -12,9 +12,9 @@ import { validateDocument } from "../domain/validate";
 import { activeSpace, WorkspaceError } from "./workspace";
 import type { Workspace, WorkspaceContent } from "./workspace";
 
-const id = () => crypto.randomUUID();
+export const id = () => crypto.randomUUID();
 const now = () => new Date().toISOString();
-const invalid = (message: string): never => {
+export const invalid = (message: string): never => {
   throw new WorkspaceError("input", message);
 };
 function title(value: string) {
@@ -124,13 +124,18 @@ export function switchSpace(w: Workspace, spaceId: string): WorkspaceContent {
     return invalid("El espacio no está disponible.");
   return { spaces: w.spaces, activeSpaceId: spaceId };
 }
-function modify(w: Workspace, spaceId: string, fn: (s: SpaceDocument) => void): WorkspaceContent {
+export function modify(
+  w: Workspace,
+  spaceId: string,
+  fn: (s: SpaceDocument) => void
+): WorkspaceContent {
   if (!w.spaces.some(s => s.space.id === spaceId)) return invalid("El espacio no existe.");
   const spaces = w.spaces.map(s => {
     if (s.space.id !== spaceId) return s;
     const updated = structuredClone(s);
     fn(updated);
     updated.space.updatedAt = now();
+    validateDocument(updated);
     return updated;
   });
   const active =

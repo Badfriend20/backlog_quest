@@ -17,7 +17,7 @@ export default tseslint.config(
     rules: { "react-hooks/rules-of-hooks": "error", "react-hooks/exhaustive-deps": "warn" },
   },
   {
-    files: ["scripts/v5-browser.mjs"],
+    files: ["scripts/v5-browser.mjs", "scripts/v5-b4-browser.mjs"],
     languageOptions: { globals: { ...globals.browser, ...globals.node } },
   }
 );

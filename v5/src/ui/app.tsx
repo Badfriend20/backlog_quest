@@ -1,12 +1,11 @@
-import { useEffect, useMemo, useState } from "react";
-import type { Capability, Priority, Appearance } from "../domain/model";
+import { useEffect, useState } from "react";
+import type { Capability, Appearance } from "../domain/model";
 import { activeSpace } from "../application/workspace";
 import type { Workspace, WorkspaceContent } from "../application/workspace";
 import {
   addSpace,
   applyImport,
   archiveSpace,
-  changeActivityPriority,
   copySpace,
   createActivity,
   exportSpace,
@@ -25,12 +24,18 @@ import { setupUpdates } from "../platform/updates";
 import demo from "../../../docs/transformation/contract/examples/02-gaming.json";
 import { validateDocument } from "../domain/validate";
 import { Button, Dialog, Empty, Field } from "./primitives";
-import { labels, priorities } from "./labels";
-import { ActivityCard } from "./activity-card";
+import { labels } from "./labels";
+import { Library } from "./library";
+import { ActivityDetail } from "./activity-detail";
+import { CatalogPage } from "./catalog-page";
+import { RunLibrary } from "./run-library";
+import { CoreSettings } from "./core-settings";
+import { CreateActivityEditor } from "./create-activity";
+import { createFromPreset } from "../application/core";
 import { NameEditor, SpaceEditor, CopyEditor, ImportEditor } from "./editors";
 
 const message = (e: unknown) => (e instanceof Error ? e.message : "Ocurrió un error inesperado.");
-type Page = "home" | "library" | "settings";
+type Page = "home" | "library" | "settings" | "catalogs" | "runs";
 type Commit = (fn: (w: Workspace) => WorkspaceContent, success?: string) => Promise<boolean>;
 type Modal = "space" | "activity" | "import" | "copy" | "rename" | "detail" | null;
 const repo = new IndexedDbRepository();
@@ -56,10 +61,7 @@ export function App() {
   const [undo, setUndo] = useState<Workspace | null>(null);
   const [restoreConfirm, setRestoreConfirm] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
-  const [view, setView] = useState<"grid" | "list">("grid");
-  const [query, setQuery] = useState("");
-  const [includePrivate, setIncludePrivate] = useState(false);
-  const [includeArchived, setIncludeArchived] = useState(false);
+  const [initialRun, setInitialRun] = useState<string>();
   const space = w ? activeSpace(w) : undefined;
 
   async function reload() {
@@ -129,6 +131,7 @@ export function App() {
   function open(next: Modal, id = "") {
     setError("");
     setSelected(id);
+    setInitialRun(undefined);
     setModal(next);
   }
   function close() {
@@ -137,20 +140,6 @@ export function App() {
     setPreview(null);
   }
   const privateDefault = space?.settings.hidePrivateByDefault ?? true;
-  const visible = useMemo(() => {
-    const q = query.trim().toLocaleLowerCase();
-    return (space?.activities ?? [])
-      .filter(
-        a =>
-          (includeArchived || !a.archived) &&
-          (includePrivate || !privateDefault || !a.private) &&
-          (!q ||
-            [a.title, ...(a.tags ?? []), a.notes ?? ""].some(s =>
-              s.toLocaleLowerCase().includes(q)
-            ))
-      )
-      .sort((a, b) => a.title.localeCompare(b.title, "es"));
-  }, [space, query, includePrivate, privateDefault, includeArchived]);
   const current = space?.settings.appearance;
   const theme = current?.theme ?? "midnight";
   const scale = current?.fontScale ?? 1;
@@ -161,8 +150,6 @@ export function App() {
     space?.settings.vocabulary?.activities ??
     (space?.settings.profile === "gaming" ? "Juegos" : "Actividades");
   const collection = space?.settings.vocabulary?.collection ?? "Biblioteca";
-  const labelPriority = (p: Priority) =>
-    space?.settings.priorityDisplay?.[p]?.label ?? priorities[p];
   const selectedSpace = w?.spaces.find(s => s.space.id === selected);
   const selectedActivity = space?.activities.find(a => a.id === selected);
   async function chooseFile(file?: File) {
@@ -192,6 +179,7 @@ export function App() {
   const nav = [
     { id: "home", icon: "⌂", label: "Inicio" },
     { id: "library", icon: "▦", label: collection },
+    { id: "runs", icon: "◷", label: "Actividad" },
     { id: "settings", icon: "⋯", label: "Más" },
   ] as const;
   if (loadError)
@@ -263,7 +251,7 @@ export function App() {
           </span>
           <div>
             <strong>Backlog Quest</strong>
-            <small>5.0.0-alpha.3</small>
+            <small>5.0.0-alpha.4</small>
           </div>
         </div>
         <Button variant="quiet" aria-label="Configuración" onClick={() => setPage("settings")}>
@@ -297,9 +285,6 @@ export function App() {
               onChange={e => {
                 const value = e.target.value;
                 void commit(x => switchSpace(x, value), "Espacio cambiado.");
-                setQuery("");
-                setIncludePrivate(false);
-                setIncludeArchived(false);
               }}
             >
               {!space && <option value="">Ninguno</option>}
@@ -331,6 +316,23 @@ export function App() {
         {page === "settings" ? (
           <>
             <h1>Configuración</h1>
+            {space && (
+              <section className="panel">
+                <h2>Relaciones y catálogos</h2>
+                <Button variant="primary" onClick={() => setPage("catalogs")}>
+                  Administrar catálogos
+                </Button>
+              </section>
+            )}
+            {space && (
+              <CoreSettings
+                key={space.space.id}
+                space={space}
+                busy={busy}
+                error={showError}
+                commit={commit}
+              />
+            )}
             <section className="panel">
               <h2>Espacios</h2>
               {w.spaces.map(s => (
@@ -575,6 +577,25 @@ export function App() {
               </>
             }
           />
+        ) : page === "catalogs" ? (
+          <CatalogPage
+            key={space.space.id}
+            workspace={w}
+            space={space}
+            busy={busy}
+            error={showError}
+            commit={commit}
+            onBack={() => setPage("settings")}
+          />
+        ) : page === "runs" ? (
+          <RunLibrary
+            key={space.space.id}
+            space={space}
+            onOpen={(aid, rid) => {
+              open("detail", aid);
+              setInitialRun(rid);
+            }}
+          />
         ) : page === "home" ? (
           <>
             <h1>Inicio</h1>
@@ -602,93 +623,17 @@ export function App() {
             </section>
           </>
         ) : (
-          <>
-            <h1>{collection}</h1>
-            <div className="toolbar">
-              <Field label="Buscar">
-                <input
-                  type="search"
-                  placeholder="Título, etiqueta o nota"
-                  value={query}
-                  onChange={e => setQuery(e.target.value)}
-                />
-              </Field>
-              <Button variant="primary" onClick={() => open("activity")} disabled={busy}>
-                + {activityLabel}
-              </Button>
-              <div className="segmented">
-                <Button
-                  aria-label="Vista de cuadrícula"
-                  aria-pressed={view === "grid"}
-                  variant={view === "grid" ? "primary" : "secondary"}
-                  onClick={() => setView("grid")}
-                >
-                  ▦
-                </Button>
-                <Button
-                  aria-label="Vista de lista"
-                  aria-pressed={view === "list"}
-                  variant={view === "list" ? "primary" : "secondary"}
-                  onClick={() => setView("list")}
-                >
-                  ☰
-                </Button>
-              </div>
-            </div>
-            <div className="result-row">
-              <strong>{visible.length} resultados</strong>
-              <div className="actions">
-                {privateDefault && (
-                  <label className="check">
-                    <input
-                      type="checkbox"
-                      checked={includePrivate}
-                      onChange={e => setIncludePrivate(e.target.checked)}
-                    />
-                    Privados
-                  </label>
-                )}
-                <label className="check">
-                  <input
-                    type="checkbox"
-                    checked={includeArchived}
-                    onChange={e => setIncludeArchived(e.target.checked)}
-                  />
-                  Archivados
-                </label>
-              </div>
-            </div>
-            {visible.length ? (
-              <div className={`library library--${view}`}>
-                {visible.map(a => (
-                  <ActivityCard
-                    key={a.id}
-                    activity={a}
-                    priorityLabel={labelPriority}
-                    onOpen={() => open("detail", a.id)}
-                    onPriority={p => void commit(x => changeActivityPriority(x, a.id, p))}
-                    busy={busy}
-                  />
-                ))}
-              </div>
-            ) : (
-              <Empty
-                title={query ? "Sin resultados" : "Tu biblioteca está vacía"}
-                description={
-                  query
-                    ? "Prueba con otro término."
-                    : "Agrega un título. Los demás datos son opcionales."
-                }
-                action={
-                  !query && (
-                    <Button variant="primary" onClick={() => open("activity")}>
-                      Agregar {activityLabel.toLocaleLowerCase()}
-                    </Button>
-                  )
-                }
-              />
-            )}
-          </>
+          <Library
+            key={space.space.id}
+            space={space}
+            busy={busy}
+            error={showError}
+            commit={commit}
+            activityLabel={activityLabel}
+            collection={collection}
+            onCreate={() => open("activity")}
+            onOpen={aid => open("detail", aid)}
+          />
         )}
       </main>
       {modal === "space" && (
@@ -706,29 +651,25 @@ export function App() {
             ) {
               close();
               setPage("library");
-              setQuery("");
             }
           }}
         />
       )}
-      {modal === "activity" && (
-        <NameEditor
+      {modal === "activity" && space && (
+        <CreateActivityEditor
+          space={space}
           title={`Agregar ${activityLabel.toLocaleLowerCase()}`}
-          initial=""
-          label="Título"
           busy={busy}
           error={showError}
           onClose={close}
-          onSave={async name => {
+          onSave={async (name, preset) => {
             if (
               await commit(
-                x => createActivity(x, name),
+                w => (preset ? createFromPreset(w, name, preset) : createActivity(w, name)),
                 `${activityLabel} agregado a la biblioteca.`
               )
-            ) {
+            )
               close();
-              setQuery("");
-            }
           }}
         />
       )}
@@ -772,28 +713,21 @@ export function App() {
             if (await commit(x => applyImport(x, preview, mode), "Respaldo importado.")) {
               close();
               setPage("library");
-              setQuery("");
             }
           }}
         />
       )}
-      {modal === "detail" && selectedActivity && (
-        <Dialog title={selectedActivity.title} onClose={close}>
-          <p>{selectedActivity.notes || "Sin notas."}</p>
-          <dl>
-            <dt>Prioridad</dt>
-            <dd>{labelPriority(selectedActivity.priority)}</dd>
-            <dt>Accesos</dt>
-            <dd>{selectedActivity.accesses.length}</dd>
-            <dt>Partes</dt>
-            <dd>{selectedActivity.parts.length}</dd>
-            <dt>Ejecuciones</dt>
-            <dd>{selectedActivity.executions.length}</dd>
-            <dt>Sesiones</dt>
-            <dd>{selectedActivity.sessions.length}</dd>
-          </dl>
-          <p>El detalle completo y la edición de relaciones se habilitarán en B4.</p>
-        </Dialog>
+      {modal === "detail" && selectedActivity && space && (
+        <ActivityDetail
+          key={selectedActivity.id}
+          space={space}
+          activity={selectedActivity}
+          busy={busy}
+          error={showError}
+          commit={commit}
+          initialRun={initialRun}
+          onClose={close}
+        />
       )}
       {restoreConfirm && undo && (
         <Dialog

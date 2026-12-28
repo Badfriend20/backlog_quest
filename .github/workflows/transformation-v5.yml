@@ -23,13 +23,14 @@ jobs:
           ln -s /tmp/bq-v5-browser/node_modules/playwright node_modules/playwright
           ln -s /tmp/bq-v5-browser/node_modules/axe-core node_modules/axe-core
       - run: /tmp/bq-v5-browser/node_modules/.bin/playwright install --with-deps chromium
-      - name: Browser gate B2 and B3
+      - name: Browser gate B2, B3 and B4
         run: |
           npm run preview:v5 -- --host 127.0.0.1 --port 4175 &
           for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4175/ >/dev/null && break; sleep 1; done
           status=0
           BQ_SCREENSHOTS=artifacts/v5/prototype node --test docs/transformation/prototype/verify-browser.mjs || status=$?
           node scripts/v5-browser.mjs || status=$?
+          node scripts/v5-b4-browser.mjs || status=$?
           exit "$status"
       - uses: actions/upload-artifact@v6
         if: always()

@@ -1,0 +1,242 @@
+import { describe, expect, it } from "vitest";
+import type { SpaceDocument } from "../domain/model";
+import type { Workspace, WorkspaceContent } from "./workspace";
+import { activeSpace, assertWorkspace } from "./workspace";
+import { createActivity, newSpace } from "./commands";
+import {
+  archiveActivities,
+  bulkPriority,
+  changeRunContext,
+  closeRun,
+  createRun,
+  deleteAccess,
+  deletePart,
+  duplicateActivities,
+  editActivity,
+  pauseRun,
+  resumeRun,
+  saveAccess,
+  savePart,
+  saveSession,
+  updateRunProgress,
+} from "./core";
+import { applyCatalog, previewCatalog, saveCatalog } from "./catalogs";
+import { compatibility, completionCount, eligibility } from "../domain/compatibility";
+import { libraryResults } from "../domain/library";
+import mergeExample from "../../../docs/transformation/contract/examples/07-merge-before.json";
+import { validateDocument } from "../domain/validate";
+
+const ws = (d: SpaceDocument): Workspace => ({
+  revision: 1,
+  activeSpaceId: d.space.id,
+  spaces: [structuredClone(d)],
+});
+const next = (w: Workspace, c: WorkspaceContent): Workspace => {
+  const n = { ...c, revision: w.revision + 1 };
+  assertWorkspace(n);
+  return n;
+};
+const doc = (w: Workspace) => activeSpace(w)!;
+const fixture = () => ws(validateDocument(mergeExample) as SpaceDocument);
+const generic = () => {
+  const w = ws(newSpace("Personal", "generic"));
+  return next(w, createActivity(w, "Actividad nueva"));
+};
+const aid = "a-game";
+const scope = { kind: "activity" } as const;
+const baz = { accessId: "a-license", resourceId: "r-a-baz", environmentId: "env-baz" };
+const win = { accessId: "a-license", resourceId: "r-a-win", environmentId: "env-win" };
+const pastResult = { outcome: "finished", credit: "activity" } as const;
+
+function bulkFixture() {
+  const w = fixture(),
+    d = doc(w);
+  d.activities = Array.from({ length: 85 }, (_, i) => ({
+    ...structuredClone(d.activities[0]),
+    id: "activity-" + i,
+    title: "Actividad " + i,
+    accesses: d.activities[0].accesses.map(a => ({ ...a, id: i === 0 ? a.id : "license-" + i })),
+    executions: i === 0 ? structuredClone(d.activities[0].executions) : [],
+    sessions: [],
+  }));
+  d.planning.queue = d.activities.map(a => ({
+    activityId: a.id,
+    intent: "next",
+    assignment: { mode: "fixed", context: { ...baz, accessId: a.accesses[0].id } },
+  }));
+  assertWorkspace(w);
+  return w;
+}
+describe("B4 catalog operations", () => {
+  it("merges 85 future references in one atomic write, preserving labels and facts", () => {
+    const w = bulkFixture(),
+      original = structuredClone(w);
+    const p = previewCatalog(w, {
+      key: "resources",
+      source: "r-a-baz",
+      target: "r-a-win",
+      action: "merge",
+      confirmIdentity: true,
+    });
+    expect(p.error).toBeUndefined();
+    expect(p.counts).toEqual({ future: 85, historical: 1, open: 0, structural: 1 });
+    expect(w).toEqual(original);
+    const n = next(w, applyCatalog(w, p)),
+      d = doc(n);
+    expect(d.catalogs.resources.some(r => r.id === "r-a-baz")).toBe(false);
+    expect(d.catalogs.resources.find(r => r.id === "r-a-win")!.environmentIds).toEqual([
+      "env-win",
+      "env-baz",
+    ]);
+    expect(d.planning.queue.every(q => q.assignment?.context?.resourceId === "r-a-win")).toBe(true);
+    const old = doc(w).activities[0].executions[0],
+      now = d.activities[0].executions[0];
+    expect(now).toEqual({ ...old, context: { ...old.context, resourceId: "r-a-win" } });
+    expect(() => applyCatalog(n, p)).toThrow(/Recalcula/);
+    expect(previewCatalog(w, { ...p.plan, confirmIdentity: false }).error).toMatch(/misma entidad/);
+  });
+  it("moves only eligible future contexts to a separate device; never copies rules or changes history", () => {
+    let w = bulkFixture();
+    const plan = {
+      key: "resources",
+      source: "r-a-baz",
+      target: "r-b",
+      action: "transfer",
+    } as const;
+    let p = previewCatalog(w, plan);
+    expect(p.changed).toBe(0);
+    expect(p.warnings.join(" ")).toMatch(/compatibilidad/);
+    const platform = structuredClone(doc(w).catalogs.platforms[0]);
+    platform.compatibility!.rules!.push({
+      effect: "allow",
+      match: { resourceId: "r-b", environmentId: "env-baz" },
+    });
+    w = next(w, saveCatalog(w, "platforms", platform));
+    p = previewCatalog(w, plan);
+    expect(p.changed).toBe(85);
+    const n = next(w, applyCatalog(w, p));
+    expect(doc(n).catalogs).toEqual(doc(w).catalogs);
+    expect(doc(n).activities).toEqual(doc(w).activities);
+    expect(doc(n).planning.queue.every(q => q.assignment?.context?.resourceId === "r-b")).toBe(
+      true
+    );
+  });
+  it("retirement retains facts and deletion is prevented by actual open executions", () => {
+    let w = fixture();
+    w = next(w, createRun(w, aid, { scope, context: baz }, "active"));
+    const p = previewCatalog(w, { action: "delete", key: "resources", source: "r-a-baz" });
+    expect(p.error).toMatch(/ejecuciones en uso/);
+    const r = previewCatalog(w, { ...p.plan, action: "retire" });
+    const n = next(w, applyCatalog(w, r));
+    expect(doc(n).activities).toEqual(doc(w).activities);
+    expect(eligibility(doc(n), doc(n).activities[0], baz).kind).toBe("deny");
+  });
+  it("removes live optional references but preserves historical IDs and labels", () => {
+    const w = fixture(),
+      p = previewCatalog(w, { action: "delete", key: "resources", source: "r-a-baz" });
+    expect(p.error).toBeUndefined();
+    const n = next(w, applyCatalog(w, p));
+    expect(doc(n).activities[0].executions).toEqual(doc(w).activities[0].executions);
+    expect(doc(n).planning.queue[0].assignment?.context?.resourceId).toBeUndefined();
+  });
+});
+describe("B4 core commands", () => {
+  it("generic title-only creation, metadata edit and duplicating never fabricate history", () => {
+    let w = generic();
+    const a = doc(w).activities[0];
+    expect(a.parts).toEqual([]);
+    expect(a.accesses).toEqual([]);
+    w = next(w, createRun(w, a.id, { scope, context: {} }, "closed", { result: pastResult }));
+    const old = doc(w).activities[0].executions[0];
+    w = next(w, editActivity(w, a.id, { title: "Otra", priority: "high", notes: "Ejemplo" }));
+    expect(doc(w).activities[0].executions[0]).toEqual(old);
+    w = next(w, duplicateActivities(w, [a.id]));
+    expect(doc(w).activities[1].executions).toEqual([]);
+    expect(completionCount(doc(w).activities[1])).toBe(0);
+    expect(doc(w).activities[1].id).not.toBe(a.id);
+    w = next(w, archiveActivities(w, [a.id], true));
+    expect(libraryResults(doc(w), {})).toHaveLength(1);
+    w = next(w, bulkPriority(w, [a.id], "low"));
+    expect(doc(w).activities[0].priority).toBe("low");
+  });
+  it("contextual additions are atomic and invalid relations never mutate the input", () => {
+    const w = generic(),
+      a = doc(w).activities[0],
+      previous = structuredClone(w);
+    expect(() =>
+      saveAccess(
+        w,
+        a.id,
+        { id: "acc", availability: "available", platformId: "missing" },
+        { environments: [{ id: "env", name: "OS" }] }
+      )
+    ).toThrow();
+    expect(w).toEqual(previous);
+    const n = next(
+      w,
+      saveAccess(
+        w,
+        a.id,
+        { id: "acc", availability: "available", platformId: "p" },
+        { platforms: [{ id: "p", name: "Tienda" }] }
+      )
+    );
+    expect(doc(n).catalogs.platforms[0].id).toBe("p");
+    expect(doc(n).activities[0].accesses[0].platformId).toBe("p");
+    expect(compatibility(doc(n), doc(n).activities[0], {}).kind).toBe("notApplicable");
+    expect(eligibility(doc(n), doc(n).activities[0], {}).kind).toBe("unknown");
+  });
+  it("tracks actual context changes, not corrections, and keeps the execution ID", () => {
+    let w = fixture();
+    w = next(w, createRun(w, aid, { scope, context: baz }, "active"));
+    const x = doc(w).activities[0].executions.at(-1)!;
+    w = next(w, pauseRun(w, aid, x.id));
+    w = next(w, resumeRun(w, aid, x.id));
+    w = next(w, saveCatalog(w, "platforms", { ...doc(w).catalogs.platforms[0], name: "Renamed" }));
+    w = next(w, changeRunContext(w, aid, x.id, win, "correct", false));
+    let current = doc(w).activities[0].executions.at(-1)!;
+    expect(current.previousContexts).toEqual([]);
+    expect(current.snapshot?.platformName).toBe("Biblioteca PC");
+    expect(current.context).toEqual(win);
+    expect(() => changeRunContext(w, aid, x.id, baz, "change", false)).toThrow(/Confirma/);
+    w = next(w, changeRunContext(w, aid, x.id, baz, "change", true));
+    current = doc(w).activities[0].executions.at(-1)!;
+    expect(current.id).toBe(x.id);
+    expect(current.previousContexts[0].context).toEqual(win);
+    w = next(w, closeRun(w, aid, x.id, pastResult));
+    expect(completionCount(doc(w).activities[0])).toBe(2);
+    expect(doc(w).activities[0].executions.at(-1)?.closedOn).toBeUndefined();
+  });
+  it("plans do not claim usage; an open part and access cannot be deleted", () => {
+    let w = fixture();
+    w = next(w, savePart(w, aid, { id: "part", title: "DLC" }));
+    w = next(
+      w,
+      createRun(w, aid, { scope: { kind: "part", partId: "part" }, context: win }, "planned")
+    );
+    const x = doc(w).activities[0].executions.at(-1)!;
+    expect(x.snapshot).toBeUndefined();
+    expect(x.startedOn).toBeUndefined();
+    w = next(w, resumeRun(w, aid, x.id));
+    expect(() => deletePart(w, aid, "part")).toThrow(/abiertas/);
+    expect(() => deleteAccess(w, aid, "a-license")).toThrow(/en uso/);
+    w = next(w, updateRunProgress(w, aid, x.id, undefined, "Parte en progreso"));
+    expect(doc(w).activities[0].executions.at(-1)?.notes).toBe("Parte en progreso");
+  });
+  it("unknown dates and session duration remain unknown, correction preserves unchanged labels", () => {
+    let w = fixture();
+    w = next(w, createRun(w, aid, { scope, context: {} }, "closed", { result: pastResult }));
+    const x = doc(w).activities[0].executions.at(-1)!;
+    expect(x.startedOn).toBeUndefined();
+    expect(x.closedOn).toBeUndefined();
+    w = next(w, saveSession(w, aid, { id: "session", context: baz, notes: "Sin fecha" }));
+    const session = doc(w).activities[0].sessions[0];
+    expect(session.minutes).toBeUndefined();
+    w = next(
+      w,
+      saveCatalog(w, "resources", { ...doc(w).catalogs.resources[1], name: "Equipo renombrado" })
+    );
+    w = next(w, saveSession(w, aid, { ...session, notes: "Corregida" }));
+    expect(doc(w).activities[0].sessions[0].snapshot).toEqual(session.snapshot);
+  });
+});

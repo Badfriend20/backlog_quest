@@ -3,10 +3,10 @@
 **Última actualización:** 28-12-2026 (zona America/Mexico_City).
 **Rama autoritativa para continuar:** `transformation/v5`.
 **Base funcional estable:** 4.0.6, `e9a49e9c44f000a3aa6c3e86f45f2f70adac89cb`.
-**Versión objetivo:** app 5.0, contrato v6 en runtime aislado 5.0.0-alpha.3.
-**Estado actual:** B0–B2 cerrados en diseño; B3 cerrado a su alcance técnico; B4 es el próximo bloque.
+**Versión objetivo:** app 5.0, contrato v6 en runtime aislado 5.0.0-alpha.4.
+**Estado actual:** B0–B2 cerrados en diseño; B3 cerrado a su alcance técnico; B4 en implementación y verificación.
 Gate visual real B2/B3 en CI aprobado y capturas revisadas; aceptación física en B6.
-25 de 43 tareas cerradas (19 de diseño + 6 de fundación); 18 de B4–B6 pendientes.
+25 de 43 tareas cerradas; B4 tiene implementación local y gate en preparación. No se declara cerrado hasta comprobar evidencia.
 Runtime nuevo en v5/, independiente de src y dist; main sigue sirviendo 4.0.6.
 
 ## Resumen por fase
@@ -17,7 +17,7 @@ Runtime nuevo en v5/, independiente de src y dist; main sigue sirviendo 4.0.6.
 | B1 Dominio y JSON      | Cerrado           | Modelo, estados, esquema v6, comandos, invariantes, mapa de conversión; Q01–06 | Ninguna a nivel de especificación; implementación pendiente                    |
 | B2 UX y sistema visual | Cerrado en diseño | Auditoría, UX-01–07, tokens, prototipo y Q07–08                                | Gate real B3 aprobado; aceptación física B6                                    |
 | B3 Base nueva          | Cerrado técnico   | Runtime, transacciones, UI, espacios, JSON, PWA, CI; Q09                       | Aceptación física/actualización entre releases B6; tema custom B4–6            |
-| B4 Núcleo              | Siguiente         | Biblioteca, relaciones/catálogos, ejecuciones, historial                       | AC de creación y relaciones aprobados, operaciones en lote                     |
+| B4 Núcleo              | En verificación   | Biblioteca, relaciones/catálogos, ejecuciones, historial                       | AC de creación y relaciones aprobados, operaciones en lote                     |
 | B5 Planificación       | Pendiente         | Lista, asignación, rotación, agenda, Inicio; Q10                               | AC de planificación/ranking, regresión y extensiones resueltas                 |
 | B6 Corte               | Pendiente         | último respaldo, conversión puntual, aceptación/publicación y rollback; Q11–12 | Informe privado, evidencia CI/navegador, versión publicada y aceptación física |
 
@@ -165,18 +165,19 @@ de identidad física o compatibilidades ambiguas.
   los temas y actualización entre releases en B6. Axe solo grid/claro probado;
   no prometer WCAG completa. Los AC que abarcan B4–B6 siguen parciales.
 
-### Siguiente tarea exacta (B4.01)
+## B4 — checkpoint de implementación
 
-**Biblioteca y detalle único.** Traer rama y leer ARCHITECTURE, DOMAIN_MODEL,
-DATA_SCHEMA, COMMANDS, UX-01–05, DESIGN_SYSTEM y ACCEPTANCE. Continuar en
-`v5/src/`; no volver a controles/modelo v4. Partir de la sección vertical:
-edición de actividad, portadas, metadatos, filtros, grid/lista, prioridad,
-privacidad/archivo, dependencias, selección y duplicación, detalle claro.
-Descomponer la composición de App por feature (sin store espejo). Después B4.02:
-catálogos, acceso/entorno/recurso físico y políticas; alta contextual, preview
-de impacto y fusión/reasignación/retirada/eliminación en lote de las 85 referencias,
-sin inventar ni alterar hechos históricos. B4.03–B4.06 según ROADMAP. Validar
-navegador, actualizar seguimiento y checkpoint; no migrar respaldo real hasta B6.
+- Base verificada: `937670342eda9af8b1f63dcbc9a3b404aeba640f` en transformation/v5.
+  Main permanece en 4.0.6 y no se consulta ni modifica el respaldo real.
+- B4.01–04: implementación nueva en v5, Biblioteca/detalle, catálogos y
+  operaciones masivas, partes y accesos, ejecuciones y hechos. Pruebas de
+  dominio 64/64 antes de gate real. No confundir tests de dominio con UI.
+- [B4_CORE.md](B4_CORE.md) detalla archivos, operaciones, límites, evidencia
+  y lista de pendientes específicos. B4.05 parcial, B4.06 aún requiere CI
+  y revisión visual. Se registra este checkpoint para no perder código.
+- Próximo paso exacto: **B4.06, ejecutar/revisar gate real y corregir cualquier
+  fallo; retomar pendientes B4.03/B4.05 en B4_CORE antes de empezar B5**.
+  No promover a main, no migrar datos ni inferir identidad física.
 
 ## Riesgos y pendientes transversales
 
