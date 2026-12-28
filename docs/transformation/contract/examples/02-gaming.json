@@ -1,0 +1,425 @@
+{
+  "format": "backlog-quest-space",
+  "schemaVersion": 6,
+  "space": {
+    "id": "space-games",
+    "name": "Videojuegos ficticios"
+  },
+  "settings": {
+    "profile": "gaming",
+    "capabilities": [
+      "parts",
+      "accesses",
+      "resources",
+      "environments",
+      "planning",
+      "agenda",
+      "progress",
+      "sessions"
+    ],
+    "planning": {
+      "weekStartsOn": 1,
+      "slotProfiles": [
+        {
+          "id": "profile-week",
+          "name": "Semana",
+          "slotIds": ["slot-evening", "slot-flex"]
+        }
+      ],
+      "preferredSlotProfileId": "profile-week"
+    }
+  },
+  "catalogs": {
+    "resources": [
+      {
+        "id": "r-a",
+        "name": "Portátil A",
+        "priority": "low",
+        "environmentIds": ["env-win", "env-baz"]
+      },
+      {
+        "id": "r-b",
+        "name": "Portátil B",
+        "priority": "high",
+        "environmentIds": ["env-win", "env-baz"]
+      },
+      {
+        "id": "r-console",
+        "name": "Consola N",
+        "priority": "normal",
+        "environmentIds": []
+      },
+      {
+        "id": "r-unknown",
+        "name": "Equipo por configurar",
+        "priority": "normal"
+      }
+    ],
+    "environments": [
+      {
+        "id": "env-win",
+        "name": "Windows"
+      },
+      {
+        "id": "env-baz",
+        "name": "Bazzite"
+      }
+    ],
+    "platforms": [
+      {
+        "id": "p-steam",
+        "name": "Steam",
+        "compatibility": {
+          "default": "unknown",
+          "rules": [
+            {
+              "effect": "allow",
+              "match": {
+                "environmentId": "env-win"
+              }
+            },
+            {
+              "effect": "allow",
+              "match": {
+                "environmentId": "env-baz"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "p-app",
+        "name": "Xbox App",
+        "compatibility": {
+          "default": "deny",
+          "rules": [
+            {
+              "effect": "allow",
+              "match": {
+                "environmentId": "env-win"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "p-console",
+        "name": "Biblioteca N",
+        "compatibility": {
+          "default": "deny",
+          "rules": [
+            {
+              "effect": "allow",
+              "match": {
+                "resourceId": "r-console",
+                "environmentId": null
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "p-unknown",
+        "name": "Otra biblioteca",
+        "compatibility": {
+          "default": "unknown",
+          "rules": []
+        }
+      }
+    ],
+    "accessMethods": [
+      {
+        "id": "m-own",
+        "name": "Propio"
+      },
+      {
+        "id": "m-sub",
+        "name": "Suscripción"
+      }
+    ],
+    "slots": [
+      {
+        "id": "slot-evening",
+        "name": "Noche"
+      },
+      {
+        "id": "slot-flex",
+        "name": "Flexible"
+      }
+    ]
+  },
+  "activities": [
+    {
+      "id": "a-nebula",
+      "title": "Nebulosa",
+      "priority": "high",
+      "availability": "unrestricted",
+      "parts": [
+        {
+          "id": "part-main",
+          "title": "Campaña",
+          "kind": "main"
+        },
+        {
+          "id": "part-extra",
+          "title": "Expansión",
+          "kind": "extra"
+        }
+      ],
+      "accesses": [
+        {
+          "id": "a-steam",
+          "availability": "available",
+          "platformId": "p-steam",
+          "methodId": "m-own",
+          "compatibility": {
+            "default": "inherit",
+            "rules": [
+              {
+                "effect": "deny",
+                "match": {
+                  "environmentId": "env-baz"
+                }
+              },
+              {
+                "effect": "allow",
+                "match": {
+                  "resourceId": "r-b",
+                  "environmentId": "env-baz"
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "a-app",
+          "availability": "available",
+          "platformId": "p-app",
+          "methodId": "m-sub"
+        }
+      ],
+      "executions": [
+        {
+          "id": "x-old",
+          "scope": {
+            "kind": "part",
+            "partId": "part-main"
+          },
+          "state": "closed",
+          "context": {
+            "accessId": "a-steam",
+            "resourceId": "r-old-removed"
+          },
+          "previousContexts": [],
+          "result": {
+            "outcome": "finished",
+            "credit": "activity"
+          },
+          "snapshot": {
+            "activityTitle": "Nebulosa",
+            "partTitle": "Campaña",
+            "platformName": "Steam",
+            "resourceName": "Equipo ya retirado"
+          }
+        },
+        {
+          "id": "x-active",
+          "scope": {
+            "kind": "part",
+            "partId": "part-extra"
+          },
+          "state": "active",
+          "context": {
+            "accessId": "a-steam",
+            "resourceId": "r-b",
+            "environmentId": "env-baz"
+          },
+          "previousContexts": [
+            {
+              "context": {
+                "accessId": "a-steam",
+                "resourceId": "r-a",
+                "environmentId": "env-win"
+              },
+              "snapshot": {
+                "activityTitle": "Nebulosa",
+                "partTitle": "Expansión",
+                "platformName": "Steam",
+                "resourceName": "Portátil A",
+                "environmentName": "Windows"
+              },
+              "startedOn": "2026-12-20",
+              "endedOn": "2026-12-21"
+            }
+          ],
+          "startedOn": "2026-12-20",
+          "contextSince": "2026-12-21",
+          "snapshot": {
+            "activityTitle": "Nebulosa",
+            "partTitle": "Expansión",
+            "platformName": "Steam",
+            "resourceName": "Portátil B",
+            "environmentName": "Bazzite"
+          },
+          "progress": {
+            "checkpoint": "Segundo nivel"
+          },
+          "agenda": {
+            "recurrences": [
+              {
+                "weekday": 5,
+                "slotId": "slot-evening"
+              }
+            ],
+            "exceptions": [
+              {
+                "on": "2026-12-25",
+                "slotId": "slot-evening",
+                "action": "skip"
+              }
+            ],
+            "estimate": {
+              "minMinutes": 30,
+              "maxMinutes": 60
+            }
+          }
+        }
+      ],
+      "sessions": [
+        {
+          "id": "s-nebula",
+          "executionId": "x-active",
+          "on": "2026-12-20",
+          "minutes": 40,
+          "context": {
+            "accessId": "a-steam",
+            "resourceId": "r-a",
+            "environmentId": "env-win"
+          },
+          "snapshot": {
+            "activityTitle": "Nebulosa",
+            "partTitle": "Expansión",
+            "platformName": "Steam",
+            "resourceName": "Portátil A",
+            "environmentName": "Windows"
+          }
+        },
+        {
+          "id": "s-no-context",
+          "notes": "Registro sin fecha ni duración conocida"
+        }
+      ],
+      "historicalFacts": {
+        "untrackedCompletions": 2,
+        "lastUseOn": "2026-09-02"
+      }
+    },
+    {
+      "id": "a-orbit",
+      "title": "Órbita",
+      "priority": "normal",
+      "availability": "unrestricted",
+      "parts": [],
+      "accesses": [
+        {
+          "id": "a-orbit-steam",
+          "availability": "available",
+          "platformId": "p-steam",
+          "methodId": "m-own"
+        }
+      ],
+      "executions": [],
+      "sessions": [],
+      "dependencyIds": ["a-nebula"]
+    },
+    {
+      "id": "a-cavern",
+      "title": "Caverna",
+      "priority": "normal",
+      "availability": "unrestricted",
+      "parts": [],
+      "accesses": [
+        {
+          "id": "a-cave-n",
+          "availability": "available",
+          "platformId": "p-console",
+          "methodId": "m-own"
+        }
+      ],
+      "executions": [
+        {
+          "id": "x-plan",
+          "scope": {
+            "kind": "activity"
+          },
+          "state": "planned",
+          "context": {
+            "accessId": "a-cave-n",
+            "resourceId": "r-console",
+            "environmentId": null
+          },
+          "previousContexts": [],
+          "agenda": {
+            "recurrences": [
+              {
+                "weekday": 6,
+                "slotId": "slot-flex"
+              }
+            ],
+            "exceptions": []
+          }
+        }
+      ],
+      "sessions": []
+    },
+    {
+      "id": "a-wish",
+      "title": "Horizonte",
+      "priority": "normal",
+      "availability": "unknown",
+      "parts": [],
+      "accesses": [
+        {
+          "id": "a-wish-access",
+          "availability": "wanted",
+          "platformId": "p-unknown"
+        }
+      ],
+      "executions": [],
+      "sessions": [],
+      "availableFrom": "2027-02-01"
+    }
+  ],
+  "planning": {
+    "queue": [
+      {
+        "activityId": "a-nebula",
+        "intent": "repeat",
+        "pinned": true
+      },
+      {
+        "activityId": "a-orbit",
+        "intent": "next",
+        "assignment": {
+          "mode": "fixed",
+          "context": {
+            "resourceId": "r-a",
+            "environmentId": "env-win"
+          }
+        }
+      },
+      {
+        "activityId": "a-cavern",
+        "intent": "next",
+        "assignment": {
+          "mode": "auto"
+        }
+      },
+      {
+        "activityId": "a-wish",
+        "intent": "wishlist"
+      }
+    ]
+  },
+  "events": []
+}

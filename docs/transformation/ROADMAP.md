@@ -28,34 +28,34 @@ y README de transformación, router raíz. Baseline verificable, lista de capaci
 disposición, criterios claros y siguiente tarea. Esta salida no implica que las pruebas
 de 5.0 estén ejecutadas.
 
-## B1 · Dominio y JSON (siguiente)
+## B1 · Dominio y JSON (cerrado)
 
 **Entrada:** B0 cerrado; resolver Q01–Q06.
 
-- [ ] B1.01 Lenguaje canónico y matriz de entidades/relaciones para gaming, lectura,
+- [x] B1.01 Lenguaje canónico y matriz de entidades/relaciones para gaming, lectura,
       aprendizaje, proyectos y genérico. Identidad de actividad, partes, accesos, plataforma,
       recurso, entorno y ejecución; qué es opcional, qué significa ausencia/no aplica.
-- [ ] B1.02 Diseñar compatibilidad: reglas generales por plataforma/recurso/entorno,
+- [x] B1.02 Diseñar compatibilidad: reglas generales por plataforma/recurso/entorno,
       excepciones y desconocido; elegir estrategia sin multiplicar vínculos y sin afirmar
       que toda combinación es ejecutable. Casos Steam en varios equipos, misma máquina
       con varios entornos, Nintendo, libro físico y curso sin plataforma. Definir alias,
       fusión, reasignación futura, retiro y eliminación con snapshots y resolución de conflictos.
-- [ ] B1.03 Separar estados y transiciones de actividad/intención/disponibilidad/ejecución:
+- [x] B1.03 Separar estados y transiciones de actividad/intención/disponibilidad/ejecución:
       crear, programar, comenzar, pausar, aplazar, continuar, abandonar, terminar parte
       o actividad, volver a jugar, corregir vs realizar cambio real. Progreso, agregados
       históricos y sesión real; no inventar hechos ni continuidad de progreso.
-- [ ] B1.04 Definir política de planificación: entradas opcionales, orden/pins, prioridad
+- [x] B1.04 Definir política de planificación: entradas opcionales, orden/pins, prioridad
       general vs de recurso, asignación fija/automática, elegibilidad y agenda; no elegir
       aún fórmula/pesos (B5). Catálogos y metas/sesiones/privacidad como capacidades opcionales.
-- [ ] B1.05 Definir contrato canónico JSON nuevo: raíz/espacio/versión, identidad, cardinalidad,
+- [x] B1.05 Definir contrato canónico JSON nuevo: raíz/espacio/versión, identidad, cardinalidad,
       referencias, snapshots, opcionalidad, tipos, estados, validaciones y mensajes; distinguir
       persistent/config portable vs UI efímera. Ejemplos sintéticos completos y mínimos
       (incl. espacio vacío, multi-entorno, fusiones, cambios de contexto, agenda opcional,
       distintos perfiles), contraejemplos y reglas de integridad.
-- [ ] B1.06 Matriz de correspondencia del documento actual v5 -> modelo nuevo **conceptual**:
+- [x] B1.06 Matriz de correspondencia del documento actual v5 -> modelo nuevo **conceptual**:
       hechos, referencias, campos agregados/custom, preferencias e historial, cómo resolver
       ambigüedades y qué no migrar automáticamente. No convertir todavía el respaldo de producción.
-- [ ] B1.07 Documentar contratos de comandos clave y casos/invariantes, comprobar contra AC
+- [x] B1.07 Documentar contratos de comandos clave y casos/invariantes, comprobar contra AC
       e inventario. Revisar extensiones Q07 y registrar decisiones que afectan el modelo;
       consultar a Alberto si falta una decisión de producto. Cerrar DOMAIN_MODEL.md,
       DATA_SCHEMA.md, DECISIONS y PROGRESS con ejemplos y lista de pruebas a construir.
@@ -64,9 +64,13 @@ Salida: un único modelo de trabajo/persistencia sin espejo ni backward compatib
 contrato de datos y reglas comprensibles, ejemplos sintéticos para todos los espacios;
 todas las ambigüedades de B1 decididas o bloqueadas explícitamente y próximas tareas. El
 resultado del bloque es especificación y verificación de ejemplos (no declararlo app
-implementada ni UI lista). AC-01–19, 23–27 y 29 a nivel de contrato.
+implementada ni UI lista). AC-01–19, 23–27 y 29 a nivel de contrato. Documentos: [modelo](DOMAIN_MODEL.md),
+[contrato](DATA_SCHEMA.md), [comandos e invariantes](COMMANDS.md),
+[mapa de conversión](CONVERSION_MAP.md) y
+[verificador](contract/verify_contract.py). Q01–Q06 cerradas en diseño; Q07 parcial,
+UI/extensiones pendientes. No hay aceptación de runtime ni conversión real.
 
-## B2 · Experiencia de usuario y sistema de diseño
+## B2 · Experiencia de usuario y sistema de diseño (siguiente)
 
 **Entrada:** B1 cerrado y datos/relaciones acordados; resolver Q07–Q08.
 

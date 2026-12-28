@@ -65,3 +65,21 @@ de navegador móvil/escritorio para flujos y estados; verificación física apar
 - Marcar cada AC como pendiente, parcial, aprobado (con evidencia), bloqueado o diferido
   explícitamente con decisión y plan de conservación de datos. El cierre técnico no
   equivale a aceptación física. No eliminar AC para obtener verde.
+
+## B1 · Evidencia de contrato (no aceptación de aplicación)
+
+Todos los AC de implementación y pruebas físicas siguen pendientes de su bloque.
+La evidencia de B1 es una especificación comprobable, no una pantalla funcional.
+
+| Grupo               | Evidencia de B1                                                                   | Falta                                               |
+| ------------------- | --------------------------------------------------------------------------------- | --------------------------------------------------- |
+| AC-01–05, 16, 23–26 | Esquema, espacio mínimo, aislamiento, perfiles, identidad y portabilidad          | Flujos, store, persistencia real y errores UI B2–B4 |
+| AC-06–15, 27        | Compatibilidad, scopes, snapshots, comandos, historial y operaciones de identidad | Comandos reales y flujos B2/B4; conversión B6       |
+| AC-17–19, 29        | Intención, prioridades separadas, pin, asignación y agenda                        | Ranking, rotación y planificación B5                |
+| AC-20–22, 28, 30    | Requisitos preservados; contrato no demuestra visual, offline ni rendimiento      | Pruebas de B2–B6                                    |
+
+Ejecutar `python docs/transformation/contract/verify_contract.py` (Python 3 +
+jsonschema): forma, referencias/integridad I01–I20 de COMMANDS, 11 ejemplos,
+31 contraejemplos rechazados, 15 casos de compatibilidad y 6 comprobaciones de
+identidad/transferencia/crédito. El verificador es oráculo documental y **no**
+sustituye pruebas de todos los comandos ni implementación del nuevo importador.

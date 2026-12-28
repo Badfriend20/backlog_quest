@@ -3,21 +3,22 @@
 **Última actualización:** 28-12-2026 (zona America/Mexico_City).
 **Rama autoritativa para continuar:** `transformation/v5`.
 **Base funcional estable:** 4.0.6, `e9a49e9c44f000a3aa6c3e86f45f2f70adac89cb`.
-**Versión objetivo:** app 5.0, el esquema nuevo aún por decidir en B1.
-**Estado actual:** B0 cerrado; B1 listo para comenzar previa solicitud de Alberto.
+**Versión objetivo:** app 5.0, contrato de datos v6 especificado (no implementado).
+**Estado actual:** B0 y B1 cerrados a nivel de especificación; B2 es el próximo bloque.
+13 de 43 tareas completadas; 30 pendientes.
 No se ha iniciado ni implementado el nuevo runtime. Main sigue sirviendo la app 4.0.6.
 
 ## Resumen por fase
 
-| Bloque                 | Estado    | Alcance                                                                        | Salida pendiente                                                                             |
-| ---------------------- | --------- | ------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------- |
-| B0 Producto            | Cerrado   | Inventario, problemas, decisiones, roadmap, aceptación, continuidad            | Ninguna; B1 es siguiente                                                                     |
-| B1 Dominio y JSON      | Pendiente | Entidades, relaciones, estados, schema y ejemplos; Q01–06                      | DOMAIN_MODEL.md, DATA_SCHEMA.md y ejemplos sintéticos verificados; matriz de correspondencia |
-| B2 UX y sistema visual | Pendiente | Flujos, navegación, prototipos y auditoría de componentes; Q07–08              | USER_FLOWS.md, DESIGN_SYSTEM.md, prototipos y criterios visuales                             |
-| B3 Base nueva          | Pendiente | Fundación, store, comandos, UI, espacios, datos, offline; Q09                  | ARCHITECTURE.md, primera sección vertical, CI e import/export nuevo                          |
-| B4 Núcleo              | Pendiente | Biblioteca, relaciones/catálogos, ejecuciones, historial                       | AC de creación y relaciones aprobados, operaciones en lote                                   |
-| B5 Planificación       | Pendiente | Lista, asignación, rotación, agenda, Inicio; Q10                               | AC de planificación/ranking, regresión y extensiones resueltas                               |
-| B6 Corte               | Pendiente | último respaldo, conversión puntual, aceptación/publicación y rollback; Q11–12 | Informe privado, evidencia CI/navegador, versión publicada y aceptación física               |
+| Bloque                 | Estado    | Alcance                                                                        | Salida pendiente                                                               |
+| ---------------------- | --------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------ |
+| B0 Producto            | Cerrado   | Inventario, problemas, decisiones, roadmap, aceptación y continuidad           | Ninguna                                                                        |
+| B1 Dominio y JSON      | Cerrado   | Modelo, estados, esquema v6, comandos, invariantes, mapa de conversión; Q01–06 | Ninguna a nivel de especificación; implementación pendiente                    |
+| B2 UX y sistema visual | Siguiente | Flujos, navegación, prototipos y auditoría de componentes; Q07–08              | USER_FLOWS.md, DESIGN_SYSTEM.md, prototipos y criterios visuales               |
+| B3 Base nueva          | Pendiente | Fundación, store, comandos, UI, espacios, datos, offline; Q09                  | ARCHITECTURE.md, primera sección vertical, CI e import/export nuevo            |
+| B4 Núcleo              | Pendiente | Biblioteca, relaciones/catálogos, ejecuciones, historial                       | AC de creación y relaciones aprobados, operaciones en lote                     |
+| B5 Planificación       | Pendiente | Lista, asignación, rotación, agenda, Inicio; Q10                               | AC de planificación/ranking, regresión y extensiones resueltas                 |
+| B6 Corte               | Pendiente | último respaldo, conversión puntual, aceptación/publicación y rollback; Q11–12 | Informe privado, evidencia CI/navegador, versión publicada y aceptación física |
 
 ## B0 — subtareas
 
@@ -39,23 +40,57 @@ Se confirma la clasificación de funciones, no el diseño de cada campo del JSON
 deben resolverse antes del corte y no existen aún decisiones sobre datos personales
 de identidad física o compatibilidades ambiguas.
 
-### Siguiente tarea exacta (B1 pendiente)
+## B1 — subtareas (cerrado)
 
-**B1.01 — Definir el lenguaje canónico y la matriz de entidades/relaciones.**
+| Tarea | Resultado y evidencia                                                                                                                                           |
+| ----- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| B1.01 | [DOMAIN_MODEL.md](DOMAIN_MODEL.md): identidad, cardinalidades, alta mínima y perfiles de espacio                                                                |
+| B1.02 | Políticas reutilizables y excepciones; identidad física vs entorno, fusión/transferencia/retiro/eliminación; ejemplos 02 y 07–09                                |
+| B1.03 | Disponibilidad/intención/ejecución, resultado y crédito, sesiones, progreso y snapshots                                                                         |
+| B1.04 | Orden/pins, asignación fija/auto, prioridades separadas, agenda y datos opcionales; B5 decide fórmula                                                           |
+| B1.05 | [DATA_SCHEMA.md](DATA_SCHEMA.md) y [schema](contract/space-v6.schema.json), 11 JSON sintéticos, validador de especificación independiente del runtime           |
+| B1.06 | [CONVERSION_MAP.md](CONVERSION_MAP.md): mapa conceptual de v5, casos ambiguos, preferencias y control de pérdidas                                               |
+| B1.07 | [COMMANDS.md](COMMANDS.md): comandos, transacciones, errores, invariantes; D16–D24 y Q01–Q06 cerradas en diseño, Q07 parcial, aceptación y roadmap actualizados |
 
-1. Traer la rama autoritativa y comprobar `git status`, leer README, PROGRESS,
-   PRODUCT (modelo conceptual), H-01–H-08 y H-11, D01–D15 y Q01–Q06, y
-   casos AC-01–16/26–27.
-2. Crear `docs/transformation/DOMAIN_MODEL.md` con definiciones vivas, ejemplos de
-   gaming, lectura, aprendizaje/proyectos y genérico, distintos recursos y entornos.
-   Derivar identidad, cardinalidades, opcionalidad y autoridad de cada hecho.
-3. Continuar B1.02–B1.07 en orden, resolver casos de catálogo/ejecución/lista,
-   formalizar esquema y ejemplos, fichas de invariantes y matriz de conversión.
-   No implementar runtime ni sustituir main; si surge una ambigüedad de producto,
-   presentar opciones concretas a Alberto y registrar la resolución.
-4. Al cerrar B1, actualizar todos los documentos afectados, PROGRESS y decisión de
-   esquema, registrar verificación, commit y comprobación de la rama remota.
-   La próxima orden «avanza» después de B1 será B2.01, no otro B1.
+### Validación y checkpoint B1
+
+- Rama de trabajo `transformation/v5`, base comprobada B0
+  `fadad1f13ac2669a5efd2f2840cdc236e968ae9c`. Se modifica solo
+  `docs/transformation/`; main y runtime de 4.0.6 permanecen intactos.
+- `python docs/transformation/contract/verify_contract.py`: PASS 11 documentos,
+  31 contraejemplos rechazados, 15 casos de compatibilidad, 6 comprobaciones de
+  fusión/transferencia/crédito. Se verifican estructura y reglas semánticas
+  representativas, no comandos de aplicación. Dependencia de verificación
+  Python 3 + jsonschema; no nueva dependencia de la PWA.
+- B1 no convierte el JSON personal y no lo incluye en Git. Los documentos de
+  conversión describen reglas, no un migrador. No hay nuevo runtime, despliegue
+  ni pruebas de navegador físico. Todos los AC de aplicación quedan pendientes.
+- `npm run validate` de baseline: aprobado (formato, lint, texto, 278/278
+  pruebas en 59 archivos, arquitectura, TypeScript, build y check:pages/PWA);
+  asset de entrada `assets/index-CJ52UtD0.js` sigue idéntico a 4.0.6.
+  Comprobados 43 IDs de tareas únicos (13 cerradas/30 pendientes), enlaces
+  Markdown locales y git diff --check. No es evidencia de runtime v6.
+- El checkpoint es el commit que contiene esta revisión; comprobar HEAD/ref
+  remoto y árbol limpio al retomar. La copia B0 en main es punto de descubrimiento,
+  no la autoridad de avance.
+
+### Siguiente tarea exacta (B2.01)
+
+**Inventario visual y reutilización selectiva de UI 4.0.6.**
+
+1. Traer rama autoritativa, comprobar HEAD y git status; leer README, PROGRESS,
+   ROADMAP B2, DECISIONS D12/D15–D24 y Q07/Q08, DOMAIN_MODEL, COMMANDS y AC.
+2. Inventariar `src/shared/ui/`, tokens/temas, shell y componentes por feature;
+   clasificar reutilizar, adaptar, reemplazar (solo UI desacoplada). Revisar
+   contraste, botones/iconos/selects/chips, cards, toolbar, formulario, modal,
+   navegación, feedback y responsive; documentar estados y variantes problemáticas.
+3. B2.02–B2.06: definir arquitectura de navegación, flujos desde espacio vacío
+   y operaciones de recurso/lote/lista; especificar USER_FLOWS.md y DESIGN_SYSTEM.md,
+   prototipos propios sin datos privados en móvil 360/384/412, tablet/escritorio,
+   temas y estados. Resolver Q07/Q08 a nivel de UX, verificar contra AC-20–22 y
+   flujos, registrar decisiones y límites. No generar nuevo runtime antes de B2.
+4. Actualizar roadmap, progreso, decisiones, aceptación, evidencias y checkpoint
+   remoto. La siguiente orden después de cerrar B2 será B3.01, sin tocar main.
 
 ## Riesgos y pendientes transversales
 

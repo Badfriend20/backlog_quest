@@ -1,0 +1,137 @@
+{
+  "format": "backlog-quest-space",
+  "schemaVersion": 6,
+  "space": {
+    "id": "space-merge",
+    "name": "Consolidación ficticia"
+  },
+  "settings": {
+    "profile": "gaming",
+    "capabilities": ["resources", "environments", "accesses", "planning"]
+  },
+  "catalogs": {
+    "resources": [
+      {
+        "id": "r-a-win",
+        "name": "Equipo A Windows",
+        "priority": "high",
+        "environmentIds": ["env-win"]
+      },
+      {
+        "id": "r-a-baz",
+        "name": "Equipo A Bazzite",
+        "priority": "high",
+        "environmentIds": ["env-baz"]
+      },
+      {
+        "id": "r-b",
+        "name": "Equipo B",
+        "priority": "normal",
+        "environmentIds": ["env-win", "env-baz"]
+      }
+    ],
+    "environments": [
+      {
+        "id": "env-win",
+        "name": "Windows"
+      },
+      {
+        "id": "env-baz",
+        "name": "Bazzite"
+      }
+    ],
+    "platforms": [
+      {
+        "id": "p-store",
+        "name": "Biblioteca PC",
+        "compatibility": {
+          "default": "unknown",
+          "rules": [
+            {
+              "effect": "allow",
+              "match": {
+                "resourceId": "r-a-win",
+                "environmentId": "env-win"
+              }
+            },
+            {
+              "effect": "allow",
+              "match": {
+                "resourceId": "r-a-baz",
+                "environmentId": "env-baz"
+              }
+            },
+            {
+              "effect": "allow",
+              "match": {
+                "resourceId": "r-b",
+                "environmentId": "env-win"
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "accessMethods": [],
+    "slots": []
+  },
+  "activities": [
+    {
+      "id": "a-game",
+      "title": "Planeta",
+      "priority": "normal",
+      "availability": "unrestricted",
+      "parts": [],
+      "accesses": [
+        {
+          "id": "a-license",
+          "availability": "available",
+          "platformId": "p-store"
+        }
+      ],
+      "executions": [
+        {
+          "id": "x-play",
+          "scope": {
+            "kind": "activity"
+          },
+          "state": "closed",
+          "context": {
+            "accessId": "a-license",
+            "resourceId": "r-a-baz",
+            "environmentId": "env-baz"
+          },
+          "previousContexts": [],
+          "snapshot": {
+            "activityTitle": "Planeta",
+            "resourceName": "Equipo A Bazzite",
+            "environmentName": "Bazzite",
+            "platformName": "Biblioteca PC"
+          },
+          "closedOn": "2026-11-02",
+          "result": {
+            "outcome": "finished",
+            "credit": "activity"
+          }
+        }
+      ],
+      "sessions": []
+    }
+  ],
+  "planning": {
+    "queue": [
+      {
+        "activityId": "a-game",
+        "intent": "repeat",
+        "assignment": {
+          "mode": "fixed",
+          "context": {
+            "resourceId": "r-a-baz",
+            "environmentId": "env-baz"
+          }
+        }
+      }
+    ]
+  },
+  "events": []
+}

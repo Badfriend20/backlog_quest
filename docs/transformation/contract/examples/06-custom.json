@@ -1,0 +1,76 @@
+{
+  "format": "backlog-quest-space",
+  "schemaVersion": 6,
+  "space": {
+    "id": "space-custom",
+    "name": "Exploración ficticia"
+  },
+  "settings": {
+    "profile": "custom",
+    "capabilities": ["customFields", "environments", "resources"],
+    "vocabulary": {
+      "activity": "Paseo",
+      "activities": "Paseos",
+      "execution": "Visita",
+      "executions": "Visitas"
+    }
+  },
+  "catalogs": {
+    "resources": [],
+    "environments": [
+      {
+        "id": "env-browser",
+        "name": "Navegador"
+      }
+    ],
+    "platforms": [],
+    "accessMethods": [],
+    "slots": []
+  },
+  "activities": [
+    {
+      "id": "a-visit",
+      "title": "Visitar museo virtual",
+      "priority": "normal",
+      "availability": "unrestricted",
+      "parts": [],
+      "accesses": [],
+      "executions": [
+        {
+          "id": "x-visit",
+          "scope": {
+            "kind": "activity"
+          },
+          "state": "closed",
+          "context": {
+            "resourceId": null,
+            "environmentId": "env-browser"
+          },
+          "previousContexts": [],
+          "snapshot": {
+            "activityTitle": "Visitar museo virtual",
+            "environmentName": "Navegador"
+          },
+          "closedOn": "2026-12-05",
+          "result": {
+            "outcome": "finished",
+            "credit": "activity"
+          }
+        }
+      ],
+      "sessions": [],
+      "customFields": [
+        {
+          "id": "field-done",
+          "label": "Recomendado",
+          "type": "boolean",
+          "value": true
+        }
+      ]
+    }
+  ],
+  "planning": {
+    "queue": []
+  },
+  "events": []
+}

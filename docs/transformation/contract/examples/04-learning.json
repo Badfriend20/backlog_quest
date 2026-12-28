@@ -1,0 +1,87 @@
+{
+  "format": "backlog-quest-space",
+  "schemaVersion": 6,
+  "space": {
+    "id": "space-learning",
+    "name": "Aprendizaje ficticio"
+  },
+  "settings": {
+    "profile": "learning",
+    "capabilities": ["parts", "progress", "sessions", "goals"],
+    "periodGoals": [
+      {
+        "id": "goal-month",
+        "period": "2026-12",
+        "metric": "minutes",
+        "target": 120
+      }
+    ]
+  },
+  "catalogs": {
+    "resources": [],
+    "environments": [],
+    "platforms": [],
+    "accessMethods": [],
+    "slots": []
+  },
+  "activities": [
+    {
+      "id": "a-course",
+      "title": "Introducción al dibujo",
+      "priority": "normal",
+      "availability": "unrestricted",
+      "parts": [
+        {
+          "id": "p-sketch",
+          "title": "Bocetos"
+        },
+        {
+          "id": "p-color",
+          "title": "Color",
+          "historicalFacts": {
+            "untrackedCompletions": 1
+          }
+        }
+      ],
+      "accesses": [],
+      "executions": [
+        {
+          "id": "x-sketch",
+          "scope": {
+            "kind": "part",
+            "partId": "p-sketch"
+          },
+          "state": "closed",
+          "context": {},
+          "previousContexts": [],
+          "snapshot": {
+            "activityTitle": "Introducción al dibujo",
+            "partTitle": "Bocetos"
+          },
+          "result": {
+            "outcome": "completed",
+            "credit": "part"
+          }
+        }
+      ],
+      "sessions": [
+        {
+          "id": "s-study",
+          "on": "2026-12-11",
+          "minutes": 35
+        }
+      ],
+      "goals": [
+        {
+          "id": "g-practice",
+          "title": "Practicar trazos",
+          "done": true
+        }
+      ]
+    }
+  ],
+  "planning": {
+    "queue": []
+  },
+  "events": []
+}

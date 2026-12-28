@@ -1,0 +1,2202 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Backlog Quest · contrato de diseño v6 (B1)",
+  "description": "Documento íntegro de espacio o paquete; invariantes referenciales y comandos en DOMAIN_MODEL, COMMANDS y verify_contract.py. No lector runtime.",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/spaceDocument"
+    },
+    {
+      "$ref": "#/$defs/bundle"
+    }
+  ],
+  "$defs": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+    },
+    "priority": {
+      "enum": ["critical", "high", "normal", "low"]
+    },
+    "profile": {
+      "enum": ["generic", "gaming", "reading", "learning", "projects", "custom"]
+    },
+    "capability": {
+      "enum": [
+        "parts",
+        "accesses",
+        "resources",
+        "environments",
+        "planning",
+        "agenda",
+        "sessions",
+        "progress",
+        "goals",
+        "customFields"
+      ]
+    },
+    "environment": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "aliases": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "uniqueItems": true
+        },
+        "retired": {
+          "type": "boolean"
+        },
+        "notes": {
+          "type": "string"
+        },
+        "cover": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        }
+      },
+      "required": ["id", "name"]
+    },
+    "method": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "aliases": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "uniqueItems": true
+        },
+        "retired": {
+          "type": "boolean"
+        },
+        "notes": {
+          "type": "string"
+        },
+        "cover": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "displayLabel": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "hideLabel": {
+          "type": "boolean"
+        }
+      },
+      "required": ["id", "name"]
+    },
+    "slot": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "aliases": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "uniqueItems": true
+        },
+        "retired": {
+          "type": "boolean"
+        },
+        "notes": {
+          "type": "string"
+        },
+        "cover": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "startsAt": {
+          "type": "string",
+          "pattern": "^(?:[01][0-9]|2[0-3]):[0-5][0-9]$"
+        },
+        "endsAt": {
+          "type": "string",
+          "pattern": "^(?:[01][0-9]|2[0-3]):[0-5][0-9]$"
+        }
+      },
+      "required": ["id", "name"],
+      "dependentRequired": {
+        "startsAt": ["endsAt"],
+        "endsAt": ["startsAt"]
+      }
+    },
+    "slotProfile": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "slotIds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "uniqueItems": true,
+          "minItems": 1
+        }
+      },
+      "required": ["id", "name", "slotIds"]
+    },
+    "resource": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "aliases": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "uniqueItems": true
+        },
+        "retired": {
+          "type": "boolean"
+        },
+        "notes": {
+          "type": "string"
+        },
+        "cover": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "kind": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "priority": {
+          "$ref": "#/$defs/priority"
+        },
+        "environmentIds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "uniqueItems": true
+        }
+      },
+      "required": ["id", "name", "priority"]
+    },
+    "rule": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "match": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "resourceId": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/id"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "environmentId": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/id"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          "minProperties": 1
+        },
+        "effect": {
+          "enum": ["allow", "deny"]
+        }
+      },
+      "required": ["match", "effect"]
+    },
+    "platformPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "default": {
+          "enum": ["allow", "deny", "unknown"]
+        },
+        "rules": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/rule"
+          }
+        }
+      },
+      "required": ["default"]
+    },
+    "accessPolicy": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "default": {
+          "enum": ["inherit", "allow", "deny", "unknown"]
+        },
+        "rules": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/rule"
+          }
+        }
+      },
+      "required": ["default"]
+    },
+    "platform": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "aliases": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "uniqueItems": true
+        },
+        "retired": {
+          "type": "boolean"
+        },
+        "notes": {
+          "type": "string"
+        },
+        "cover": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "compatibility": {
+          "$ref": "#/$defs/platformPolicy"
+        }
+      },
+      "required": ["id", "name"]
+    },
+    "catalogs": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "resources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/resource"
+          }
+        },
+        "environments": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/environment"
+          }
+        },
+        "platforms": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/platform"
+          }
+        },
+        "accessMethods": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/method"
+          }
+        },
+        "slots": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/slot"
+          }
+        }
+      },
+      "required": ["resources", "environments", "platforms", "accessMethods", "slots"]
+    },
+    "context": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "accessId": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "resourceId": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "environmentId": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "snapshot": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "activityTitle": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "partTitle": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "accessLabel": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "platformName": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "accessMethodName": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "resourceName": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "environmentName": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "slotNames": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "slotId": {
+                "$ref": "#/$defs/id"
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S"
+              }
+            },
+            "required": ["slotId", "label"]
+          }
+        }
+      },
+      "required": ["activityTitle"]
+    },
+    "scope": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "activity"
+            }
+          },
+          "required": ["kind"]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "part"
+            },
+            "partId": {
+              "$ref": "#/$defs/id"
+            }
+          },
+          "required": ["kind", "partId"]
+        }
+      ]
+    },
+    "part": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "kind": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "notes": {
+          "type": "string"
+        },
+        "retired": {
+          "type": "boolean"
+        },
+        "historicalFacts": {
+          "$ref": "#/$defs/historicalFacts"
+        }
+      },
+      "required": ["id", "title"]
+    },
+    "access": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "platformId": {
+          "$ref": "#/$defs/id"
+        },
+        "methodId": {
+          "$ref": "#/$defs/id"
+        },
+        "edition": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "availability": {
+          "enum": ["available", "wanted", "unavailable", "unknown"]
+        },
+        "retired": {
+          "type": "boolean"
+        },
+        "notes": {
+          "type": "string"
+        },
+        "compatibility": {
+          "$ref": "#/$defs/accessPolicy"
+        }
+      },
+      "required": ["id", "availability"]
+    },
+    "measure": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "unit": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "current": {
+          "type": "number",
+          "minimum": 0
+        },
+        "target": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        }
+      },
+      "required": ["unit"],
+      "anyOf": [
+        {
+          "required": ["current"]
+        },
+        {
+          "required": ["target"]
+        }
+      ]
+    },
+    "progress": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "checkpoint": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "measure": {
+          "$ref": "#/$defs/measure"
+        }
+      },
+      "minProperties": 1
+    },
+    "duration": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "minMinutes": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "maxMinutes": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": ["minMinutes", "maxMinutes"]
+    },
+    "recurrence": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "weekday": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 7
+        },
+        "slotId": {
+          "$ref": "#/$defs/id"
+        }
+      },
+      "required": ["weekday", "slotId"]
+    },
+    "exception": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "on": {
+          "type": "string",
+          "format": "date"
+        },
+        "slotId": {
+          "$ref": "#/$defs/id"
+        },
+        "action": {
+          "enum": ["add", "skip"]
+        },
+        "estimate": {
+          "$ref": "#/$defs/duration"
+        },
+        "notes": {
+          "type": "string"
+        }
+      },
+      "required": ["on", "slotId", "action"],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "action": {
+                "const": "skip"
+              }
+            }
+          },
+          "then": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": ["estimate"]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "agenda": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "recurrences": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/recurrence"
+          },
+          "uniqueItems": true
+        },
+        "estimate": {
+          "$ref": "#/$defs/duration"
+        },
+        "exceptions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/exception"
+          }
+        },
+        "notBefore": {
+          "type": "string",
+          "format": "date"
+        }
+      },
+      "required": ["recurrences", "exceptions"]
+    },
+    "segment": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "context": {
+          "$ref": "#/$defs/context"
+        },
+        "snapshot": {
+          "$ref": "#/$defs/snapshot"
+        },
+        "startedOn": {
+          "type": "string",
+          "format": "date"
+        },
+        "endedOn": {
+          "type": "string",
+          "format": "date"
+        }
+      },
+      "required": ["context", "snapshot"]
+    },
+    "result": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "outcome": {
+          "enum": ["finished", "completed", "abandoned"]
+        },
+        "credit": {
+          "enum": ["activity", "part", "none"]
+        }
+      },
+      "required": ["outcome", "credit"],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "outcome": {
+                "const": "abandoned"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "credit": {
+                "const": "none"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "execution": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "scope": {
+          "$ref": "#/$defs/scope"
+        },
+        "state": {
+          "enum": ["planned", "active", "paused", "closed"]
+        },
+        "context": {
+          "$ref": "#/$defs/context"
+        },
+        "previousContexts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/segment"
+          }
+        },
+        "startedOn": {
+          "type": "string",
+          "format": "date"
+        },
+        "contextSince": {
+          "type": "string",
+          "format": "date"
+        },
+        "closedOn": {
+          "type": "string",
+          "format": "date"
+        },
+        "snapshot": {
+          "$ref": "#/$defs/snapshot"
+        },
+        "result": {
+          "$ref": "#/$defs/result"
+        },
+        "progress": {
+          "$ref": "#/$defs/progress"
+        },
+        "notes": {
+          "type": "string"
+        },
+        "agenda": {
+          "$ref": "#/$defs/agenda"
+        }
+      },
+      "required": ["id", "scope", "state", "context", "previousContexts"],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "const": "planned"
+              }
+            }
+          },
+          "then": {
+            "allOf": [
+              {
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": ["startedOn"]
+                    },
+                    {
+                      "required": ["contextSince"]
+                    },
+                    {
+                      "required": ["closedOn"]
+                    },
+                    {
+                      "required": ["snapshot"]
+                    },
+                    {
+                      "required": ["result"]
+                    }
+                  ]
+                }
+              },
+              {
+                "properties": {
+                  "previousContexts": {
+                    "maxItems": 0
+                  }
+                }
+              }
+            ]
+          },
+          "else": {
+            "required": ["snapshot"]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "state": {
+                "const": "closed"
+              }
+            }
+          },
+          "then": {
+            "required": ["result", "snapshot"]
+          },
+          "else": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": ["result"]
+                },
+                {
+                  "required": ["closedOn"]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "scope": {
+                "properties": {
+                  "kind": {
+                    "const": "activity"
+                  }
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "result": {
+                "properties": {
+                  "credit": {
+                    "enum": ["activity", "none"]
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "session": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "executionId": {
+          "$ref": "#/$defs/id"
+        },
+        "on": {
+          "type": "string",
+          "format": "date"
+        },
+        "minutes": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "context": {
+          "$ref": "#/$defs/context"
+        },
+        "snapshot": {
+          "$ref": "#/$defs/snapshot"
+        },
+        "notes": {
+          "type": "string"
+        }
+      },
+      "required": ["id"],
+      "dependentRequired": {
+        "context": ["snapshot"],
+        "snapshot": ["context"]
+      },
+      "anyOf": [
+        {
+          "required": ["on"]
+        },
+        {
+          "required": ["minutes"]
+        },
+        {
+          "required": ["notes"]
+        }
+      ]
+    },
+    "goal": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "done": {
+          "type": "boolean"
+        }
+      },
+      "required": ["id", "title", "done"]
+    },
+    "field": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/id"
+            },
+            "label": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            },
+            "type": {
+              "const": "text"
+            },
+            "value": {
+              "type": "string"
+            }
+          },
+          "required": ["id", "label", "type", "value"]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/id"
+            },
+            "label": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            },
+            "type": {
+              "const": "number"
+            },
+            "value": {
+              "type": "number"
+            }
+          },
+          "required": ["id", "label", "type", "value"]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/id"
+            },
+            "label": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            },
+            "type": {
+              "const": "date"
+            },
+            "value": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          "required": ["id", "label", "type", "value"]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/id"
+            },
+            "label": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            },
+            "type": {
+              "const": "boolean"
+            },
+            "value": {
+              "type": "boolean"
+            }
+          },
+          "required": ["id", "label", "type", "value"]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/id"
+            },
+            "label": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            },
+            "type": {
+              "const": "select"
+            },
+            "value": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            },
+            "options": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S"
+              },
+              "uniqueItems": true,
+              "minItems": 1
+            }
+          },
+          "required": ["id", "label", "type", "value", "options"]
+        }
+      ]
+    },
+    "historicalFacts": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "untrackedCompletions": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "lastUseOn": {
+          "type": "string",
+          "format": "date"
+        },
+        "notes": {
+          "type": "string"
+        }
+      },
+      "minProperties": 1
+    },
+    "activity": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "kind": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "cover": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "priority": {
+          "$ref": "#/$defs/priority"
+        },
+        "availability": {
+          "enum": ["unrestricted", "blocked", "unknown"]
+        },
+        "availableFrom": {
+          "type": "string",
+          "format": "date"
+        },
+        "repeatPreference": {
+          "enum": ["repeat", "later", "stop", "ask"]
+        },
+        "archived": {
+          "type": "boolean"
+        },
+        "favorite": {
+          "type": "boolean"
+        },
+        "private": {
+          "type": "boolean"
+        },
+        "notes": {
+          "type": "string"
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "uniqueItems": true
+        },
+        "dependencyIds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "uniqueItems": true
+        },
+        "parts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/part"
+          }
+        },
+        "accesses": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/access"
+          }
+        },
+        "executions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/execution"
+          }
+        },
+        "sessions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/session"
+          }
+        },
+        "progress": {
+          "$ref": "#/$defs/progress"
+        },
+        "historicalFacts": {
+          "$ref": "#/$defs/historicalFacts"
+        },
+        "goals": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/goal"
+          }
+        },
+        "customFields": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/field"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "priority",
+        "availability",
+        "parts",
+        "accesses",
+        "executions",
+        "sessions"
+      ]
+    },
+    "assignment": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "mode": {
+          "enum": ["auto", "fixed"]
+        },
+        "context": {
+          "$ref": "#/$defs/context"
+        }
+      },
+      "required": ["mode"],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "mode": {
+                "const": "fixed"
+              }
+            }
+          },
+          "then": {
+            "required": ["context"],
+            "properties": {
+              "context": {
+                "anyOf": [
+                  {
+                    "required": ["accessId"],
+                    "properties": {
+                      "accessId": {
+                        "$ref": "#/$defs/id"
+                      }
+                    }
+                  },
+                  {
+                    "required": ["resourceId"],
+                    "properties": {
+                      "resourceId": {
+                        "$ref": "#/$defs/id"
+                      }
+                    }
+                  },
+                  {
+                    "required": ["environmentId"],
+                    "properties": {
+                      "environmentId": {
+                        "$ref": "#/$defs/id"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    "queueEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "activityId": {
+          "$ref": "#/$defs/id"
+        },
+        "intent": {
+          "enum": ["next", "repeat", "later", "wishlist", "undecided"]
+        },
+        "pinned": {
+          "type": "boolean"
+        },
+        "assignment": {
+          "$ref": "#/$defs/assignment"
+        },
+        "preferredSlotId": {
+          "$ref": "#/$defs/id"
+        },
+        "deferredUntil": {
+          "type": "string",
+          "format": "date"
+        },
+        "notes": {
+          "type": "string"
+        }
+      },
+      "required": ["activityId", "intent"]
+    },
+    "planning": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "queue": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/queueEntry"
+          }
+        }
+      },
+      "required": ["queue"]
+    },
+    "periodGoal": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "period": {
+          "type": "string",
+          "pattern": "^\\d{4}(?:-(?:0[1-9]|1[0-2]))?$"
+        },
+        "metric": {
+          "enum": ["minutes", "sessions", "completed"]
+        },
+        "target": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": ["id", "period", "metric", "target"]
+    },
+    "palette": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "background": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "container": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "sidebar": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "panel": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "panelAlt": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "border": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "text": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "muted": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "primary": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "accent": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "success": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "warning": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "danger": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        }
+      },
+      "minProperties": 1
+    },
+    "savedTheme": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "colors": {
+          "$ref": "#/$defs/palette"
+        }
+      },
+      "required": ["id", "name", "colors"]
+    },
+    "appearance": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "theme": {
+          "enum": ["system", "midnight", "graphite", "forest", "light", "custom"]
+        },
+        "customColors": {
+          "$ref": "#/$defs/palette"
+        },
+        "savedThemes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/savedTheme"
+          }
+        },
+        "activeSavedThemeId": {
+          "$ref": "#/$defs/id"
+        },
+        "fontScale": {
+          "type": "number",
+          "minimum": 0.75,
+          "maximum": 2
+        },
+        "density": {
+          "enum": ["comfortable", "compact"]
+        },
+        "motion": {
+          "enum": ["system", "reduced"]
+        }
+      }
+    },
+    "priorityDisplay": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "critical": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "label": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            },
+            "description": {
+              "type": "string"
+            },
+            "color": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            }
+          },
+          "required": ["label"]
+        },
+        "high": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "label": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            },
+            "description": {
+              "type": "string"
+            },
+            "color": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            }
+          },
+          "required": ["label"]
+        },
+        "normal": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "label": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            },
+            "description": {
+              "type": "string"
+            },
+            "color": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            }
+          },
+          "required": ["label"]
+        },
+        "low": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "label": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            },
+            "description": {
+              "type": "string"
+            },
+            "color": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{6}$"
+            }
+          },
+          "required": ["label"]
+        }
+      }
+    },
+    "vocabulary": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "activity": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "activities": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "collection": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "access": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "accesses": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "platform": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "platforms": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "accessMethod": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "resource": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "resources": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "environment": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "environments": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "execution": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "executions": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "repetition": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "repetitions": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "part": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "parts": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "mission": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "missions": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "statusPending": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "statusActive": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "statusSecondary": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "statusRepeating": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "statusPaused": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "statusFinished": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "statusCompleted": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "statusAbandoned": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        }
+      }
+    },
+    "filter": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "query": {
+          "type": "string"
+        },
+        "tag": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "state": {
+          "enum": ["pending", "planned", "active", "paused", "closed", "credited"]
+        },
+        "intent": {
+          "enum": ["next", "repeat", "later", "wishlist", "undecided"]
+        },
+        "priority": {
+          "$ref": "#/$defs/priority"
+        },
+        "platformId": {
+          "$ref": "#/$defs/id"
+        },
+        "resourceId": {
+          "$ref": "#/$defs/id"
+        },
+        "environmentId": {
+          "$ref": "#/$defs/id"
+        },
+        "partQuery": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "favoriteOnly": {
+          "type": "boolean"
+        },
+        "includeArchived": {
+          "type": "boolean"
+        },
+        "includePrivate": {
+          "type": "boolean"
+        },
+        "dateFrom": {
+          "type": "string",
+          "format": "date"
+        },
+        "dateTo": {
+          "type": "string",
+          "format": "date"
+        },
+        "eligibility": {
+          "enum": ["ready", "blocked", "unknown"]
+        },
+        "availability": {
+          "enum": ["ready", "future", "blocked", "unknown"]
+        }
+      }
+    },
+    "savedView": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "area": {
+          "enum": ["library", "queue", "history"]
+        },
+        "filters": {
+          "$ref": "#/$defs/filter"
+        },
+        "sort": {
+          "enum": ["title", "priority", "recent", "pending-title", "manual", "date"]
+        }
+      },
+      "required": ["id", "name", "area", "filters"]
+    },
+    "accessPreset": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "access": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "label": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            },
+            "platformId": {
+              "$ref": "#/$defs/id"
+            },
+            "methodId": {
+              "$ref": "#/$defs/id"
+            },
+            "edition": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            },
+            "availability": {
+              "enum": ["available", "wanted", "unavailable", "unknown"]
+            },
+            "notes": {
+              "type": "string"
+            },
+            "compatibility": {
+              "$ref": "#/$defs/accessPolicy"
+            }
+          },
+          "required": ["availability"]
+        }
+      },
+      "required": ["id", "name", "access"]
+    },
+    "activityPreset": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "kind": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "priority": {
+          "$ref": "#/$defs/priority"
+        },
+        "notes": {
+          "type": "string"
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "\\S"
+          },
+          "uniqueItems": true
+        },
+        "parts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S"
+              },
+              "kind": {
+                "type": "string",
+                "minLength": 1,
+                "pattern": "\\S"
+              },
+              "notes": {
+                "type": "string"
+              }
+            },
+            "required": ["title"]
+          }
+        },
+        "accessPresetIds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          },
+          "uniqueItems": true
+        }
+      },
+      "required": ["id", "name"]
+    },
+    "agendaPreset": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "agenda": {
+          "$ref": "#/$defs/agenda"
+        },
+        "notes": {
+          "type": "string"
+        }
+      },
+      "required": ["id", "name", "agenda"]
+    },
+    "presets": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "activities": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/activityPreset"
+          }
+        },
+        "accesses": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/accessPreset"
+          }
+        },
+        "agendas": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/agendaPreset"
+          }
+        }
+      }
+    },
+    "planSettings": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "slotProfiles": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/slotProfile"
+          }
+        },
+        "preferredSlotProfileId": {
+          "$ref": "#/$defs/id"
+        },
+        "weekStartsOn": {
+          "enum": [1, 7]
+        },
+        "scheduleWeeks": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 52
+        },
+        "recommendationCount": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "deferPosition": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "weights": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "activityPriority": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 3
+            },
+            "manualOrder": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 3
+            },
+            "resourceRecency": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 3
+            },
+            "resourcePriority": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 3
+            },
+            "resourceBusy": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 3
+            },
+            "diversity": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 3
+            }
+          }
+        },
+        "rulesNotes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "autoSuggestNext": {
+          "type": "boolean"
+        }
+      }
+    },
+    "settings": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "profile": {
+          "$ref": "#/$defs/profile"
+        },
+        "capabilities": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/capability"
+          },
+          "uniqueItems": true
+        },
+        "vocabulary": {
+          "$ref": "#/$defs/vocabulary"
+        },
+        "priorityDisplay": {
+          "$ref": "#/$defs/priorityDisplay"
+        },
+        "hidePrivateByDefault": {
+          "type": "boolean"
+        },
+        "appearance": {
+          "$ref": "#/$defs/appearance"
+        },
+        "planning": {
+          "$ref": "#/$defs/planSettings"
+        },
+        "savedViews": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/savedView"
+          }
+        },
+        "presets": {
+          "$ref": "#/$defs/presets"
+        },
+        "periodGoals": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/periodGoal"
+          }
+        },
+        "dashboardModules": {
+          "type": "array",
+          "items": {
+            "enum": ["metrics", "missions", "today", "rotation", "resources", "log"]
+          },
+          "uniqueItems": true
+        },
+        "showTooltips": {
+          "type": "boolean"
+        }
+      },
+      "required": ["profile", "capabilities"]
+    },
+    "event": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "kind": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "activityId": {
+          "$ref": "#/$defs/id"
+        },
+        "executionId": {
+          "$ref": "#/$defs/id"
+        }
+      },
+      "required": ["id", "kind", "description"]
+    },
+    "space": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "notes": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string"
+        },
+        "archived": {
+          "type": "boolean"
+        }
+      },
+      "required": ["id", "name"]
+    },
+    "spaceDocument": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "format": {
+          "const": "backlog-quest-space"
+        },
+        "schemaVersion": {
+          "const": 6
+        },
+        "space": {
+          "$ref": "#/$defs/space"
+        },
+        "settings": {
+          "$ref": "#/$defs/settings"
+        },
+        "catalogs": {
+          "$ref": "#/$defs/catalogs"
+        },
+        "activities": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/activity"
+          }
+        },
+        "planning": {
+          "$ref": "#/$defs/planning"
+        },
+        "events": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/event"
+          }
+        }
+      },
+      "required": [
+        "format",
+        "schemaVersion",
+        "space",
+        "settings",
+        "catalogs",
+        "activities",
+        "planning",
+        "events"
+      ]
+    },
+    "bundle": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "format": {
+          "const": "backlog-quest-bundle"
+        },
+        "schemaVersion": {
+          "const": 6
+        },
+        "spaces": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/spaceDocument"
+          },
+          "minItems": 1
+        },
+        "exportedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["format", "schemaVersion", "spaces"]
+    }
+  }
+}

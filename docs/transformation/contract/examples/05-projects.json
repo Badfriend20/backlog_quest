@@ -1,0 +1,92 @@
+{
+  "format": "backlog-quest-space",
+  "schemaVersion": 6,
+  "space": {
+    "id": "space-projects",
+    "name": "Proyectos ficticios"
+  },
+  "settings": {
+    "profile": "projects",
+    "capabilities": ["parts", "resources", "progress", "customFields", "goals", "planning"]
+  },
+  "catalogs": {
+    "resources": [
+      {
+        "id": "r-desk",
+        "name": "Mesa de trabajo",
+        "priority": "normal",
+        "environmentIds": []
+      }
+    ],
+    "environments": [],
+    "platforms": [],
+    "accessMethods": [],
+    "slots": []
+  },
+  "activities": [
+    {
+      "id": "a-project",
+      "title": "Construir maqueta",
+      "priority": "normal",
+      "availability": "unrestricted",
+      "parts": [
+        {
+          "id": "p-blueprint",
+          "title": "Diseño"
+        }
+      ],
+      "accesses": [],
+      "executions": [
+        {
+          "id": "x-project",
+          "scope": {
+            "kind": "activity"
+          },
+          "state": "paused",
+          "context": {
+            "resourceId": "r-desk",
+            "environmentId": null
+          },
+          "previousContexts": [],
+          "snapshot": {
+            "activityTitle": "Construir maqueta",
+            "resourceName": "Mesa de trabajo"
+          }
+        }
+      ],
+      "sessions": [],
+      "customFields": [
+        {
+          "id": "field-size",
+          "label": "Escala",
+          "type": "select",
+          "value": "1:24",
+          "options": ["1:24", "1:12"]
+        },
+        {
+          "id": "field-budget",
+          "label": "Presupuesto",
+          "type": "number",
+          "value": 200
+        }
+      ],
+      "progress": {
+        "measure": {
+          "unit": "piezas",
+          "current": 3,
+          "target": 10
+        }
+      }
+    }
+  ],
+  "planning": {
+    "queue": [
+      {
+        "activityId": "a-project",
+        "intent": "later",
+        "deferredUntil": "2027-01-03"
+      }
+    ]
+  },
+  "events": []
+}

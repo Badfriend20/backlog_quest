@@ -4,7 +4,7 @@
 **Rama de trabajo y fuente de verdad del avance:** `transformation/v5`.
 La versión actual permanece en `main` y GitHub Pages hasta el corte del bloque 6.
 El 5.0 es el objetivo de producto, no una versión publicada; la siguiente versión
-de documento se decidirá en el bloque 1 (v6 es el candidato natural).
+de documento objetivo es schema v6 (especificado en B1, no implementado).
 
 ## Retomar en cualquier conversación
 
@@ -34,8 +34,19 @@ de documento se decidirá en el bloque 1 (v6 es el candidato natural).
 | [ROADMAP.md](ROADMAP.md)                           | Bloques 0–6, tareas, dependencias y criterios de salida                                    |
 | [PROGRESS.md](PROGRESS.md)                         | Registro vivo, checkpoint y siguiente tarea accionable                                     |
 
-A partir del bloque 1 se incorporarán DOMAIN_MODEL.md y DATA_SCHEMA.md; del bloque 2,
-USER_FLOWS.md y DESIGN_SYSTEM.md; del bloque 3, ARCHITECTURE.md y los contratos técnicos.
+Documentos nuevos de B1, fuente autoritativa de dominio y datos:
+
+| Documento                                             | Función                                                                                   |
+| ----------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| [DOMAIN_MODEL.md](DOMAIN_MODEL.md)                    | Lenguaje, identidad, estados, reglas, perfiles y operaciones                              |
+| [DATA_SCHEMA.md](DATA_SCHEMA.md)                      | Contrato JSON v6, opcionalidad, portabilidad y campos                                     |
+| [COMMANDS.md](COMMANDS.md)                            | Comandos, garantías transaccionales, errores e invariantes                                |
+| [CONVERSION_MAP.md](CONVERSION_MAP.md)                | Mapa conceptual v5→v6, no migrador                                                        |
+| [space-v6.schema.json](contract/space-v6.schema.json) | Esquema verificable, 11 ejemplos sintéticos en contract/examples                          |
+| [verify_contract.py](contract/verify_contract.py)     | Comprobación estructural y semántica de ejemplos y contraejemplos (Python 3 + jsonschema) |
+
+Del bloque 2 se incorporarán USER_FLOWS.md y DESIGN_SYSTEM.md; del bloque 3,
+ARCHITECTURE.md y los contratos técnicos de runtime.
 No crear archivos vacíos para aparentar avance.
 
 Los documentos existentes en `docs/`, las pruebas y el código de 4.0.6 son evidencia

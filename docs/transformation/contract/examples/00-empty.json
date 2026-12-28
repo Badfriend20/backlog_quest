@@ -1,0 +1,24 @@
+{
+  "format": "backlog-quest-space",
+  "schemaVersion": 6,
+  "space": {
+    "id": "space-empty",
+    "name": "Espacio vacío"
+  },
+  "settings": {
+    "profile": "generic",
+    "capabilities": []
+  },
+  "catalogs": {
+    "resources": [],
+    "environments": [],
+    "platforms": [],
+    "accessMethods": [],
+    "slots": []
+  },
+  "activities": [],
+  "planning": {
+    "queue": []
+  },
+  "events": []
+}

@@ -1,0 +1,98 @@
+{
+  "format": "backlog-quest-space",
+  "schemaVersion": 6,
+  "space": {
+    "id": "space-books",
+    "name": "Lectura ficticia"
+  },
+  "settings": {
+    "profile": "reading",
+    "capabilities": ["accesses", "progress", "sessions", "planning"]
+  },
+  "catalogs": {
+    "resources": [],
+    "environments": [],
+    "platforms": [
+      {
+        "id": "p-paper",
+        "name": "Edición física",
+        "compatibility": {
+          "default": "deny",
+          "rules": [
+            {
+              "effect": "allow",
+              "match": {
+                "resourceId": null,
+                "environmentId": null
+              }
+            }
+          ]
+        }
+      }
+    ],
+    "accessMethods": [
+      {
+        "id": "m-loan",
+        "name": "Préstamo"
+      }
+    ],
+    "slots": []
+  },
+  "activities": [
+    {
+      "id": "a-book",
+      "title": "El jardín imaginario",
+      "priority": "normal",
+      "availability": "unrestricted",
+      "parts": [],
+      "accesses": [
+        {
+          "id": "a-paper",
+          "availability": "available",
+          "platformId": "p-paper",
+          "methodId": "m-loan"
+        }
+      ],
+      "executions": [
+        {
+          "id": "x-reading",
+          "scope": {
+            "kind": "activity"
+          },
+          "state": "active",
+          "context": {
+            "accessId": "a-paper",
+            "resourceId": null,
+            "environmentId": null
+          },
+          "previousContexts": [],
+          "startedOn": "2026-12-10",
+          "snapshot": {
+            "activityTitle": "El jardín imaginario",
+            "platformName": "Edición física",
+            "accessMethodName": "Préstamo"
+          },
+          "progress": {
+            "measure": {
+              "unit": "páginas",
+              "current": 42,
+              "target": 180
+            }
+          }
+        }
+      ],
+      "sessions": [
+        {
+          "id": "s-read",
+          "executionId": "x-reading",
+          "on": "2026-12-11",
+          "minutes": 22
+        }
+      ]
+    }
+  ],
+  "planning": {
+    "queue": []
+  },
+  "events": []
+}

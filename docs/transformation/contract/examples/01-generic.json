@@ -1,0 +1,64 @@
+{
+  "format": "backlog-quest-space",
+  "schemaVersion": 6,
+  "space": {
+    "id": "space-generic",
+    "name": "Genérico"
+  },
+  "settings": {
+    "profile": "generic",
+    "capabilities": ["planning"]
+  },
+  "catalogs": {
+    "resources": [],
+    "environments": [],
+    "platforms": [],
+    "accessMethods": [],
+    "slots": []
+  },
+  "activities": [
+    {
+      "id": "a-docs",
+      "title": "Organizar documentos",
+      "priority": "normal",
+      "availability": "unrestricted",
+      "parts": [],
+      "accesses": [],
+      "executions": [
+        {
+          "id": "x-docs",
+          "scope": {
+            "kind": "activity"
+          },
+          "state": "active",
+          "context": {},
+          "previousContexts": [],
+          "snapshot": {
+            "activityTitle": "Organizar documentos"
+          },
+          "startedOn": "2026-12-01"
+        }
+      ],
+      "sessions": []
+    },
+    {
+      "id": "a-later",
+      "title": "Preparar materiales",
+      "priority": "normal",
+      "availability": "unrestricted",
+      "parts": [],
+      "accesses": [],
+      "executions": [],
+      "sessions": []
+    }
+  ],
+  "planning": {
+    "queue": [
+      {
+        "activityId": "a-later",
+        "intent": "next"
+      }
+    ]
+  },
+  "events": []
+}
