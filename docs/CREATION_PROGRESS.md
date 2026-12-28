@@ -1,7 +1,7 @@
 # Seguimiento de la refactorización de creación
 
 **Rama de trabajo histórica:** `refactor/creation-domain`. **Base anterior:** `ea8094e7`.
-**Versión publicada y verificada:** 4.0.3, documento de espacio v5 (corte original 4.0.0). Este checkpoint acompaña el corte
+**Versión publicada y verificada:** 4.0.4, documento de espacio v5 (corte original 4.0.0). Este checkpoint acompaña el corte
 a main; la rama de refactorización no es un fork permanente.
 
 | Bloque                                  | Estado                       | Alcance                                                                                                       |
@@ -32,7 +32,11 @@ volver a automático. Chromium
 [52216460823](https://github.com/Badfriend20/backlog_quest/actions/runs/52216460823)
 aprobado (ocho grupos, incluidas regresiones móviles y accesibilidad; la fase 5
 verifica edición individual y por grupo manteniendo posiciones y recorridos).
-Integración a main y comprobación de Pages pendientes.
+Integrado a main en `de3da24e26f9dddc8971118707aaa769356a8434`. Despliegue
+[52216996236](https://github.com/Badfriend20/backlog_quest/actions/runs/52216996236) aprobado.
+Comprobación directa: version.json 4.0.4/esquema 5 y HTML idéntico al build local
+con `assets/index-I5QRsO6W.js`. Falta únicamente aceptación física de Alberto.
+Este checkpoint final solo modifica documentación.
 
 ## Consistencia visual de chips — 25-12-2026 (4.0.3)
 
