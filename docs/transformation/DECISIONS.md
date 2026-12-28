@@ -138,3 +138,12 @@ aceptación física.
   y overrides; contraste mínimo 4.5:1 para texto/señales y 3:1 acción principal,
   derivación de color de texto/borde de control. Fallback seguro conserva una
   paleta importada incompatible. CRUD avanzado y comprobación física B6.
+
+- D44 (cierre B4): gate final 52390078186 y 85/85 tests verificados, 13 capturas
+  B4 revisadas. B4.01–06 cerrados únicamente a alcance técnico. La lista,
+  preferencias/rotación, objetivos por periodo, agenda y terminología de plan
+  quedan en B5, incluido pulido de feedback para vocabulario custom.
+  Exportación parcial, revisión de CRUD avanzado de plantillas/temas,
+  conversión puntual, actualización y aceptación física se mantienen en B6.
+  No se publica a main, no se retoma compatibilidad automática ni se infieren
+  identidades de recursos reales.

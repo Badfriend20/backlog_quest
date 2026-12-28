@@ -92,18 +92,29 @@ Base remota bfa974b: segundo CI **52386748702 aprobado**. Se amplía B4.05:
   commit asíncrono de IDB. Se desactiva el control durante guardado; se espera
   confirmación, estado checked y exportación. Segundo intento 52389147008 llegó a personalización del sexto perfil tras
   verificar checklist persistido/exportado. Se detuvo en etiqueta del campo
-  Colección, que decía Biblioteca: corregida y nuevo intento pendiente.
+  Colección, que decía Biblioteca: corregida. Tercer intento 52390078186 aprobado.
 
-## Pendientes explícitos antes del cierre
+## Cierre técnico B4.05–06
 
-- B4.06: ejecutar gate final y revisar capturas; confirmar las rutas nuevas y no
-  declarar aprobados escenarios que dependen de agenda/plan/rotación, pruebas
-  físicas o conversión (B5/B6). Actualizar evidencia en ACCEPTANCE.
-- B4.05: validar recorridos de perfiles y extensiones implementadas, sin exigir
-  CRUD avanzado de plantillas/temas (D31/F15/F56) ni aplicar términos de planes
-  inexistentes. Objetivos de periodo, agenda y disposición de cola son B5.
-- Contexto previsto y corrección histórica ya distinguidos; preferencia de
-  asignación futura se desarrolla en B5, no se duplican recorridos para ello.
-- No se ha decidido identidad de ninguna Ally. El usuario la confirma al fusionar.
-  No hay conversión automática ni cambio de schemaVersion. Corte y respaldo
-  real solamente B6.
+- CI [52390078186](https://github.com/Badfriend20/backlog_quest/actions/runs/52390078186)
+  sobre `267788532a01876f9c192612909d071862b7bd1c`: 85/85 tests, lint, arquitectura,
+  tipos, build/PWA, prototipo autónomo y gates B2/B3/B4 aprobados.
+- Evidencia 18090845428, artefacto `v5-browser-evidence`: 13 capturas B4
+  revisadas, incluidas lectura, checklist aprendizaje y biblioteca custom a 384 px.
+  Verificación real de seis perfiles vacíos, alta sin recursos inventados, lectura
+  cerrada, módulo/sesión/checklist persistido e incluido en export, vocabulario
+  y capacidades, rechazo de contraste inseguro, aplicación de tema válido,
+  campo numérico, plantilla sin ejecuciones, privacidad, vista guardada y
+  aislamiento tras cambiar de espacio. Gate también regresó creación contextual,
+  ejecución, compatibilidad y fusión/impacto sintético de 85 referencias.
+- Se cierra B4 en su alcance: no equivale a completar los AC que dependen de
+  planificación o datos reales. Los nombres de entidades/colección en la
+  confirmación de alta no siempre concuerdan con el vocabulario personalizado
+  (ej. «Tarea agregado a la biblioteca»); registrar pulido de mensajes B5.
+- B5: objetivos de periodo, agenda, disposición de cola, asignación automática/fija,
+  ranking y deuda de uso, vocabulario de planificación. Rutas previstas e
+  historial corregido ya distinguidos.
+- B6: pruebas físicas, exportación parcial, prueba de actualización, conversión
+  puntual y revisión del alcance CRUD avanzado de plantillas/temas (D31/F15/F56).
+  No decidir identidad de ninguna Ally sin confirmación. Main y respaldo real
+  intactos; no compatibilidad automática ni cambio de schemaVersion.

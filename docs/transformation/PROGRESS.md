@@ -4,22 +4,22 @@
 **Rama autoritativa para continuar:** `transformation/v5`.
 **Base funcional estable:** 4.0.6, `e9a49e9c44f000a3aa6c3e86f45f2f70adac89cb`.
 **Versión objetivo:** app 5.0, contrato v6 en runtime aislado 5.0.0-alpha.4.
-**Estado actual:** B0–B2 cerrados en diseño; B3 cerrado a su alcance técnico; B4 en implementación y verificación.
-Gate visual real B2/B3 y gate inicial B4 en CI aprobados y capturas revisadas; aceptación física en B6.
-29 de 43 tareas cerradas a nivel de implementación técnica (B4.01–04); B4.05–06 en verificación. No se declara cerrado el bloque completo.
+**Estado actual:** B0–B2 cerrados en diseño; B3 cerrado a su alcance técnico; B4 cerrado a su alcance técnico; B5 pendiente.
+Gates reales B2/B3/B4 en CI aprobados y capturas revisadas; aceptación física en B6.
+31 de 43 tareas cerradas en sus respectivos alcances (72%); B4.01–06 cerradas a nivel técnico. B5 y B6 pendientes.
 Runtime nuevo en v5/, independiente de src y dist; main sigue sirviendo 4.0.6.
 
 ## Resumen por fase
 
-| Bloque                 | Estado            | Alcance                                                                        | Salida pendiente                                                               |
-| ---------------------- | ----------------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------ |
-| B0 Producto            | Cerrado           | Inventario, problemas, decisiones, roadmap, aceptación y continuidad           | Ninguna                                                                        |
-| B1 Dominio y JSON      | Cerrado           | Modelo, estados, esquema v6, comandos, invariantes, mapa de conversión; Q01–06 | Ninguna a nivel de especificación; implementación pendiente                    |
-| B2 UX y sistema visual | Cerrado en diseño | Auditoría, UX-01–07, tokens, prototipo y Q07–08                                | Gate real B3 aprobado; aceptación física B6                                    |
-| B3 Base nueva          | Cerrado técnico   | Runtime, transacciones, UI, espacios, JSON, PWA, CI; Q09                       | Aceptación física/actualización entre releases B6; tema custom B4–6            |
-| B4 Núcleo              | En verificación   | Biblioteca, relaciones/catálogos, ejecuciones, historial                       | AC de creación y relaciones aprobados, operaciones en lote                     |
-| B5 Planificación       | Pendiente         | Lista, asignación, rotación, agenda, Inicio; Q10                               | AC de planificación/ranking, regresión y extensiones resueltas                 |
-| B6 Corte               | Pendiente         | último respaldo, conversión puntual, aceptación/publicación y rollback; Q11–12 | Informe privado, evidencia CI/navegador, versión publicada y aceptación física |
+| Bloque                 | Estado            | Alcance                                                                           | Salida pendiente                                                               |
+| ---------------------- | ----------------- | --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| B0 Producto            | Cerrado           | Inventario, problemas, decisiones, roadmap, aceptación y continuidad              | Ninguna                                                                        |
+| B1 Dominio y JSON      | Cerrado           | Modelo, estados, esquema v6, comandos, invariantes, mapa de conversión; Q01–06    | Ninguna a nivel de especificación; implementación pendiente                    |
+| B2 UX y sistema visual | Cerrado en diseño | Auditoría, UX-01–07, tokens, prototipo y Q07–08                                   | Gate real B3 aprobado; aceptación física B6                                    |
+| B3 Base nueva          | Cerrado técnico   | Runtime, transacciones, UI, espacios, JSON, PWA, CI; Q09                          | Aceptación física/actualización entre releases B6; tema custom B4–6            |
+| B4 Núcleo              | Cerrado técnico   | Biblioteca, relaciones/catálogos, ejecuciones, historial y extensiones por perfil | Gate final aprobado; agenda, ranking y aceptación B5/B6                        |
+| B5 Planificación       | Pendiente         | Lista, asignación, rotación, agenda, Inicio; Q10                                  | AC de planificación/ranking, regresión y extensiones resueltas                 |
+| B6 Corte               | Pendiente         | último respaldo, conversión puntual, aceptación/publicación y rollback; Q11–12    | Informe privado, evidencia CI/navegador, versión publicada y aceptación física |
 
 ## B0 — subtareas
 
@@ -165,7 +165,7 @@ de identidad física o compatibilidades ambiguas.
   los temas y actualización entre releases en B6. Axe solo grid/claro probado;
   no prometer WCAG completa. Los AC que abarcan B4–B6 siguen parciales.
 
-## B4 — checkpoint de implementación
+## B4 — checkpoint de cierre técnico
 
 - Base verificada: `937670342eda9af8b1f63dcbc9a3b404aeba640f` en transformation/v5.
   Main permanece en 4.0.6 y no se consulta ni modifica el respaldo real.
@@ -176,9 +176,7 @@ de identidad física o compatibilidades ambiguas.
   contexto previsto diferenciado, acceso histórico retirado y feedback con
   color correcto. Segundo gate 52386748702 aprobado sobre bfa974b.
 - [B4_CORE.md](B4_CORE.md) detalla archivos, operaciones, límites, evidencia
-  y lista de pendientes específicos. B4.05 y B4.06 siguen abiertos por los
-  casos de perfiles/extensiones y revisión completa. Se registra avance
-  incremental para no perder código.
+  y límites de extensiones. B4.05–06 cerrados mediante el gate final descrito abajo.
 - B4.05 refinado desde bfa974b: vocabulario de seis perfiles y overrides,
   formularios de plantillas, editor de paletas y bloqueo de contrastes inseguros.
   85/85 pruebas + lint, arquitectura, tipos, build/PWA aprobados localmente.
@@ -189,10 +187,21 @@ de identidad física o compatibilidades ambiguas.
   Revisada captura de perfil lectura y corregidos términos visibles.
   CI 52389147008 verificó creación de los seis perfiles, lectura, módulo,
   sesión y checklist persistido/exportado. Falló selector de campo Colección
-  (etiquetado Biblioteca); corregida etiqueta explícita. Nuevo intento pendiente.
-- Próximo paso exacto: **B4.06, comprobar CI del refinamiento, revisar capturas,
-  cerrar B4.05–06 solo con evidencia y documentar límites antes de B5**.
-  No promover a main, no migrar datos ni inferir identidad física.
+  (etiquetado Biblioteca); corregida etiqueta explícita.
+- **Cierre B4.05–06:** CI [52390078186](https://github.com/Badfriend20/backlog_quest/actions/runs/52390078186)
+  aprobado sobre `267788532a01876f9c192612909d071862b7bd1c`: suite 85/85,
+  build/PWA, prototipo y gates reales B2/B3/B4. Artefacto 18090845428:
+  13 capturas B4 revisadas (10 recorridos responsive y 3 de perfiles/extensiones).
+  Creación de seis perfiles, lectura sin equipos, módulo/sesión/checklist,
+  vocabulario, tema y contraste, campos, plantilla sin historia, privacidad,
+  filtros, exportación e aislamiento verificados. El mensaje de alta en perfil
+  custom aún conserva género/colección literal (p. ej. «Tarea agregado a la
+  biblioteca»); pulir feedback al refinar etiquetas B5. No obstaculiza guardar.
+- Próximo paso exacto: **B5.01–06, comenzando B5.01** (intención/Lista,
+  prioridad compartida, posición/pin y selección). Leer ROADMAP B5, DOMAIN_MODEL
+  planificación, COMMANDS, USER_FLOWS UX-06, ACCEPTANCE AC-17–19/29/30 y
+  DECISIONS Q10. Separar asignación/rotación de prioridad; resolver Q10 antes
+  de implementar ranking. No promover a main, no migrar datos ni inferir identidad física.
 
 ## Riesgos y pendientes transversales
 

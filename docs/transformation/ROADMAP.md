@@ -131,10 +131,9 @@ Salida: base nueva ejecutable, aislada, transaccional, visualmente coherente, ro
 con ejemplos nuevos y fallos comprobados. AC-01–03,16,20–26 parciales o aprobados
 según alcance. Runtime y CI existentes de 4.0.6 no son evidencia de la nueva app.
 
-## B4 · Núcleo funcional y relaciones (en implementación/verificación)
+## B4 · Núcleo funcional y relaciones (cerrado técnico)
 
-Checkpoint y pendientes: [B4_CORE.md](B4_CORE.md). B4.01–04 cerrados en implementación técnica y recorrido inicial; B4.05–06
-siguen abiertos hasta completar verificación y los límites de extensiones.
+Checkpoint y límites: [B4_CORE.md](B4_CORE.md). B4.01–06 cerrados a su alcance técnico, CI final 52390078186 aprobado y evidencia revisada. AC transversales y UX física conservan sus pendientes en B5/B6.
 
 - [x] B4.01 Biblioteca y detalle único: alta/edición, portadas, metadatos, filtros,
       grid/lista, prioridad, privacidad, archivo, dependencias, selección/duplicación.
@@ -147,10 +146,10 @@ siguen abiertos hasta completar verificación y los límites de extensiones.
 - [x] B4.04 Ejecuciones canónicas: iniciar, continuar, planificar, registrar pasado, cambios
       de contexto, transiciones, resultado/scope, deshacer y feedback. Vistas de en curso,
       historial y métricas derivadas, medidas y sesiones según alcance decidido.
-- [ ] B4.05 Funciones de extensión acordadas en D15/Q07 y datos existentes. Pruebas
+- [x] B4.05 Funciones de extensión acordadas en D15/Q07 y datos existentes. Pruebas
       desde espacios vacíos de perfiles, fixture grande; validar copia/portabilidad,
       privacidad y coherencia visual sin repetir pantallas/acciones.
-- [ ] B4.06 Criterios AC-01–16, AC-20–26 y AC-30 pertinente; no pasar B5 con un vínculo o
+- [x] B4.06 Criterios AC-01–16, AC-20–26 y AC-30 pertinente; no pasar B5 con un vínculo o
       ejecución canónica defectuosos. Registrar límites/criterios pendientes.
 
 ## B5 · Planificación, prioridades y rotación

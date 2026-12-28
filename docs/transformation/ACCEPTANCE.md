@@ -138,6 +138,26 @@ vista guardada y exportación. Primer run 52388171347: 85/85, B2/B3 correctos, B
 casilla asíncrona en aprendizaje. Lectura y alta de sesión real alcanzadas;
 corregida espera del commit y control busy. Run 52389147008 verificó los
 seis perfiles, lectura, módulo, sesión y checklist. Se detuvo en etiqueta
-Colección (Biblioteca); corregida etiqueta, gate de reintento pendiente.
+Colección (Biblioteca); corregida etiqueta, reintento aprobado.
 AC-17–19/29, objetivos de periodo y agenda B5, exportación parcial y prueba física
 B6; no confundir con aprobación integral de AC-22/25/30.
+
+## Cierre técnico B4 · evidencia final
+
+CI [52390078186](https://github.com/Badfriend20/backlog_quest/actions/runs/52390078186)
+sobre 2677885, aprobado íntegro, con 85/85 pruebas, gate real B2/B3/B4 y
+13 capturas B4 revisadas (artefacto 18090845428). Los intentos anteriores quedan
+como registro de defectos corregidos, no como gate vigente.
+
+| Criterios    | Evidencia B4                                                                                                                                            | Pendiente fuera del alcance                                                       |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| AC-01–05, 16 | Alta mínima y contextual, seis perfiles, relaciones opcionales, validación y drafts; overrides sin cambio del dominio                                   | Aceptación física B6                                                              |
+| AC-06–09     | Ejecuciones y estados, contexto, corrección/transición, historia, scope/crédito                                                                         | Agenda/planificación no iniciada B5; datos reales B6                              |
+| AC-10–15     | Compatibilidad por contexto, excepciones y operaciones transaccionales, preview y fusión de 85 referencias futuras sintéticas + estructural e histórica | Preferencias/ranking de lista B5; identidades reales B6                           |
+| AC-20–22     | Evidencia visual responsive de B2/B3/B4, tema custom y contraste validado                                                                               | Lista/Plan/Inicio B5; teclado/táctil físico B6 y pulido de textos de confirmación |
+| AC-23–26     | Seis espacios aislados, privacidad local, export y persistencia real, controles arquitectónicos                                                         | Privacidad transversal B5, exportación parcial, actualización y prueba física B6  |
+| AC-30        | Plantilla, campos tipados, sesión/checklist, tema editable, filtro guardado y export                                                                    | Objetivos de periodo B5; alcance CRUD avanzado B6                                 |
+| AC-17–19, 29 | No se cierran en B4                                                                                                                                     | B5                                                                                |
+| AC-27–28     | No se cierran en B4                                                                                                                                     | B6                                                                                |
+
+No se declara conformidad WCAG integral ni aceptación física por el gate.
