@@ -171,4 +171,4 @@ preferencia fija, prioridad baja, fechas/dependencias/privacidad, diversidad
 y ranking puro; AC-29: agenda, excepción, conflicto, reemplazo y pausa;
 AC-30: metas reales, plantilla de agenda, configuración; AC-20–22 y 25
 requieren gate visual/privacidad transversal. El nuevo script valida recorridos
-384/1280 y exportación. Aún no se declara gate aprobado.
+384/1280 y exportación. Primer gate real 52404418314 aprobado; 12 capturas revisadas. Refinamiento visual pendiente de revalidación antes del cierre.

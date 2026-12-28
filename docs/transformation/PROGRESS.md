@@ -215,7 +215,7 @@ de identidad física o compatibilidades ambiguas.
   y términos de B4 incluido.
 - 106/106 tests, 35 módulos, lint, generación, build/PWA local aprobados.
   Gate B5 extendido sobre 384/1280 con pruebas en navegador, capturas y axe;
-  pendiente CI. No declarar aprobados AC-17–19/29/30 hasta comprobar recorrido
+  CI 52404418314 aprobado sobre 4a403e4, 12 capturas revisadas; refinado aviso de conflicto visible, barra de navegación y controles. Gate de refinamiento pendiente. No declarar aprobados AC-17–19/29/30 hasta comprobar recorrido
   y artefactos. Aviso de bundle >500 kB, no error.
 - Siguiente paso exacto: **B5.06** verificar CI de esta revisión, resolver
   defectos, revisar imágenes y actualizar aceptación/roadmap. Solo después

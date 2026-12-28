@@ -287,13 +287,16 @@ export function App() {
             variant="quiet"
             className={page === n.id ? "nav-active" : ""}
             aria-current={page === n.id ? "page" : undefined}
+            aria-label={n.label}
+            title={n.label}
             onClick={() => {
               setPage(n.id);
               setError("");
+              setFeedback("");
             }}
           >
             <span aria-hidden>{n.icon}</span>
-            {n.label}
+            <span className="nav-label">{n.label}</span>
           </Button>
         ))}
       </nav>

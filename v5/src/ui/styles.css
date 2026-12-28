@@ -759,3 +759,34 @@ progress {
   width: 100%;
   accent-color: var(--primary);
 }
+
+/* Full accessible labels with a single line in the compact bottom bar. */
+.nav .button .nav-label {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: inherit;
+  line-height: 1.2;
+}
+@media (max-width: 767px) {
+  .nav .button {
+    font-size: 0.75em;
+  }
+}
+.segmented .button {
+  transition: none;
+}
+.agenda-actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  background: var(--surface);
+  padding-block: 8px;
+  border-top: 1px solid var(--border);
+}
+.dialog-body:has(.agenda-actions) {
+  scroll-padding-bottom: 100px;
+}

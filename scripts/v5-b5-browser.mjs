@@ -95,7 +95,11 @@ try {
       page.locator("article.queue-card").filter({ has: page.getByText(name, { exact: true }) });
     const saved = async text => page.getByText(text, { exact: true }).waitFor();
     async function capture(name) {
-      await page.screenshot({ path: `${output}/${width}-${name}.png`, fullPage: false });
+      await page.screenshot({
+        path: `${output}/${width}-${name}.png`,
+        fullPage: false,
+        animations: "disabled",
+      });
       const geometry = await page.evaluate(() => {
         const container = document.querySelector("dialog[open]") ?? document.documentElement;
         return {
@@ -127,13 +131,11 @@ try {
     }
     await page.goto(url);
     await button("Configuración").click();
-    await page
-      .getByLabel("Importar respaldo v6")
-      .setInputFiles({
-        name: "synthetic-b5.json",
-        mimeType: "application/json",
-        buffer: Buffer.from(JSON.stringify(fixture)),
-      });
+    await page.getByLabel("Importar respaldo v6").setInputFiles({
+      name: "synthetic-b5.json",
+      mimeType: "application/json",
+      buffer: Buffer.from(JSON.stringify(fixture)),
+    });
     await button("Importar 1 espacios", dialog()).click();
     await nav("Lista").click();
     await page.getByText("84 entradas", { exact: true }).waitFor();
@@ -191,8 +193,9 @@ try {
     await button("Agregar agenda", dialog()).click();
     await dialog().getByLabel("Franja recurrente").selectOption("am");
     await button("Agregar recurrencia", dialog()).click();
-    await dialog().getByText("1 conflictos de día/franja", { exact: true }).waitFor();
+    await dialog().getByText("1 conflicto de día/franja", { exact: true }).waitFor();
     assert.equal(await button("Guardar agenda", dialog()).isDisabled(), true);
+    await dialog().getByText("1 conflicto de día/franja", { exact: true }).scrollIntoViewIfNeeded();
     await capture("conflicto-agenda");
     await button("Quitar", dialog()).click();
     await dialog().getByLabel("Franja recurrente").selectOption("pm");

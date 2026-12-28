@@ -452,7 +452,6 @@ export function QueuePage({
         >
           + Agregar a Lista
         </Button>
-        <Button onClick={onLibrary}>Abrir {lower(termsFor(space).collection)}</Button>
       </div>
       <div className="segmented">
         {(
@@ -555,15 +554,17 @@ export function QueuePage({
               </Field>
             </div>
           </details>
-          <Check
-            label="Incluir privadas"
-            checked={priv}
-            onChange={v => {
-              setPriv(v);
-              clearSelection();
-            }}
-          />
-          <strong>{results.length} entradas</strong>
+          <div className="result-row">
+            <strong>{results.length} entradas</strong>
+            <Check
+              label="Incluir privadas"
+              checked={priv}
+              onChange={v => {
+                setPriv(v);
+                clearSelection();
+              }}
+            />
+          </div>
         </section>
       )}
       {mode === "review" && (
@@ -657,6 +658,7 @@ export function QueuePage({
         <Empty
           title="No hay entradas"
           description="Agrega actividades existentes a Lista sin crear un recorrido."
+          action={<Button onClick={onLibrary}>Abrir {lower(termsFor(space).collection)}</Button>}
         />
       )}
       {assign.length > 0 && (

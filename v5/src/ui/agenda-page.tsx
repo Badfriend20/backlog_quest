@@ -190,6 +190,26 @@ export function AgendaEditor({
       >
         Agregar recurrencia
       </Button>
+      {!!conflicts.length && (
+        <div className="notice notice--warning" role="status">
+          <strong>
+            {conflicts.length} {conflicts.length === 1 ? "conflicto" : "conflictos"} de día/franja
+          </strong>
+          {conflicts.map(c => (
+            <p key={c.run.id}>
+              {c.activity.private && space.settings.hidePrivateByDefault !== false
+                ? "Plan privado"
+                : c.activity.title}
+            </p>
+          ))}
+          <Check
+            label="Quitar la agenda completa de estos planes (sin cerrar sus recorridos)"
+            checked={replace}
+            onChange={setReplace}
+          />
+          <small>Si no deseas sustituirlos, modifica la franja o guarda sin horario.</small>
+        </div>
+      )}
       <h3>Excepciones por fecha</h3>
       {draft.exceptions.map(r => (
         <div className="result-row" key={r.on + ":" + r.slotId}>
@@ -249,56 +269,52 @@ export function AgendaEditor({
       </div>
       {!durationOk && <p role="status">Completa ambos minutos con un rango válido.</p>}
       {invalidSlot && <p role="status">Retira las franjas que ya no están activas.</p>}
-      {!!conflicts.length && (
-        <div className="inset">
-          <strong>{conflicts.length} conflictos de día/franja</strong>
-          {conflicts.map(c => (
-            <p key={c.run.id}>
-              {c.activity.private && space.settings.hidePrivateByDefault !== false
-                ? "Plan privado"
-                : c.activity.title}
-            </p>
-          ))}
-          <Check
-            label="Quitar la agenda completa de estos planes (sin cerrar sus recorridos)"
-            checked={replace}
-            onChange={setReplace}
-          />
-          <small>Si no deseas sustituirlos, modifica la franja o guarda sin horario.</small>
-        </div>
-      )}
-      {error}
-      <div className="actions">
-        <Button variant="primary" type="submit" disabled={busy || !valid}>
-          Guardar agenda
-        </Button>
+      <details>
+        <summary>Guardar como plantilla</summary>
+        <Field label="Nombre de plantilla de agenda">
+          <input value={preset} onChange={e => setPreset(e.target.value)} />
+        </Field>
         <Button
-          disabled={busy}
+          disabled={busy || !preset.trim() || !durationOk || invalidSlot}
           onClick={async () => {
-            if (await commit(w => saveAgenda(w, activity.id, run.id, null), "Plan sin horario."))
-              onSaved();
+            if (
+              await commit(
+                w => saveAgendaPreset(w, { id: id(), name: preset.trim(), agenda }),
+                "Plantilla de agenda guardada."
+              )
+            )
+              setPreset("");
           }}
         >
-          Dejar sin horario
+          Guardar como plantilla de agenda
         </Button>
+      </details>
+      <div className="agenda-actions">
+        {!valid && (
+          <small role="status">
+            {conflicts.length && !replace
+              ? "Resuelve el conflicto antes de guardar."
+              : invalidSlot
+                ? "Elige franjas activas."
+                : "Completa una duración válida."}
+          </small>
+        )}
+        {error}
+        <div className="actions">
+          <Button variant="primary" type="submit" disabled={busy || !valid}>
+            Guardar agenda
+          </Button>
+          <Button
+            disabled={busy}
+            onClick={async () => {
+              if (await commit(w => saveAgenda(w, activity.id, run.id, null), "Plan sin horario."))
+                onSaved();
+            }}
+          >
+            Dejar sin horario
+          </Button>
+        </div>
       </div>
-      <Field label="Nombre de plantilla de agenda">
-        <input value={preset} onChange={e => setPreset(e.target.value)} />
-      </Field>
-      <Button
-        disabled={busy || !preset.trim() || !durationOk || invalidSlot}
-        onClick={async () => {
-          if (
-            await commit(
-              w => saveAgendaPreset(w, { id: id(), name: preset.trim(), agenda }),
-              "Plantilla de agenda guardada."
-            )
-          )
-            setPreset("");
-        }}
-      >
-        Guardar como plantilla de agenda
-      </Button>
     </form>
   );
 }
@@ -319,9 +335,13 @@ export function CalendarView({
     <section className="panel">
       <h2>Agenda</h2>
       <div className="actions">
-        <Button onClick={() => setStart(addDays(start, -7))}>Semana anterior</Button>
+        <Button aria-label="Semana anterior" onClick={() => setStart(addDays(start, -7))}>
+          Anterior
+        </Button>
         <Button onClick={() => setStart(localDay())}>Hoy</Button>
-        <Button onClick={() => setStart(addDays(start, 7))}>Semana siguiente</Button>
+        <Button aria-label="Semana siguiente" onClick={() => setStart(addDays(start, 7))}>
+          Siguiente
+        </Button>
       </div>
       <Field label="Desde">
         <input
