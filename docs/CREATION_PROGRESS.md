@@ -20,7 +20,16 @@ editable de prioridad con la etiqueta Prioridad de uso, guardado inmediato valid
 y Deshacer. Se actualiza exclusivamente el recurso; el ranking ya usa su prioridad
 (S 8, Alta 6, Media 3 y Baja 0 antes del peso), y no se cambian la fórmula, la
 disponibilidad, las prioridades de actividad, la lista ni el historial. V5 no cambia.
-Validación y publicación pendientes.
+Candidato `bffe899f129329485e27478317b612bc9110ed98`. Validación local completa:
+274 pruebas en 59 archivos, formato, lint, codificación, arquitectura, TypeScript,
+compilación y PWA. Pruebas unitarias de puntuación y persistencia V5, interacción
+React con Deshacer y fallo de escritura sin alterar el estado, y pruebas Chromium
+de cambio y verificación de objetivos táctiles. Validación general remota
+[52224654377](https://github.com/Badfriend20/backlog_quest/actions/runs/52224654377) aprobada.
+Chromium [52224654079](https://github.com/Badfriend20/backlog_quest/actions/runs/52224654079)
+detectó un timeout de navegación inmediatamente después del arrastre táctil de Lista;
+la verificación del catálogo se aísla en un contexto móvil independiente. El código
+de aplicación no cambia. Nueva comprobación y publicación pendientes.
 
 ## Revisión de Lista y asignaciones — 27-12-2026 (4.0.4)
 

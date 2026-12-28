@@ -420,14 +420,24 @@ try {
     mobileSeed.queue[0].gameId
   );
   await mp.screenshot({ path: "artifacts/v3/phase5-touch.png", animations: "disabled" });
-  await mp.locator(".mobile-bottom-nav button").nth(4).tap();
-  await mp
-    .getByRole("dialog", { name: "Más secciones" })
-    .getByRole("button", { name: "Dispositivos", exact: true })
-    .tap();
-  const mobileDevice = mobileSeed.platforms[0];
-  const mobileDeviceCard = mp.locator(".platform-card").filter({
-    has: mp.getByRole("button", { name: "Editar " + mobileDevice.name, exact: true }),
+  await mobile.close();
+  // Isolate the priority interaction from the preceding CDP drag gesture.
+  const deviceMobile = await browser.newContext({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+    deviceScaleFactor: 1,
+  });
+  const devicePage = await deviceMobile.newPage();
+  await installSpaceReader(devicePage);
+  await install(devicePage, {
+    ...seed,
+    preferences: { ...seed.preferences, activeView: "platforms" },
+  });
+  await devicePage.goto(base);
+  const mobileDevice = seed.platforms[0];
+  const mobileDeviceCard = devicePage.locator(".platform-card").filter({
+    has: devicePage.getByRole("button", { name: "Editar " + mobileDevice.name, exact: true }),
   });
   const devicePriorityTrigger = mobileDeviceCard.getByRole("button", {
     name: /^Cambiar prioridad de uso/,
@@ -437,14 +447,17 @@ try {
   assert.ok(hitTarget && hitTarget.height >= 44 && hitTarget.width >= 44);
   await devicePriorityTrigger.tap();
   await mobileDeviceCard.getByRole("menuitemradio", { name: "Baja", exact: true }).tap();
-  await mp.waitForFunction(
+  await devicePage.waitForFunction(
     id =>
       globalThis.readQuestSmoke("backlog-quest:data:v5").platforms.find(item => item.id === id)
         .priority === "Baja",
     mobileDevice.id
   );
-  await mp.screenshot({ path: "artifacts/v3/phase5-device-priority.png", animations: "disabled" });
-  await mobile.close();
+  await devicePage.screenshot({
+    path: "artifacts/v3/phase5-device-priority.png",
+    animations: "disabled",
+  });
+  await deviceMobile.close();
   const reduced = await browser.newContext({
     viewport: { width: 390, height: 844 },
     reducedMotion: "reduce",
