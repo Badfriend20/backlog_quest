@@ -1,5 +1,5 @@
-import { useEffect, useId, useRef } from "react";
-import type { ButtonHTMLAttributes, ReactNode } from "react";
+import { cloneElement, isValidElement, useEffect, useId, useRef } from "react";
+import type { ButtonHTMLAttributes, ReactNode, ReactElement } from "react";
 
 export function Button({
   variant = "secondary",
@@ -69,12 +69,20 @@ export function Field({
   children: ReactNode;
   hint?: string;
 }) {
+  const id = useId();
+  // Explicit programmatic label; help text is a description, not part of the name.
+  const control = isValidElement(children)
+    ? cloneElement(children as ReactElement<{ id?: string; "aria-describedby"?: string }>, {
+        id,
+        "aria-describedby": hint ? id + "-hint" : undefined,
+      })
+    : children;
   return (
-    <label className="field">
-      <span>{label}</span>
-      {children}
-      {hint && <small>{hint}</small>}
-    </label>
+    <div className="field">
+      <label htmlFor={id}>{label}</label>
+      {control}
+      {hint && <small id={id + "-hint"}>{hint}</small>}
+    </div>
   );
 }
 export function Empty({

@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { mkdir, readFile } from "node:fs/promises";
 import { chromium } from "playwright";
+import { createRequire } from "node:module";
+const require = createRequire(import.meta.url);
 const url = process.env.BQ_V5_URL ?? "http://127.0.0.1:4175/";
 const output = "artifacts/v5";
 await mkdir(output, { recursive: true });
@@ -58,6 +60,17 @@ try {
       await page.screenshot({ path: `${output}/${width}-${name}.png`, fullPage: true });
     };
     await checkGeometry("grid");
+    async function accessibility(name) {
+      await page.addScriptTag({ path: require.resolve("axe-core/axe.min.js") });
+      const violations = await page.evaluate(async () => {
+        const result = await window.axe.run({
+          runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21aa"] },
+        });
+        return result.violations.map(v => ({ id: v.id, nodes: v.nodes.map(n => n.target) }));
+      });
+      assert.deepEqual(violations, [], `${width} ${name}: axe violations`);
+    }
+    await accessibility("grid");
     await page.getByRole("button", { name: "Vista de lista", exact: true }).click();
     await checkGeometry("list");
     await page.getByRole("button", { name: "+ Juego", exact: true }).click();
@@ -69,6 +82,7 @@ try {
     await page.getByLabel("Tema", { exact: true }).selectOption("light");
     await page.getByText("Cambios guardados.", { exact: true }).waitFor();
     await checkGeometry("light");
+    await accessibility("light");
     await page.getByLabel("Tamaño de texto").selectOption("2");
     await page.waitForFunction(() =>
       document.querySelector(".app")?.getAttribute("style")?.includes("--font-scale: 2")
@@ -125,6 +139,10 @@ try {
       assert.equal(await page.getByRole("heading", { name: "No debe persistir" }).count(), 0);
       await page.evaluate(async () => {
         await navigator.serviceWorker.ready;
+        if (!navigator.serviceWorker.controller)
+          await new Promise(resolve =>
+            navigator.serviceWorker.addEventListener("controllerchange", resolve, { once: true })
+          );
       });
       await ctx.setOffline(true);
       await page.reload();
@@ -132,6 +150,19 @@ try {
       await page.getByRole("navigation").getByRole("button", { name: "Biblioteca" }).click();
       await page.getByRole("heading", { name: "Guardado en primera pestaña" }).waitFor();
       await ctx.setOffline(false);
+      await page.getByRole("button", { name: "Configuración", exact: true }).click();
+      await page.getByRole("button", { name: "Recuperar revisión anterior" }).click();
+      await page
+        .getByRole("dialog")
+        .getByRole("button", { name: /Recuperar revisión/ })
+        .click();
+      await page.getByText("Se recuperó el respaldo anterior.", { exact: true }).waitFor();
+      await page.getByRole("navigation").getByRole("button", { name: "Biblioteca" }).click();
+      assert.equal(
+        await page.getByRole("heading", { name: "Guardado en primera pestaña" }).count(),
+        0
+      );
+      await page.getByRole("heading", { name: long }).waitFor();
     }
     assert.deepEqual(errors, [], `${width}: page errors`);
     await ctx.close();

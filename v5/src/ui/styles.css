@@ -282,7 +282,7 @@ small {
   flex: 1;
   min-width: 120px;
 }
-.space-row .field > span {
+.space-row .field > label {
   color: var(--accent);
 }
 .toolbar {

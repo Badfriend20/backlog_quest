@@ -18,8 +18,10 @@ jobs:
       - run: npm ci
       - run: npm run validate:v5
       - run: node --test docs/transformation/prototype/verify.mjs
-      - run: npm install --prefix /tmp/bq-v5-browser --no-save --package-lock=false playwright@1.58.2
-      - run: ln -s /tmp/bq-v5-browser/node_modules/playwright node_modules/playwright
+      - run: npm install --prefix /tmp/bq-v5-browser --no-save --package-lock=false playwright@1.58.2 axe-core@4.10.3
+      - run: |
+          ln -s /tmp/bq-v5-browser/node_modules/playwright node_modules/playwright
+          ln -s /tmp/bq-v5-browser/node_modules/axe-core node_modules/axe-core
       - run: /tmp/bq-v5-browser/node_modules/.bin/playwright install --with-deps chromium
       - name: Browser gate B2 and B3
         run: |

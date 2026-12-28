@@ -132,7 +132,12 @@ de identidad física o compatibilidades ambiguas.
   no implementa IndexedDB. No afirmar persistencia real, cuota, accesibilidad o
   offline aprobados a partir del doble ni build. Workflow aislado
   `.github/workflows/transformation-v5.yml` prepara Chromium y runner B2/B3;
-  ejecución remota y capturas pendientes de confirmación.
+  [CI 52343785558](https://github.com/Badfriend20/backlog_quest/actions/runs/52343785558):
+  npm ci, validate:v5, 13 prototipo DOM aprobados; Chromium B2 aprobado en los cinco
+  tamaños (30 capturas), B3 falló al localizar campo Tema tras aprobar alta/recarga/
+  búsqueda/grid/list/Escape a 360px. Artefacto 18071390309. Se corrige Field con
+  label/for y descripción programática; se añade axe y recuperación real al gate.
+  Volver a ejecutar CI del checkpoint, no afirmar gate completo.
 - Sin datos privados, sin conversión, sin despliegue ni cambios en main.
 - Temas base Midnight, claro, sistema, grafito, bosque; tema custom importado
   conservado pero fallback Midnight; revisar aplicación segura de colores y
