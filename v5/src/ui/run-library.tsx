@@ -100,7 +100,7 @@ export function RunLibrary({
           <article className="panel" key={x.id}>
             <strong>{x.snapshot?.activityTitle ?? a.title}</strong>
             <small>
-              {x.label ?? x.snapshot?.partTitle ?? "Actividad completa"} · {runStatus(space, x)}
+              {x.label ?? x.snapshot?.partTitle ?? "Alcance completo"} · {runStatus(space, x)}
             </small>
             <p>
               {x.state === "planned" ? "Previsto: " : ""}

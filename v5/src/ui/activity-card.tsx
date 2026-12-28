@@ -47,7 +47,8 @@ export function ActivityCard({
       </div>
       <h2>{a.title}</h2>
       <small>
-        {completionCount(a)} terminaciones · {Math.max(0, completionCount(a) - 1)} {repetitionLabel}
+        {completionCount(a)} {completionCount(a) === 1 ? "terminación" : "terminaciones"} ·{" "}
+        {Math.max(0, completionCount(a) - 1)} {repetitionLabel}
         {a.archived ? " · Archivada" : ""}
         {a.private ? " · Privada" : ""}
         {a.favorite ? " · Favorita" : ""}

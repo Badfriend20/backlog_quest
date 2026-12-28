@@ -499,8 +499,8 @@ export function App() {
                   <h2>Capacidades</h2>
                   <p>
                     Las preferencias se conservan aunque una capacidad esté desactivada. Las
-                    funciones de edición de relaciones y planificación llegarán en los siguientes
-                    bloques.
+                    relaciones existentes siguen disponibles en su detalle. La planificación llegará
+                    en el siguiente bloque.
                   </p>
                   {(Object.keys(labels) as Capability[]).map(c => (
                     <label className="check" key={c}>

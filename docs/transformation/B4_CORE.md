@@ -60,8 +60,8 @@ confirmación, exportación y snapshots. Capturas y axe/targets. **CI inicial ap
 18086929699): 10 capturas B4 revisadas, 384 y 1280, 85 referencias futuras
 remapeadas y snapshot intacto, sin violaciones en axe/targets de los estados
 probados. También B2/B3 aprobados. Se detectó el indicador de combinación
-permitida en amarillo y se corrigió a verde; segundo gate pendiente para
-los refinamientos de filtros, feedback y prioridad inline. No sustituye la
+permitida en amarillo y se corrigió a verde; segundo gate 52386748702 aprobado, artefacto 18087063448: diez capturas
+revisadas nuevamente, refinamientos de filtros, feedback y prioridad inline. No sustituye la
 validación móvil física B6.
 
 ## Refinamiento final B4.05–06
@@ -87,7 +87,10 @@ Base remota bfa974b: segundo CI **52386748702 aprobado**. Se amplía B4.05:
   Gate B4 extendido para perfiles desde cero, lectura sin equipos, módulos,
   sesión y checklist, vocabulario, privacidad y filtro guardado, campo
   numérico, plantilla, tema válido/inválido y exportación/aislamiento.
-  **Pendiente resultado CI del refinamiento y revisión visual**.
+  **Gate 52388171347:** B2/B3 y perfiles General/Lectura llegaron correctamente;
+  lectura visual revisada. B4 se detuvo en checklist: `locator.check` no espera
+  commit asíncrono de IDB. Se desactiva el control durante guardado; se espera
+  confirmación, estado checked y exportación. Segundo intento pendiente.
 
 ## Pendientes explícitos antes del cierre
 

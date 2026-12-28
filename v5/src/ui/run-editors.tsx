@@ -34,7 +34,7 @@ export function RunCard({
     <div className="inset">
       <strong>
         {run.label ??
-          (run.scope.kind === "activity" ? "Actividad completa" : (caption?.partTitle ?? "Parte"))}
+          (run.scope.kind === "activity" ? "Alcance completo" : (caption?.partTitle ?? "Parte"))}
       </strong>
       <span className="pill">{runStatus(space, run)}</span>
       <p>
@@ -92,7 +92,7 @@ export function ResultFields({
           onChange={e => onChange({ ...value, credit: e.target.value as Result["credit"] })}
         >
           <option value="none">Sin crédito</option>
-          <option value="activity">Actividad completa</option>
+          <option value="activity">Alcance completo</option>
           {scope.kind === "part" && <option value="part">Solo esta parte</option>}
         </select>
       </Field>
@@ -162,7 +162,7 @@ export function NewRunEditor({
             }));
           }}
         >
-          <option value="@all">Actividad completa</option>
+          <option value="@all">Alcance completo</option>
           {activity.parts
             .filter(x => !x.retired || mode === "closed")
             .map(p => (

@@ -158,10 +158,10 @@ export function Library({
               >
                 <option value="">Todos</option>
                 {Object.entries({
-                  pending: "Pendiente",
+                  pending: termsFor(space).statusPending,
                   planned: "Planificada",
-                  active: "En curso",
-                  paused: "Pausada",
+                  active: termsFor(space).statusActive,
+                  paused: termsFor(space).statusPaused,
                   closed: "Cerrada",
                   credited: "Con terminación",
                 }).map(([v, l]) => (

@@ -723,3 +723,7 @@ details[open] > *:not(summary) {
   border-radius: 12px;
   padding: 16px;
 }
+
+.app[data-theme="custom"] .button--danger {
+  background: var(--surface);
+}

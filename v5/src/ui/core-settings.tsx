@@ -21,6 +21,7 @@ export function CoreSettings({ space, commit, busy }: { space: SpaceDocument } &
       <h2>Lenguaje del espacio</h2>
       <Check
         label="Ocultar actividades privadas por defecto"
+        disabled={busy}
         checked={space.settings.hidePrivateByDefault ?? true}
         onChange={hidePrivateByDefault =>
           void commit(w => editSettings(w, { hidePrivateByDefault }))

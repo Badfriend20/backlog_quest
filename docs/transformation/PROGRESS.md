@@ -183,6 +183,10 @@ de identidad física o compatibilidades ambiguas.
   formularios de plantillas, editor de paletas y bloqueo de contrastes inseguros.
   85/85 pruebas + lint, arquitectura, tipos, build/PWA aprobados localmente.
   Se amplía gate Chromium para perfiles y extensión AC-30.
+  CI 52388171347: suite 85/85 / B2/B3 correctos; gate B4 alcanzó lectura y
+  sesión de aprendizaje, falló por comprobar checklist antes del commit IDB.
+  Control desactivado mientras busy y verificación espera confirmación.
+  Revisada captura de perfil lectura y corregidos términos visibles.
 - Próximo paso exacto: **B4.06, comprobar CI del refinamiento, revisar capturas,
   cerrar B4.05–06 solo con evidencia y documentar límites antes de B5**.
   No promover a main, no migrar datos ni inferir identidad física.

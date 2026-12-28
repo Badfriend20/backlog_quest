@@ -208,7 +208,11 @@ try {
           await button("Objetivos y campos personalizados", dialog()).click();
           await dialog().getByLabel("Nuevo objetivo").fill("Practicar");
           await button("Agregar objetivo", dialog()).click();
-          await dialog().getByLabel("Practicar").check();
+          await dialog().getByLabel("Practicar").click();
+          await page
+            .getByText("Objetivo actualizado.", { exact: true })
+            .waitFor({ state: "attached" });
+          assert.equal(await dialog().getByLabel("Practicar").isChecked(), true);
           await capture("learning-checklist");
         }
         await button("Cerrar", dialog()).click();
@@ -235,7 +239,12 @@ try {
       await page.getByLabel("Ejecuciones", { exact: true }).fill("Trabajos");
       await button("Guardar vocabulario").click();
       await page.getByText("Vocabulario guardado.", { exact: true }).waitFor();
-      await page.getByLabel("Campos personalizados", { exact: true }).check();
+      await page.getByLabel("Campos personalizados", { exact: true }).click();
+      await page.getByText("Cambios guardados.", { exact: true }).waitFor();
+      assert.equal(
+        await page.getByLabel("Campos personalizados", { exact: true }).isChecked(),
+        true
+      );
       await page.getByText("Editar tema personalizado", { exact: true }).click();
       await page.getByLabel("Texto", { exact: true }).fill("#13111d");
       assert.equal(await button("Guardar tema").isDisabled(), true);
@@ -257,8 +266,9 @@ try {
       await dialog().getByLabel("Tipo de dato").selectOption("number");
       await dialog().getByLabel("Valor", { exact: true }).fill("12");
       await button("Guardar campo", dialog()).click();
+      await dialog().getByText("Volumen", { exact: true }).waitFor();
       await button("← Volver al detalle", dialog()).click();
-      await dialog().getByText("Administrar actividad", { exact: true }).click();
+      await dialog().getByText("Administrar tarea", { exact: true }).click();
       await button("Guardar como plantilla", dialog()).click();
       await dialog().getByLabel("Nombre de la plantilla").fill("Plantilla propia");
       await button("Guardar plantilla", dialog()).click();

@@ -194,8 +194,9 @@ export function ActivityDetail({
                 {a.private ? " · Privada" : ""}
               </p>
               <strong>
-                {completionCount(a)} terminaciones · {Math.max(0, completionCount(a) - 1)}{" "}
-                {lower(v.repetitions)}
+                {completionCount(a)} {completionCount(a) === 1 ? "terminación" : "terminaciones"} ·{" "}
+                {Math.max(0, completionCount(a) - 1)}{" "}
+                {lower(completionCount(a) === 2 ? v.repetition : v.repetitions)}
               </strong>
               {a.notes && <p>{a.notes}</p>}
               {a.tags?.length ? (
@@ -379,7 +380,7 @@ export function ActivityDetail({
             <Button onClick={() => setScreen("extra")}>Objetivos y campos personalizados</Button>
           )}
           <details>
-            <summary>Administrar actividad</summary>
+            <summary>Administrar {lower(v.activity)}</summary>
             <div className="fields">
               <p>
                 Archivo y duplicación no cambian ejecuciones pasadas. Las dependencias entrantes y
@@ -400,7 +401,7 @@ export function ActivityDetail({
                     );
                 }}
               >
-                {a.archived ? "Restaurar actividad" : "Archivar actividad"}
+                {a.archived ? `Restaurar ${lower(v.activity)}` : `Archivar ${lower(v.activity)}`}
               </Button>
               <Button
                 disabled={busy}
@@ -424,7 +425,7 @@ export function ActivityDetail({
                 Guardar como plantilla
               </Button>
               <Button variant="danger" disabled={busy} onClick={() => void deleteConfirm()}>
-                Eliminar actividad
+                Eliminar {lower(v.activity)}
               </Button>
             </div>
           </details>
@@ -675,6 +676,7 @@ export function ActivityDetail({
                   <Check
                     label={x.title}
                     checked={x.done}
+                    disabled={busy}
                     onChange={done =>
                       void save(
                         w => saveGoal(w, a.id, { ...x, done }, x.id),
