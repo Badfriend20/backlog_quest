@@ -22,7 +22,17 @@ permite elegir dispositivo, copia vinculada o vincular explícitamente una compa
 y regresar a automático. Asignaciones fijas restringen el ranking y preseleccionan el
 contexto de activación; no transfieren recorridos, no modifican su historial y no cambian
 las posiciones ni prioridades. V5 incorpora el indicador opcional `deviceFixed`.
-No se requiere reimportación. Validación y publicación pendientes.
+No se requiere reimportación. Candidato `1338d584a3a76442cb602f640c099e0082cd5aa3`.
+Validación local completa: 271 pruebas en 58 archivos, formato, lint, codificación,
+arquitectura, TypeScript, build y PWA. Validación remota
+[52216460825](https://github.com/Badfriend20/backlog_quest/actions/runs/52216460825) aprobada.
+Se agregó una prueba de interacción React para asignar, vincular explícitamente,
+activar con el contexto, revisar por nombre y dispositivo, aplicar prioridad y
+volver a automático. Chromium
+[52216460823](https://github.com/Badfriend20/backlog_quest/actions/runs/52216460823)
+aprobado (ocho grupos, incluidas regresiones móviles y accesibilidad; la fase 5
+verifica edición individual y por grupo manteniendo posiciones y recorridos).
+Integración a main y comprobación de Pages pendientes.
 
 ## Consistencia visual de chips — 25-12-2026 (4.0.3)
 
