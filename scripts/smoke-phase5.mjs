@@ -262,6 +262,33 @@ try {
   await button("Todas las asignaciones").click();
   await button("Volver a orden manual").click();
   await go(5);
+  const deviceBefore = await state();
+  const device = deviceBefore.platforms[0];
+  const deviceCard = page.locator(".platform-card").filter({
+    has: page.getByRole("button", { name: "Editar " + device.name, exact: true }),
+  });
+  await deviceCard
+    .getByRole("button", { name: `Cambiar prioridad de uso. Actual: ${device.priority}` })
+    .click();
+  await deviceCard.getByRole("menuitemradio", { name: "Baja", exact: true }).click();
+  await page.waitForFunction(
+    id =>
+      globalThis.readQuestSmoke("backlog-quest:data:v5").platforms.find(item => item.id === id)
+        .priority === "Baja",
+    device.id
+  );
+  const deviceAfter = await state();
+  assert.deepEqual(deviceAfter.platforms[0], { ...device, priority: "Baja" });
+  assert.deepEqual(deviceAfter.games, deviceBefore.games);
+  assert.deepEqual(deviceAfter.queue, deviceBefore.queue);
+  assert.deepEqual(deviceAfter.missions, deviceBefore.missions);
+  await button("Deshacer").click();
+  await page.waitForFunction(
+    ({ id, priority }) =>
+      globalThis.readQuestSmoke("backlog-quest:data:v5").platforms.find(item => item.id === id)
+        .priority === priority,
+    { id: device.id, priority: device.priority }
+  );
   const channel = seed.catalogs.platforms[0];
   await button("Ver juegos de " + channel.name).click();
   await page.getByRole("button", { name: /^Filtros/ }).click();
@@ -393,6 +420,30 @@ try {
     mobileSeed.queue[0].gameId
   );
   await mp.screenshot({ path: "artifacts/v3/phase5-touch.png", animations: "disabled" });
+  await mp.locator(".mobile-bottom-nav button").nth(4).tap();
+  await mp
+    .getByRole("dialog", { name: "Más secciones" })
+    .getByRole("button", { name: "Dispositivos", exact: true })
+    .tap();
+  const mobileDevice = mobileSeed.platforms[0];
+  const mobileDeviceCard = mp.locator(".platform-card").filter({
+    has: mp.getByRole("button", { name: "Editar " + mobileDevice.name, exact: true }),
+  });
+  const devicePriorityTrigger = mobileDeviceCard.getByRole("button", {
+    name: /^Cambiar prioridad de uso/,
+  });
+  await devicePriorityTrigger.scrollIntoViewIfNeeded();
+  const hitTarget = await devicePriorityTrigger.boundingBox();
+  assert.ok(hitTarget && hitTarget.height >= 44 && hitTarget.width >= 44);
+  await devicePriorityTrigger.tap();
+  await mobileDeviceCard.getByRole("menuitemradio", { name: "Baja", exact: true }).tap();
+  await mp.waitForFunction(
+    id =>
+      globalThis.readQuestSmoke("backlog-quest:data:v5").platforms.find(item => item.id === id)
+        .priority === "Baja",
+    mobileDevice.id
+  );
+  await mp.screenshot({ path: "artifacts/v3/phase5-device-priority.png", animations: "disabled" });
   await mobile.close();
   const reduced = await browser.newContext({
     viewport: { width: 390, height: 844 },

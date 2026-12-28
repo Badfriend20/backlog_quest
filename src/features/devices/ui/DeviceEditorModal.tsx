@@ -94,7 +94,7 @@ export function DeviceEditorModal({
               />
             </label>
             <label>
-              <span>Prioridad</span>
+              <span>Prioridad de uso</span>
               <select
                 value={draft.priority}
                 onChange={event => update({ priority: event.target.value })}

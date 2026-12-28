@@ -170,6 +170,14 @@ La edición agrupa las sesiones por franja. Cada franja aparece una sola vez y c
 
 ## Dispositivos
 
+Cada tarjeta permite cambiar directamente la prioridad de uso del dispositivo, con el
+mismo selector de prioridad que Lista y Misiones. El cambio actualiza exclusivamente
+el recurso y admite Deshacer; no cambia las prioridades de las actividades, sus
+asignaciones, posiciones, compatibilidades ni recorridos. En la rotación, S, Alta,
+Media y Baja aportan 8, 6, 3 y 0 puntos respectivamente antes de aplicar el peso
+configurado. Baja reduce el aporte pero no excluye al dispositivo ni elimina su
+deuda de rotación. No se modifica el esquema.
+
 Las relaciones usan IDs (`deviceIds`, `deviceId`, `activeDeviceId`, `preferredDeviceId`). Los nombres son presentación y compatibilidad. Renombrar no rompe referencias; eliminar se bloquea mientras existan usos.
 
 La administración del catálogo vive en esta vista, no en Configuración. Cada recurso conserva

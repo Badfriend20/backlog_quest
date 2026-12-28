@@ -14,6 +14,7 @@ interface PlatformsViewProps {
   data: QuestData;
   onSelectGame(id: string): void;
   onEditMission(id: string): void;
+  onResourcePriorityChange(id: string, priority: string): void;
   onPlatformsChange(platforms: Resource[], channels?: Channel[]): void;
   onCopyPlatformsChange(platforms: Channel[]): void;
   onOpenCollection?(filter: { channel?: string; resource?: string }): void;
@@ -24,6 +25,7 @@ export function PlatformsView({
   onSelectGame,
   onEditMission,
   onPlatformsChange,
+  onResourcePriorityChange,
   onCopyPlatformsChange,
   onOpenCollection,
 }: PlatformsViewProps) {
@@ -43,7 +45,10 @@ export function PlatformsView({
       <div className="device-view-heading">
         <div>
           <Eyebrow>CATÁLOGO DE {terms.resources.toUpperCase()}</Eyebrow>
-          <p>Selecciona el título o el botón Editar para modificar un {terms.resource}.</p>
+          <p>
+            Cambia la prioridad de uso desde cada tarjeta para ajustar las recomendaciones sin
+            desactivar el {terms.resource}.
+          </p>
         </div>
         <Button variant="primary" onClick={() => openEditor(createDevice(data.platforms), true)}>
           + {capitalizeTerm(terms.resource)}
@@ -83,6 +88,7 @@ export function PlatformsView({
               data={data}
               device={platform}
               onEdit={() => openEditor(platform)}
+              onChangePriority={priority => onResourcePriorityChange(platform.id, priority)}
               onSelectGame={onSelectGame}
               onEditMission={onEditMission}
               onOpenCollection={

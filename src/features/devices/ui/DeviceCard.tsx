@@ -11,7 +11,7 @@ import {
   Button,
   CardSurface,
   CardTopline,
-  PriorityChip,
+  PrioritySelectChip,
   StatusChip,
   EntityThumbnail,
 } from "../../../shared/ui";
@@ -24,6 +24,7 @@ export function DeviceCard({
   data,
   device,
   onEdit,
+  onChangePriority,
   onSelectGame,
   onEditMission,
   onOpenCollection,
@@ -31,6 +32,7 @@ export function DeviceCard({
   data: QuestData;
   device: Resource;
   onEdit(): void;
+  onChangePriority(priority: string): void;
   onSelectGame(id: string): void;
   onEditMission(id: string): void;
   onOpenCollection?(): void;
@@ -60,7 +62,12 @@ export function DeviceCard({
           <StatusChip tone={device.active ? "status-green" : "status-purple"}>
             {device.kind}
           </StatusChip>
-          <PriorityChip>{device.priority}</PriorityChip>
+          <PrioritySelectChip
+            value={device.priority}
+            options={data.catalogs.priorities}
+            label="Prioridad de uso"
+            onChange={onChangePriority}
+          />
         </CardTopline>
 
         <button

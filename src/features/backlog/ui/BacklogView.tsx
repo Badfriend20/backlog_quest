@@ -52,6 +52,7 @@ interface BacklogViewProps {
   onRemoveCalendarChange(id: string): string | undefined;
   onMoveRecommendation(id: string, target: RecommendationMoveTarget): void;
   onPreferencesChange(patch: Partial<AppPreferences>, message: string): void;
+  onResourcePriorityChange(id: string, priority: string): void;
   onPlatformsChange(platforms: Resource[], channels?: Channel[]): void;
   onCopyPlatformsChange(platforms: Channel[]): void;
   onOwnershipCatalogChange(ownership: string[], rules: OwnershipDisplayRules): void;
@@ -122,6 +123,7 @@ export function BacklogView(props: BacklogViewProps) {
           onSelectGame={props.onSelectGame}
           onEditMission={props.onEditMission}
           onPlatformsChange={props.onPlatformsChange}
+          onResourcePriorityChange={props.onResourcePriorityChange}
           onCopyPlatformsChange={props.onCopyPlatformsChange}
         />
       );

@@ -93,9 +93,8 @@ export function BacklogQuestApp({
     );
     closeGameEditor();
   }
-  const { updatePlatforms, updateCopyPlatforms, updateOwnershipCatalog } = createCatalogCommands(
-    commands.commit
-  );
+  const { updatePlatforms, updateCopyPlatforms, updateOwnershipCatalog, changeResourcePriority } =
+    createCatalogCommands(commands);
   function openContentManager(gameId: string) {
     setMissionEditor(null);
     openGameEditor(gameId, { tab: "contents" });
@@ -211,6 +210,7 @@ export function BacklogQuestApp({
                     commands.commit(current => updatePreferences(current, patch), message, false)
                   }
                   onPlatformsChange={updatePlatforms}
+                  onResourcePriorityChange={changeResourcePriority}
                   onCopyPlatformsChange={updateCopyPlatforms}
                   onOwnershipCatalogChange={updateOwnershipCatalog}
                   onReplaceData={imported => {

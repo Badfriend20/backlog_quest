@@ -112,10 +112,12 @@ export function PrioritySelectChip({
   value,
   options,
   onChange,
+  label = "Prioridad",
 }: {
   value: string;
   options: PrioritySelectOption[];
   onChange: (value: string) => void;
+  label?: string;
 }) {
   const { open, rootRef, triggerRef, toggle, close } = useDismissiblePopover();
   const menuId = `priority-menu-${useId().replaceAll(":", "")}`;
@@ -127,7 +129,7 @@ export function PrioritySelectChip({
         ref={triggerRef}
         type="button"
         title={current?.description}
-        aria-label={`Cambiar prioridad. Actual: ${value}`}
+        aria-label={`Cambiar ${label.toLocaleLowerCase()}. Actual: ${value}`}
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={menuId}
@@ -139,7 +141,7 @@ export function PrioritySelectChip({
       </PriorityTrigger>
       {open && (
         <PriorityMenu id={menuId} role="menu">
-          <span>Prioridad</span>
+          <span>{label}</span>
           {options.map(option => (
             <button
               key={option.id}

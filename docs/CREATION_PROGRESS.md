@@ -12,6 +12,16 @@ a main; la rama de refactorización no es un fork permanente.
 | 4. Espacios                             | Flujo implementado           | Inicio limpio, catálogos selectivos, duplicación intencional, vocabulario                                     |
 | 5. Verificación y corte                 | Completado; Pages verificado | Conversión puntual del JSON real, revisión Chromium móvil/escritorio, import/export, main y Pages             |
 
+## Prioridad rápida de uso de dispositivos — 27-12-2026 (4.0.5)
+
+Base: main `1a9ad3e2627b031f1e63f371b1e445e9798fe8ac`. Alberto quiere reducir la
+preferencia de uso de ciertos dispositivos desde su catálogo. Se reutiliza la píldora
+editable de prioridad con la etiqueta Prioridad de uso, guardado inmediato validado
+y Deshacer. Se actualiza exclusivamente el recurso; el ranking ya usa su prioridad
+(S 8, Alta 6, Media 3 y Baja 0 antes del peso), y no se cambian la fórmula, la
+disponibilidad, las prioridades de actividad, la lista ni el historial. V5 no cambia.
+Validación y publicación pendientes.
+
 ## Revisión de Lista y asignaciones — 27-12-2026 (4.0.4)
 
 Base: main `03333bff8074d91438bd1ddfaf3219d790030ec3`. Alberto quiere revisar y

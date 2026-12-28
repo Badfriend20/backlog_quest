@@ -151,6 +151,40 @@ afterEach(async () => {
   vi.unstubAllGlobals();
 });
 describe("creación interactiva", () => {
+  it("cambia la prioridad de uso desde Dispositivos, permite deshacer e informa fallos", () => {
+    const data = createBacklogFixture();
+    data.catalogs.priorities = ["Alta", "Media", "Baja"].map(label => ({
+      id: label,
+      label,
+      description: label,
+    }));
+    const device = data.platforms[0];
+    const trigger = "Cambiar prioridad de uso. Actual: Alta";
+    window.sessionStorage.clear();
+    mount("gaming", false, data);
+    click("Dispositivos", container);
+    const card = () =>
+      [...container.querySelectorAll(".platform-card")].find(
+        item => item.querySelector(".platform-card-title")?.textContent === device.name
+      )!;
+    const before = structuredClone(saved);
+    click(trigger, card());
+    click("Baja", card());
+    expect(saved.platforms[0]).toEqual({ ...device, priority: "Baja" });
+    expect(saved.games).toEqual(before.games);
+    expect(saved.queue).toEqual(before.queue);
+    expect(saved.missions).toEqual(before.missions);
+    click("Deshacer", container);
+    expect(saved.platforms[0].priority).toBe("Alta");
+    failWrite = true;
+    click(trigger, card());
+    click("Media", card());
+    expect(button(trigger, card())).toBeDefined();
+    expect(saved.platforms[0].priority).toBe("Alta");
+    expect(container.textContent).toContain("No hay espacio disponible");
+    failWrite = false;
+  });
+
   it("edita prioridad desde Próximos y Lista y activa con la copia sugerida", () => {
     const data = createBacklogFixture();
     const game = data.games[1];

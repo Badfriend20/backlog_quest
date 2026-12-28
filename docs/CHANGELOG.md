@@ -1,5 +1,10 @@
 # Changelog
 
+## 4.0.5 — Prioridad rápida de uso de dispositivos
+
+- Edita la prioridad de uso desde la píldora de cada tarjeta de Dispositivos, con guardado inmediato y Deshacer.
+- La rotación recalcula el aporte del recurso sin cambiar prioridades de actividades, asignaciones, orden, disponibilidad ni historial. Se conserva la fórmula y el esquema v5.
+
 ## 4.0.4 — Revisión de Lista y asignación de dispositivos
 
 - Organizar permite revisar todos los resultados por posición, nombre, prioridad o dispositivo asignado, con filtro de asignación y edición por grupos de prioridad y dispositivo.
