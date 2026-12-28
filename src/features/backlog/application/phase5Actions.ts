@@ -1,3 +1,6 @@
+import { editActivities } from "../../../shared/kernel/activityTools";
+import type { QueueDeviceEdit } from "../../../shared/kernel/queueDevices";
+import { assignQueueDevices } from "./queueDeviceCommands";
 import type { AppView, QuestData, QueueFilters } from "../../../shared/kernel/quest";
 import {
   applyCalendarChange,
@@ -21,7 +24,30 @@ export function phase5Actions(
     }
   }
 
+  function persistQueue(
+    updater: (data: QuestData) => QuestData,
+    message: string
+  ): string | undefined {
+    try {
+      commands.commitPersisted(updater, message);
+    } catch (error) {
+      return error instanceof Error ? error.message : "No se pudo guardar la lista.";
+    }
+  }
+
   return {
+    onGroupPriority(ids: string[], priority: string) {
+      return persistQueue(
+        current => editActivities(current, ids, { priority }),
+        "Prioridad de la selección guardada."
+      );
+    },
+    onAssignDevices(edits: QueueDeviceEdit[]) {
+      return persistQueue(
+        current => assignQueueDevices(current, edits),
+        "Asignación de lista guardada."
+      );
+    },
     onOpenCollection(filter: { channel?: string; resource?: string }) {
       openFilteredCollection(filter);
       changeView("library");

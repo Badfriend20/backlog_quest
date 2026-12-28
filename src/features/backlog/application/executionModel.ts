@@ -84,6 +84,7 @@ export function executionModel(data: QuestData): QuestModel {
         item.preferredCopyId || item.preferredDeviceId
           ? { accessId: item.preferredCopyId ?? undefined, resourceId: item.preferredDeviceId }
           : undefined,
+      deviceFixed: item.deviceFixed,
       pinned: item.pinned,
     })),
   };

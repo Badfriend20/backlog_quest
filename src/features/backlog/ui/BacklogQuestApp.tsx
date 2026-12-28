@@ -170,6 +170,7 @@ export function BacklogQuestApp({
                 <BacklogView
                   view={view}
                   queueMode={queueMode}
+                  onQueueModeChange={setQueueMode}
                   {...presentation.view}
                   {...settingsNavigation}
                   data={data}

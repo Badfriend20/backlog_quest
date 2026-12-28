@@ -206,6 +206,61 @@ try {
     target.id
   );
   assert.equal((await state()).queue.find(i => i.pinned).position, 1);
+  // Review order and assignment are separate from persisted positions and journeys.
+  const reviewPositions = queuePositions(await state());
+  const beforeJourneys = (await state()).games.find(game => game.id === target.id).playthroughs;
+  const resourceId = target.copies[0].deviceIds[0];
+  await button(`Administrar dispositivo de ${target.title}`).click();
+  const assignment = page.getByRole("dialog", { name: `Dispositivo · ${target.title}` });
+  await assignment.getByLabel("Dispositivo para la próxima partida").selectOption(resourceId);
+  await assignment.getByRole("button", { name: "Guardar asignación" }).click();
+  await assignment.waitFor({ state: "hidden" });
+  await page.waitForFunction(
+    ({ id, resourceId }) => {
+      const item = globalThis
+        .readQuestSmoke("backlog-quest:data:v5")
+        .queue.find(i => i.gameId === id);
+      return item.deviceFixed && item.preferredDeviceId === resourceId;
+    },
+    { id: target.id, resourceId }
+  );
+  await button("Organizar selección").click();
+  const review = page.getByRole("dialog", { name: "Organizar selección" });
+  await review.getByLabel("Orden de revisión").selectOption("title");
+  await review.getByLabel("Asignación").selectOption(resourceId);
+  await review.getByRole("button", { name: "Revisar lista", exact: true }).click();
+  await review.waitFor({ state: "hidden" });
+  assert.equal(await page.locator(".full-queue .queue-row").count(), 1);
+  await button("Organizar selección").click();
+  await review.getByRole("button", { name: "Prioridad", exact: true }).click();
+  await review.getByRole("button", { name: "Seleccionar resultados", exact: true }).click();
+  await review.getByLabel("Nueva prioridad").selectOption("Baja");
+  await review.getByRole("button", { name: "Aplicar prioridad (1)", exact: true }).click();
+  await page.waitForFunction(
+    id =>
+      globalThis.readQuestSmoke("backlog-quest:data:v5").games.find(game => game.id === id)
+        .priority === "Baja",
+    target.id
+  );
+  await review.getByRole("button", { name: "Dispositivo", exact: true }).click();
+  await review.getByRole("button", { name: "Seleccionar resultados", exact: true }).click();
+  await review.getByLabel("Dispositivo para la selección").selectOption("@auto");
+  await review.getByRole("button", { name: "Aplicar asignación (1)", exact: true }).click();
+  await page.waitForFunction(
+    id =>
+      !globalThis.readQuestSmoke("backlog-quest:data:v5").queue.find(i => i.gameId === id)
+        .deviceFixed,
+    target.id
+  );
+  await page.keyboard.press("Escape");
+  await review.waitFor({ state: "hidden" });
+  assert.deepEqual(queuePositions(await state()), reviewPositions);
+  assert.deepEqual(
+    (await state()).games.find(game => game.id === target.id).playthroughs,
+    beforeJourneys
+  );
+  await button("Todas las asignaciones").click();
+  await button("Volver a orden manual").click();
   await go(5);
   const channel = seed.catalogs.platforms[0];
   await button("Ver juegos de " + channel.name).click();

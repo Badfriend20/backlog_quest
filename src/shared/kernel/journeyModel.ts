@@ -174,6 +174,7 @@ export interface QueueEntry {
   activityId: Id;
   intent: "next" | "repeat" | "maybe" | "later" | "none";
   preferredContext?: ExecutionContext;
+  deviceFixed?: boolean;
   preferredSlot?: SlotId;
   pinned?: boolean;
   deferredOn?: Day;

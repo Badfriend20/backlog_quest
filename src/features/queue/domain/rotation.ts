@@ -122,16 +122,20 @@ interface RotationContext {
   deviceId?: string;
 }
 
-/** Only suggest existing links; a preference is not an exclusive reservation. */
+/** Only suggest existing links; an explicit fixed assignment restricts the candidates. */
 function rotationContexts(
   data: QuestData,
   game: Activity,
   item: QueueItem,
   options: Pick<RotationPlanOptions, "resourceId" | "channelId"> = {}
 ): RotationContext[] {
+  if (item.deviceFixed && !item.preferredDeviceId) return [];
   if (!game.copies.length) {
     const device = data.platforms.find(entry => entry.id === item.preferredDeviceId);
-    return !options.channelId && !options.resourceId && device?.active !== false
+    return !options.channelId &&
+      (!options.resourceId || options.resourceId === device?.id) &&
+      (!item.deviceFixed || device?.active === true) &&
+      device?.active !== false
       ? [{ deviceId: device?.id }]
       : [];
   }
@@ -140,16 +144,23 @@ function rotationContexts(
     if (
       copy.retired ||
       channel?.active === false ||
+      (item.deviceFixed && item.preferredCopyId && item.preferredCopyId !== copy.id) ||
       (options.channelId && channel?.id !== options.channelId)
     )
       return [];
     const linked = selectableCopyDeviceIds(data, copy);
     if (linked.length)
       return linked
-        .filter(id => !options.resourceId || id === options.resourceId)
+        .filter(
+          id =>
+            (!options.resourceId || id === options.resourceId) &&
+            (!item.deviceFixed || id === item.preferredDeviceId)
+        )
         .map(deviceId => ({ copyId: copy.id, deviceId }));
     // A modality with no recorded resource remains usable without guessing a link.
-    return !options.resourceId && !copyDeviceIds(data, copy).length ? [{ copyId: copy.id }] : [];
+    return !item.deviceFixed && !options.resourceId && !copyDeviceIds(data, copy).length
+      ? [{ copyId: copy.id }]
+      : [];
   });
 }
 

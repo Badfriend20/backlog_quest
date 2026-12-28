@@ -13,6 +13,7 @@ import {
 import type { RecommendationMoveTarget } from "../domain/recommendationMove";
 import { explainRotationCandidate, type RotationCandidate } from "../domain/rotation";
 import { RotationMoveMenu } from "./RotationMoveMenu";
+import { QueueDeviceButton } from "./QueueDeviceButton";
 import { RotationRecommendationRow } from "./RotationRecommendationStyles";
 
 export function RotationRecommendationItem({
@@ -22,6 +23,7 @@ export function RotationRecommendationItem({
   onActivate,
   onChangePriority,
   onMove,
+  onEditDevice,
   dashboard = false,
 }: {
   data: QuestData;
@@ -31,6 +33,7 @@ export function RotationRecommendationItem({
   onActivate: (gameId: string, context: ExecutionContext) => void;
   onChangePriority: (gameId: string, priority: string) => void;
   onMove: (gameId: string, target: RecommendationMoveTarget) => void;
+  onEditDevice?: () => void;
 }) {
   const stateLabel = queueLabel(data, candidate.item.state);
   return (
@@ -48,12 +51,26 @@ export function RotationRecommendationItem({
         <strong>
           <EntityThumbnail src={candidate.game.cover} label={candidate.game.title} />
         </strong>
-        <small>
-          {candidate.deviceLabel || "Recurso por elegir"}
-          {candidate.copyId && candidate.game.copies.length > 1
-            ? ` · ${candidate.game.copies.find(copy => copy.id === candidate.copyId)?.library ?? ""}`
-            : ""}
-        </small>
+        {onEditDevice ? (
+          <QueueDeviceButton
+            data={data}
+            game={candidate.game}
+            item={candidate.item}
+            suggested={candidate.deviceLabel}
+            onEdit={onEditDevice}
+          />
+        ) : (
+          <small>
+            {candidate.item.deviceFixed ? "Asignado · " : ""}
+            {candidate.deviceLabel || "Recurso por elegir"}
+            {candidate.copyId && candidate.game.copies.length > 1
+              ? ` · ${candidate.game.copies.find(copy => copy.id === candidate.copyId)?.library ?? ""}`
+              : ""}
+          </small>
+        )}
+        {onEditDevice && candidate.copyId && candidate.game.copies.length > 1 && (
+          <small>{candidate.game.copies.find(copy => copy.id === candidate.copyId)?.library}</small>
+        )}
         {candidate.deviceId && (
           <small>
             {candidate.lastUsedOn

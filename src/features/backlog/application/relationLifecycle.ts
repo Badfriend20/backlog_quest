@@ -44,7 +44,13 @@ export function setRelationRetired(
     ),
     queue: data.queue.map(item =>
       item.gameId === activityId && kind === "copy" && retired && item.preferredCopyId === id
-        ? { ...item, preferredCopyId: null, preferredDeviceId: undefined, preferredDevice: "" }
+        ? {
+            ...item,
+            preferredCopyId: null,
+            preferredDeviceId: undefined,
+            preferredDevice: "",
+            deviceFixed: undefined,
+          }
         : item
     ),
     meta: { ...data.meta, updatedAt: new Date().toISOString() },

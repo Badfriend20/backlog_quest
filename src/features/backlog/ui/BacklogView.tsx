@@ -1,3 +1,4 @@
+import type { QueueDeviceEdit } from "../../../shared/kernel/queueDevices";
 import type { ExecutionContext } from "../../../shared/kernel/journeyModel";
 import type {
   AppPreferences,
@@ -24,6 +25,9 @@ import type { BacklogStorage } from "../application/ports";
 interface BacklogViewProps {
   view: AppView;
   queueMode: QueueMode;
+  onQueueModeChange(mode: QueueMode): void;
+  onGroupPriority(ids: string[], priority: string): string | undefined;
+  onAssignDevices(edits: QueueDeviceEdit[]): string | undefined;
   libraryLayout: "grid" | "list";
   librarySelectionRequest: number;
   settingsSection?: string;
@@ -67,6 +71,9 @@ export function BacklogView(props: BacklogViewProps) {
       return (
         <QueueView
           mode={props.queueMode}
+          onModeChange={props.onQueueModeChange}
+          onAssignDevices={props.onAssignDevices}
+          onGroupPriority={props.onGroupPriority}
           data={data}
           onActivate={props.onActivate}
           onMove={props.onMove}

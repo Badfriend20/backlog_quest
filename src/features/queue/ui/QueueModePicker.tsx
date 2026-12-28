@@ -64,7 +64,7 @@ export function QueueModePicker({
       >
         <span>
           <strong>Manual</strong>
-          <small>Todo el catálogo en tu orden, con controles para mover actividades.</small>
+          <small>Revisa la lista completa, sus prioridades, asignaciones y orden manual.</small>
         </span>
         {mode === "manual" && <Icon name="check" />}
       </Button>

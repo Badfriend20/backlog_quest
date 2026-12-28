@@ -9,14 +9,20 @@ contratos anteriores; no hay migración automática ni lectores de v1–v4 en el
 El documento tiene la raíz `format: "backlog-quest-space"`, `schemaVersion: 5`,
 y las siguientes propiedades:
 
-| Sección    | Responsable                                                                                                                  |
-| ---------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| meta       | Nombre, fechas, procedencia y notas del espacio.                                                                             |
-| settings   | Apariencia, vocabulario, preferencias, filtros, plantillas y planificación.                                                  |
-| catalogs   | Canales (`channels`), recursos (`resources`), métodos de acceso (`accessMethods`), clases de recurso, estados y prioridades. |
-| activities | Registros de actividad, accesos, contenidos, recorridos, progreso, sesiones y otros hechos propios.                          |
-| queue      | Clasificación manual, orden, preferencia de acceso/recurso, intención de repetición y disponibilidad.                        |
-| events     | Bitácora de actividad; no es otra fuente de terminaciones ni de agenda.                                                      |
+| Sección    | Responsable                                                                                                                     |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| meta       | Nombre, fechas, procedencia y notas del espacio.                                                                                |
+| settings   | Apariencia, vocabulario, preferencias, filtros, plantillas y planificación.                                                     |
+| catalogs   | Canales (`channels`), recursos (`resources`), métodos de acceso (`accessMethods`), clases de recurso, estados y prioridades.    |
+| activities | Registros de actividad, accesos, contenidos, recorridos, progreso, sesiones y otros hechos propios.                             |
+| queue      | Clasificación manual, orden, preferencia de acceso/recurso, asignación fija opcional, intención de repetición y disponibilidad. |
+| events     | Bitácora de actividad; no es otra fuente de terminaciones ni de agenda.                                                         |
+
+En una entrada de `queue`, `deviceFixed: true` convierte `preferredResourceId` (y
+`preferredAccessId` si se especifica) en una restricción de la rotación; sin ese indicador,
+la selección sigue siendo automática. La asignación es intención para recorridos futuros,
+no un vínculo de propiedad ni una modificación de los recorridos históricos. Un recurso inactivo
+conserva la intención, pero no produce recomendaciones hasta estar disponible.
 
 `src/shared/kernel/spaceRecords.ts` define los registros persistentes;
 `spaceValidation.ts` verifica su estructura y `spaceDocument.ts` es el único

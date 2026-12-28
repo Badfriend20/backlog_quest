@@ -190,6 +190,58 @@ describe("creación interactiva", () => {
     expect(saved.missions).toHaveLength(1);
   });
 
+  it("reorganiza prioridades y dispositivos desde Lista sin modificar el orden", () => {
+    const data = createBacklogFixture();
+    const game = data.games[1];
+    const deviceId = data.platforms[0].id;
+    const copyId = game.copies[0].id;
+    const positions = data.queue.map(item => item.position);
+    data.catalogs.priorities = ["Alta", "Media", "Baja"].map(label => ({
+      id: label,
+      label,
+      description: label,
+    }));
+    window.sessionStorage.clear();
+    mount("gaming", false, data);
+    click("Ver lista", container);
+    const deviceButton = `Administrar dispositivo de ${game.title}`;
+    const saveAssignment = "Guardar asignación";
+    const assignmentLabel = "Dispositivo para la próxima partida";
+    const row = () => container.querySelector(`[data-reorder-id="${game.id}"]`)!;
+    click(deviceButton, row());
+    selectValue(assignmentLabel, deviceId);
+    selectValue("Copia", copyId);
+    expect(button(saveAssignment).disabled).toBe(true);
+    act(() => dialog().querySelector<HTMLInputElement>('input[type="checkbox"]')!.click());
+    click(saveAssignment);
+    expect(saved.queue[1]).toMatchObject({ deviceFixed: true, preferredDeviceId: deviceId });
+    expect(saved.games[1].copies[0].deviceIds).toContain(deviceId);
+    expect(row().textContent).toContain("Asignado · Equipo principal");
+    expect(saved.missions).toEqual(data.missions);
+    click("Activar", row());
+    expect(dialog().querySelector<HTMLSelectElement>("#mission-device")?.value).toBe(deviceId);
+    click("Cancelar");
+    click("Organizar selección", container);
+    selectValue("Orden de revisión", "title");
+    selectValue("Asignación", deviceId);
+    click("Revisar lista");
+    expect(container.querySelectorAll(".full-queue .queue-row")).toHaveLength(1);
+    click("Organizar selección", container);
+    click("Prioridad");
+    click("Seleccionar resultados");
+    selectValue("Nueva prioridad", "Baja");
+    click("Aplicar prioridad (1)");
+    expect(saved.games[1].priority).toBe("Baja");
+    expect(saved.games[0].priority).toBe("Alta");
+    click("Dispositivo");
+    click("Seleccionar resultados");
+    selectValue("Dispositivo para la selección", "@auto");
+    click("Aplicar asignación (1)");
+    expect(saved.queue[1].deviceFixed).toBeUndefined();
+    expect(saved.queue.map(item => item.position)).toEqual(positions);
+    expect(saved.missions).toEqual(data.missions);
+  });
+
   it("crea por nombre y añade una copia y contenido directamente desde el detalle", () => {
     mount();
     openNew();

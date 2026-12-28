@@ -108,6 +108,21 @@ abrir General. El pin y los controles Subir/Bajar permanecen independientes. Cam
 persiste mediante el sistema de comandos, admite Deshacer y provoca el recálculo natural de la
 rotación sin modificar su fórmula.
 
+**Organizar**, disponible en ambas vistas de Lista, permite revisar todos los resultados por
+posición manual, nombre, prioridad o dispositivo asignado, filtrar por dispositivo o por
+rotación automática, y aplicar movimientos, prioridades o asignaciones a una selección.
+Los órdenes de revisión no cambian las posiciones persistidas. Los cambios por grupos
+abarcan la selección de resultados filtrados, no solo la página visible. Los movimientos
+excluyen posiciones fijas y misiones activas. Para asignar un dispositivo a un grupo, todas
+las actividades seleccionadas deben admitirlo mediante sus vínculos existentes (o no tener
+copias); se puede reducir explícitamente la selección a las compatibles.
+
+Cada tarjeta de Lista permite editar la asignación para una futura partida, sin transferir
+las partidas existentes. Puede elegirse un dispositivo activo, una copia particular cuando
+corresponda, o rotación automática. Si la copia no está vinculada, el alta del vínculo
+requiere confirmación individual y compatibilidad de canal. Los cambios se guardan con
+Deshacer y no modifican la prioridad ni la posición.
+
 Cada recomendación conserva **Activar** como acción principal y permite mover la actividad a mitad,
 a dos tercios o al final del orden manual sin activar una misión. La acción solo cambia
 `QueueItem.position`, nunca mueve hacia arriba y queda bloqueada para elementos fijados. El cambio
@@ -117,8 +132,7 @@ Solo los estados `queued` y `replay` son elegibles. Se excluyen los demás estad
 `paused` y `deferred`, porque expresan decisiones manuales. Disponibilidad y dependencias son
 restricciones duras: una fecha futura o una dependencia sin terminar impide recomendar. Una fecha
 igual al día de referencia ya está disponible. Se consideran las modalidades no retiradas,
-sus canales activos y sus recursos vinculados, activos y compatibles. Un recurso preferido
-desactivado no excluye una actividad si existe otra combinación válida. Sin recursos vinculados
+sus canales activos y sus recursos vinculados, activos y compatibles. Una preferencia automática de recurso desactivado no excluye una actividad si existe otra combinación válida. Una asignación fija inactiva o incompatible no genera una recomendación hasta corregirse. Sin recursos vinculados
 se puede sugerir una modalidad sin asignar un recurso; nunca se inventa un vínculo. Los filtros
 de canal y recurso también restringen la combinación recomendada.
 
@@ -129,8 +143,9 @@ conocido: inicio, cambio real de contexto o cierre. Las planificaciones sin uso 
 futuras no contabilizan; los registros del mismo recurso y día se deduplican. Las sesiones sin
 relación explícita a un recurso no se atribuyen por inferencia. La deuda suma hasta 24 puntos
 por antigüedad (30 días) y hasta 20 por usos posteriores de otros recursos (4 por cada recurso/día).
-Sin historial, se parte de 22 puntos más los usos de otros recursos, hasta 42. La preferencia
-de copia y recurso de Lista desempata combinaciones de la misma actividad; no es una reserva.
+Sin historial, se parte de 22 puntos más los usos de otros recursos, hasta 42. La preferencia automática
+de copia y recurso de Lista desempata combinaciones de la misma actividad. Una asignación fija
+restringe la rotación al dispositivo elegido y, si se eligió, a su copia.
 Cambiar una sugerencia no reescribe la preferencia.
 
 Próximos y la lista sugerida contienen el mismo control de prioridad editable que Misiones y

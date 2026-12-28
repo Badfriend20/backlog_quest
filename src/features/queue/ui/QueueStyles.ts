@@ -26,6 +26,13 @@ export const QueueScope = styled.div`
     color: var(--muted);
     font-size: 0.8rem;
   }
+  .queue-summary-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
   .queue-summary > span {
     min-width: 0;
     overflow-wrap: anywhere;

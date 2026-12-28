@@ -12,6 +12,18 @@ a main; la rama de refactorización no es un fork permanente.
 | 4. Espacios                             | Flujo implementado           | Inicio limpio, catálogos selectivos, duplicación intencional, vocabulario                                     |
 | 5. Verificación y corte                 | Completado; Pages verificado | Conversión puntual del JSON real, revisión Chromium móvil/escritorio, import/export, main y Pages             |
 
+## Revisión de Lista y asignaciones — 27-12-2026 (4.0.4)
+
+Base: main `03333bff8074d91438bd1ddfaf3219d790030ec3`. Alberto quiere revisar y
+repriorizar toda la Lista, además de distribuir los juegos entre dispositivos sin editar
+cada partida. Se amplía Organizar con órdenes de revisión no persistentes, filtro de
+asignaciones y operaciones de grupo independientes. El control de asignación individual
+permite elegir dispositivo, copia vinculada o vincular explícitamente una compatible,
+y regresar a automático. Asignaciones fijas restringen el ranking y preseleccionan el
+contexto de activación; no transfieren recorridos, no modifican su historial y no cambian
+las posiciones ni prioridades. V5 incorpora el indicador opcional `deviceFixed`.
+No se requiere reimportación. Validación y publicación pendientes.
+
 ## Consistencia visual de chips — 25-12-2026 (4.0.3)
 
 Base: main `6044692e3a78e7c6cfe7398011aaf9e605f4cfcb`. Una captura de Biblioteca

@@ -229,9 +229,13 @@ function inspectQueue(model: QuestModel, { report, check }: Reporter) {
     const activity = model.activities.find(item => item.id === entry.activityId);
     if (!activity) report("queue." + entry.activityId, "Actividad inexistente.");
     else if (entry.preferredContext)
+      // A list assignment is an intention, not a live execution. Inactive devices can
+      // remain assigned but will not be recommended until they are usable.
       check("queue." + entry.activityId, () =>
-        validateContext(model, activity, entry.preferredContext!)
+        validateContext(model, activity, entry.preferredContext!, false)
       );
+    if (entry.deviceFixed && !entry.preferredContext?.resourceId)
+      report("queue." + entry.activityId, "Un dispositivo asignado necesita una referencia.");
     check("queue." + entry.activityId + ".deferredOn", () => ensureDates(entry.deferredOn));
   }
 }

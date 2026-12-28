@@ -305,6 +305,7 @@ function preserveQueuePreference(
             preferredCopyId: clearCopy ? null : (previous?.preferredCopyId ?? null),
             preferredDevice: clearDevice ? "" : (previous?.preferredDevice ?? ""),
             preferredDeviceId: clearDevice ? undefined : previous?.preferredDeviceId,
+            deviceFixed: clearDevice ? undefined : previous?.deviceFixed,
           }
     ),
   };

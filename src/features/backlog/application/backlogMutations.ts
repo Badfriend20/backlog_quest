@@ -147,6 +147,7 @@ export function replaceGame(data: QuestData, updated: Activity): QuestData {
       if (item.preferredCopyId && validCopyIds.has(item.preferredCopyId)) return item;
       return {
         ...item,
+        deviceFixed: undefined,
         preferredCopyId: firstCopy?.id ?? null,
         preferredDevice: fallback.label,
         preferredDeviceId: fallback.deviceId,
@@ -250,6 +251,7 @@ export function removeCopy(data: QuestData, gameId: string, copyId: string): Que
             preferredCopyId: null,
             preferredDevice: "",
             preferredDeviceId: undefined,
+            deviceFixed: undefined,
           }
         : item
     ),
@@ -303,6 +305,7 @@ export function replacePlatforms(data: QuestData, platforms: Resource[]): QuestD
       ...item,
       preferredDeviceId: deviceId,
       preferredDevice: deviceId ? deviceName(nextData, deviceId) : UNKNOWN_DEVICE,
+      deviceFixed: item.preferredDeviceId === deviceId ? item.deviceFixed : undefined,
     };
   });
   return {

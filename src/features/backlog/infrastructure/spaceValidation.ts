@@ -185,6 +185,7 @@ const queue = shape({
   ),
   preferredAccessId: nullable(id),
   preferredResourceId: optional(id),
+  deviceFixed: optional(bool),
   preferredSlotId: str,
   replayIntent: one("yes", "maybe", "no", "unknown"),
   availableFrom: nullable(str),

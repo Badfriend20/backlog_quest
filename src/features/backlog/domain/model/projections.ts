@@ -56,6 +56,13 @@ export function setQueuePreference(
     "Actividad fuera de la lista."
   );
   if (patch.preferredContext) validateContext(model, activity, patch.preferredContext);
+  const current = model.queue.find(item => item.activityId === activityId)!;
+  const next = { ...current, ...patch };
+  requireRule(
+    !next.deviceFixed || next.preferredContext?.resourceId,
+    "invalid",
+    "Elige un dispositivo para la asignación."
+  );
   return {
     ...model,
     queue: model.queue.map(entry =>

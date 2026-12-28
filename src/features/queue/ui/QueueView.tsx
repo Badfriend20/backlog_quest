@@ -1,4 +1,5 @@
 import type { ExecutionContext } from "../../../shared/kernel/journeyModel";
+import { queueAssignedContext, type QueueDeviceEdit } from "../../../shared/kernel/queueDevices";
 import { useReorderAnimation } from "../../../shared/ui";
 import { useState } from "react";
 import type { QueueMode } from "./QueueModePicker";
@@ -31,10 +32,14 @@ import { useVocabulary } from "../../../shared/vocabulary";
 import { buildRotationPlan } from "../domain/rotation";
 import type { RecommendationMoveTarget } from "../domain/recommendationMove";
 import { RotationRecommendationItem } from "./RotationRecommendationItem";
+import { QueueDeviceButton } from "./QueueDeviceButton";
+import { QueueDeviceEditor } from "./QueueDeviceEditor";
+import { AUTO_DEVICE, reviewQueue, type QueueReviewOrder } from "../domain/queueReview";
 
 export function QueueView({
   data,
   mode,
+  onModeChange,
   onActivate,
   onMove,
   onMovePosition,
@@ -43,9 +48,12 @@ export function QueueView({
   onFiltersChange,
   onWeightsChange,
   onGroupMove,
+  onGroupPriority,
+  onAssignDevices,
 }: {
   data: QuestData;
   mode: QueueMode;
+  onModeChange?: (mode: QueueMode) => void;
   onActivate: (gameId: string, context?: ExecutionContext) => void;
   onMove: (gameId: string, direction: -1 | 1) => void;
   onMovePosition?: (gameId: string, position: number) => void;
@@ -54,6 +62,8 @@ export function QueueView({
   onFiltersChange?(filters: QueueFilters): void;
   onWeightsChange?(weights: RotationWeights): void;
   onGroupMove?(ids: string[], position: "start" | "end"): void;
+  onGroupPriority?(ids: string[], priority: string): string | undefined;
+  onAssignDevices?(edits: QueueDeviceEdit[]): string | undefined;
 }) {
   const [localFilters, setLocalFilters] = useState(() =>
     normalizeQueueFilters(data.preferences.queueFilters, !data.preferences.hidePrivateByDefault)
@@ -66,7 +76,12 @@ export function QueueView({
   const manualList = useReorderAnimation<HTMLElement>();
   const suggestedList = useReorderAnimation<HTMLOListElement>();
   const terms = useVocabulary();
-  const items = filteredQueue(data, filters);
+  const filteredItems = filteredQueue(data, filters);
+  const [reviewOrder, setReviewOrder] = useState<QueueReviewOrder>("manual");
+  const [reviewDevice, setReviewDevice] = useState("");
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const reviewItems = reviewQueue(data, filteredItems, reviewOrder, reviewDevice);
+  const items = mode === "manual" ? reviewItems : filteredItems;
   const [page, setPage] = useState(1);
   const pages = Math.max(1, Math.ceil(items.length / 60));
   const currentPage = Math.min(page, pages);
@@ -78,8 +93,14 @@ export function QueueView({
     includePrivate: filters.showPrivate,
     resourceId: filters.resource,
     channelId: filters.channel,
-    eligibleIds: new Set(items.map(item => item.gameId)),
+    eligibleIds: new Set(filteredItems.map(item => item.gameId)),
   });
+  const editingGame = editingId ? games.get(editingId) : undefined;
+  const editingItem = data.queue.find(item => item.gameId === editingId);
+  const reviewLabel =
+    reviewDevice === AUTO_DEVICE
+      ? "Automáticos"
+      : data.platforms.find(item => item.id === reviewDevice)?.name;
   return (
     <QueueScope>
       <div className="queue-layout">
@@ -87,15 +108,39 @@ export function QueueView({
           <span>
             <strong>{items.length}</strong> {terms.activities}
             {filters.query && <small> · «{filters.query}»</small>}
+            {mode === "manual" && reviewDevice && <small> · {reviewLabel}</small>}
           </span>
-          <QueueFiltersPanel
-            data={data}
-            filters={filters}
-            onChange={next => {
-              setPage(1);
-              changeFilters(next);
-            }}
-          />
+          <div className="queue-summary-actions">
+            {onGroupMove && (
+              <QueueGroupActions
+                key={JSON.stringify(filters)}
+                items={reviewItems}
+                data={data}
+                onMove={onGroupMove}
+                onPriority={onGroupPriority}
+                onDevices={onAssignDevices}
+                reviewOrder={reviewOrder}
+                reviewDevice={reviewDevice}
+                onReview={() => onModeChange?.("manual")}
+                onReviewOrder={next => {
+                  setReviewOrder(next);
+                  setPage(1);
+                }}
+                onReviewDevice={next => {
+                  setReviewDevice(next);
+                  setPage(1);
+                }}
+              />
+            )}
+            <QueueFiltersPanel
+              data={data}
+              filters={filters}
+              onChange={next => {
+                setPage(1);
+                changeFilters(next);
+              }}
+            />
+          </div>
         </div>
         {mode === "suggested" && (
           <section aria-labelledby="rotation-heading">
@@ -115,6 +160,7 @@ export function QueueView({
                   onActivate={onActivate}
                   onChangePriority={onChangePriority}
                   onMove={onMoveRecommendation}
+                  onEditDevice={onAssignDevices ? () => setEditingId(candidate.game.id) : undefined}
                 />
               ))}
             </ol>
@@ -127,20 +173,43 @@ export function QueueView({
           <section className="queue-manual" aria-labelledby="manual-heading">
             <div className="queue-section-heading">
               <h2 id="manual-heading">
-                Orden manual <small>{items.length}</small>
+                {reviewOrder === "manual"
+                  ? "Orden manual"
+                  : { title: "Por nombre", priority: "Por prioridad", device: "Por asignación" }[
+                      reviewOrder
+                    ]}{" "}
+                <small>{items.length}</small>
               </h2>
-              {onGroupMove && (
-                <QueueGroupActions
-                  key={JSON.stringify(filters)}
-                  items={items}
-                  data={data}
-                  onMove={onGroupMove}
-                />
+              {reviewOrder !== "manual" && (
+                <Button
+                  size="compact"
+                  onClick={() => {
+                    setReviewOrder("manual");
+                    setPage(1);
+                  }}
+                >
+                  Volver a orden manual
+                </Button>
+              )}
+              {reviewDevice && (
+                <Button
+                  size="compact"
+                  onClick={() => {
+                    setReviewDevice("");
+                    setPage(1);
+                  }}
+                >
+                  Todas las asignaciones
+                </Button>
               )}
             </div>
             <section
               className="full-queue"
-              aria-label="Actividades en orden manual"
+              aria-label={
+                reviewOrder === "manual"
+                  ? "Actividades en orden manual"
+                  : "Actividades en orden de revisión"
+              }
               ref={manualList}
             >
               {pageItems.map(item => {
@@ -152,7 +221,7 @@ export function QueueView({
                   <article className="queue-row" key={game.id} data-reorder-id={game.id}>
                     <div className="queue-position">
                       <strong aria-label={`Posición ${item.position}`}>{item.position}</strong>
-                      {onMovePosition && !item.pinned && (
+                      {reviewOrder === "manual" && onMovePosition && !item.pinned && (
                         <QueueMoveButton
                           title={game.title}
                           gameId={game.id}
@@ -163,12 +232,14 @@ export function QueueView({
                           onMove={onMovePosition}
                         />
                       )}
-                      <ReorderControls
-                        upDisabled={item.pinned || item.position === 1}
-                        downDisabled={item.pinned || item.position === data.queue.length}
-                        onMoveUp={() => onMove(game.id, -1)}
-                        onMoveDown={() => onMove(game.id, 1)}
-                      />
+                      {reviewOrder === "manual" && (
+                        <ReorderControls
+                          upDisabled={item.pinned || item.position === 1}
+                          downDisabled={item.pinned || item.position === data.queue.length}
+                          onMoveUp={() => onMove(game.id, -1)}
+                          onMoveDown={() => onMove(game.id, 1)}
+                        />
+                      )}
                     </div>
                     <div className="queue-main">
                       <h3>
@@ -188,12 +259,19 @@ export function QueueView({
                         </div>
                       </CardTopline>
                       {(item.reason || game.notes) && <p>{item.reason || game.notes}</p>}
-                      <small>
-                        {item.preferredDevice || `${terms.resource} por elegir`}
-                        {item.availableFrom
-                          ? ` · Disponible ${formatDate(item.availableFrom)}`
-                          : ""}
-                      </small>
+                      {onAssignDevices ? (
+                        <QueueDeviceButton
+                          data={data}
+                          game={game}
+                          item={item}
+                          onEdit={() => setEditingId(game.id)}
+                        />
+                      ) : (
+                        <small>{item.preferredDevice || `${terms.resource} por elegir`}</small>
+                      )}
+                      {item.availableFrom && (
+                        <small> · Disponible {formatDate(item.availableFrom)}</small>
+                      )}
                       {blockers.length > 0 && (
                         <DependencyWarning className="queue-dependency">
                           Antes conviene:{" "}
@@ -209,7 +287,7 @@ export function QueueView({
                         variant="primary"
                         size="compact"
                         disabled={game.archived}
-                        onClick={() => onActivate(game.id)}
+                        onClick={() => onActivate(game.id, queueAssignedContext(data, game, item))}
                       >
                         Gestionar {terms.journeys}
                       </Button>
@@ -237,6 +315,16 @@ export function QueueView({
           </section>
         )}
       </div>
+      {editingGame && editingItem && onAssignDevices && (
+        <QueueDeviceEditor
+          key={editingGame.id}
+          data={data}
+          game={editingGame}
+          item={editingItem}
+          onClose={() => setEditingId(null)}
+          onSave={onAssignDevices}
+        />
+      )}
     </QueueScope>
   );
 }

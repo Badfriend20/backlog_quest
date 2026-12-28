@@ -1,5 +1,11 @@
 # Changelog
 
+## 4.0.4 — Revisión de Lista y asignación de dispositivos
+
+- Organizar permite revisar todos los resultados por posición, nombre, prioridad o dispositivo asignado, con filtro de asignación y edición por grupos de prioridad y dispositivo.
+- Cada actividad de Lista permite asignar un dispositivo y, opcionalmente, una copia, o devolverla a rotación automática. Un vínculo nuevo exige confirmación individual. Los cambios por grupos utilizan solo vínculos existentes.
+- La asignación fija restringe las combinaciones de la recomendación, sin cambiar partidas existentes ni el orden manual. Se conserva el documento v5; no se requiere reimportación.
+
 ## 4.0.3 — Consistencia visual de prioridad y estado
 
 - Píldora de prioridad con la misma altura y los mismos tokens de estado; área pulsable independiente de 44 px y chevron compacto.

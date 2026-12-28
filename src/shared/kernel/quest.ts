@@ -151,6 +151,8 @@ export interface QueueItem {
   preferredCopyId: string | null;
   preferredDevice: string;
   preferredDeviceId?: string;
+  /** Explicit assignment rather than an automatic rotation hint. */
+  deviceFixed?: boolean;
   preferredSlotId: string;
   replayIntent: ReplayIntent;
   availableFrom: string | null;
