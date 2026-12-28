@@ -1,3 +1,6 @@
 dist
 node_modules
 coverage
+
+dist-v5/
+v5/src/domain/model.ts

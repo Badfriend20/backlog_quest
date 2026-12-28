@@ -1,0 +1,36 @@
+name: Backlog Quest 5 foundation
+on:
+  push:
+    branches: [transformation/v5]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run validate:v5
+      - run: node --test docs/transformation/prototype/verify.mjs
+      - run: npm install --prefix /tmp/bq-v5-browser --no-save --package-lock=false playwright@1.58.2
+      - run: ln -s /tmp/bq-v5-browser/node_modules/playwright node_modules/playwright
+      - run: /tmp/bq-v5-browser/node_modules/.bin/playwright install --with-deps chromium
+      - name: Browser gate B2 and B3
+        run: |
+          npm run preview:v5 -- --host 127.0.0.1 --port 4175 &
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:4175/ >/dev/null && break; sleep 1; done
+          status=0
+          BQ_SCREENSHOTS=artifacts/v5/prototype node --test docs/transformation/prototype/verify-browser.mjs || status=$?
+          node scripts/v5-browser.mjs || status=$?
+          exit "$status"
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: v5-browser-evidence
+          path: artifacts/v5

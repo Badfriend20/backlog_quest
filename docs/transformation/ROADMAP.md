@@ -102,11 +102,11 @@ costumbre. Evidencia: [auditoría visual](VISUAL_AUDIT.md), [flujos](USER_FLOWS.
 [verificación](prototype/VERIFICATION.md). 13 pruebas DOM/contraste, sin navegador real.
 La decisión D32 registra el traslado de la revisión visual, no aceptación de runtime.
 
-## B3 · Fundación desde cero (siguiente)
+## B3 · Fundación desde cero (en verificación)
 
 **Entrada:** B1 y B2 cerrados. Q09. No copiar la app anterior.
 
-- [ ] B3.01 Elegir stack/estructura con justificación y pruebas arquitectónicas que eviten
+- [x] B3.01 Elegir stack/estructura con justificación y pruebas arquitectónicas que eviten
       dependencias circulares, store de dominio espejo, capas inútiles y UI con I/O directa.
       Mantener stack actual si es la opción más simple; no asumir frameworks innecesarios.
       Documentar ARCHITECTURE.md, actualizar router.
@@ -118,7 +118,7 @@ La decisión D32 registra el traslado de la revisión visual, no aceptación de 
       responsive, formularios/gestión de estado/feedback comunes; probar con muestra sintética.
       Ejecutar gate visual pendiente de B2 (layout real, contraste, focus/Back, capturas y
       revisión) y verificar primitives/runtime a 360/384/412/768/1280; no aprobar AC por DOM.
-- [ ] B3.04 Crear/cambiar/archivar/restaurar espacios, alta limpia de diferentes perfiles,
+- [x] B3.04 Crear/cambiar/archivar/restaurar espacios, alta limpia de diferentes perfiles,
       reutilización/copia explícita, demo como espacio aislado, configuración portable.
 - [ ] B3.05 Exportar/importar restringido al contrato nuevo, revisión de impacto, respaldo
       y recuperación; PWA/offline, buscar actualizaciones, versión y despliegue preview

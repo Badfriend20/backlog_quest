@@ -60,3 +60,5 @@ $RECYCLE.BIN/
 .agents/
 .codex/
 .codebase-memory/
+
+dist-v5/

@@ -99,3 +99,12 @@ Ver [VERIFICATION.md](prototype/VERIFICATION.md). No se aprueban AC de la app po
 prototipo. Chromium no disponible en este entorno; el script real queda preparado
 y se ejecutará en B3.03/B3.06. El usuario puede revisar/ajustar dirección; no se
 declaró su aceptación ni se publicó a main.
+
+## B3 · Evidencia parcial de runtime
+
+| Casos                  | Estado          | Evidencia y falta                                                                                                                                             |
+| ---------------------- | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| AC-01–03, 16, 23       | Parcial         | Comandos y UI de alta/espacios/exportación; pruebas de contrato, falta navegador real y aceptación                                                            |
+| AC-20–22               | En verificación | Tokens y primitives, tamaños y CI preparados; no se han revisado capturas reales ni axe/Back                                                                  |
+| AC-24–26               | Parcial         | IDB/CAS y recuperación implementados, aislamiento de código, prioridad y privacidad de Biblioteca, prueba de doble; falta guardar/recuperar real y mediciones |
+| AC-04–15, 17–19, 27–30 | Pendiente       | Alcance B4–B6 según matriz; no se promueve main                                                                                                               |

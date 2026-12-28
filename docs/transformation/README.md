@@ -4,7 +4,7 @@
 **Rama de trabajo y fuente de verdad del avance:** `transformation/v5`.
 La versión actual permanece en `main` y GitHub Pages hasta el corte del bloque 6.
 El 5.0 es el objetivo de producto, no una versión publicada; la siguiente versión
-de documento objetivo es schema v6 (especificado en B1, no implementado).
+de documento objetivo es schema v6 (especificado en B1 e implementado en la fundación aislada B3).
 
 ## Retomar en cualquier conversación
 
@@ -55,8 +55,8 @@ Documentos nuevos de B2, fuente del diseño de UI:
 | [prototype/index.html](prototype/index.html)           | Prototipo autónomo con datos ficticios (descargar y abrir localmente)   |
 | [prototype/VERIFICATION.md](prototype/VERIFICATION.md) | Escenarios verificados, comandos, límites y gate de navegador pendiente |
 
-Del bloque 3 se incorporarán ARCHITECTURE.md y los contratos técnicos de runtime.
-No crear archivos vacíos para aparentar avance.
+En B3: [ARCHITECTURE.md](ARCHITECTURE.md), runtime nuevo bajo `v5/`; ejecutar
+`npm run dev:v5` y `npm run validate:v5`. Gate navegador/aceptación según PROGRESS.
 
 Los documentos existentes en `docs/`, las pruebas y el código de 4.0.6 son evidencia
 del producto precedente, no requisitos de compatibilidad. En caso de discrepancia por

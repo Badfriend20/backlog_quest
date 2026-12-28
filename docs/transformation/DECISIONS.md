@@ -99,6 +99,17 @@ los prototipos/runtime o feedback revelan alternativa mejor.
 | Q12 | B6                                                   | Corte de claves y recuperación previa, estrategia de rollback, validación del último JSON convertido, revisión móvil y aceptación de diferencias antes de publicar.                                                                                                 |
 
 Q01–Q06 están resueltas a nivel de especificación, no de implementación. Q07–Q08 resueltas a nivel de diseño con alcance y límites explícitos;
-implementación y aceptación pendientes. Q09–Q12 permanecen pendientes. Q11 depende de datos finales y no bloquea
+implementación y aceptación pendientes. Q09 resuelta a nivel de arquitectura B3; Q10–Q12 pendientes. Q11 depende de datos finales y no bloquea
 el diseño neutral del modelo. No se ha decidido qué máquina física se fusionará
 o retirará ni se ha cambiado ningún dato de Alberto.
+
+## Decisiones B3 (implementación)
+
+| ID  | Decisión                                                                         | Evidencia / límite                                             |
+| --- | -------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| D33 | React/TS/Vite, CSS tokens, AJV 8 y tipos generados; nuevos directorios y scripts | ARCHITECTURE, Q09; no dependencia hacia código legacy          |
+| D34 | IDB por espacio con revisión global CAS y snapshot anterior                      | Implementación, tests de contrato; gate real pendiente         |
+| D35 | Sólo v6, vista previa explícita, copia regenerada, reemplazo confirmado          | Comandos y pruebas con fixtures; no convertir respaldo privado |
+| D36 | PWA y CI separados; no usar scope de producción para preview                     | Build nuevo; ejecución/navegador pendiente, Q12 en B6          |
+
+Q09: arquitectura decidida, no confundir elección técnica con aceptación de navegador.

@@ -34,3 +34,10 @@
 6. No presentar aprobación automatizada como prueba física. No marcar AC de la nueva
    app aprobados por haber pasado pruebas de la anterior. Informar cambios de alcance,
    decisiones nuevas, problemas y aceptación pendiente al usuario.
+
+## Runtime nuevo (B3)
+
+Leer [ARCHITECTURE](docs/transformation/ARCHITECTURE.md). Trabajar en `v5/src/`,
+contrato canónico en `docs/transformation/contract/`, ejecutar `npm run validate:v5`.
+No editar `src/` para la reconstrucción. No dar por cerrado el gate de navegador
+por pruebas de contrato o build.
