@@ -104,7 +104,11 @@ una operación de solo lectura: no modifica posiciones, pins, estados ni ningún
 persiste scores, deuda o planes en el JSON.
 
 Cada fila del orden manual permite cambiar `Activity.priority` con las opciones del catálogo sin
-abrir General. El pin y los controles Subir/Bajar permanecen independientes. Cambiar la prioridad
+abrir General. El número del puesto en cada tarjeta abre el control para fijar o liberar esa posición.
+Al fijarla, el propio número muestra «FIJO · n», sin otro distintivo junto a la prioridad.
+La acción conserva el puesto actual, registra la decisión en la bitácora y admite Deshacer.
+Mientras está fijado, no se puede mover ni individualmente ni por grupos. Al liberarlo,
+los controles de movimiento vuelven a estar disponibles. El pin y la prioridad son independientes. Cambiar la prioridad
 persiste mediante el sistema de comandos, admite Deshacer y provoca el recálculo natural de la
 rotación sin modificar su fórmula.
 

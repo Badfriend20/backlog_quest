@@ -27,6 +27,7 @@ const manageJourneys = "Gestionar partidas";
 let root: Root;
 let container: HTMLDivElement;
 let saved: QuestData;
+const storageError = "No hay espacio disponible";
 let failWrite: boolean;
 let storage: BacklogStorage;
 
@@ -48,7 +49,7 @@ function mount(profile: "gaming" | "reading" = "gaming", workspaces = false, fix
   storage = {
     load: () => structuredClone(saved),
     save: data => {
-      if (failWrite) throw new Error("No hay espacio disponible");
+      if (failWrite) throw new Error(storageError);
       saved = decodeSpaceDocument(JSON.parse(serializeSpaceDocument(data)));
     },
     clear: vi.fn(),
@@ -151,6 +152,43 @@ afterEach(async () => {
   vi.unstubAllGlobals();
 });
 describe("creación interactiva", () => {
+  it("libera y vuelve a fijar el puesto desde el mismo control de Lista, con Deshacer", () => {
+    const data = createBacklogFixture();
+    const game = data.games[1];
+    const item = data.queue[1];
+    item.pinned = true;
+    item.pinnedPosition = item.position;
+    window.sessionStorage.clear();
+    mount("gaming", false, data);
+    click("Ver lista", container);
+    click("Organizar selección", container);
+    click("Revisar lista");
+    const row = () => container.querySelector(`[data-reorder-id="${game.id}"]`)!;
+    const label = `Administrar posición manual de ${game.title}. Actual: 2`;
+    const fixedLabel = `${label}, fija`;
+    expect(button("Subir", row()).disabled).toBe(true);
+    expect(row().textContent).toContain("FIJO · 2");
+    click(fixedLabel, row());
+    failWrite = true;
+    click("Liberar posición");
+    expect(dialog().textContent).toContain(storageError);
+    expect(saved.queue[1].pinned).toBe(true);
+    failWrite = false;
+    click("Liberar posición");
+    expect(saved.queue[1]).toMatchObject({ position: 2, pinned: false, pinnedPosition: null });
+    expect(button("Subir", row()).disabled).toBe(false);
+    click("Deshacer", container);
+    expect(saved.queue[1]).toMatchObject({ position: 2, pinned: true, pinnedPosition: 2 });
+    click(fixedLabel, row());
+    click("Liberar posición");
+    click(label, row());
+    click("Fijar posición");
+    expect(saved.queue[1]).toMatchObject({ position: 2, pinned: true, pinnedPosition: 2 });
+    expect(saved.games[1].priority).toBe(game.priority);
+    expect(saved.missions).toEqual(data.missions);
+    expect(row().textContent).toContain("FIJO · 2");
+  });
+
   it("cambia la prioridad de uso desde Dispositivos, permite deshacer e informa fallos", () => {
     const data = createBacklogFixture();
     data.catalogs.priorities = ["Alta", "Media", "Baja"].map(label => ({
@@ -181,7 +219,7 @@ describe("creación interactiva", () => {
     click("Media", card());
     expect(button(trigger, card())).toBeDefined();
     expect(saved.platforms[0].priority).toBe("Alta");
-    expect(container.textContent).toContain("No hay espacio disponible");
+    expect(container.textContent).toContain(storageError);
     failWrite = false;
   });
 
@@ -368,7 +406,7 @@ describe("creación interactiva", () => {
     openNew();
     failWrite = true;
     click("Crear");
-    expect(dialog().textContent).toContain("No hay espacio disponible");
+    expect(dialog().textContent).toContain(storageError);
     expect(saved.games).toEqual([]);
     failWrite = false;
     click("Crear");

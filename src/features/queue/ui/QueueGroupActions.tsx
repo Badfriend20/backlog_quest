@@ -113,7 +113,10 @@ export function QueueGroupActions({
             >
               Revisar lista
             </Button>
-            <small>El orden de revisión no cambia las posiciones guardadas.</small>
+            <small>
+              El orden de revisión no cambia las posiciones guardadas. Toca el número de una
+              actividad en la lista para fijar o liberar su puesto.
+            </small>
             <SegmentedControl<Action>
               label="Acción para la selección"
               value={action}

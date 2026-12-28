@@ -10,7 +10,7 @@ import {
 import { moveQueueGroup } from "../../../shared/kernel/queueGroup";
 import { openFilteredCollection } from "../../../shared/ui";
 import { updateExecutionAgendas } from "./executionModel";
-import { updatePreferences } from "../domain/backlog";
+import { setQueuePinned, updatePreferences } from "../domain/backlog";
 import type { useBacklogCommands } from "./useBacklogCommands";
 export function phase5Actions(
   commands: ReturnType<typeof useBacklogCommands>,
@@ -36,6 +36,12 @@ export function phase5Actions(
   }
 
   return {
+    onSetPinned(gameId: string, pinned: boolean) {
+      return persistQueue(
+        current => setQueuePinned(current, gameId, pinned),
+        pinned ? "Posición fijada." : "Posición liberada."
+      );
+    },
     onGroupPriority(ids: string[], priority: string) {
       return persistQueue(
         current => editActivities(current, ids, { priority }),

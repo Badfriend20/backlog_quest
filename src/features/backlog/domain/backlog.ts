@@ -96,6 +96,29 @@ export function moveQueueToPosition(
   );
 }
 
+/** Reserve/release the current manual slot without moving or changing the activity. */
+export function setQueuePinned(data: QuestData, gameId: string, pinned: boolean): QuestData {
+  const item = data.queue.find(entry => entry.gameId === gameId);
+  if (!item || item.pinned === pinned) return data;
+  const queue = data.queue.map(entry =>
+    entry.gameId === gameId
+      ? { ...entry, pinned, pinnedPosition: pinned ? entry.position : null }
+      : entry
+  );
+  const title = data.games.find(game => game.id === gameId)?.title ?? gameId;
+  return withActivity(
+    { ...data, queue, meta: { ...data.meta, updatedAt: nowIso() } },
+    {
+      type: pinned ? "queue-pinned" : "queue-unpinned",
+      gameId,
+      missionId: null,
+      description: pinned
+        ? `${title}: posición ${item.position} fijada.`
+        : `${title}: posición ${item.position} liberada.`,
+    }
+  );
+}
+
 export function updatePreferences(
   data: QuestData,
   patch: Partial<QuestData["preferences"]>

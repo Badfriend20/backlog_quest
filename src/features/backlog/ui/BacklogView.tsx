@@ -26,6 +26,7 @@ interface BacklogViewProps {
   view: AppView;
   queueMode: QueueMode;
   onQueueModeChange(mode: QueueMode): void;
+  onSetPinned(gameId: string, pinned: boolean): string | undefined;
   onGroupPriority(ids: string[], priority: string): string | undefined;
   onAssignDevices(edits: QueueDeviceEdit[]): string | undefined;
   libraryLayout: "grid" | "list";
@@ -75,6 +76,7 @@ export function BacklogView(props: BacklogViewProps) {
           onModeChange={props.onQueueModeChange}
           onAssignDevices={props.onAssignDevices}
           onGroupPriority={props.onGroupPriority}
+          onSetPinned={props.onSetPinned}
           data={data}
           onActivate={props.onActivate}
           onMove={props.onMove}

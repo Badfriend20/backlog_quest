@@ -4,13 +4,13 @@ import { useReorderAnimation } from "../../../shared/ui";
 import { useState } from "react";
 import type { QueueMode } from "./QueueModePicker";
 import { QueueMoveButton } from "./QueueMoveButton";
+import { QueuePositionControl } from "./QueuePositionControl";
 import type { QuestData, QueueFilters, RotationWeights } from "../../../shared/kernel/quest";
 import {
   Button,
   EntityThumbnail,
   CardTopline,
   DependencyWarning,
-  PriorityChip,
   PrioritySelectChip,
   ReorderControls,
   StatusChip,
@@ -49,6 +49,7 @@ export function QueueView({
   onWeightsChange,
   onGroupMove,
   onGroupPriority,
+  onSetPinned,
   onAssignDevices,
 }: {
   data: QuestData;
@@ -62,6 +63,7 @@ export function QueueView({
   onFiltersChange?(filters: QueueFilters): void;
   onWeightsChange?(weights: RotationWeights): void;
   onGroupMove?(ids: string[], position: "start" | "end"): void;
+  onSetPinned?(gameId: string, pinned: boolean): string | undefined;
   onGroupPriority?(ids: string[], priority: string): string | undefined;
   onAssignDevices?(edits: QueueDeviceEdit[]): string | undefined;
 }) {
@@ -220,7 +222,11 @@ export function QueueView({
                 return (
                   <article className="queue-row" key={game.id} data-reorder-id={game.id}>
                     <div className="queue-position">
-                      <strong aria-label={`Posición ${item.position}`}>{item.position}</strong>
+                      <QueuePositionControl
+                        item={item}
+                        title={game.title}
+                        onSetPinned={onSetPinned}
+                      />
                       {reviewOrder === "manual" && onMovePosition && !item.pinned && (
                         <QueueMoveButton
                           title={game.title}
@@ -249,14 +255,11 @@ export function QueueView({
                         <StatusChip tone={statusClass(queueLabel(data, item.state))}>
                           {queueLabel(data, item.state)}
                         </StatusChip>
-                        <div className="queue-topline-actions">
-                          {item.pinned && <PriorityChip>FIJO · {item.pinnedPosition}</PriorityChip>}
-                          <PrioritySelectChip
-                            value={game.priority}
-                            options={data.catalogs.priorities}
-                            onChange={priority => onChangePriority(game.id, priority)}
-                          />
-                        </div>
+                        <PrioritySelectChip
+                          value={game.priority}
+                          options={data.catalogs.priorities}
+                          onChange={priority => onChangePriority(game.id, priority)}
+                        />
                       </CardTopline>
                       {(item.reason || game.notes) && <p>{item.reason || game.notes}</p>}
                       {onAssignDevices ? (

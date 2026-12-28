@@ -206,6 +206,40 @@ try {
     target.id
   );
   assert.equal((await state()).queue.find(i => i.pinned).position, 1);
+  // The position itself opens the pin control; no extra button or priority badge.
+  const posBeforePin = await state();
+  const targetRow = page.locator(`[data-reorder-id="${target.id}"]`);
+  const positionControl = targetRow.getByRole("button", { name: /^Administrar posición manual/ });
+  await positionControl.click();
+  const pinDialog = page.getByRole("dialog", { name: `Posición manual · ${target.title}` });
+  await pinDialog.getByRole("button", { name: "Fijar posición", exact: true }).click();
+  await pinDialog.waitFor({ state: "hidden" });
+  await page.waitForFunction(id => {
+    const item = globalThis
+      .readQuestSmoke("backlog-quest:data:v5")
+      .queue.find(i => i.gameId === id);
+    return item.pinned && item.pinnedPosition === 5;
+  }, target.id);
+  assert.ok((await positionControl.innerText()).includes("FIJO · 5"));
+  assert.equal(
+    await targetRow.getByRole("button", { name: "Subir", exact: true }).isDisabled(),
+    true
+  );
+  assert.deepEqual(queuePositions(await state()), queuePositions(posBeforePin));
+  await positionControl.click();
+  await pinDialog.getByRole("button", { name: "Liberar posición", exact: true }).click();
+  await pinDialog.waitFor({ state: "hidden" });
+  await page.waitForFunction(id => {
+    const item = globalThis
+      .readQuestSmoke("backlog-quest:data:v5")
+      .queue.find(i => i.gameId === id);
+    return !item.pinned && item.pinnedPosition === null;
+  }, target.id);
+  assert.equal(
+    await targetRow.getByRole("button", { name: "Subir", exact: true }).isDisabled(),
+    false
+  );
+  assert.deepEqual(queuePositions(await state()), queuePositions(posBeforePin));
   // Review order and assignment are separate from persisted positions and journeys.
   const reviewPositions = queuePositions(await state());
   const beforeJourneys = (await state()).games.find(game => game.id === target.id).playthroughs;

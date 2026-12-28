@@ -3,7 +3,9 @@ import type { QuestData } from "../../../shared/kernel/quest";
 import { createBacklogFixture } from "../../../shared/testing/backlogFixture";
 import { editActivities, duplicateActivity } from "../../../shared/kernel/activityTools";
 import { buildRotationPlan } from "../../queue";
-import { moveQueueToPosition } from "./backlog";
+import { moveQueueToPosition, setQueuePinned } from "./backlog";
+import { moveQueueGroup } from "../../../shared/kernel/queueGroup";
+import { decodeSpaceDocument, serializeSpaceDocument } from "../infrastructure/spaceDocument";
 import { saveExecution } from "../application/executionCommands";
 
 function referenceData() {
@@ -142,5 +144,71 @@ describe("moveQueueToPosition", () => {
 
     expect(before.candidates[0].game.id).toBe("game-1");
     expect(after.candidates[0].game.id).toBe("game-2");
+  });
+});
+
+describe("fijar una posición manual", () => {
+  it("fija el puesto real y protege contra movimientos individuales y por grupos", () => {
+    const data = queueFixture();
+    const item = data.queue[2];
+    const fixed = setQueuePinned(data, item.gameId, true);
+    expect(fixed.queue[2]).toEqual({ ...item, pinned: true, pinnedPosition: 3 });
+    expect(fixed.queue.map(entry => entry.position)).toEqual(
+      data.queue.map(entry => entry.position)
+    );
+    expect(fixed.games).toBe(data.games);
+    expect(fixed.missions).toBe(data.missions);
+    expect(fixed.activityLog[0]).toMatchObject({ gameId: item.gameId, type: "queue-pinned" });
+    expect(moveQueueToPosition(fixed, item.gameId, 6)).toBe(fixed);
+    expect(moveQueueGroup(fixed, [item.gameId], "end")).toBe(fixed);
+    const moved = moveQueueToPosition(fixed, data.queue[0].gameId, 5);
+    expect(moved.queue.find(entry => entry.gameId === item.gameId)?.position).toBe(3);
+    const group = moveQueueGroup(fixed, [data.queue[0].gameId], "end");
+    expect(group.queue.find(entry => entry.gameId === item.gameId)?.position).toBe(3);
+    const released = setQueuePinned(fixed, item.gameId, false);
+    expect(released.queue[2]).toEqual(item);
+    expect(released.activityLog[0]).toMatchObject({ gameId: item.gameId, type: "queue-unpinned" });
+    expect(
+      moveQueueToPosition(released, item.gameId, 6).queue.find(
+        entry => entry.gameId === item.gameId
+      )?.position
+    ).toBe(6);
+  });
+
+  it("persiste la posición fija y su liberación en el documento de espacio", () => {
+    const data = referenceData();
+    const item = data.queue[1];
+    const fixed = setQueuePinned(data, item.gameId, true);
+    const restored = decodeSpaceDocument(JSON.parse(serializeSpaceDocument(fixed)));
+    expect(restored.queue.find(entry => entry.gameId === item.gameId)).toMatchObject({
+      pinned: true,
+      pinnedPosition: item.position,
+      position: item.position,
+    });
+    const released = setQueuePinned(restored, item.gameId, false);
+    const decoded = decodeSpaceDocument(JSON.parse(serializeSpaceDocument(released)));
+    expect(decoded.queue.find(entry => entry.gameId === item.gameId)).toMatchObject({
+      pinned: false,
+      pinnedPosition: null,
+      position: item.position,
+    });
+  });
+
+  it("no altera la posición ni el estado y solo añade influencia de rotación cuando es elegible", () => {
+    const data = queueFixture(2);
+    const id = data.queue[1].gameId;
+    const options = { referenceDate: "2026-06-15" };
+    const fixed = setQueuePinned(data, id, true);
+    const before = buildRotationPlan(data, options).candidates.find(
+      candidate => candidate.game.id === id
+    )!;
+    const after = buildRotationPlan(fixed, options).candidates.find(
+      candidate => candidate.game.id === id
+    )!;
+    expect(after.breakdown.manualOrder - before.breakdown.manualOrder).toBe(32);
+    expect(after.item.position).toBe(before.item.position);
+    expect(setQueuePinned(fixed, id, true)).toBe(fixed);
+    expect(setQueuePinned(data, "missing", true)).toBe(data);
+    expect(data.queue[1].pinned).toBe(false);
   });
 });

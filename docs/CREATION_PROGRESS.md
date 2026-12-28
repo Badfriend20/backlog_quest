@@ -12,6 +12,17 @@ a main; la rama de refactorización no es un fork permanente.
 | 4. Espacios                             | Flujo implementado           | Inicio limpio, catálogos selectivos, duplicación intencional, vocabulario                                     |
 | 5. Verificación y corte                 | Completado; Pages verificado | Conversión puntual del JSON real, revisión Chromium móvil/escritorio, import/export, main y Pages             |
 
+## Fijar y liberar posiciones de Lista — 27-12-2026 (4.0.6)
+
+Base: main `527feae132c507c7d6860b1782f86dbaf8c23bdb`. El respaldo de Alberto ya
+contenía una posición fija anterior a v5, pero no había control para cambiarla.
+Se reutiliza el número de posición manual como selector táctil, con una acción
+explícita para fijar/liberar y confirmación en el panel. El estado fijo se muestra
+en este mismo control, sin un distintivo adicional junto a la prioridad. La acción
+conserva el puesto actual, permite Deshacer y registra su origen en la bitácora.
+Se mantienen lógica de rotación, restricciones de movimiento, datos de recorridos,
+prioridades, asignaciones y esquema v5. Validación y publicación pendientes.
+
 ## Prioridad rápida de uso de dispositivos — 27-12-2026 (4.0.5)
 
 Base: main `1a9ad3e2627b031f1e63f371b1e445e9798fe8ac`. Alberto quiere reducir la

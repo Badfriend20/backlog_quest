@@ -64,7 +64,10 @@ export function QueueModePicker({
       >
         <span>
           <strong>Manual</strong>
-          <small>Revisa la lista completa, sus prioridades, asignaciones y orden manual.</small>
+          <small>
+            Revisa la lista completa, sus prioridades, asignaciones y orden. Toca el número de
+            posición para fijarla o liberarla.
+          </small>
         </span>
         {mode === "manual" && <Icon name="check" />}
       </Button>

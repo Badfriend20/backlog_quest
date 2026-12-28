@@ -12,7 +12,7 @@ export default defineConfig({
         name: "Backlog Quest",
         short_name: "BacklogQuest",
         description:
-          "Backlog Quest 4.0.5: planificación de actividades local, portable y sin nube.",
+          "Backlog Quest 4.0.6: planificación de actividades local, portable y sin nube.",
         lang: "es",
         start_url: "./",
         scope: "./",

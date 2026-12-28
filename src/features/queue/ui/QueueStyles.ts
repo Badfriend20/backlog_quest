@@ -174,27 +174,6 @@ export const QueueScope = styled.div`
     gap: 5px;
     align-items: center;
   }
-  .queue-position > strong {
-    min-width: 30px;
-    height: 32px;
-    padding-inline: 5px;
-    display: grid;
-    place-items: center;
-    background: color-mix(in srgb, var(--purple) 13%, var(--panel));
-    color: var(--text);
-    border: 1px solid var(--purple);
-    border-radius: 9px;
-    font-size: 0.8rem;
-    font-weight: 750;
-    font-variant-numeric: tabular-nums;
-  }
-  .queue-topline-actions {
-    display: flex;
-    justify-content: flex-end;
-    gap: 5px;
-    flex-wrap: wrap;
-    min-width: 0;
-  }
   .queue-main p {
     margin: 0 0 4px;
     color: var(--muted);

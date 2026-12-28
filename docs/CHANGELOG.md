@@ -1,5 +1,10 @@
 # Changelog
 
+## 4.0.6 — Fijar y liberar posiciones de Lista
+
+- El número de posición manual se convierte en el control para fijar o liberar el puesto actual. Al fijarlo muestra «FIJO · n» en el área de movimiento, sin duplicar el distintivo junto a la prioridad.
+- Guardado inmediato y Deshacer; registra fijación/liberación en actividad reciente. No modifica el orden actual, prioridades, asignaciones, recorridos ni esquema v5.
+
 ## 4.0.5 — Prioridad rápida de uso de dispositivos
 
 - Edita la prioridad de uso desde la píldora de cada tarjeta de Dispositivos, con guardado inmediato y Deshacer.

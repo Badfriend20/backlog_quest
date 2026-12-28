@@ -455,6 +455,26 @@ try {
       );
       await inspect(page, width + "-queue-" + mode);
     }
+    if (width === 384) {
+      const card = page.locator(".queue-row").first();
+      const control = card.getByRole("button", { name: /^Administrar posición manual/ });
+      const originalLabel = await control.getAttribute("aria-label");
+      const fixed = originalLabel.endsWith(", fija");
+      const firstAction = fixed ? "Liberar posición" : "Fijar posición";
+      const reverseAction = fixed ? "Fijar posición" : "Liberar posición";
+      const hit = await control.boundingBox();
+      assert.ok(hit && hit.height >= 44 && hit.width >= 44);
+      await control.tap();
+      const panel = page.getByRole("dialog", { name: /^Posición manual ·/ });
+      await inspect(page, width + "-queue-position");
+      await panel.getByRole("button", { name: firstAction, exact: true }).tap();
+      await panel.waitFor({ state: "hidden" });
+      assert.notEqual(await control.getAttribute("aria-label"), originalLabel);
+      await control.tap();
+      await panel.getByRole("button", { name: reverseAction, exact: true }).tap();
+      await panel.waitFor({ state: "hidden" });
+      assert.equal(await control.getAttribute("aria-label"), originalLabel);
+    }
     await page.getByRole("button", { name: "Vista de lista", exact: true }).click();
     const modePanel = page.getByRole("dialog", { name: "Vista de lista" });
     await modePanel.getByRole("button", { name: "Sugerida", exact: true }).click();
