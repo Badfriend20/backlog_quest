@@ -90,7 +90,9 @@ Base remota bfa974b: segundo CI **52386748702 aprobado**. Se amplía B4.05:
   **Gate 52388171347:** B2/B3 y perfiles General/Lectura llegaron correctamente;
   lectura visual revisada. B4 se detuvo en checklist: `locator.check` no espera
   commit asíncrono de IDB. Se desactiva el control durante guardado; se espera
-  confirmación, estado checked y exportación. Segundo intento pendiente.
+  confirmación, estado checked y exportación. Segundo intento 52389147008 llegó a personalización del sexto perfil tras
+  verificar checklist persistido/exportado. Se detuvo en etiqueta del campo
+  Colección, que decía Biblioteca: corregida y nuevo intento pendiente.
 
 ## Pendientes explícitos antes del cierre
 

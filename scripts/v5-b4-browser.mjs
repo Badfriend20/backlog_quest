@@ -291,6 +291,7 @@ try {
       await dialog().getByLabel("Título").fill("Desde plantilla");
       await dialog().getByLabel("Plantilla opcional").selectOption({ label: "Plantilla propia" });
       await button("Guardar", dialog()).click();
+      await page.getByRole("heading", { name: "Desde plantilla", exact: true }).waitFor();
       await capture("custom-library");
       await button("Configuración").click();
       const customDownload = page.waitForEvent("download");

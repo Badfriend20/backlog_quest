@@ -187,6 +187,9 @@ de identidad física o compatibilidades ambiguas.
   sesión de aprendizaje, falló por comprobar checklist antes del commit IDB.
   Control desactivado mientras busy y verificación espera confirmación.
   Revisada captura de perfil lectura y corregidos términos visibles.
+  CI 52389147008 verificó creación de los seis perfiles, lectura, módulo,
+  sesión y checklist persistido/exportado. Falló selector de campo Colección
+  (etiquetado Biblioteca); corregida etiqueta explícita. Nuevo intento pendiente.
 - Próximo paso exacto: **B4.06, comprobar CI del refinamiento, revisar capturas,
   cerrar B4.05–06 solo con evidencia y documentar límites antes de B5**.
   No promover a main, no migrar datos ni inferir identidad física.

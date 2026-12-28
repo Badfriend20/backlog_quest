@@ -43,7 +43,7 @@ export function CoreSettings({ space, commit, busy }: { space: SpaceDocument } &
           {fields
             .filter(([k]) => !reserved.has(k))
             .map(([k, label]) => (
-              <Field key={k} label={label}>
+              <Field key={k} label={k === "collection" ? "Colección" : label}>
                 <input
                   value={vocab[k] ?? ""}
                   placeholder={defaults[k]}

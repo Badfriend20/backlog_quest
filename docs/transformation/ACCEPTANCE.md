@@ -136,6 +136,8 @@ El gate final incluye creación desde espacios vacíos de seis perfiles, edició
 de vocabulario, contraste/tema, plantilla, campos, sesión, checklist, privacidad,
 vista guardada y exportación. Primer run 52388171347: 85/85, B2/B3 correctos, B4 se detuvo al verificar
 casilla asíncrona en aprendizaje. Lectura y alta de sesión real alcanzadas;
-corregida espera del commit y control busy, gate de reintento pendiente.
+corregida espera del commit y control busy. Run 52389147008 verificó los
+seis perfiles, lectura, módulo, sesión y checklist. Se detuvo en etiqueta
+Colección (Biblioteca); corregida etiqueta, gate de reintento pendiente.
 AC-17–19/29, objetivos de periodo y agenda B5, exportación parcial y prueba física
 B6; no confundir con aprobación integral de AC-22/25/30.
