@@ -1,7 +1,7 @@
 # Seguimiento de la refactorización de creación
 
 **Rama de trabajo histórica:** `refactor/creation-domain`. **Base anterior:** `ea8094e7`.
-**Versión publicada y verificada:** 4.0.4, documento de espacio v5 (corte original 4.0.0). Este checkpoint acompaña el corte
+**Versión publicada y verificada:** 4.0.5, documento de espacio v5 (corte original 4.0.0). Este checkpoint acompaña el corte
 a main; la rama de refactorización no es un fork permanente.
 
 | Bloque                                  | Estado                       | Alcance                                                                                                       |
@@ -33,7 +33,12 @@ de aplicación no cambia. Candidato final `6d167138ff02a36b70f935ff36f4b77fc2a52
 validación general [52225343766](https://github.com/Badfriend20/backlog_quest/actions/runs/52225343766)
 y Chromium [52225343778](https://github.com/Badfriend20/backlog_quest/actions/runs/52225343778)
 aprobados (ocho grupos; selector directo de dispositivo en escritorio y táctil de 390 px,
-objetivo mínimo de 44 px y guardado). Integración a main y verificación de Pages pendientes.
+objetivo mínimo de 44 px y guardado). Integrado a main en
+`65e96e61b0201dcc92a800b0200ab4ff330c0795`. Despliegue
+[52225740454](https://github.com/Badfriend20/backlog_quest/actions/runs/52225740454) aprobado.
+Verificación directa: version.json 4.0.5/esquema 5 y HTML idéntico al build local
+con `assets/index-C8Y4BmKK.js`. Falta únicamente aceptación física de Alberto.
+Este checkpoint final solo modifica documentación.
 
 ## Revisión de Lista y asignaciones — 27-12-2026 (4.0.4)
 
