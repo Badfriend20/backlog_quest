@@ -47,6 +47,14 @@ aplicación importa exclusivamente el documento de espacio v5. El respaldo anter
 
 ## Documentación
 
+**Reconstrucción 5.0:** nueva iniciativa en la rama
+[`transformation/v5`](https://github.com/Badfriend20/backlog_quest/tree/transformation/v5).
+El [paquete de transformación](docs/transformation/README.md) explica el producto y
+las etapas; el estado vivo se consulta en
+[`PROGRESS.md` de la rama](https://github.com/Badfriend20/backlog_quest/blob/transformation/v5/docs/transformation/PROGRESS.md).
+Mientras tanto, la 4.0.6 continúa operativa. Leer [AGENTS.md](AGENTS.md) para retomar
+el bloque exacto desde otro chat.
+
 - [Arquitectura](docs/ARCHITECTURE.md): módulos, capas, dependencias y reglas verificables.
 - [Especificación funcional](docs/FUNCTIONAL_SPEC.md): comportamiento e invariantes de no regresión.
 - [Datos y migración](docs/DATA_AND_MIGRATION.md): persistencia, referencias y compatibilidad.

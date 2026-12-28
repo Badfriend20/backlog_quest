@@ -4,6 +4,14 @@ Backlog Quest organiza una colección personal de actividades, sus formas de acc
 misiones y planificación. Conserva una identidad de aventura sin asumir que las actividades son
 videojuegos.
 
+## Reconstrucción 5.0
+
+Desde el 28-12-2026 existe una iniciativa greenfield. Para avanzar la reconstrucción,
+consultar primero [AGENTS.md](AGENTS.md) y seguir `docs/transformation/PROGRESS.md` de la
+rama remota `transformation/v5`. Este CONTEXT y los documentos históricos describen
+producción 4.0.6; no perpetuar sus contratos en 5.0. Main continúa sirviendo la versión
+estable hasta el corte del bloque 6.
+
 ## Mantenimiento y publicación
 
 Backlog Quest está publicado en [GitHub Pages](https://badfriend20.github.io/backlog_quest/).

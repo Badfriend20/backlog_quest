@@ -1,0 +1,48 @@
+# Transformación de Backlog Quest · 5.0 (objetivo)
+
+**Inicio:** 28-12-2026. **Versión de producción de referencia:** 4.0.6.
+**Rama de trabajo y fuente de verdad del avance:** `transformation/v5`.
+La versión actual permanece en `main` y GitHub Pages hasta el corte del bloque 6.
+El 5.0 es el objetivo de producto, no una versión publicada; la siguiente versión
+de documento se decidirá en el bloque 1 (v6 es el candidato natural).
+
+## Retomar en cualquier conversación
+
+1. Leer `AGENTS.md` en la raíz. Si estás en main, localizar y traer `transformation/v5`
+   antes de trabajar sobre la reconstrucción. No seguir el plan histórico 3.0/4.0.
+2. Leer [PROGRESS.md](PROGRESS.md): checkpoint, bloque activo, última tarea terminada,
+   siguiente tarea exacta, decisiones pendientes y validaciones. Comprobar git status y
+   que coincidan el árbol local y la rama remota antes de editar.
+3. Leer solamente las secciones aplicables de [ROADMAP.md](ROADMAP.md),
+   [DECISIONS.md](DECISIONS.md) y los documentos que indique la tarea. No reabrir fases
+   cerradas por el mero hecho de que la conversación sea nueva.
+4. Cuando Alberto diga «avanza», ejecutar el siguiente bloque pendiente de la hoja de
+   ruta, no una tarea arbitraria ni toda la reconstrucción de una sola vez.
+5. Al terminar cada bloque (o si se interrumpe), actualizar PROGRESS, registrar
+   evidencia y qué falta; persistir los documentos y cambios validados en la rama
+   de transformación. No declarar terminado algo no verificado. Informar a Alberto.
+
+## Documentos y precedencia
+
+| Documento                                          | Función                                                                                    |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| [PRODUCT.md](PRODUCT.md)                           | Propósito, usuarios, flujos, principios y alcance de producto                              |
+| [CAPABILITY_INVENTORY.md](CAPABILITY_INVENTORY.md) | Inventario trazable: conservar, rediseñar, fusionar o retirar; prioridad y bloque          |
+| [FINDINGS.md](FINDINGS.md)                         | Problemas constatados y lecciones obligatorias                                             |
+| [DECISIONS.md](DECISIONS.md)                       | Decisiones de producto vigentes y asuntos por resolver; distinguir aprobación de hipótesis |
+| [ACCEPTANCE.md](ACCEPTANCE.md)                     | Casos de aceptación centrados en uso real y matriz de evidencia                            |
+| [ROADMAP.md](ROADMAP.md)                           | Bloques 0–6, tareas, dependencias y criterios de salida                                    |
+| [PROGRESS.md](PROGRESS.md)                         | Registro vivo, checkpoint y siguiente tarea accionable                                     |
+
+A partir del bloque 1 se incorporarán DOMAIN_MODEL.md y DATA_SCHEMA.md; del bloque 2,
+USER_FLOWS.md y DESIGN_SYSTEM.md; del bloque 3, ARCHITECTURE.md y los contratos técnicos.
+No crear archivos vacíos para aparentar avance.
+
+Los documentos existentes en `docs/`, las pruebas y el código de 4.0.6 son evidencia
+del producto precedente, no requisitos de compatibilidad. En caso de discrepancia por
+evolución, manda la decisión más reciente documentada en transformación. Las necesidades
+expresadas explícitamente por Alberto prevalecen sobre cualquier propuesta.
+
+**Privacidad:** no versionar respaldos reales, títulos, relaciones personales, capturas ni rutas
+del workspace. Solo ejemplos ficticios y resultados agregados de auditoría. Los archivos
+privados siguen siendo input local para conversiones puntuales, nunca parte de la app.
