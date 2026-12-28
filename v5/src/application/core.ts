@@ -20,6 +20,7 @@ import type {
   ActivityPreset,
 } from "../domain/model";
 import { canUse, eligibility, localDay, sameContext, snapshotFor } from "../domain/compatibility";
+import { assertAgendaAvailable } from "../domain/agenda";
 import { activeSpace } from "./workspace";
 import type { Workspace } from "./workspace";
 import { id, invalid, modify } from "./commands";
@@ -222,6 +223,7 @@ export const resumeRun = (w: Workspace, aid: string, rid: string) =>
     if (x.state !== "paused" && x.state !== "planned")
       invalid("Solo se puede continuar una ejecución pausada o planificada.");
     assertStart(s, a, x);
+    assertAgendaAvailable(s, x);
     if (x.state === "planned") {
       x.startedOn = localDay();
       x.contextSince = x.startedOn;
@@ -307,16 +309,33 @@ export const closeRun = (
   aid: string,
   rid: string,
   result: Result,
-  closedOn?: string
+  closedOn?: string,
+  disposition: "keep" | "repeat" | "later" | "remove" = "keep",
+  confirmedPins = false
 ) =>
   editActive(w, s => {
     const a = activityOf(s, aid),
       x = runOf(a, rid);
+    const initialClose = x.state !== "closed";
     if (x.state === "planned") invalid("Inicia el plan o registra un hecho pasado por separado.");
     x.state = "closed";
     x.result = result;
     if (closedOn) x.closedOn = closedOn;
     else delete x.closedOn;
+    if (initialClose && result.credit === "activity" && disposition !== "keep") {
+      const q = s.planning.queue.find(q => q.activityId === aid);
+      if (q && disposition === "remove") {
+        const i = s.planning.queue.indexOf(q);
+        if (s.planning.queue.slice(i).some(q => q.pinned) && !confirmedPins)
+          invalid("Confirma la compactación de puestos fijos.");
+        s.planning.queue.splice(i, 1);
+      } else if (disposition === "repeat" || disposition === "later") {
+        if (q) {
+          q.intent = disposition;
+          delete q.deferredUntil;
+        } else s.planning.queue.push({ activityId: aid, intent: disposition });
+      }
+    }
   });
 export const removePlan = (w: Workspace, aid: string, rid: string) =>
   editActive(w, s => {

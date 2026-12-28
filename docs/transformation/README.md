@@ -61,6 +61,8 @@ En B3: [ARCHITECTURE.md](ARCHITECTURE.md), runtime nuevo bajo `v5/`; ejecutar
 En B4: [B4_CORE.md](B4_CORE.md), implementación funcional, decisiones de catálogo,
 pruebas y pendientes exactos de cierre. Consultar PROGRESS para checkpoint vigente.
 
+En B5: [B5_PLANNING.md](B5_PLANNING.md), fórmula de recomendación, operaciones, agenda y evidencia local/CI.
+
 Los documentos existentes en `docs/`, las pruebas y el código de 4.0.6 son evidencia
 del producto precedente, no requisitos de compatibilidad. En caso de discrepancia por
 evolución, manda la decisión más reciente documentada en transformación. Las necesidades

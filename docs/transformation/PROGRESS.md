@@ -3,10 +3,10 @@
 **Última actualización:** 28-12-2026 (zona America/Mexico_City).
 **Rama autoritativa para continuar:** `transformation/v5`.
 **Base funcional estable:** 4.0.6, `e9a49e9c44f000a3aa6c3e86f45f2f70adac89cb`.
-**Versión objetivo:** app 5.0, contrato v6 en runtime aislado 5.0.0-alpha.4.
-**Estado actual:** B0–B2 cerrados en diseño; B3 cerrado a su alcance técnico; B4 cerrado a su alcance técnico; B5 pendiente.
+**Versión objetivo:** app 5.0, contrato v6 en runtime aislado 5.0.0-alpha.5.
+**Estado actual:** B0–B2 cerrados en diseño; B3 cerrado a su alcance técnico; B4 cerrado a su alcance técnico; B5 en implementación y verificación.
 Gates reales B2/B3/B4 en CI aprobados y capturas revisadas; aceptación física en B6.
-31 de 43 tareas cerradas en sus respectivos alcances (72%); B4.01–06 cerradas a nivel técnico. B5 y B6 pendientes.
+36 de 43 tareas con implementación/especificación comprobada (84%); B5.01–05 implementadas y validadas localmente. B5.06 gate final y B6 pendientes.
 Runtime nuevo en v5/, independiente de src y dist; main sigue sirviendo 4.0.6.
 
 ## Resumen por fase
@@ -18,7 +18,7 @@ Runtime nuevo en v5/, independiente de src y dist; main sigue sirviendo 4.0.6.
 | B2 UX y sistema visual | Cerrado en diseño | Auditoría, UX-01–07, tokens, prototipo y Q07–08                                   | Gate real B3 aprobado; aceptación física B6                                    |
 | B3 Base nueva          | Cerrado técnico   | Runtime, transacciones, UI, espacios, JSON, PWA, CI; Q09                          | Aceptación física/actualización entre releases B6; tema custom B4–6            |
 | B4 Núcleo              | Cerrado técnico   | Biblioteca, relaciones/catálogos, ejecuciones, historial y extensiones por perfil | Gate final aprobado; agenda, ranking y aceptación B5/B6                        |
-| B5 Planificación       | Pendiente         | Lista, asignación, rotación, agenda, Inicio; Q10                                  | AC de planificación/ranking, regresión y extensiones resueltas                 |
+| B5 Planificación       | En verificación   | Lista, asignación, rotación, agenda, Inicio; Q10                                  | Gate real B5, revisión de capturas y límites de extensiones                    |
 | B6 Corte               | Pendiente         | último respaldo, conversión puntual, aceptación/publicación y rollback; Q11–12    | Informe privado, evidencia CI/navegador, versión publicada y aceptación física |
 
 ## B0 — subtareas
@@ -202,6 +202,25 @@ de identidad física o compatibilidades ambiguas.
   planificación, COMMANDS, USER_FLOWS UX-06, ACCEPTANCE AC-17–19/29/30 y
   DECISIONS Q10. Separar asignación/rotación de prioridad; resolver Q10 antes
   de implementar ranking. No promover a main, no migrar datos ni inferir identidad física.
+
+## B5 — checkpoint de implementación
+
+- Base remota verificada 78928ed; véase [B5_PLANNING.md](B5_PLANNING.md)
+  para fórmula Q10, decisiones y limitaciones. No se cambia schemaVersion,
+  main, ni se accede al respaldo personal.
+- B5.01–05 implementadas. Intención manual/sugerida/revisión, prioridad
+  compartida, pin, posición, selección completa, preview y asignación,
+  rotación física, recomendación pura, agenda opcional, perfiles/excepciones,
+  disposición de cierre, Inicio y metas de periodo. Refinamiento de feedback
+  y términos de B4 incluido.
+- 106/106 tests, 35 módulos, lint, generación, build/PWA local aprobados.
+  Gate B5 extendido sobre 384/1280 con pruebas en navegador, capturas y axe;
+  pendiente CI. No declarar aprobados AC-17–19/29/30 hasta comprobar recorrido
+  y artefactos. Aviso de bundle >500 kB, no error.
+- Siguiente paso exacto: **B5.06** verificar CI de esta revisión, resolver
+  defectos, revisar imágenes y actualizar aceptación/roadmap. Solo después
+  pasar B6. No promover main. Definir alcance final de funciones diferidas
+  y aceptación física en B6.
 
 ## Riesgos y pendientes transversales
 

@@ -131,7 +131,15 @@ export function eligibility(
   if (pending.length)
     return out(
       "deny",
-      "Dependencias pendientes: " + pending.map(x => x?.title ?? "Desconocida").join(", ") + "."
+      "Dependencias pendientes: " +
+        pending
+          .map(x =>
+            x?.private && doc.settings.hidePrivateByDefault !== false
+              ? "Privada"
+              : (x?.title ?? "Desconocida")
+          )
+          .join(", ") +
+        "."
     );
   return contextEligibility(doc, a, c);
 }

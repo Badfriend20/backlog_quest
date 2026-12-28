@@ -727,3 +727,35 @@ details[open] > *:not(summary) {
 .app[data-theme="custom"] .button--danger {
   background: var(--surface);
 }
+
+/* Planning uses the same surface, typography, controls and focus tokens. */
+.queue-card {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.queue-card > .result-row {
+  flex-wrap: wrap;
+}
+.queue-card > .button {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.queue-card details ul {
+  margin: 8px 0;
+  padding-inline-start: 24px;
+}
+.agenda-day {
+  display: grid;
+  gap: 8px;
+  padding-block: 12px;
+  border-top: 1px solid var(--border);
+}
+.nav .button {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+progress {
+  width: 100%;
+  accent-color: var(--primary);
+}

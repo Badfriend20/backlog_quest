@@ -8,6 +8,7 @@ import type {
   Session,
   Field as CustomField,
   Execution,
+  Context,
 } from "../domain/model";
 import { id } from "../application/commands";
 import {
@@ -40,6 +41,8 @@ import {
   canUse,
   snapshotFor,
 } from "../domain/compatibility";
+import { AgendaEditor } from "./agenda-page";
+import { addIntent, removalImpact, removeIntents } from "../application/planning";
 import { Button, Dialog, Field } from "./primitives";
 import { Check, priorityName } from "./core-shared";
 import type { StageProps } from "./core-shared";
@@ -71,7 +74,8 @@ type Screen =
   | "session"
   | "field"
   | "extra"
-  | "preset";
+  | "preset"
+  | "agenda";
 export function ActivityDetail({
   space,
   activity: a,
@@ -80,13 +84,17 @@ export function ActivityDetail({
   commit,
   onClose,
   initialRun,
+  initialContext,
 }: {
   space: SpaceDocument;
   activity: Activity;
   onClose: () => void;
   initialRun?: string;
+  initialContext?: Context;
 } & StageProps) {
-  const [screen, setScreen] = useState<Screen>(initialRun ? "run" : "summary"),
+  const [screen, setScreen] = useState<Screen>(
+      initialRun ? "run" : initialContext ? "newRun" : "summary"
+    ),
     [runId, setRunId] = useState(initialRun ?? ""),
     [part, setPart] = useState<Part>(),
     [access, setAccess] = useState<Access>(),
@@ -133,7 +141,7 @@ export function ActivityDetail({
     metadata: `Editar ${lower(v.activity)}`,
     access: `Editar ${lower(v.access)}`,
     part: `Editar ${lower(v.part)}`,
-    newRun: `Nueva ${lower(v.execution)}`,
+    newRun: `Crear ${lower(v.execution)}`,
     run: v.execution,
     context: `Contexto · ${v.execution}`,
     result: "Resultado",
@@ -142,8 +150,10 @@ export function ActivityDetail({
     field: "Campo personalizado",
     extra: "Objetivos y campos",
     preset: "Guardar como plantilla",
+    agenda: "Agenda",
   }[screen];
-  const runScreen = screen === "context" || screen === "result" || screen === "progress";
+  const runScreen =
+    screen === "context" || screen === "result" || screen === "progress" || screen === "agenda";
   const back = () => setScreen(runScreen ? "run" : "summary");
   const deleteConfirm = async () => {
     if (
@@ -151,7 +161,7 @@ export function ActivityDetail({
         `¿Eliminar "${a.title}" junto con ${a.executions.length} ejecuciones, ${a.sessions.length} sesiones y sus vínculos? Se puede recuperar la revisión anterior.`
       )
     ) {
-      if (await commit(w => deleteActivity(w, a.id, true), "Actividad eliminada.")) onClose();
+      if (await commit(w => deleteActivity(w, a.id, true), "Registro eliminado.")) onClose();
     }
   };
   return (
@@ -215,6 +225,36 @@ export function ActivityDetail({
               + {v.execution}
             </Button>
             <Button onClick={() => setScreen("metadata")}>Editar {lower(v.activity)}</Button>
+            {caps.includes("planning") &&
+              !a.archived &&
+              (space.planning.queue.some(q => q.activityId === a.id) ? (
+                <Button
+                  disabled={busy}
+                  onClick={() => {
+                    const pins = removalImpact(space, [a.id]);
+                    if (
+                      window.confirm(
+                        `Quitar de Lista sin borrar el registro?${pins ? ` Se compactarán ${pins} puestos fijos.` : ""}`
+                      )
+                    )
+                      void commit(
+                        w => removeIntents(w, [a.id], true),
+                        "Intención retirada de Lista."
+                      );
+                  }}
+                >
+                  Quitar de Lista
+                </Button>
+              ) : (
+                <Button
+                  disabled={busy}
+                  onClick={() =>
+                    void commit(w => addIntent(w, [a.id]), "Intención añadida a Lista.")
+                  }
+                >
+                  Agregar a Lista
+                </Button>
+              ))}
           </div>
           <section className="detail-section">
             <div className="result-row">
@@ -259,7 +299,7 @@ export function ActivityDetail({
                             "¿Eliminar el acceso? Se limpian referencias futuras; se conservan los hechos históricos."
                           )
                         )
-                          void save(w => deleteAccess(w, a.id, x.id), "Acceso eliminado.");
+                          void save(w => deleteAccess(w, a.id, x.id), "Relación eliminada.");
                       }}
                     >
                       Eliminar
@@ -321,7 +361,7 @@ export function ActivityDetail({
                       onClick={() =>
                         void save(
                           w => savePart(w, a.id, { ...p, retired: !p.retired }),
-                          "Parte actualizada."
+                          "Datos actualizados."
                         )
                       }
                     >
@@ -335,7 +375,7 @@ export function ActivityDetail({
                             "¿Eliminar la parte? Las ejecuciones pasadas conservarán su snapshot."
                           )
                         )
-                          void save(w => deletePart(w, a.id, p.id), "Parte eliminada.");
+                          void save(w => deletePart(w, a.id, p.id), "Registro eliminado.");
                       }}
                     >
                       Eliminar
@@ -397,7 +437,7 @@ export function ActivityDetail({
                   )
                     void save(
                       w => archiveActivities(w, [a.id], !a.archived),
-                      a.archived ? "Actividad restaurada." : "Actividad archivada."
+                      a.archived ? "Registro restaurado." : "Registro archivado."
                     );
                 }}
               >
@@ -406,10 +446,7 @@ export function ActivityDetail({
               <Button
                 disabled={busy}
                 onClick={() =>
-                  void save(
-                    w => duplicateActivities(w, [a.id]),
-                    "Actividad duplicada sin historial."
-                  )
+                  void save(w => duplicateActivities(w, [a.id]), "Copia creada sin historial.")
                 }
               >
                 Duplicar sin historial
@@ -486,7 +523,7 @@ export function ActivityDetail({
           space={space}
           activity={a}
           busy={busy}
-          onSave={patch => void save(w => editActivity(w, a.id, patch), "Actividad actualizada.")}
+          onSave={patch => void save(w => editActivity(w, a.id, patch), "Datos actualizados.")}
         />
       )}
       {screen === "access" && access && (
@@ -494,9 +531,7 @@ export function ActivityDetail({
           space={space}
           access={access}
           busy={busy}
-          onSave={(x, add) =>
-            void save(w => saveAccess(w, a.id, x, add), "Acceso y relaciones guardados.")
-          }
+          onSave={(x, add) => void save(w => saveAccess(w, a.id, x, add), "Relaciones guardadas.")}
         />
       )}
       {screen === "part" && part && (
@@ -504,17 +539,29 @@ export function ActivityDetail({
           space={space}
           part={part}
           busy={busy}
-          onSave={p => void save(w => savePart(w, a.id, p), "Parte guardada.")}
+          onSave={p => void save(w => savePart(w, a.id, p), "Registro guardado.")}
         />
       )}
       {screen === "newRun" && (
         <NewRunEditor
           space={space}
           activity={a}
+          initialContext={initialContext}
           busy={busy}
           onSave={(d, mode, past) =>
-            void save(w => createRun(w, a.id, d, mode, past), "Ejecución guardada.")
+            void save(w => createRun(w, a.id, d, mode, past), "Registro guardado.")
           }
+        />
+      )}
+      {screen === "agenda" && run && (
+        <AgendaEditor
+          space={space}
+          activity={a}
+          run={run}
+          busy={busy}
+          error={error}
+          commit={commit}
+          onSaved={() => setScreen("run")}
         />
       )}
       {screen === "run" && run && (
@@ -524,7 +571,7 @@ export function ActivityDetail({
             <p>
               {run.label ??
                 (run.scope.kind === "activity"
-                  ? "Actividad completa"
+                  ? "Alcance completo"
                   : (run.snapshot?.partTitle ??
                     a.parts.find(p => run.scope.kind === "part" && p.id === run.scope.partId)
                       ?.title ??
@@ -545,7 +592,7 @@ export function ActivityDetail({
               <p>
                 Crédito:{" "}
                 {run.result.credit === "activity"
-                  ? "Actividad completa"
+                  ? "Alcance completo"
                   : run.result.credit === "part"
                     ? "Parte"
                     : "Sin crédito"}
@@ -566,7 +613,7 @@ export function ActivityDetail({
                 variant="primary"
                 disabled={busy || !canUse(eligibility(space, a, run.context, run.scope))}
                 onClick={() =>
-                  void save(w => resumeRun(w, a.id, run.id), "Ejecución en curso.", "run")
+                  void save(w => resumeRun(w, a.id, run.id), "Estado actualizado: en curso.", "run")
                 }
               >
                 {run.state === "planned" ? "Iniciar plan" : "Continuar"}
@@ -575,7 +622,9 @@ export function ActivityDetail({
           )}
           {run.state === "active" && (
             <Button
-              onClick={() => void save(w => pauseRun(w, a.id, run.id), "Ejecución pausada.", "run")}
+              onClick={() =>
+                void save(w => pauseRun(w, a.id, run.id), "Estado actualizado: pausa.", "run")
+              }
             >
               Pausar
             </Button>
@@ -584,6 +633,12 @@ export function ActivityDetail({
             {run.state === "closed" ? "Corregir contexto" : "Cambiar o corregir contexto"}
           </Button>
           <Button onClick={() => setScreen("progress")}>Editar progreso y notas</Button>
+          {run.state !== "closed" &&
+            ((caps.includes("planning") && caps.includes("agenda")) || run.agenda) && (
+              <Button onClick={() => setScreen("agenda")}>
+                {run.agenda ? "Editar agenda" : "Agregar agenda"}
+              </Button>
+            )}
           {run.state !== "planned" && (
             <Button variant="primary" onClick={() => setScreen("result")}>
               {run.state === "closed" ? "Corregir resultado" : `Cerrar ${lower(v.execution)}`}
@@ -652,8 +707,13 @@ export function ActivityDetail({
           space={space}
           busy={busy}
           run={run}
-          onSave={(r, d) =>
-            void save(w => closeRun(w, a.id, run.id, r, d), "Resultado guardado.", "run")
+          activity={a}
+          onSave={(r, d, disposition, confirmed) =>
+            void save(
+              w => closeRun(w, a.id, run.id, r, d, disposition, confirmed),
+              "Resultado guardado.",
+              "run"
+            )
           }
         />
       )}

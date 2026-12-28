@@ -3,18 +3,24 @@ import { useMemo, useState } from "react";
 import type { SpaceDocument } from "../domain/model";
 import { completionCount, snapshotFor } from "../domain/compatibility";
 import { Button, Empty, Field } from "./primitives";
+import { CalendarView } from "./agenda-page";
 import { Check } from "./core-shared";
+import type { StageProps } from "./core-shared";
+import { InlinePriority } from "./queue-page";
 export function RunLibrary({
   space,
   onOpen,
+  ...props
 }: {
   space: SpaceDocument;
   onOpen: (aid: string, rid: string) => void;
-}) {
-  const [mode, setMode] = useState<"open" | "history">("open"),
+} & StageProps) {
+  const [mode, setMode] = useState<"open" | "history" | "agenda">("open"),
     [query, setQuery] = useState(""),
     [showPrivate, setPrivate] = useState(false),
     [showArchived, setArchived] = useState(false);
+  const planning = space.settings.capabilities.includes("planning");
+  const agenda = planning && space.settings.capabilities.includes("agenda");
   const activities = useMemo(
     () =>
       space.activities.filter(
@@ -48,10 +54,12 @@ export function RunLibrary({
   return (
     <>
       <h1>
-        {space.settings.vocabulary?.executions ??
-          (space.settings.profile === "reading" || space.settings.profile === "learning"
-            ? termsFor(space).executions
-            : "Actividad")}
+        {planning
+          ? "Plan"
+          : (space.settings.vocabulary?.executions ??
+            (space.settings.profile === "reading" || space.settings.profile === "learning"
+              ? termsFor(space).executions
+              : "Actividad"))}
       </h1>
       <div className="segmented">
         <Button
@@ -68,69 +76,91 @@ export function RunLibrary({
         >
           Historial
         </Button>
+        {agenda && (
+          <Button
+            aria-pressed={mode === "agenda"}
+            variant={mode === "agenda" ? "primary" : "secondary"}
+            onClick={() => setMode("agenda")}
+          >
+            Agenda
+          </Button>
+        )}
       </div>
-      <section className="panel">
-        <Field label={`Buscar ${lower(termsFor(space).executions)}`}>
-          <input value={query} onChange={e => setQuery(e.target.value)} />
-        </Field>
-        <div className="actions">
-          <Check label="Privados" checked={showPrivate} onChange={setPrivate} />
-          <Check label="Archivados" checked={showArchived} onChange={setArchived} />
-        </div>
-      </section>
-      {mode === "history" && (
-        <div className="panel metrics">
-          <div>
-            <strong>{activities.reduce((n, a) => n + completionCount(a), 0)}</strong>
-            <small>Terminaciones acreditadas</small>
-          </div>
-          <div>
-            <strong>
-              {activities.reduce(
-                (n, a) => n + a.sessions.reduce((x, s) => x + (s.minutes ?? 0), 0),
-                0
-              )}
-            </strong>
-            <small>Minutos reales registrados</small>
-          </div>
-        </div>
-      )}
-      {rows.length ? (
-        rows.map(({ a, x, caption }) => (
-          <article className="panel" key={x.id}>
-            <strong>{x.snapshot?.activityTitle ?? a.title}</strong>
-            <small>
-              {x.label ?? x.snapshot?.partTitle ?? "Alcance completo"} · {runStatus(space, x)}
-            </small>
-            <p>
-              {x.state === "planned" ? "Previsto: " : ""}
-              {[caption?.platformName, caption?.resourceName, caption?.environmentName]
-                .filter(Boolean)
-                .join(" · ") || "Sin contexto registrado"}
-            </p>
-            <small>{x.closedOn ?? x.startedOn ?? "Sin fecha conocida"}</small>
-            <Button onClick={() => onOpen(a.id, x.id)}>Abrir ejecución</Button>
-          </article>
-        ))
+      {mode === "agenda" && agenda ? (
+        <CalendarView space={space} onOpen={onOpen} />
       ) : (
-        <Empty
-          title={mode === "open" ? "No hay ejecuciones abiertas" : "No hay ejecuciones cerradas"}
-          description="Las ejecuciones se crean desde el detalle de una actividad."
-        />
+        <>
+          <section className="panel">
+            <Field label={`Buscar ${lower(termsFor(space).executions)}`}>
+              <input value={query} onChange={e => setQuery(e.target.value)} />
+            </Field>
+            <div className="actions">
+              <Check label="Privados" checked={showPrivate} onChange={setPrivate} />
+              <Check label="Archivados" checked={showArchived} onChange={setArchived} />
+            </div>
+          </section>
+          {mode === "history" && (
+            <div className="panel metrics">
+              <div>
+                <strong>{activities.reduce((n, a) => n + completionCount(a), 0)}</strong>
+                <small>Terminaciones acreditadas</small>
+              </div>
+              <div>
+                <strong>
+                  {activities.reduce(
+                    (n, a) => n + a.sessions.reduce((x, s) => x + (s.minutes ?? 0), 0),
+                    0
+                  )}
+                </strong>
+                <small>Minutos reales registrados</small>
+              </div>
+            </div>
+          )}
+          {rows.length ? (
+            rows.map(({ a, x, caption }) => (
+              <article className="panel" key={x.id}>
+                <strong>{x.snapshot?.activityTitle ?? a.title}</strong>
+                <small>
+                  {x.label ?? x.snapshot?.partTitle ?? "Alcance completo"} · {runStatus(space, x)}
+                </small>
+                <p>
+                  {x.state === "planned" ? "Previsto: " : ""}
+                  {[caption?.platformName, caption?.resourceName, caption?.environmentName]
+                    .filter(Boolean)
+                    .join(" · ") || "Sin contexto registrado"}
+                </p>
+                <small>{x.closedOn ?? x.startedOn ?? "Sin fecha conocida"}</small>
+                {mode === "open" && <InlinePriority space={space} a={a} {...props} />}
+                <Button onClick={() => onOpen(a.id, x.id)}>
+                  Abrir {lower(termsFor(space).execution)}
+                </Button>
+              </article>
+            ))
+          ) : (
+            <Empty
+              title={
+                mode === "open"
+                  ? `Sin ${lower(termsFor(space).executions)} en curso`
+                  : "Sin historial"
+              }
+              description={`Puedes crear registros desde el detalle de ${lower(termsFor(space).activity)}.`}
+            />
+          )}
+          {mode === "history" &&
+            activities
+              .filter(a => (a.historicalFacts?.untrackedCompletions ?? 0) > 0)
+              .map(a => (
+                <article className="panel" key={a.id}>
+                  <strong>{a.title}</strong>
+                  <p>
+                    {a.historicalFacts!.untrackedCompletions} terminaciones históricas sin ejecución
+                    individual
+                  </p>
+                  {a.historicalFacts?.notes && <small>{a.historicalFacts.notes}</small>}
+                </article>
+              ))}
+        </>
       )}
-      {mode === "history" &&
-        activities
-          .filter(a => (a.historicalFacts?.untrackedCompletions ?? 0) > 0)
-          .map(a => (
-            <article className="panel" key={a.id}>
-              <strong>{a.title}</strong>
-              <p>
-                {a.historicalFacts!.untrackedCompletions} terminaciones históricas sin ejecución
-                individual
-              </p>
-              {a.historicalFacts?.notes && <small>{a.historicalFacts.notes}</small>}
-            </article>
-          ))}
     </>
   );
 }

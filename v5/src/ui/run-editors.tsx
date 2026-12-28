@@ -104,10 +104,12 @@ export function NewRunEditor({
   activity,
   busy,
   onSave,
+  initialContext,
 }: {
   space: SpaceDocument;
   activity: Activity;
   busy: boolean;
+  initialContext?: Context;
   onSave: (
     v: NewRun,
     mode: "active" | "planned" | "closed",
@@ -116,7 +118,7 @@ export function NewRunEditor({
 }) {
   const [mode, setMode] = useState<"active" | "planned" | "closed">("active"),
     [scope, setScope] = useState<Scope>({ kind: "activity" }),
-    [context, setContext] = useState<Context>({}),
+    [context, setContext] = useState<Context>(initialContext ?? {}),
     [label, setLabel] = useState(""),
     [notes, setNotes] = useState(""),
     [progress, setProgress] = useState<Progress>(),
@@ -300,13 +302,20 @@ export function RunContextEditor({
 export function CloseRunEditor({
   space,
   run,
+  activity,
   busy,
   onSave,
 }: {
   space: SpaceDocument;
   run: Execution;
+  activity: Activity;
   busy: boolean;
-  onSave: (r: Result, date?: string) => void;
+  onSave: (
+    r: Result,
+    date?: string,
+    disposition?: "keep" | "repeat" | "later" | "remove",
+    confirmedPins?: boolean
+  ) => void;
 }) {
   const [result, setResult] = useState<Result>(
       run.result ?? {
@@ -314,12 +323,20 @@ export function CloseRunEditor({
         credit: run.scope.kind === "activity" ? "activity" : "part",
       }
     ),
-    [day, setDay] = useState(run.closedOn ?? (run.state === "closed" ? "" : localDay()));
+    [day, setDay] = useState(run.closedOn ?? (run.state === "closed" ? "" : localDay())),
+    [disposition, setDisposition] = useState<"keep" | "repeat" | "later" | "remove">("keep"),
+    [confirmed, setConfirmed] = useState(false);
+  const showDisposition =
+    space.settings.capabilities.includes("planning") &&
+    run.state !== "closed" &&
+    result.credit === "activity";
+  const index = space.planning.queue.findIndex(q => q.activityId === activity.id);
+  const pins = index >= 0 ? space.planning.queue.slice(index).filter(q => q.pinned).length : 0;
   return (
     <form
       onSubmit={e => {
         e.preventDefault();
-        onSave(result, day || undefined);
+        onSave(result, day || undefined, showDisposition ? disposition : "keep", confirmed);
       }}
     >
       <ResultFields space={space} scope={run.scope} value={result} onChange={setResult} />
@@ -330,7 +347,45 @@ export function CloseRunEditor({
         El crédito se aplica solo al ámbito elegido. No se duplicará la ejecución ni se moverá la
         lista automáticamente.
       </p>
-      <Button type="submit" variant="primary" disabled={busy}>
+      {showDisposition && (
+        <Field label="Intención futura">
+          <select
+            value={disposition}
+            onChange={e => {
+              setDisposition(e.target.value as typeof disposition);
+              setConfirmed(false);
+            }}
+          >
+            <option value="keep">Mantener Lista sin cambios</option>
+            <option value="repeat">Volver a hacer</option>
+            <option value="later">Dejar para después</option>
+            {index >= 0 && <option value="remove">Quitar de Lista</option>}
+          </select>
+        </Field>
+      )}
+      {showDisposition && activity.repeatPreference && activity.repeatPreference !== "ask" && (
+        <p>
+          Preferencia registrada:{" "}
+          {activity.repeatPreference === "repeat"
+            ? "volver a hacer"
+            : activity.repeatPreference === "later"
+              ? "dejar para después"
+              : "no repetir"}
+          . Elige qué hacer esta vez.
+        </p>
+      )}
+      {showDisposition && disposition === "remove" && pins > 0 && (
+        <Check
+          label={`Confirmar compactación de ${pins} puestos fijos`}
+          checked={confirmed}
+          onChange={setConfirmed}
+        />
+      )}
+      <Button
+        type="submit"
+        variant="primary"
+        disabled={busy || (showDisposition && disposition === "remove" && pins > 0 && !confirmed)}
+      >
         Guardar resultado
       </Button>
     </form>

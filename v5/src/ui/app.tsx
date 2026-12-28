@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import type { Capability, Appearance } from "../domain/model";
+import type { Capability, Appearance, Context } from "../domain/model";
 import { activeSpace } from "../application/workspace";
 import type { Workspace, WorkspaceContent } from "../application/workspace";
 import {
@@ -30,6 +30,9 @@ import { ActivityDetail } from "./activity-detail";
 import { CatalogPage } from "./catalog-page";
 import { RunLibrary } from "./run-library";
 import { CoreSettings } from "./core-settings";
+import { QueuePage } from "./queue-page";
+import { HomePage } from "./home-page";
+import { PlanningSettings, PeriodGoals } from "./agenda-page";
 import { ThemeEditor } from "./theme-editor";
 import { inspectPalette, resolvePalette } from "../domain/theme";
 import { CreateActivityEditor } from "./create-activity";
@@ -37,7 +40,7 @@ import { createFromPreset } from "../application/core";
 import { NameEditor, SpaceEditor, CopyEditor, ImportEditor } from "./editors";
 
 const message = (e: unknown) => (e instanceof Error ? e.message : "Ocurrió un error inesperado.");
-type Page = "home" | "library" | "settings" | "catalogs" | "runs";
+type Page = "home" | "library" | "settings" | "catalogs" | "runs" | "queue";
 type Commit = (fn: (w: Workspace) => WorkspaceContent, success?: string) => Promise<boolean>;
 type Modal = "space" | "activity" | "import" | "copy" | "rename" | "detail" | null;
 const repo = new IndexedDbRepository();
@@ -64,7 +67,9 @@ export function App() {
   const [restoreConfirm, setRestoreConfirm] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [initialRun, setInitialRun] = useState<string>();
+  const [initialContext, setInitialContext] = useState<Context>();
   const space = w ? activeSpace(w) : undefined;
+  const planning = space?.settings.capabilities.includes("planning") ?? false;
 
   async function reload() {
     setRefreshing(true);
@@ -134,6 +139,7 @@ export function App() {
     setError("");
     setSelected(id);
     setInitialRun(undefined);
+    setInitialContext(undefined);
     setModal(next);
   }
   function close() {
@@ -141,14 +147,20 @@ export function App() {
     setModal(null);
     setPreview(null);
   }
-  const privateDefault = space?.settings.hidePrivateByDefault ?? true;
+  function openSuggestion(aid: string, context: Context) {
+    open("detail", aid);
+    setInitialContext(context);
+  }
+  function openRun(aid: string, rid?: string) {
+    open("detail", aid);
+    setInitialRun(rid);
+  }
   const current = space?.settings.appearance;
   const theme = current?.theme ?? "midnight";
   const scale = current?.fontScale ?? 1;
   const customTheme = theme === "custom" ? inspectPalette(resolvePalette(current)) : undefined;
   const terms = termsFor(space);
   const activityLabel = terms.activity;
-  const activitiesLabel = terms.activities;
   const collection = terms.collection;
   const selectedSpace = w?.spaces.find(s => s.space.id === selected);
   const selectedActivity = space?.activities.find(a => a.id === selected);
@@ -178,15 +190,17 @@ export function App() {
   }
   const nav = [
     { id: "home", icon: "⌂", label: "Inicio" },
+    ...(planning ? [{ id: "queue" as const, icon: "☰", label: "Lista" }] : []),
     { id: "library", icon: "▦", label: collection },
     {
       id: "runs",
       icon: "◷",
-      label:
-        space?.settings.vocabulary?.executions ??
-        (space?.settings.profile === "reading" || space?.settings.profile === "learning"
-          ? terms.executions
-          : "Actividad"),
+      label: planning
+        ? "Plan"
+        : (space?.settings.vocabulary?.executions ??
+          (space?.settings.profile === "reading" || space?.settings.profile === "learning"
+            ? terms.executions
+            : "Actividad")),
     },
     { id: "settings", icon: "⋯", label: "Más" },
   ] as const;
@@ -259,7 +273,7 @@ export function App() {
           </span>
           <div>
             <strong>Backlog Quest</strong>
-            <small>5.0.0-alpha.4</small>
+            <small>5.0.0-alpha.5</small>
           </div>
         </div>
         <Button variant="quiet" aria-label="Configuración" onClick={() => setPage("settings")}>
@@ -495,12 +509,31 @@ export function App() {
                     </select>
                   </Field>
                 </section>
+                {planning && (
+                  <PlanningSettings
+                    key={space.space.id}
+                    space={space}
+                    busy={busy}
+                    commit={commit}
+                    error={showError}
+                  />
+                )}
+                {space.settings.capabilities.includes("goals") && (
+                  <PeriodGoals
+                    key={space.space.id}
+                    space={space}
+                    busy={busy}
+                    commit={commit}
+                    error={showError}
+                    editable
+                  />
+                )}
                 <section className="panel">
                   <h2>Capacidades</h2>
                   <p>
-                    Las preferencias se conservan aunque una capacidad esté desactivada. Las
-                    relaciones existentes siguen disponibles en su detalle. La planificación llegará
-                    en el siguiente bloque.
+                    Las preferencias se conservan aunque se desactive una capacidad. Las relaciones
+                    existentes siguen disponibles en su detalle. La agenda aparece al activar
+                    planificación y agenda.
                   </p>
                   {(Object.keys(labels) as Capability[]).map(c => (
                     <label className="check" key={c}>
@@ -603,41 +636,38 @@ export function App() {
             commit={commit}
             onBack={() => setPage("settings")}
           />
+        ) : page === "queue" && planning ? (
+          <QueuePage
+            key={space.space.id}
+            space={space}
+            busy={busy}
+            error={showError}
+            commit={commit}
+            onOpen={aid => open("detail", aid)}
+            onStart={openSuggestion}
+            onLibrary={() => setPage("library")}
+          />
         ) : page === "runs" ? (
           <RunLibrary
             key={space.space.id}
             space={space}
-            onOpen={(aid, rid) => {
-              open("detail", aid);
-              setInitialRun(rid);
-            }}
+            onOpen={openRun}
+            busy={busy}
+            commit={commit}
+            error={showError}
           />
         ) : page === "home" ? (
-          <>
-            <h1>Inicio</h1>
-            <section className="panel">
-              <h2>{space.space.name}</h2>
-              <p>{profileNames[space.settings.profile]}</p>
-              <div className="metrics">
-                <div>
-                  <strong>
-                    {
-                      space.activities.filter(a => !a.archived && (!a.private || !privateDefault))
-                        .length
-                    }
-                  </strong>
-                  <small>{activitiesLabel}</small>
-                </div>
-                <div>
-                  <strong>{space.catalogs.resources.length}</strong>
-                  <small>{space.settings.vocabulary?.resources ?? "Recursos"}</small>
-                </div>
-              </div>
-              <Button variant="primary" onClick={() => setPage("library")}>
-                Abrir {collection.toLocaleLowerCase()}
-              </Button>
-            </section>
-          </>
+          <HomePage
+            key={space.space.id}
+            space={space}
+            busy={busy}
+            error={showError}
+            commit={commit}
+            onLibrary={() => setPage("library")}
+            onQueue={() => setPage("queue")}
+            onOpen={openRun}
+            onStart={openSuggestion}
+          />
         ) : (
           <Library
             key={space.space.id}
@@ -682,7 +712,7 @@ export function App() {
             if (
               await commit(
                 w => (preset ? createFromPreset(w, name, preset) : createActivity(w, name)),
-                `${activityLabel} agregado a la biblioteca.`
+                `Nuevo registro en «${collection}».`
               )
             )
               close();
@@ -742,6 +772,7 @@ export function App() {
           error={showError}
           commit={commit}
           initialRun={initialRun}
+          initialContext={initialContext}
           onClose={close}
         />
       )}

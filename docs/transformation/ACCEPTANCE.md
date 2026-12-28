@@ -161,3 +161,14 @@ como registro de defectos corregidos, no como gate vigente.
 | AC-27–28     | No se cierran en B4                                                                                                                                     | B6                                                                                |
 
 No se declara conformidad WCAG integral ni aceptación física por el gate.
+
+## B5 · implementación en verificación
+
+Consultar [B5_PLANNING.md](B5_PLANNING.md). 106/106 pruebas locales y build/PWA.
+AC-17/18: orden, pin, mover lote, selección/preview 85 sintéticos, prioridad
+y asignación independientes cubiertos en dominio; AC-19: deuda por recurso,
+preferencia fija, prioridad baja, fechas/dependencias/privacidad, diversidad
+y ranking puro; AC-29: agenda, excepción, conflicto, reemplazo y pausa;
+AC-30: metas reales, plantilla de agenda, configuración; AC-20–22 y 25
+requieren gate visual/privacidad transversal. El nuevo script valida recorridos
+384/1280 y exportación. Aún no se declara gate aprobado.

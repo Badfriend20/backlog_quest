@@ -152,19 +152,21 @@ Checkpoint y límites: [B4_CORE.md](B4_CORE.md). B4.01–06 cerrados a su alcanc
 - [x] B4.06 Criterios AC-01–16, AC-20–26 y AC-30 pertinente; no pasar B5 con un vínculo o
       ejecución canónica defectuosos. Registrar límites/criterios pendientes.
 
-## B5 · Planificación, prioridades y rotación
+## B5 · Planificación, prioridades y rotación (en verificación)
 
-- [ ] B5.01 Lista opcional, intención, manual y sugerida; prioridad inline compartida,
+[B5_PLANNING.md](B5_PLANNING.md): fórmula, implementación y resultados locales. B5.01–05 implementados; no cierre del bloque hasta B5.06.
+
+- [x] B5.01 Lista opcional, intención, manual y sugerida; prioridad inline compartida,
       posición exacta, teclado/táctil, pin liberable, revisión/selección de todos los filtros.
-- [ ] B5.02 Asignación futura automática/fija, por actividad y grupo; prioridad física
+- [x] B5.02 Asignación futura automática/fija, por actividad y grupo; prioridad física
       por recurso, compatibilidad heredada, explicación de bloqueos y preview de cambios.
-- [ ] B5.03 Recomendar contextos elegibles, prioridad/orden/deuda de uso/diversidad; preferir
+- [x] B5.03 Recomendar contextos elegibles, prioridad/orden/deuda de uso/diversidad; preferir
       variedad entre equipos físicos sin ignorar intención/fecha/dependencia. Definir fórmula,
       pesos y tests comparables, mostrar razones y último uso; ranking puro y simulación si
       acordada, no mutar manual. Resolver Q10.
-- [ ] B5.04 Plan opcional, franjas y perfiles, calendario derivado, conflictos y excepciones,
+- [x] B5.04 Plan opcional, franjas y perfiles, calendario derivado, conflictos y excepciones,
       duración estimada vs sesiones reales; gestionar actividad aunque no tenga horario.
-- [ ] B5.05 Inicio con continuar/próximos, sugerencias explicables y mecanismos de repriorizar,
+- [x] B5.05 Inicio con continuar/próximos, sugerencias explicables y mecanismos de repriorizar,
       postergar o iniciar sin ruido; métricas y módulos según capacidades.
 - [ ] B5.06 AC-17–19, AC-29, AC-30 pertinente y regresión completa de B3/B4. Revisar
       extensiones pendientes y cerrar UX/rendimiento/privacidad con evidencia.

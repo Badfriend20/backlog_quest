@@ -9,6 +9,7 @@ import {
   saveLibraryView,
   deleteLibraryView,
 } from "../application/core";
+import { addIntent } from "../application/planning";
 import { changeActivityPriority, id } from "../application/commands";
 import { ActivityCard } from "./activity-card";
 import { Button, Empty, Field } from "./primitives";
@@ -377,6 +378,30 @@ export function Library({
             </select>
           </Field>
           <div className="actions">
+            {space.settings.capabilities.includes("planning") && (
+              <Button
+                disabled={!selectedIds.length || busy}
+                onClick={() => {
+                  const ids = results
+                    .filter(
+                      a =>
+                        selectedIds.includes(a.id) &&
+                        !a.archived &&
+                        !space.planning.queue.some(q => q.activityId === a.id)
+                    )
+                    .map(a => a.id);
+                  if (
+                    ids.length &&
+                    window.confirm(
+                      `Agregar ${ids.length} nuevas intenciones; las demás quedan sin cambios.`
+                    )
+                  )
+                    void save(w => addIntent(w, ids), "Intenciones añadidas a Lista.");
+                }}
+              >
+                Agregar selección a Lista
+              </Button>
+            )}
             <Button
               disabled={!selectedIds.length || busy}
               onClick={() => {
@@ -449,7 +474,9 @@ export function Library({
         </>
       ) : (
         <Empty
-          title={f.query || Object.keys(f).length ? "Sin resultados" : "Tu biblioteca está vacía"}
+          title={
+            f.query || Object.keys(f).length ? "Sin resultados" : `Sin registros en «${collection}»`
+          }
           description={
             f.query
               ? "Prueba con otro término."

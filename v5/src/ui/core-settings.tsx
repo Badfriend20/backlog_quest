@@ -6,12 +6,6 @@ import { priorityKeys, priorityName, Check } from "./core-shared";
 import type { StageProps } from "./core-shared";
 import { defaultVocabulary, termsFor } from "./labels";
 const fields = Object.entries(defaultVocabulary) as [keyof Vocabulary, string][];
-const reserved = new Set<keyof Vocabulary>([
-  "mission",
-  "missions",
-  "statusSecondary",
-  "statusRepeating",
-]);
 export function CoreSettings({ space, commit, busy }: { space: SpaceDocument } & StageProps) {
   const [vocab, setVocab] = useState(space.settings.vocabulary ?? {}),
     [priority, setPriority] = useState(space.settings.priorityDisplay ?? {});
@@ -40,21 +34,16 @@ export function CoreSettings({ space, commit, busy }: { space: SpaceDocument } &
             void commit(w => editSettings(w, { vocabulary }), "Vocabulario guardado.");
           }}
         >
-          {fields
-            .filter(([k]) => !reserved.has(k))
-            .map(([k, label]) => (
-              <Field key={k} label={k === "collection" ? "Colección" : label}>
-                <input
-                  value={vocab[k] ?? ""}
-                  placeholder={defaults[k]}
-                  onChange={e => setVocab(x => ({ ...x, [k]: e.target.value }))}
-                />
-              </Field>
-            ))}
-          <p>
-            Los términos de planificación se conservan y se editarán desde esa sección cuando esté
-            disponible.
-          </p>
+          {fields.map(([k, label]) => (
+            <Field key={k} label={k === "collection" ? "Colección" : label}>
+              <input
+                value={vocab[k] ?? ""}
+                placeholder={defaults[k]}
+                onChange={e => setVocab(x => ({ ...x, [k]: e.target.value }))}
+              />
+            </Field>
+          ))}
+          <p>Los términos cambian la presentación, no los identificadores ni el historial.</p>
           <Button variant="primary" type="submit" disabled={busy}>
             Guardar vocabulario
           </Button>

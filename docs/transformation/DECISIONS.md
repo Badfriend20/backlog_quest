@@ -94,12 +94,12 @@ los prototipos/runtime o feedback revelan alternativa mejor.
 | Q07 | B2 resuelta en diseño / B3–B6 implementación y corte | 12 extensiones clasificadas en USER_FLOWS §5; B6 confirma diferimientos con Alberto. Portabilidad selectiva y datos no se pierden por diferir UI.                                                                                                                   |
 | Q08 | B2 resuelta en diseño                                | D25–D30; UX-01–07, sistema visual y prototipo; layout/aceptación pendiente según D32.                                                                                                                                                                               |
 | Q09 | B3                                                   | Elegir tecnologías de persistencia (incl. transacción, concurrencia de pestañas, cuota y backup), store, estructura modular, pipeline de validación y vía de revisión previa compatible con Pages y móvil.                                                          |
-| Q10 | B5                                                   | Fórmula, pesos y explicación de ranking, deuda y diversidad; usando pruebas de uso real, preferencias y reglas de bloqueo, sin copiar números actuales por contrato.                                                                                                |
+| Q10 | B5 · fórmula implementada                            | Fórmula, pesos y explicación de ranking, deuda y diversidad; usando pruebas de uso real, preferencias y reglas de bloqueo, sin copiar números actuales por contrato.                                                                                                |
 | Q11 | B6                                                   | Obtener respaldo más reciente; confirmar si los registros equivalentes representan realmente el mismo equipo (incluida laptop), qué equipo antiguo se retira/vende, prioridades y compatibilidades dudosas. No decidir en B0 ni reescribir historia de otro equipo. |
 | Q12 | B6                                                   | Corte de claves y recuperación previa, estrategia de rollback, validación del último JSON convertido, revisión móvil y aceptación de diferencias antes de publicar.                                                                                                 |
 
 Q01–Q06 están resueltas a nivel de especificación, no de implementación. Q07–Q08 resueltas a nivel de diseño con alcance y límites explícitos;
-implementación y aceptación pendientes. Q09 resuelta a nivel de arquitectura B3; Q10–Q12 pendientes. Q11 depende de datos finales y no bloquea
+implementación y aceptación pendientes. Q09 resuelta a nivel de arquitectura B3; Q10 resuelta en diseño/implementación B5, gate de cierre pendiente; Q11–Q12 pendientes. Q11 depende de datos finales y no bloquea
 el diseño neutral del modelo. No se ha decidido qué máquina física se fusionará
 o retirará ni se ha cambiado ningún dato de Alberto.
 
@@ -147,3 +147,17 @@ aceptación física.
   conversión puntual, actualización y aceptación física se mantienen en B6.
   No se publica a main, no se retoma compatibilidad automática ni se infieren
   identidades de recursos reales.
+
+- D45 (Q10): ranking puro, filtros de intención/eligibilidad y contexto fijo;
+  deuda derivada del último hecho fechado por identidad física, seis pesos
+  editables, preferencia automática blanda, diversidad entre equipos y
+  desempate estable. Valores y normalización en [B5_PLANNING.md](B5_PLANNING.md).
+- D46: orden manual independiente de prioridades y asignación, pin protege
+  puesto absoluto, revisión paginada con selección de todo filtro, preview
+  excluye incompatibles en lote; cierre pregunta disposición explícita.
+- D47: agenda opcional, conflictos par fecha/franja; reemplazo confirmado
+  quita agenda completa del plan afectado sin cerrar recorridos; pausada
+  dormida, reanudación revalida. Metas contabilizan hechos fechados reales.
+- D48: personalización de feedback neutral y vocabulario de planificación;
+  privacidad de sugerencias y métricas no revela actividades ocultas.
+  B5.06 requiere gate; alcance de accesorios, datos reales y corte B6.
