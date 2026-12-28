@@ -21,7 +21,16 @@ explícita para fijar/liberar y confirmación en el panel. El estado fijo se mue
 en este mismo control, sin un distintivo adicional junto a la prioridad. La acción
 conserva el puesto actual, permite Deshacer y registra su origen en la bitácora.
 Se mantienen lógica de rotación, restricciones de movimiento, datos de recorridos,
-prioridades, asignaciones y esquema v5. Validación y publicación pendientes.
+prioridades, asignaciones y esquema v5. No requiere reimportación. Candidato
+`efcabed5319e0df7eb06051b699579043ea5a37f`. Validación local completa: 278 pruebas en 59 archivos,
+formato, lint, codificación, arquitectura, TypeScript, build y PWA. Verificación
+unitaria de movimientos individuales y de grupo, puntuación, persistencia,
+interacción con Deshacer y error de escritura sin cambios. Validación general remota
+[52228479263](https://github.com/Badfriend20/backlog_quest/actions/runs/52228479263)
+y Chromium
+[52228479286](https://github.com/Badfriend20/backlog_quest/actions/runs/52228479286)
+aprobadas (ocho grupos de pruebas, posición manual y táctil, persistencia, accesibilidad
+y objetivo mínimo de 44 px). Publicación de Pages pendiente de verificación directa.
 
 ## Prioridad rápida de uso de dispositivos — 27-12-2026 (4.0.5)
 
