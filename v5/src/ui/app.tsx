@@ -24,12 +24,14 @@ import { setupUpdates } from "../platform/updates";
 import demo from "../../../docs/transformation/contract/examples/02-gaming.json";
 import { validateDocument } from "../domain/validate";
 import { Button, Dialog, Empty, Field } from "./primitives";
-import { labels } from "./labels";
+import { labels, termsFor, capabilityName } from "./labels";
 import { Library } from "./library";
 import { ActivityDetail } from "./activity-detail";
 import { CatalogPage } from "./catalog-page";
 import { RunLibrary } from "./run-library";
 import { CoreSettings } from "./core-settings";
+import { ThemeEditor } from "./theme-editor";
+import { inspectPalette, resolvePalette } from "../domain/theme";
 import { CreateActivityEditor } from "./create-activity";
 import { createFromPreset } from "../application/core";
 import { NameEditor, SpaceEditor, CopyEditor, ImportEditor } from "./editors";
@@ -143,13 +145,11 @@ export function App() {
   const current = space?.settings.appearance;
   const theme = current?.theme ?? "midnight";
   const scale = current?.fontScale ?? 1;
-  const activityLabel =
-    space?.settings.vocabulary?.activity ??
-    (space?.settings.profile === "gaming" ? "Juego" : "Actividad");
-  const activitiesLabel =
-    space?.settings.vocabulary?.activities ??
-    (space?.settings.profile === "gaming" ? "Juegos" : "Actividades");
-  const collection = space?.settings.vocabulary?.collection ?? "Biblioteca";
+  const customTheme = theme === "custom" ? inspectPalette(resolvePalette(current)) : undefined;
+  const terms = termsFor(space);
+  const activityLabel = terms.activity;
+  const activitiesLabel = terms.activities;
+  const collection = terms.collection;
   const selectedSpace = w?.spaces.find(s => s.space.id === selected);
   const selectedActivity = space?.activities.find(a => a.id === selected);
   async function chooseFile(file?: File) {
@@ -179,7 +179,15 @@ export function App() {
   const nav = [
     { id: "home", icon: "⌂", label: "Inicio" },
     { id: "library", icon: "▦", label: collection },
-    { id: "runs", icon: "◷", label: "Actividad" },
+    {
+      id: "runs",
+      icon: "◷",
+      label:
+        space?.settings.vocabulary?.executions ??
+        (space?.settings.profile === "reading" || space?.settings.profile === "learning"
+          ? terms.executions
+          : "Actividad"),
+    },
     { id: "settings", icon: "⋯", label: "Más" },
   ] as const;
   if (loadError)
@@ -239,10 +247,10 @@ export function App() {
   return (
     <div
       className="app"
-      data-theme={theme === "custom" ? "midnight" : theme}
+      data-theme={theme === "custom" && !customTheme?.css ? "midnight" : theme}
       data-density={current?.density ?? "comfortable"}
       data-motion={current?.motion ?? "system"}
-      style={{ "--font-scale": scale } as React.CSSProperties}
+      style={{ "--font-scale": scale, ...customTheme?.css } as React.CSSProperties}
     >
       <header className="topbar">
         <div className="brand">
@@ -340,7 +348,8 @@ export function App() {
                   <div>
                     <strong>{s.space.name}</strong>
                     <small>
-                      {profileNames[s.settings.profile]} · {s.activities.length} actividades
+                      {profileNames[s.settings.profile]} · {s.activities.length}{" "}
+                      {termsFor(s).activities.toLocaleLowerCase("es")}
                       {s.space.archived ? " · Archivado" : ""}
                     </small>
                   </div>
@@ -393,8 +402,8 @@ export function App() {
                   <Field
                     label="Tema"
                     hint={
-                      theme === "custom"
-                        ? "Tema personalizado importado conservado; se muestra Midnight hasta habilitar edición segura de colores."
+                      theme === "custom" && !customTheme?.css
+                        ? "La paleta personalizada se conserva, pero no cumple contraste. Se muestra Midnight hasta corregirla."
                         : undefined
                     }
                   >
@@ -410,7 +419,7 @@ export function App() {
                       disabled={busy}
                     >
                       {["midnight", "light", "system", "graphite", "forest", "custom"].map(t => (
-                        <option key={t} value={t} disabled={t === "custom" && theme !== "custom"}>
+                        <option key={t} value={t}>
                           {
                             (
                               {
@@ -427,6 +436,13 @@ export function App() {
                       ))}
                     </select>
                   </Field>
+                  <ThemeEditor
+                    key={space.space.id}
+                    space={space}
+                    busy={busy}
+                    error={showError}
+                    commit={commit}
+                  />
                   <Field label="Tamaño de texto">
                     <select
                       value={scale}
@@ -505,7 +521,7 @@ export function App() {
                           );
                         }}
                       />
-                      {labels[c]}
+                      {capabilityName(space, c)}
                     </label>
                   ))}
                 </section>

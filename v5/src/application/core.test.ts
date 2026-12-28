@@ -19,6 +19,13 @@ import {
   savePart,
   saveSession,
   updateRunProgress,
+  saveAccessPreset,
+  saveActivityPreset,
+  createFromPreset,
+  saveGoal,
+  saveCustomField,
+  saveLibraryView,
+  editSettings,
 } from "./core";
 import { applyCatalog, previewCatalog, saveCatalog } from "./catalogs";
 import { compatibility, completionCount, eligibility } from "../domain/compatibility";
@@ -280,5 +287,67 @@ describe("B4 specification and saved filters", () => {
     expect(libraryResults(data, { dateFrom: "2026-11-01", includePrivate: true })).toHaveLength(1);
     data.planning.queue.reverse();
     expect(libraryResults(data, {}, "manual")[0].id).toBe("activity-84");
+  });
+});
+
+describe("B4 optional extensions", () => {
+  it("reuses access and activity presets with new identities and no facts", () => {
+    let w = fixture();
+    w = next(
+      w,
+      saveAccessPreset(w, {
+        id: "access-preset",
+        name: "Licencia",
+        access: {
+          label: "Nueva licencia",
+          platformId: doc(w).catalogs.platforms[0].id,
+          availability: "available",
+        },
+      })
+    );
+    w = next(
+      w,
+      saveActivityPreset(w, {
+        id: "activity-preset",
+        name: "Partes",
+        priority: "high",
+        parts: [{ title: "Campaña" }],
+        accessPresetIds: ["access-preset"],
+      })
+    );
+    w = next(w, createFromPreset(w, "Nueva", "activity-preset"));
+    w = next(w, createFromPreset(w, "Otra", "activity-preset"));
+    const [a, b] = doc(w).activities.slice(-2);
+    expect(a.priority).toBe("high");
+    expect(a.parts[0].title).toBe("Campaña");
+    expect(a.parts[0].id).not.toEqual(b.parts[0].id);
+    expect(a.accesses[0].id).not.toEqual(b.accesses[0].id);
+    expect(a.executions).toEqual([]);
+    expect(a.sessions).toEqual([]);
+  });
+  it("persists typed fields, checklist and saved views through exportable validation, without fabricating metrics", () => {
+    let w = generic();
+    const id = doc(w).activities[0].id;
+    w = next(w, saveGoal(w, id, { id: "goal", title: "Un paso", done: true }, "goal"));
+    w = next(
+      w,
+      saveCustomField(w, id, { id: "field", label: "Páginas", type: "number", value: 12 }, "field")
+    );
+    w = next(
+      w,
+      saveLibraryView(w, {
+        id: "view",
+        name: "Prioridad",
+        area: "library",
+        filters: { priority: "normal" },
+        sort: "title",
+      })
+    );
+    w = next(w, editSettings(w, { vocabulary: { activity: "Libro" } }));
+    const roundtrip = validateDocument(JSON.parse(JSON.stringify(doc(w)))) as SpaceDocument;
+    expect(roundtrip.activities[0].goals?.[0].done).toBe(true);
+    expect(roundtrip.activities[0].customFields?.[0].value).toBe(12);
+    expect(roundtrip.settings.savedViews?.[0].filters.priority).toBe("normal");
+    expect(completionCount(roundtrip.activities[0])).toBe(0);
   });
 });

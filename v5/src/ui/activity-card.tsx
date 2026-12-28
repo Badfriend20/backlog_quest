@@ -5,6 +5,7 @@ import { Button, Field } from "./primitives";
 export function ActivityCard({
   activity: a,
   priorityLabel,
+  repetitionLabel,
   onOpen,
   onPriority,
   busy,
@@ -12,6 +13,7 @@ export function ActivityCard({
 }: {
   activity: Activity;
   priorityLabel: (p: Priority) => string;
+  repetitionLabel: string;
   onOpen: () => void;
   onPriority: (p: Priority) => void;
   busy: boolean;
@@ -45,7 +47,7 @@ export function ActivityCard({
       </div>
       <h2>{a.title}</h2>
       <small>
-        {completionCount(a)} terminaciones · {Math.max(0, completionCount(a) - 1)} repeticiones
+        {completionCount(a)} terminaciones · {Math.max(0, completionCount(a) - 1)} {repetitionLabel}
         {a.archived ? " · Archivada" : ""}
         {a.private ? " · Privada" : ""}
         {a.favorite ? " · Favorita" : ""}

@@ -174,13 +174,17 @@ de identidad física o compatibilidades ambiguas.
   dominio 64/64 y gate real CI 52385916158 exitoso sobre 6b95df0; 10 capturas B4 revisadas.
   Tras revisar capturas y límites: 73/73 tests, filtros importados completos,
   contexto previsto diferenciado, acceso histórico retirado y feedback con
-  color correcto. Segundo gate pendiente de este refinamiento.
+  color correcto. Segundo gate 52386748702 aprobado sobre bfa974b.
 - [B4_CORE.md](B4_CORE.md) detalla archivos, operaciones, límites, evidencia
   y lista de pendientes específicos. B4.05 y B4.06 siguen abiertos por los
   casos de perfiles/extensiones y revisión completa. Se registra avance
   incremental para no perder código.
-- Próximo paso exacto: **B4.05, terminar perfiles/vocabulario y verificación de extensiones;
-  B4.06, confirmar segundo gate y matriz de aceptación antes de B5**.
+- B4.05 refinado desde bfa974b: vocabulario de seis perfiles y overrides,
+  formularios de plantillas, editor de paletas y bloqueo de contrastes inseguros.
+  85/85 pruebas + lint, arquitectura, tipos, build/PWA aprobados localmente.
+  Se amplía gate Chromium para perfiles y extensión AC-30.
+- Próximo paso exacto: **B4.06, comprobar CI del refinamiento, revisar capturas,
+  cerrar B4.05–06 solo con evidencia y documentar límites antes de B5**.
   No promover a main, no migrar datos ni inferir identidad física.
 
 ## Riesgos y pendientes transversales

@@ -1,6 +1,7 @@
+import { termsFor, lower, runStatus } from "./labels";
 import { useMemo, useState } from "react";
 import type { SpaceDocument } from "../domain/model";
-import { completionCount, progressLabel, snapshotFor } from "../domain/compatibility";
+import { completionCount, snapshotFor } from "../domain/compatibility";
 import { Button, Empty, Field } from "./primitives";
 import { Check } from "./core-shared";
 export function RunLibrary({
@@ -46,7 +47,12 @@ export function RunLibrary({
     );
   return (
     <>
-      <h1>Actividad</h1>
+      <h1>
+        {space.settings.vocabulary?.executions ??
+          (space.settings.profile === "reading" || space.settings.profile === "learning"
+            ? termsFor(space).executions
+            : "Actividad")}
+      </h1>
       <div className="segmented">
         <Button
           aria-pressed={mode === "open"}
@@ -64,7 +70,7 @@ export function RunLibrary({
         </Button>
       </div>
       <section className="panel">
-        <Field label="Buscar ejecuciones">
+        <Field label={`Buscar ${lower(termsFor(space).executions)}`}>
           <input value={query} onChange={e => setQuery(e.target.value)} />
         </Field>
         <div className="actions">
@@ -94,7 +100,7 @@ export function RunLibrary({
           <article className="panel" key={x.id}>
             <strong>{x.snapshot?.activityTitle ?? a.title}</strong>
             <small>
-              {x.label ?? x.snapshot?.partTitle ?? "Actividad completa"} · {progressLabel(x)}
+              {x.label ?? x.snapshot?.partTitle ?? "Actividad completa"} · {runStatus(space, x)}
             </small>
             <p>
               {x.state === "planned" ? "Previsto: " : ""}

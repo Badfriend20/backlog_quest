@@ -161,6 +161,159 @@ try {
     assert.equal(merged.activities[0].executions[0].snapshot.resourceName, "Equipo A Bazzite");
     assert.deepEqual(merged.activities[0].executions[0].result, example.executions[0].result);
     assert(!merged.catalogs.resources.some(r => r.id === "r-a-baz"));
+    // Other profiles start empty and expose only their relevant capabilities.
+    if (width === 384) {
+      const newProfile = async (profile, name, term) => {
+        await button("+ Espacio").click();
+        await dialog().getByLabel("Nombre", { exact: true }).fill(name);
+        await dialog().getByLabel("Perfil").selectOption(profile);
+        await button("Crear espacio", dialog()).click();
+        await button("+ " + term).click();
+        await dialog()
+          .getByLabel("Título")
+          .fill("Ejemplo " + name);
+        await button("Guardar", dialog()).click();
+        await button("Ver detalle").click();
+      };
+      for (const [profile, name, term, run] of [
+        ["generic", "General aislado", "Actividad", "Ejecución"],
+        ["reading", "Lectura aislada", "Libro", "Lectura"],
+        ["learning", "Curso aislado", "Curso", "Recorrido"],
+        ["projects", "Proyecto aislado", "Proyecto", "Ejecución"],
+        ["custom", "Personalizado aislado", "Actividad", "Ejecución"],
+      ]) {
+        await newProfile(profile, name, term);
+        await button("+ " + run, dialog()).waitFor();
+        if (profile === "generic" || profile === "custom") {
+          assert.equal(await button("+ Acceso", dialog()).count(), 0);
+          assert.equal(await button("+ Parte", dialog()).count(), 0);
+        }
+        if (profile === "reading") {
+          await button("+ Lectura", dialog()).click();
+          await button("Iniciar", dialog()).click();
+          await button("Ver lectura", dialog()).click();
+          await button("Cerrar lectura", dialog()).click();
+          await button("Guardar resultado", dialog()).click();
+          await button("← Volver al detalle", dialog()).click();
+          await capture("reading-profile");
+        }
+        if (profile === "learning") {
+          await button("+ Módulo", dialog()).click();
+          await dialog().getByLabel("Nombre · Módulo").fill("Módulo uno");
+          await button("Guardar módulo", dialog()).click();
+          await button("+ Sesión", dialog()).click();
+          await dialog().getByLabel("Minutos reales").fill("25");
+          await button("Guardar sesión", dialog()).click();
+          await dialog().getByText("25 min", { exact: false }).waitFor();
+          await button("Objetivos y campos personalizados", dialog()).click();
+          await dialog().getByLabel("Nuevo objetivo").fill("Practicar");
+          await button("Agregar objetivo", dialog()).click();
+          await dialog().getByLabel("Practicar").check();
+          await capture("learning-checklist");
+        }
+        await button("Cerrar", dialog()).click();
+        await button("Configuración").click();
+        const exported = page.waitForEvent("download");
+        await button("Exportar espacio").click();
+        const profileData = JSON.parse(await readFile(await (await exported).path(), "utf8"));
+        assert.equal(profileData.activities.length, 1);
+        assert.equal(profileData.settings.profile, profile);
+        assert.equal(profileData.catalogs.resources.length, 0);
+        if (profile === "learning") {
+          assert.equal(profileData.activities[0].sessions[0].minutes, 25);
+          assert.equal(profileData.activities[0].goals[0].done, true);
+        }
+        if (profile === "reading")
+          assert.equal(profileData.activities[0].executions[0].state, "closed");
+      }
+      // This space alone is renamed and gets extra capabilities/theme.
+      await page.getByText("Personalizar términos", { exact: true }).click();
+      await page.getByLabel("Actividad", { exact: true }).fill("Tarea");
+      await page.getByLabel("Actividades", { exact: true }).fill("Tareas");
+      await page.getByLabel("Colección", { exact: true }).fill("Pendientes");
+      await page.getByLabel("Ejecución", { exact: true }).fill("Trabajo");
+      await page.getByLabel("Ejecuciones", { exact: true }).fill("Trabajos");
+      await button("Guardar vocabulario").click();
+      await page.getByText("Vocabulario guardado.", { exact: true }).waitFor();
+      await page.getByLabel("Campos personalizados", { exact: true }).check();
+      await page.getByText("Editar tema personalizado", { exact: true }).click();
+      await page.getByLabel("Texto", { exact: true }).fill("#13111d");
+      assert.equal(await button("Guardar tema").isDisabled(), true);
+      await button("Restablecer borrador").click();
+      await page.getByLabel("Acciones principales", { exact: true }).fill("#aaffcc");
+      await button("Guardar tema").click();
+      await page.getByText("Tema personalizado guardado.", { exact: true }).waitFor();
+      assert.equal(await page.locator(".app").getAttribute("data-theme"), "custom");
+      await page
+        .getByRole("navigation")
+        .getByRole("button", { name: "Pendientes", exact: true })
+        .click();
+      await button("+ Tarea").waitFor();
+      await button("Ver detalle").click();
+      await button("+ Trabajo", dialog()).waitFor();
+      await button("Objetivos y campos personalizados", dialog()).click();
+      await button("+ Campo", dialog()).click();
+      await dialog().getByLabel("Nombre del campo").fill("Volumen");
+      await dialog().getByLabel("Tipo de dato").selectOption("number");
+      await dialog().getByLabel("Valor", { exact: true }).fill("12");
+      await button("Guardar campo", dialog()).click();
+      await button("← Volver al detalle", dialog()).click();
+      await dialog().getByText("Administrar actividad", { exact: true }).click();
+      await button("Guardar como plantilla", dialog()).click();
+      await dialog().getByLabel("Nombre de la plantilla").fill("Plantilla propia");
+      await button("Guardar plantilla", dialog()).click();
+      await button("Editar tarea", dialog()).click();
+      await dialog().getByLabel("Privada", { exact: true }).check();
+      await button("Guardar cambios", dialog()).click();
+      await button("Cerrar", dialog()).click();
+      await page
+        .getByRole("heading", { name: "Ejemplo Personalizado aislado", exact: true })
+        .waitFor({ state: "detached" });
+      await page.getByLabel("Privados", { exact: true }).check();
+      await page
+        .getByRole("heading", { name: "Ejemplo Personalizado aislado", exact: true })
+        .waitFor();
+      await button("Filtros").click();
+      await page.getByLabel("Nombre de la vista").fill("Ver privadas");
+      await button("Guardar filtros").click();
+      await page.getByLabel("Vistas guardadas").selectOption({ label: "Ver privadas" });
+      await button("+ Tarea").click();
+      await dialog().getByLabel("Título").fill("Desde plantilla");
+      await dialog().getByLabel("Plantilla opcional").selectOption({ label: "Plantilla propia" });
+      await button("Guardar", dialog()).click();
+      await capture("custom-library");
+      await button("Configuración").click();
+      const customDownload = page.waitForEvent("download");
+      await button("Exportar espacio").click();
+      const customData = JSON.parse(await readFile(await (await customDownload).path(), "utf8"));
+      assert.equal(customData.settings.appearance.customColors.primary, "#aaffcc");
+      assert.equal(customData.settings.vocabulary.execution, "Trabajo");
+      assert.equal(customData.activities.length, 2);
+      assert.equal(
+        customData.activities.find(a => a.title === "Desde plantilla").executions.length,
+        0
+      );
+      assert.equal(
+        customData.activities.find(a => a.title === "Ejemplo Personalizado aislado").customFields[0]
+          .value,
+        12
+      );
+      assert.equal(customData.settings.savedViews[0].filters.includePrivate, true);
+      await page.getByLabel("Espacio activo").selectOption({ label: "Lectura aislada" });
+      await page
+        .getByRole("navigation")
+        .getByRole("button", { name: "Biblioteca", exact: true })
+        .waitFor();
+      assert.notEqual(await page.locator(".app").getAttribute("data-theme"), "custom");
+      await page
+        .getByRole("navigation")
+        .getByRole("button", { name: "Biblioteca", exact: true })
+        .click();
+      await button("+ Libro").waitFor();
+      console.log(
+        "B4 profiles: general, gaming, reading, learning, projects, custom; extensions and space isolation verified"
+      );
+    }
     assert.deepEqual(errors, []);
     console.log(
       "B4 browser:",

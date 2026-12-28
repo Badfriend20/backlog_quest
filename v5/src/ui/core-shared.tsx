@@ -1,3 +1,4 @@
+import { termsFor } from "./labels";
 import type { ReactNode } from "react";
 import type {
   Activity,
@@ -92,7 +93,7 @@ export function ContextFields({
     <div className="fields">
       <AxisSelect
         allowRetired={allowRetired}
-        label={space.settings.vocabulary?.access ?? "Acceso"}
+        label={termsFor(space).access}
         value={value.accessId}
         items={activity.accesses.map(x => ({
           id: x.id,
@@ -103,14 +104,14 @@ export function ContextFields({
       />
       <AxisSelect
         allowRetired={allowRetired}
-        label={space.settings.vocabulary?.resource ?? "Recurso físico"}
+        label={termsFor(space).resource}
         value={value.resourceId}
         items={space.catalogs.resources}
         onChange={v => onChange(setAxis(value, "resourceId", v))}
       />
       <AxisSelect
         allowRetired={allowRetired}
-        label={space.settings.vocabulary?.environment ?? "Entorno"}
+        label={termsFor(space).environment}
         value={value.environmentId}
         items={space.catalogs.environments}
         onChange={v => onChange(setAxis(value, "environmentId", v))}
@@ -181,7 +182,7 @@ export function PolicyFields({
         <div className="inset" key={i}>
           <strong>Regla {i + 1}</strong>
           <AxisSelect
-            label="Recurso de la regla"
+            label={`${termsFor(space).resource} de la regla`}
             unknown="Cualquier recurso"
             value={r.match.resourceId}
             items={space.catalogs.resources}
@@ -194,7 +195,7 @@ export function PolicyFields({
             }}
           />
           <AxisSelect
-            label="Entorno de la regla"
+            label={`${termsFor(space).environment} de la regla`}
             unknown="Cualquier entorno"
             value={r.match.environmentId}
             items={space.catalogs.environments}

@@ -1,3 +1,4 @@
+import { termsFor, lower, runStatus } from "./labels";
 import { useState } from "react";
 import type {
   Activity,
@@ -37,7 +38,6 @@ import {
   partCompletionCount,
   eligibility,
   canUse,
-  progressLabel,
   snapshotFor,
 } from "../domain/compatibility";
 import { Button, Dialog, Field } from "./primitives";
@@ -70,7 +70,8 @@ type Screen =
   | "progress"
   | "session"
   | "field"
-  | "extra";
+  | "extra"
+  | "preset";
 export function ActivityDetail({
   space,
   activity: a,
@@ -91,7 +92,10 @@ export function ActivityDetail({
     [access, setAccess] = useState<Access>(),
     [session, setSession] = useState<Session>(),
     [field, setField] = useState<CustomField>(),
-    [goal, setGoal] = useState("");
+    [goal, setGoal] = useState(""),
+    [presetAccess, setPresetAccess] = useState<Access>(),
+    [presetName, setPresetName] = useState("");
+  const v = termsFor(space);
   const run = a.executions.find(x => x.id === runId),
     contextCaption =
       run?.state === "planned" ? snapshotFor(space, a, run.scope, run.context) : run?.snapshot,
@@ -126,17 +130,18 @@ export function ActivityDetail({
   };
   const heading = {
     summary: a.title,
-    metadata: "Editar actividad",
-    access: "Editar acceso",
-    part: "Editar parte",
-    newRun: "Nueva ejecución",
-    run: "Ejecución",
-    context: "Contexto de ejecución",
+    metadata: `Editar ${lower(v.activity)}`,
+    access: `Editar ${lower(v.access)}`,
+    part: `Editar ${lower(v.part)}`,
+    newRun: `Nueva ${lower(v.execution)}`,
+    run: v.execution,
+    context: `Contexto · ${v.execution}`,
     result: "Resultado",
-    progress: "Progreso de ejecución",
+    progress: `Progreso · ${v.execution}`,
     session: "Sesión real",
     field: "Campo personalizado",
     extra: "Objetivos y campos",
+    preset: "Guardar como plantilla",
   }[screen];
   const runScreen = screen === "context" || screen === "result" || screen === "progress";
   const back = () => setScreen(runScreen ? "run" : "summary");
@@ -184,13 +189,13 @@ export function ActivityDetail({
             )}
             <div>
               <p>
-                {a.kind ?? "Actividad"} · {priorityName(space, a.priority)}
+                {a.kind ?? v.activity} · {priorityName(space, a.priority)}
                 {a.archived ? " · Archivada" : ""}
                 {a.private ? " · Privada" : ""}
               </p>
               <strong>
                 {completionCount(a)} terminaciones · {Math.max(0, completionCount(a) - 1)}{" "}
-                repeticiones
+                {lower(v.repetitions)}
               </strong>
               {a.notes && <p>{a.notes}</p>}
               {a.tags?.length ? (
@@ -206,27 +211,29 @@ export function ActivityDetail({
           </div>
           <div className="actions">
             <Button variant="primary" onClick={() => setScreen("newRun")}>
-              + Ejecución
+              + {v.execution}
             </Button>
-            <Button onClick={() => setScreen("metadata")}>Editar actividad</Button>
+            <Button onClick={() => setScreen("metadata")}>Editar {lower(v.activity)}</Button>
           </div>
           <section className="detail-section">
             <div className="result-row">
-              <h2>Ejecuciones</h2>
+              <h2>{v.executions}</h2>
             </div>
             {a.executions.length ? (
               a.executions.map(x => (
                 <RunCard key={x.id} run={x} space={space} activity={a} onEdit={() => showRun(x)} />
               ))
             ) : (
-              <p>Aún no hay ejecuciones. Puedes registrar una real o preparar una futura.</p>
+              <p>
+                Aún no hay {lower(v.executions)}. Puedes registrar una real o preparar una futura.
+              </p>
             )}
           </section>
           {has("accesses", a.accesses.length) && (
             <section className="detail-section">
               <div className="result-row">
-                <h2>{space.settings.vocabulary?.accesses ?? "Accesos"}</h2>
-                <Button onClick={() => openAccess()}>+ Acceso</Button>
+                <h2>{v.accesses}</h2>
+                <Button onClick={() => openAccess()}>+ {v.access}</Button>
               </div>
               {a.accesses.map(x => (
                 <div className="inset" key={x.id}>
@@ -260,15 +267,9 @@ export function ActivityDetail({
                   <Button
                     variant="quiet"
                     onClick={() => {
-                      const { id: unused, retired: unusedRetired, ...v } = x;
-                      void unused;
-                      void unusedRetired;
-                      const name = window.prompt("Nombre de la plantilla", x.label ?? "Acceso");
-                      if (name?.trim())
-                        void save(
-                          w => saveAccessPreset(w, { id: id(), name: name.trim(), access: v }),
-                          "Plantilla de acceso guardada."
-                        );
+                      setPresetAccess(x);
+                      setPresetName(x.label ?? v.access);
+                      setScreen("preset");
                     }}
                   >
                     Guardar como plantilla
@@ -276,7 +277,7 @@ export function ActivityDetail({
                 </div>
               ))}
               {space.settings.presets?.accesses?.length ? (
-                <Field label="Usar plantilla de acceso">
+                <Field label={`Usar plantilla de ${lower(v.access)}`}>
                   <select
                     value=""
                     onChange={e => {
@@ -303,14 +304,14 @@ export function ActivityDetail({
           {has("parts", a.parts.length) && (
             <section className="detail-section">
               <div className="result-row">
-                <h2>{space.settings.vocabulary?.parts ?? "Partes"}</h2>
-                <Button onClick={() => openPart()}>+ Parte</Button>
+                <h2>{v.parts}</h2>
+                <Button onClick={() => openPart()}>+ {v.part}</Button>
               </div>
               {a.parts.map(p => (
                 <div className="inset" key={p.id}>
                   <strong>{p.title}</strong>
                   <small>
-                    {p.kind ?? "Parte"} · {partCompletionCount(a, p.id)} terminaciones
+                    {p.kind ?? v.part} · {partCompletionCount(a, p.id)} terminaciones
                     {p.retired ? " · Retirada" : ""}
                   </small>
                   <div className="actions">
@@ -415,27 +416,9 @@ export function ActivityDetail({
               <Button
                 disabled={busy}
                 onClick={() => {
-                  const name = window.prompt("Nombre de la plantilla", a.title);
-                  if (name?.trim())
-                    void save(
-                      w =>
-                        saveActivityPreset(w, {
-                          id: id(),
-                          name: name.trim(),
-                          priority: a.priority,
-                          ...(a.kind ? { kind: a.kind } : {}),
-                          ...(a.notes ? { notes: a.notes } : {}),
-                          ...(a.tags ? { tags: a.tags } : {}),
-                          parts: a.parts
-                            .filter(x => !x.retired)
-                            .map(x => ({
-                              title: x.title,
-                              ...(x.kind ? { kind: x.kind } : {}),
-                              ...(x.notes ? { notes: x.notes } : {}),
-                            })),
-                        }),
-                      "Plantilla guardada sin historial."
-                    );
+                  setPresetAccess(undefined);
+                  setPresetName(a.title);
+                  setScreen("preset");
                 }}
               >
                 Guardar como plantilla
@@ -446,6 +429,56 @@ export function ActivityDetail({
             </div>
           </details>
         </>
+      )}
+      {screen === "preset" && (
+        <form
+          onSubmit={e => {
+            e.preventDefault();
+            const name = presetName.trim();
+            if (!name) return;
+            if (presetAccess) {
+              const { id: unused, retired: unusedRetired, ...AccessTemplate } = presetAccess;
+              void unused;
+              void unusedRetired;
+              void save(
+                w => saveAccessPreset(w, { id: id(), name, access: AccessTemplate }),
+                "Plantilla de acceso guardada."
+              );
+            } else {
+              void save(
+                w =>
+                  saveActivityPreset(w, {
+                    id: id(),
+                    name,
+                    priority: a.priority,
+                    ...(a.kind ? { kind: a.kind } : {}),
+                    ...(a.notes ? { notes: a.notes } : {}),
+                    ...(a.tags ? { tags: a.tags } : {}),
+                    parts: a.parts
+                      .filter(x => !x.retired)
+                      .map(x => ({
+                        title: x.title,
+                        ...(x.kind ? { kind: x.kind } : {}),
+                        ...(x.notes ? { notes: x.notes } : {}),
+                      })),
+                  }),
+                "Plantilla guardada sin historial."
+              );
+            }
+          }}
+        >
+          <p>
+            {presetAccess
+              ? "Se reutilizan los datos del acceso, no sus ejecuciones."
+              : "Se reutilizan los datos y partes, no sus hechos ni planificación."}
+          </p>
+          <Field label="Nombre de la plantilla">
+            <input required value={presetName} onChange={e => setPresetName(e.target.value)} />
+          </Field>
+          <Button type="submit" variant="primary" disabled={busy || !presetName.trim()}>
+            Guardar plantilla
+          </Button>
+        </form>
       )}
       {screen === "metadata" && (
         <MetadataEditor
@@ -467,6 +500,7 @@ export function ActivityDetail({
       )}
       {screen === "part" && part && (
         <PartEditor
+          space={space}
           part={part}
           busy={busy}
           onSave={p => void save(w => savePart(w, a.id, p), "Parte guardada.")}
@@ -485,7 +519,7 @@ export function ActivityDetail({
       {screen === "run" && run && (
         <>
           <div className="inset">
-            <strong>{progressLabel(run)}</strong>
+            <strong>{runStatus(space, run)}</strong>
             <p>
               {run.label ??
                 (run.scope.kind === "activity"
@@ -551,7 +585,7 @@ export function ActivityDetail({
           <Button onClick={() => setScreen("progress")}>Editar progreso y notas</Button>
           {run.state !== "planned" && (
             <Button variant="primary" onClick={() => setScreen("result")}>
-              {run.state === "closed" ? "Corregir resultado" : "Cerrar ejecución"}
+              {run.state === "closed" ? "Corregir resultado" : `Cerrar ${lower(v.execution)}`}
             </Button>
           )}
           {run.state === "planned" && (
@@ -614,6 +648,7 @@ export function ActivityDetail({
       )}
       {screen === "result" && run && (
         <CloseRunEditor
+          space={space}
           busy={busy}
           run={run}
           onSave={(r, d) =>

@@ -1,3 +1,4 @@
+import { termsFor } from "./labels";
 import { useMemo, useState } from "react";
 import type { Filter, Priority, SavedView, SpaceDocument } from "../domain/model";
 import { libraryResults } from "../domain/library";
@@ -183,9 +184,9 @@ export function Library({
             </Field>
             {(
               [
-                ["platformId", "Plataforma", space.catalogs.platforms],
-                ["resourceId", "Recurso físico", space.catalogs.resources],
-                ["environmentId", "Entorno", space.catalogs.environments],
+                ["platformId", termsFor(space).platform, space.catalogs.platforms],
+                ["resourceId", termsFor(space).resource, space.catalogs.resources],
+                ["environmentId", termsFor(space).environment, space.catalogs.environments],
               ] as const
             ).map(([key, label, items]) => (
               <Field key={key} label={label}>
@@ -202,7 +203,7 @@ export function Library({
                 </select>
               </Field>
             ))}
-            <Field label="Buscar parte">
+            <Field label={`Buscar ${termsFor(space).part.toLocaleLowerCase("es")}`}>
               <input
                 value={f.partQuery ?? ""}
                 onChange={e => patch({ partQuery: e.target.value || undefined })}
@@ -417,6 +418,7 @@ export function Library({
           <div className={`library library--${view}`}>
             {results.slice(current * size, (current + 1) * size).map(a => (
               <ActivityCard
+                repetitionLabel={termsFor(space).repetitions.toLocaleLowerCase("es")}
                 key={a.id}
                 activity={a}
                 priorityLabel={p => priorityName(space, p)}

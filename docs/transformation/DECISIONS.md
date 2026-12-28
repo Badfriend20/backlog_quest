@@ -129,3 +129,12 @@ aceptación física.
 - D41: el alcance de edición de extensiones y aceptación pendiente se registra
   en [B4_CORE.md](B4_CORE.md); mantener datos y no aplicar filtros/temas sin
   soporte explícito. No declarar compatibilidad legacy ni aceptación física.
+
+- D42 (B4.05): vocabulario con defaults por perfil y overrides de presentación;
+  no modifica nombres de hechos, IDs, ámbitos ni estados canónicos. Plantillas
+  desde formulario propio sin clonar uso real. Términos referentes al motor de
+  planificación se editan cuando exista B5.
+- D43 (D37/F56): tema personalizado por espacio con resolución de paleta guardada
+  y overrides; contraste mínimo 4.5:1 para texto/señales y 3:1 acción principal,
+  derivación de color de texto/borde de control. Fallback seguro conserva una
+  paleta importada incompatible. CRUD avanzado y comprobación física B6.

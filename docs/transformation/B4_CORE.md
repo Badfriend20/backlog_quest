@@ -64,22 +64,41 @@ permitida en amarillo y se corrigió a verde; segundo gate pendiente para
 los refinamientos de filtros, feedback y prioridad inline. No sustituye la
 validación móvil física B6.
 
+## Refinamiento final B4.05–06
+
+Base remota bfa974b: segundo CI **52386748702 aprobado**. Se amplía B4.05:
+
+- Resolución centralizada de vocabulario en `ui/labels.ts`: perfiles General,
+  Videojuegos, Lectura, Aprendizaje, Proyectos y Personalizado, y overrides
+  por espacio. Identidades, estados, datos y JSON no dependen de nombres.
+  Términos de misiones/estados secundarios y repetición de planificación
+  se reservan para B5. Las explicaciones semánticas conservan términos
+  canónicos cuando ayudan a comprender las relaciones.
+- Plantilla de acceso/actividad: formulario en detalle (sin prompt nativo);
+  no se copian hechos, IDs ni planificación. Guardar vistas y campos
+  tipados/checklist/sesiones ya disponibles; prueba de exportación.
+- D37: editor de tema por espacio, `domain/theme.ts` y `ui/theme-editor.tsx`.
+  Paleta completa, deriva texto de botón y borde de control; valida
+  contraste 4.5:1 texto/señales sobre superficies y 3:1 botón principal.
+  Paletas importadas inseguras permanecen intactas con fallback Midnight.
+  Se pueden cargar paletas guardadas como borrador; CRUD avanzado no entra
+  en B4 (F56). No se afirma accesibilidad universal por comprobación de colores.
+- 85/85 pruebas locales, lint, arquitectura, tipos, build y PWA aprobados.
+  Gate B4 extendido para perfiles desde cero, lectura sin equipos, módulos,
+  sesión y checklist, vocabulario, privacidad y filtro guardado, campo
+  numérico, plantilla, tema válido/inválido y exportación/aislamiento.
+  **Pendiente resultado CI del refinamiento y revisión visual**.
+
 ## Pendientes explícitos antes del cierre
 
-- B4.06: resultados de navegador, completar casos AC-04–15 y regresión de
-  capacidades, privacidad, copia/portabilidad, revisar consistencia de diálogo.
-- B4.05: revisión de vocabulario completo (no todas las etiquetas restantes
-  usan términos configurables), filtros guardados con intención,
-  fecha, elegibilidad del contexto registrado y órdenes soportados en el
-  refinamiento. Probar el conjunto de perfiles desde vistas vacías. Tema personalizado (D37) conservado, no se
-  aplica aún; editor y comprobación contraste antes del corte. Plantillas aún
-  usan prompt nativo; confirmar UX final. Agenda, planificación, rotación,
-  objetivos de periodo y disposición de la cola tras cierre de partida son B5.
-- B4.03: preferencia/selección de contexto futuro queda enlazada al plan de B5;
-  el contexto previsto ya es visible como plan; selección/corrección
-  histórica permite entidades retiradas. Excepciones incluidas en pruebas
-  con oracle B1; faltan más recorridos de edición y verificación de perfil. No declarar
-  B4 totalmente aceptado mientras existan estos gaps.
+- B4.06: ejecutar gate final y revisar capturas; confirmar las rutas nuevas y no
+  declarar aprobados escenarios que dependen de agenda/plan/rotación, pruebas
+  físicas o conversión (B5/B6). Actualizar evidencia en ACCEPTANCE.
+- B4.05: validar recorridos de perfiles y extensiones implementadas, sin exigir
+  CRUD avanzado de plantillas/temas (D31/F15/F56) ni aplicar términos de planes
+  inexistentes. Objetivos de periodo, agenda y disposición de cola son B5.
+- Contexto previsto y corrección histórica ya distinguidos; preferencia de
+  asignación futura se desarrolla en B5, no se duplican recorridos para ello.
 - No se ha decidido identidad de ninguna Ally. El usuario la confirma al fusionar.
   No hay conversión automática ni cambio de schemaVersion. Corte y respaldo
   real solamente B6.

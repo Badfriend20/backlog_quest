@@ -1,3 +1,4 @@
+import { termsFor } from "./labels";
 import { useState } from "react";
 import type {
   Catalogs,
@@ -67,7 +68,13 @@ export function CatalogPage({
           >
             {categories.map(c => (
               <option key={c} value={c}>
-                {catalogLabels[c]}
+                {(
+                  {
+                    resources: termsFor(space).resources,
+                    environments: termsFor(space).environments,
+                    platforms: termsFor(space).platforms,
+                  } as Partial<Record<CatalogKey, string>>
+                )[c] ?? catalogLabels[c]}
               </option>
             ))}
           </select>

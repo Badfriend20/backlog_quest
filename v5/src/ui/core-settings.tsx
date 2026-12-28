@@ -4,24 +4,18 @@ import { editSettings } from "../application/core";
 import { Button, Field } from "./primitives";
 import { priorityKeys, priorityName, Check } from "./core-shared";
 import type { StageProps } from "./core-shared";
-const fields: [keyof Vocabulary, string][] = [
-  ["activity", "Actividad"],
-  ["activities", "Actividades"],
-  ["collection", "Colección"],
-  ["access", "Acceso"],
-  ["accesses", "Accesos"],
-  ["resource", "Recurso"],
-  ["resources", "Recursos"],
-  ["environment", "Entorno"],
-  ["environments", "Entornos"],
-  ["part", "Parte"],
-  ["parts", "Partes"],
-  ["execution", "Ejecución"],
-  ["executions", "Ejecuciones"],
-];
+import { defaultVocabulary, termsFor } from "./labels";
+const fields = Object.entries(defaultVocabulary) as [keyof Vocabulary, string][];
+const reserved = new Set<keyof Vocabulary>([
+  "mission",
+  "missions",
+  "statusSecondary",
+  "statusRepeating",
+]);
 export function CoreSettings({ space, commit, busy }: { space: SpaceDocument } & StageProps) {
   const [vocab, setVocab] = useState(space.settings.vocabulary ?? {}),
     [priority, setPriority] = useState(space.settings.priorityDisplay ?? {});
+  const defaults = termsFor({ ...space, settings: { ...space.settings, vocabulary: undefined } });
   return (
     <section className="panel">
       <h2>Lenguaje del espacio</h2>
@@ -45,15 +39,21 @@ export function CoreSettings({ space, commit, busy }: { space: SpaceDocument } &
             void commit(w => editSettings(w, { vocabulary }), "Vocabulario guardado.");
           }}
         >
-          {fields.map(([k, label]) => (
-            <Field key={k} label={label}>
-              <input
-                value={vocab[k] ?? ""}
-                placeholder={label}
-                onChange={e => setVocab(x => ({ ...x, [k]: e.target.value }))}
-              />
-            </Field>
-          ))}
+          {fields
+            .filter(([k]) => !reserved.has(k))
+            .map(([k, label]) => (
+              <Field key={k} label={label}>
+                <input
+                  value={vocab[k] ?? ""}
+                  placeholder={defaults[k]}
+                  onChange={e => setVocab(x => ({ ...x, [k]: e.target.value }))}
+                />
+              </Field>
+            ))}
+          <p>
+            Los términos de planificación se conservan y se editarán desde esa sección cuando esté
+            disponible.
+          </p>
           <Button variant="primary" type="submit" disabled={busy}>
             Guardar vocabulario
           </Button>

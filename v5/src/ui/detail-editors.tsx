@@ -1,3 +1,4 @@
+import { termsFor, lower } from "./labels";
 import { useState } from "react";
 import type {
   Access,
@@ -226,10 +227,12 @@ export function ProgressEditor({
   );
 }
 export function PartEditor({
+  space,
   part,
   busy,
   onSave,
 }: {
+  space: SpaceDocument;
   part: Part;
   busy: boolean;
   onSave: (x: Part) => void;
@@ -244,7 +247,13 @@ export function PartEditor({
         onSave(next);
       }}
     >
-      <Field label="Nombre de la parte">
+      <Field
+        label={
+          termsFor(space).part === "Parte"
+            ? "Nombre de la parte"
+            : `Nombre · ${termsFor(space).part}`
+        }
+      >
         <input
           required
           value={draft.title}
@@ -269,7 +278,7 @@ export function PartEditor({
         onChange={retired => setDraft({ ...draft, retired })}
       />
       <Button variant="primary" type="submit" disabled={busy}>
-        Guardar parte
+        Guardar {lower(termsFor(space).part)}
       </Button>
     </form>
   );
@@ -332,10 +341,10 @@ export function AccessEditor({
         onSave(v, additions);
       }}
     >
-      <Field label="Nombre del acceso (opcional)">
+      <Field label={`Nombre del ${lower(termsFor(space).access)} (opcional)`}>
         <input value={draft.label ?? ""} onChange={e => update({ label: e.target.value })} />
       </Field>
-      <Field label="Plataforma">
+      <Field label={termsFor(space).platform}>
         <select value={draft.platformId ?? ""} onChange={e => choose("platformId", e.target.value)}>
           <option value="">Sin plataforma</option>
           {temp.catalogs.platforms
@@ -348,13 +357,15 @@ export function AccessEditor({
         </select>
       </Field>
       <details>
-        <summary>+ Nueva plataforma en este borrador</summary>
-        <Field label="Nombre de la plataforma">
+        <summary>+ Nueva {lower(termsFor(space).platform)} en este borrador</summary>
+        <Field label={`Nombre de la ${lower(termsFor(space).platform)}`}>
           <input value={newPlatform} onChange={e => setPlatform(e.target.value)} />
         </Field>
-        <Button onClick={() => addP("platforms", newPlatform)}>Agregar plataforma</Button>
+        <Button onClick={() => addP("platforms", newPlatform)}>
+          Agregar {lower(termsFor(space).platform)}
+        </Button>
       </details>
-      <Field label="Método de acceso">
+      <Field label={termsFor(space).accessMethod}>
         <select value={draft.methodId ?? ""} onChange={e => choose("methodId", e.target.value)}>
           <option value="">Sin método</option>
           {temp.catalogs.accessMethods
@@ -376,7 +387,7 @@ export function AccessEditor({
       <Field label="Edición">
         <input value={draft.edition ?? ""} onChange={e => update({ edition: e.target.value })} />
       </Field>
-      <Field label="Disponibilidad del acceso">
+      <Field label={`Disponibilidad del ${lower(termsFor(space).access)}`}>
         <select
           value={draft.availability}
           onChange={e => update({ availability: e.target.value as Access["availability"] })}
@@ -398,7 +409,7 @@ export function AccessEditor({
         </p>
         <details>
           <summary>Crear recurso o entorno en el borrador</summary>
-          <Field label="Nombre del nuevo entorno">
+          <Field label={`Nombre del nuevo ${lower(termsFor(space).environment)}`}>
             <input value={newEnv} onChange={e => setEnv(e.target.value)} />
           </Field>
           <Button
@@ -412,7 +423,7 @@ export function AccessEditor({
           >
             Agregar entorno
           </Button>
-          <Field label="Nombre del nuevo recurso físico">
+          <Field label={`Nombre del nuevo ${lower(termsFor(space).resource)}`}>
             <input value={newResource} onChange={e => setResource(e.target.value)} />
           </Field>
           {temp.catalogs.environments
@@ -467,7 +478,7 @@ export function AccessEditor({
         </p>
       )}
       <Button variant="primary" type="submit" disabled={busy}>
-        Guardar acceso
+        Guardar {lower(termsFor(space).access)}
       </Button>
     </form>
   );

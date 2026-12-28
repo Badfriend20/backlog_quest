@@ -127,3 +127,13 @@ aprobado (CI 52385916158; 384/1280, diez capturas revisadas). Sin nueva
 aprobación física. Refinamiento posterior requiere nuevo CI.
 B4.06 no se cierra hasta la verificación correspondiente. AC-17–19, 29, agenda
 y rotación siguen en B5; corte/portabilidad real y aceptación física B6.
+
+## Refinamiento B4.05–06
+
+Segundo gate sobre bfa974b (52386748702) aprobado. Se añaden 12 casos locales
+(85/85 totales), vocabulario/temas, extensiones y guardas de no invención.
+El gate final incluye creación desde espacios vacíos de seis perfiles, edición
+de vocabulario, contraste/tema, plantilla, campos, sesión, checklist, privacidad,
+vista guardada y exportación. Resultado pendiente en este checkpoint.
+AC-17–19/29, objetivos de periodo y agenda B5, exportación parcial y prueba física
+B6; no confundir con aprobación integral de AC-22/25/30.

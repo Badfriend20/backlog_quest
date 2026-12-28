@@ -1,3 +1,4 @@
+import { termsFor, lower, runStatus } from "./labels";
 import { useState } from "react";
 import type {
   Activity,
@@ -9,7 +10,7 @@ import type {
   Progress,
   Session,
 } from "../domain/model";
-import { canUse, eligibility, localDay, progressLabel, snapshotFor } from "../domain/compatibility";
+import { canUse, eligibility, localDay, snapshotFor } from "../domain/compatibility";
 import type { NewRun } from "../application/core";
 import { id } from "../application/commands";
 import { Button, Field } from "./primitives";
@@ -35,7 +36,7 @@ export function RunCard({
         {run.label ??
           (run.scope.kind === "activity" ? "Actividad completa" : (caption?.partTitle ?? "Parte"))}
       </strong>
-      <span className="pill">{progressLabel(run)}</span>
+      <span className="pill">{runStatus(space, run)}</span>
       <p>
         {run.state === "planned" ? "Previsto: " : ""}
         {[
@@ -54,15 +55,17 @@ export function RunCard({
           ? " · " + run.previousContexts.length + " contextos anteriores"
           : ""}
       </small>
-      <Button onClick={onEdit}>Ver ejecución</Button>
+      <Button onClick={onEdit}>Ver {lower(termsFor(space).execution)}</Button>
     </div>
   );
 }
 export function ResultFields({
+  space,
   scope,
   value,
   onChange,
 }: {
+  space: SpaceDocument;
   scope: Scope;
   value: Result;
   onChange: (v: Result) => void;
@@ -77,9 +80,9 @@ export function ResultFields({
             onChange({ outcome, credit: outcome === "abandoned" ? "none" : value.credit });
           }}
         >
-          <option value="finished">Terminada</option>
-          <option value="completed">Completada</option>
-          <option value="abandoned">Abandonada</option>
+          <option value="finished">{termsFor(space).statusFinished}</option>
+          <option value="completed">{termsFor(space).statusCompleted}</option>
+          <option value="abandoned">{termsFor(space).statusAbandoned}</option>
         </select>
       </Field>
       <Field label="Crédito de terminación">
@@ -169,7 +172,7 @@ export function NewRunEditor({
             ))}
         </select>
       </Field>
-      <Field label="Nombre de ejecución (opcional)">
+      <Field label={`Nombre de ${lower(termsFor(space).execution)} (opcional)`}>
         <input value={label} onChange={e => setLabel(e.target.value)} />
       </Field>
       <details open={activity.accesses.length > 0}>
@@ -201,7 +204,7 @@ export function NewRunEditor({
           <Field label="Fecha de cierre conocida">
             <input type="date" value={end} onChange={e => setEnd(e.target.value)} />
           </Field>
-          <ResultFields scope={scope} value={result} onChange={setResult} />
+          <ResultFields space={space} scope={scope} value={result} onChange={setResult} />
         </>
       )}
       <Field label="Notas">
@@ -295,10 +298,12 @@ export function RunContextEditor({
   );
 }
 export function CloseRunEditor({
+  space,
   run,
   busy,
   onSave,
 }: {
+  space: SpaceDocument;
   run: Execution;
   busy: boolean;
   onSave: (r: Result, date?: string) => void;
@@ -317,7 +322,7 @@ export function CloseRunEditor({
         onSave(result, day || undefined);
       }}
     >
-      <ResultFields scope={run.scope} value={result} onChange={setResult} />
+      <ResultFields space={space} scope={run.scope} value={result} onChange={setResult} />
       <Field label="Fecha de cierre conocida">
         <input type="date" value={day} onChange={e => setDay(e.target.value)} />
       </Field>
@@ -391,14 +396,14 @@ export function SessionEditor({
         });
       }}
     >
-      <Field label="Ejecución vinculada (opcional)">
+      <Field label={`${termsFor(space).execution} vinculada (opcional)`}>
         <select value={execution} onChange={e => setExecution(e.target.value)}>
           <option value="">Sin ejecución</option>
           {activity.executions
             .filter(x => x.state !== "planned")
             .map(x => (
               <option key={x.id} value={x.id}>
-                {x.label ?? progressLabel(x)} · {x.startedOn ?? "Sin fecha"}
+                {x.label ?? runStatus(space, x)} · {x.startedOn ?? "Sin fecha"}
               </option>
             ))}
         </select>

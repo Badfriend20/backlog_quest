@@ -702,3 +702,24 @@ details[open] > *:not(summary) {
     grid-column: 1/-1;
   }
 }
+
+/* The custom palette declares distinct surfaces while built-ins keep their own tokens. */
+.app[data-theme="custom"] .content {
+  background: var(--container);
+}
+.app[data-theme="custom"] .nav,
+.app[data-theme="custom"] .topbar {
+  background: var(--sidebar);
+}
+.theme-fields input[type="color"] {
+  width: 100%;
+  min-height: 44px;
+  padding: 4px;
+}
+.theme-preview {
+  background: var(--canvas);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+}
