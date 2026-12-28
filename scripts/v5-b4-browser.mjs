@@ -232,11 +232,11 @@ try {
       }
       // This space alone is renamed and gets extra capabilities/theme.
       await page.getByText("Personalizar términos", { exact: true }).click();
-      await page.getByLabel("Actividad", { exact: true }).fill("Tarea");
-      await page.getByLabel("Actividades", { exact: true }).fill("Tareas");
-      await page.getByLabel("Colección", { exact: true }).fill("Pendientes");
-      await page.getByLabel("Ejecución", { exact: true }).fill("Trabajo");
-      await page.getByLabel("Ejecuciones", { exact: true }).fill("Trabajos");
+      await page.getByRole("textbox", { name: "Actividad", exact: true }).fill("Tarea");
+      await page.getByRole("textbox", { name: "Actividades", exact: true }).fill("Tareas");
+      await page.getByRole("textbox", { name: "Colección", exact: true }).fill("Pendientes");
+      await page.getByRole("textbox", { name: "Ejecución", exact: true }).fill("Trabajo");
+      await page.getByRole("textbox", { name: "Ejecuciones", exact: true }).fill("Trabajos");
       await button("Guardar vocabulario").click();
       await page.getByText("Vocabulario guardado.", { exact: true }).waitFor();
       await page.getByLabel("Campos personalizados", { exact: true }).click();

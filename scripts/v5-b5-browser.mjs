@@ -195,7 +195,10 @@ try {
     await button("Agregar recurrencia", dialog()).click();
     await dialog().getByText("1 conflicto de día/franja", { exact: true }).waitFor();
     assert.equal(await button("Guardar agenda", dialog()).isDisabled(), true);
-    await dialog().getByText("1 conflicto de día/franja", { exact: true }).scrollIntoViewIfNeeded();
+    await button("Ver 1 conflicto", dialog()).click();
+    await dialog()
+      .getByText("1 conflicto de día/franja", { exact: true })
+      .evaluate(el => el.scrollIntoView({ block: "center" }));
     await capture("conflicto-agenda");
     await button("Quitar", dialog()).click();
     await dialog().getByLabel("Franja recurrente").selectOption("pm");

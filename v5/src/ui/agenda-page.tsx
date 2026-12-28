@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { Activity, Agenda, Execution, PeriodGoal, SpaceDocument } from "../domain/model";
 import { addDays, agendaConflicts, calendar, periodValue } from "../domain/agenda";
 import { defaultWeights } from "../domain/planning";
@@ -30,6 +30,7 @@ export function AgendaEditor({
   ...props
 }: { space: SpaceDocument; activity: Activity; run: Execution; onSaved: () => void } & StageProps) {
   const { busy, commit, error } = props;
+  const conflictRef = useRef<HTMLDivElement>(null);
   const [draft, setDraft] = useState<Agenda>(
       structuredClone(run.agenda ?? { recurrences: [], exceptions: [] })
     ),
@@ -191,7 +192,7 @@ export function AgendaEditor({
         Agregar recurrencia
       </Button>
       {!!conflicts.length && (
-        <div className="notice notice--warning" role="status">
+        <div ref={conflictRef} className="notice notice--warning" role="status">
           <strong>
             {conflicts.length} {conflicts.length === 1 ? "conflicto" : "conflictos"} de día/franja
           </strong>
@@ -290,6 +291,14 @@ export function AgendaEditor({
         </Button>
       </details>
       <div className="agenda-actions">
+        {conflicts.length > 0 && !replace && (
+          <Button
+            variant="quiet"
+            onClick={() => conflictRef.current?.scrollIntoView({ block: "center" })}
+          >
+            Ver {conflicts.length} {conflicts.length === 1 ? "conflicto" : "conflictos"}
+          </Button>
+        )}
         {!valid && (
           <small role="status">
             {conflicts.length && !replace
@@ -300,7 +309,7 @@ export function AgendaEditor({
           </small>
         )}
         {error}
-        <div className="actions">
+        <div className="actions agenda-action-buttons">
           <Button variant="primary" type="submit" disabled={busy || !valid}>
             Guardar agenda
           </Button>

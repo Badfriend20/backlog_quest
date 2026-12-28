@@ -790,3 +790,15 @@ progress {
 .dialog-body:has(.agenda-actions) {
   scroll-padding-bottom: 100px;
 }
+
+.agenda-action-buttons {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+}
+.agenda-action-buttons .button {
+  padding-inline: 8px;
+}
+.agenda-actions > .button--quiet {
+  padding-block: 6px;
+}

@@ -96,7 +96,7 @@ Simulación avanzada diferida; los pesos editables son calibración inicial.
 - Gate Chromium B5 añadido a regresión B2/B3/B4: 384 y 1280 px, selección de
   84 de 85 (privada excluida), preview 83 compatibles, pin, movimiento, prioridad,
   sugerencia confirmable, dos franjas, conflicto con feedback, export.
-  CI 52404418314 aprobado sobre 4a403e4, artefacto 18095167601 (12 capturas revisadas). Se detectaron feedback de conflicto fuera de la primera pantalla y etiqueta larga en nav. Se refina la jerarquía, truncado accesible, botones de agenda y transición de segmentos. Nuevo gate del refinamiento pendiente; no se declara cierre aún.
+  CI 52404418314 aprobado sobre 4a403e4, artefacto 18095167601 (12 capturas revisadas). Se detectaron feedback de conflicto fuera de la primera pantalla y etiqueta larga en nav. Se refina la jerarquía, truncado accesible, botones de agenda y transición de segmentos. Segundo CI 52405290645: B5 384/1280 aprobado, 12 capturas; regresión B4 falló por selector ambiguo de Actividad al añadir aria-label a nav. Se especifica rol textbox en prueba B4 y se añade acceso directo al conflicto desde el área de guardado. Tercer gate pendiente.
 - B6: revisión de alcance final de extensiones (CRUD completo de plantillas,
   perfiles y temas, exportación parcial, vistas avanzadas de cola/historial,
   simulación y CSV/ICS, ajustes importados sin UI como weekStartsOn/deferPosition
