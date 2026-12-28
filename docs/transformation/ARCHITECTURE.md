@@ -81,16 +81,19 @@ física siguen en B6.
   y 31 contraejemplos; validan comandos y datos en doble in-memory, no IDB real.
 - `scripts/v5-browser.mjs`: navegador real prueba altas, búsqueda, persistencia,
   tamaños y targets, foco/Escape, export/import, concurrencia, cuota simulada en IDB,
-  offline. Pipeline en rama; no despliegue. Gate visual B2 también incluido.
+  offline, Back, recuperación real y benchmark. Pipeline en rama; no despliegue. Gate visual B2 también incluido y aprobado.
 - Presupuesto provisional: JS inicial <= 450 KiB sin compresión / <=150 KiB gzip,
   shell <=500 KiB (incluye iconos), validación sintética de 5.000 títulos <2 s.
-  Medir filtrado/guardado/reload 1.000 títulos en navegador y axe antes del cierre
-  visual; ranking sólo B5. No confundir prueba puntual del validator con
-  benchmark completo.
+  Benchmark navegador 1.000 títulos (384 px, CI final): entrada 355 ms,
+  búsqueda 463/463/447 ms, guardado 931 ms y recarga 356 ms; límites
+  provisionales 8s/3s/5s/5s. Ranking sólo B5; datos sintéticos sin relaciones
+  masivas, revisar benchmark relacional y paginación en B4/B5.
 - No están implementados edición completa, reglas operativas, fusión de recursos,
   planificación, historial, gestión de temas personalizados ni CRUD B4/B5.
   Importa y conserva esos campos sin editar; Midnight es fallback para tema custom.
   No publica la app incompleta, ni expone navegación a vistas sin función.
-- Pendiente gate real: navegador no disponible localmente; CI preparado, evidencia
-  de ejecución/capturas, revisión humana, Back físico/teclado y axe pendientes.
-  Cerrar los gates antes de declarar AC aprobados.
+- Gate real CI [52345233192](https://github.com/Badfriend20/backlog_quest/actions/runs/52345233192)
+  verde en 64d3956, 55 capturas revisadas, 5 viewports, axe grid/claro, Back/Escape y
+  foco. Chromium no disponible localmente; aceptación física, teclado virtual,
+  todos los temas y actualización entre releases permanecen B6. No declarar AC
+  transversales aprobados para toda la app, revalidar al introducir nuevos flujos.

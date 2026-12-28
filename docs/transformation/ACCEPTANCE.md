@@ -100,11 +100,21 @@ prototipo. Chromium no disponible en este entorno; el script real queda preparad
 y se ejecutará en B3.03/B3.06. El usuario puede revisar/ajustar dirección; no se
 declaró su aceptación ni se publicó a main.
 
-## B3 · Evidencia parcial de runtime
+## B3 · Evidencia técnica de runtime
 
-| Casos                  | Estado          | Evidencia y falta                                                                                                                                             |
-| ---------------------- | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| AC-01–03, 16, 23       | Parcial         | Comandos y UI de alta/espacios/exportación; pruebas de contrato, falta navegador real y aceptación                                                            |
-| AC-20–22               | En verificación | Tokens y primitives, tamaños y CI preparados; no se han revisado capturas reales ni axe/Back                                                                  |
-| AC-24–26               | Parcial         | IDB/CAS y recuperación implementados, aislamiento de código, prioridad y privacidad de Biblioteca, prueba de doble; falta guardar/recuperar real y mediciones |
-| AC-04–15, 17–19, 27–30 | Pendiente       | Alcance B4–B6 según matriz; no se promueve main                                                                                                               |
+CI final [52345233192](https://github.com/Badfriend20/backlog_quest/actions/runs/52345233192)
+sobre 64d3956. 55 pruebas TS; Chromium B2+B3 a 360/384/412/768/1280,
+axe grid y claro, texto 200%, Back/Escape/foco y 55 capturas revisadas.
+Prueba de IDB, persistencia, CAS, cuota simulada, import/export, recuperación
+y offline aprobadas. Medición 1.000 actividades: entrada 355 ms, filtro
+463/463/447 ms, guardado 931 ms, reload 356 ms (runner sintético).
+No es aceptación de los flujos de B4/B5 ni del teléfono de Alberto.
+
+| Casos                  | Estado                     | Evidencia y falta                                                                                                                                                                              |
+| ---------------------- | -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| AC-01, 02–03, 16, 23   | Parcial                    | Alta mínima/recarga, perfiles y comandos, JSON v6 y espacios; queda flujo relacional/vocabulario y validación de datos finales                                                                 |
+| AC-20–22               | Parcial (gate B3 aprobado) | Tokens, primitives, cinco tamaños, axe en grid/claro, capturas revisadas, Back/Escape/foco. Teclado virtual/temas completos/aceptación física B6; futuras pantallas verificarse en sus bloques |
+| AC-24–26               | Parcial (gate B3 aprobado) | IDB/CAS/recuperación y offline reales, benchmark 1.000, arquitectura y privacidad inicial; actualización entre versiones y privacidad completa en B4–6                                         |
+| AC-04–15, 17–19, 27–30 | Pendiente                  | Alcance B4–B6 según matriz. Custom theme preservado, fallback Midnight hasta resolver extensión AC-30; no se promueve main                                                                     |
+
+Los AC que cruzan varios bloques no se declaran aprobados para todo 5.0.

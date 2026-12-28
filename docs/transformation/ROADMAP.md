@@ -100,9 +100,9 @@ aceptación visual especificados (AC-20–22 y flujos de uso), sin recrear panta
 costumbre. Evidencia: [auditoría visual](VISUAL_AUDIT.md), [flujos](USER_FLOWS.md),
 [sistema visual](DESIGN_SYSTEM.md), [prototipo](prototype/index.html) y
 [verificación](prototype/VERIFICATION.md). 13 pruebas DOM/contraste, sin navegador real.
-La decisión D32 registra el traslado de la revisión visual, no aceptación de runtime.
+D32 registra traslado a B3; CI final 52345233192 aprobó el gate real de ambos. Aceptación física pendiente B6.
 
-## B3 · Fundación desde cero (en verificación)
+## B3 · Fundación desde cero (cerrado técnico)
 
 **Entrada:** B1 y B2 cerrados. Q09. No copiar la app anterior.
 
@@ -110,20 +110,20 @@ La decisión D32 registra el traslado de la revisión visual, no aceptación de 
       dependencias circulares, store de dominio espejo, capas inútiles y UI con I/O directa.
       Mantener stack actual si es la opción más simple; no asumir frameworks innecesarios.
       Documentar ARCHITECTURE.md, actualizar router.
-- [ ] B3.02 Inicializar nuevo runtime en rama de transformación con modelo canónico, validador,
+- [x] B3.02 Inicializar nuevo runtime en rama de transformación con modelo canónico, validador,
       repositorio de datos, comando transaccional, estrategia de deshacer/recuperación y
       persistencia por espacio; separar claves/formatos anteriores (no leer ni pisar legacy).
       Confirmar ergonomía, cuotas y errores simulados, concurrencia de pestañas.
-- [ ] B3.03 Sistema visual reutilizable según B2, temas y accesibilidad, navegación y shell
+- [x] B3.03 Sistema visual reutilizable según B2, temas y accesibilidad, navegación y shell
       responsive, formularios/gestión de estado/feedback comunes; probar con muestra sintética.
       Ejecutar gate visual pendiente de B2 (layout real, contraste, focus/Back, capturas y
       revisión) y verificar primitives/runtime a 360/384/412/768/1280; no aprobar AC por DOM.
 - [x] B3.04 Crear/cambiar/archivar/restaurar espacios, alta limpia de diferentes perfiles,
       reutilización/copia explícita, demo como espacio aislado, configuración portable.
-- [ ] B3.05 Exportar/importar restringido al contrato nuevo, revisión de impacto, respaldo
+- [x] B3.05 Exportar/importar restringido al contrato nuevo, revisión de impacto, respaldo
       y recuperación; PWA/offline, buscar actualizaciones, versión y despliegue preview
       aislado si viable. No publicar 5.0 a main.
-- [ ] B3.06 Primera sección vertical (espacio vacío, alta mínima, persistir/recargar, buscar,
+- [x] B3.06 Primera sección vertical (espacio vacío, alta mínima, persistir/recargar, buscar,
       exportar/importar) con pruebas de dominio, integración y browser; presupuesto de
       rendimiento sintético. CI específica nueva rama y evidencias. Documentar discrepancias.
 
@@ -131,7 +131,7 @@ Salida: base nueva ejecutable, aislada, transaccional, visualmente coherente, ro
 con ejemplos nuevos y fallos comprobados. AC-01–03,16,20–26 parciales o aprobados
 según alcance. Runtime y CI existentes de 4.0.6 no son evidencia de la nueva app.
 
-## B4 · Núcleo funcional y relaciones
+## B4 · Núcleo funcional y relaciones (siguiente)
 
 - [ ] B4.01 Biblioteca y detalle único: alta/edición, portadas, metadatos, filtros,
       grid/lista, prioridad, privacidad, archivo, dependencias, selección/duplicación.

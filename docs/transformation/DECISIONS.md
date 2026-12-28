@@ -105,11 +105,14 @@ o retirará ni se ha cambiado ningún dato de Alberto.
 
 ## Decisiones B3 (implementación)
 
-| ID  | Decisión                                                                         | Evidencia / límite                                             |
-| --- | -------------------------------------------------------------------------------- | -------------------------------------------------------------- |
-| D33 | React/TS/Vite, CSS tokens, AJV 8 y tipos generados; nuevos directorios y scripts | ARCHITECTURE, Q09; no dependencia hacia código legacy          |
-| D34 | IDB por espacio con revisión global CAS y snapshot anterior                      | Implementación, tests de contrato; gate real pendiente         |
-| D35 | Sólo v6, vista previa explícita, copia regenerada, reemplazo confirmado          | Comandos y pruebas con fixtures; no convertir respaldo privado |
-| D36 | PWA y CI separados; no usar scope de producción para preview                     | Build nuevo; ejecución/navegador pendiente, Q12 en B6          |
+| ID  | Decisión                                                                                                                                                                                       | Evidencia / límite                                                                                                          |
+| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| D33 | React/TS/Vite, CSS tokens, AJV 8 y tipos generados; nuevos directorios y scripts                                                                                                               | ARCHITECTURE, Q09; no dependencia hacia código legacy                                                                       |
+| D34 | IDB por espacio con revisión global CAS y snapshot anterior                                                                                                                                    | Tests de contrato + IDB, CAS, cuota simulada y recuperación real CI                                                         |
+| D35 | Sólo v6, vista previa explícita, copia regenerada, reemplazo confirmado                                                                                                                        | Comandos y pruebas con fixtures; no convertir respaldo privado                                                              |
+| D36 | PWA y CI separados; no usar scope de producción para preview                                                                                                                                   | CI/navegador reales y offline aprobados; Q12 y actualización física B6                                                      |
+| D37 | Gate B3 aprobado en Chromium; conservar custom palette sin aplicarla aún; completar colores seguros/edición como extensión AC-30, y verificar instalación/actualización real/teclado físico B6 | PROGRESS: CI final 52345233192, 55 capturas revisadas; no se declara aceptación física ni se pierde configuración importada |
 
-Q09: arquitectura decidida, no confundir elección técnica con aceptación de navegador.
+Q09: arquitectura decidida y fundación comprobada en CI. Revisar alcance de
+extensión de temas con Alberto antes del corte. No confundir navegador con
+aceptación física.

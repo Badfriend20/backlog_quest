@@ -4,9 +4,9 @@
 **Rama autoritativa para continuar:** `transformation/v5`.
 **Base funcional estable:** 4.0.6, `e9a49e9c44f000a3aa6c3e86f45f2f70adac89cb`.
 **Versión objetivo:** app 5.0, contrato v6 en runtime aislado 5.0.0-alpha.3.
-**Estado actual:** B0–B2 cerrados en diseño; B3 implementado a nivel de fundación, verificación de navegador pendiente.
-Gate visual real B2 trasladado explícitamente a B3.03/B3.06; aceptación física en B6.
-21 de 43 tareas cerradas (19 de diseño + B3.01/B3.04); 4 de B3 en verificación y 18 de B4–B6 pendientes.
+**Estado actual:** B0–B2 cerrados en diseño; B3 cerrado a su alcance técnico; B4 es el próximo bloque.
+Gate visual real B2/B3 en CI aprobado y capturas revisadas; aceptación física en B6.
+25 de 43 tareas cerradas (19 de diseño + 6 de fundación); 18 de B4–B6 pendientes.
 Runtime nuevo en v5/, independiente de src y dist; main sigue sirviendo 4.0.6.
 
 ## Resumen por fase
@@ -15,9 +15,9 @@ Runtime nuevo en v5/, independiente de src y dist; main sigue sirviendo 4.0.6.
 | ---------------------- | ----------------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------ |
 | B0 Producto            | Cerrado           | Inventario, problemas, decisiones, roadmap, aceptación y continuidad           | Ninguna                                                                        |
 | B1 Dominio y JSON      | Cerrado           | Modelo, estados, esquema v6, comandos, invariantes, mapa de conversión; Q01–06 | Ninguna a nivel de especificación; implementación pendiente                    |
-| B2 UX y sistema visual | Cerrado en diseño | Auditoría, UX-01–07, tokens, prototipo y Q07–08                                | Gate real layout/teclado/capturas B3.03/B3.06; aceptación B6                   |
-| B3 Base nueva          | En verificación   | Runtime, transacciones, UI, espacios, JSON, PWA, CI; Q09                       | Navegador real, axe, rendimiento y revisión visual                             |
-| B4 Núcleo              | Pendiente         | Biblioteca, relaciones/catálogos, ejecuciones, historial                       | AC de creación y relaciones aprobados, operaciones en lote                     |
+| B2 UX y sistema visual | Cerrado en diseño | Auditoría, UX-01–07, tokens, prototipo y Q07–08                                | Gate real B3 aprobado; aceptación física B6                                    |
+| B3 Base nueva          | Cerrado técnico   | Runtime, transacciones, UI, espacios, JSON, PWA, CI; Q09                       | Aceptación física/actualización entre releases B6; tema custom B4–6            |
+| B4 Núcleo              | Siguiente         | Biblioteca, relaciones/catálogos, ejecuciones, historial                       | AC de creación y relaciones aprobados, operaciones en lote                     |
 | B5 Planificación       | Pendiente         | Lista, asignación, rotación, agenda, Inicio; Q10                               | AC de planificación/ranking, regresión y extensiones resueltas                 |
 | B6 Corte               | Pendiente         | último respaldo, conversión puntual, aceptación/publicación y rollback; Q11–12 | Informe privado, evidencia CI/navegador, versión publicada y aceptación física |
 
@@ -108,16 +108,16 @@ de identidad física o compatibilidades ambiguas.
 - Q07: 12 extensiones clasificadas a nivel de diseño en USER_FLOWS §5; B3–B6
   implementan y acuerdan equivalencias/diferimientos con Alberto. Q09–Q12 pendientes.
 
-## B3 — fundación nueva (implementación / verificación)
+## B3 — fundación nueva (cerrado técnico)
 
-| Tarea | Estado                 | Evidencia                                                                                                                    |
-| ----- | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| B3.01 | Hecha                  | [ARCHITECTURE.md](ARCHITECTURE.md), estructura aislada, generador, prueba de fronteras, Q09                                  |
-| B3.02 | En verificación        | AJV + I01–I13, IndexedDB, revisión/CAS, snapshot, pruebas de contrato y doble; navegador real pendiente                      |
-| B3.03 | En verificación        | Primitives y tokens, shell, tema, texto, feedback, formularios; falta gate visual B2+B3, axe, Back físico y custom theme     |
-| B3.04 | Hecha (implementación) | Perfiles limpios, selección, archivo/restauración, copia explícita, demo, capacidades y portabilidad; browser gate B3.06     |
-| B3.05 | En verificación        | Vista previa, import/export v6, backup y PWA build; verificar recuperación real/offline/actualización                        |
-| B3.06 | En verificación        | Alta mínima, biblioteca, búsqueda, grid/list, prioridad, detalle mínimo, 55 pruebas, pipeline; queda navegador y rendimiento |
+| Tarea | Estado | Evidencia                                                                                                                                             |
+| ----- | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| B3.01 | Hecha  | ARCHITECTURE.md, estructura aislada, generador, prueba de fronteras, Q09                                                                              |
+| B3.02 | Hecha  | AJV + I01–I13, IndexedDB real, revisión/CAS entre pestañas, cuota simulada, snapshot/recuperación y pruebas                                           |
+| B3.03 | Hecha  | Primitives/tokens, shell, temas base, texto, feedback, campos explícitos, 5 tamaños, axe y Back/Escape en Chromium; revisión de capturas              |
+| B3.04 | Hecha  | Perfiles limpios, selección, archivo/restauración, copia explícita, demo, capacidades y portabilidad; pruebas de comandos/aislamiento                 |
+| B3.05 | Hecha  | Import/export v6, preview, backup, recuperación y offline reales, actualización manual preparada; instalación/actualización entre versiones física B6 |
+| B3.06 | Hecha  | Alta/búsqueda/recarga, grid/list, prioridad, 55 pruebas, CI verde, benchmark 1.000 en navegador y capturas                                            |
 
 ### Checkpoint B3
 
@@ -126,8 +126,7 @@ de identidad física o compatibilidades ambiguas.
   TS y build PWA aprobados. Validador 5.000 títulos dentro de 2 s en test local.
   JS ~385 kB / 113 kB gzip; precache ~394 KiB. No validación física.
 - AJV 8.20.0 ya presente en lock de Workbox, promovido a dependencia explícita.
-  Reubicación de AJV6 para ESLint; npm ls ajv correcto, npm ci limpio requiere CI
-  (registro npm inaccesible localmente; no se descargaron paquetes).
+  Reubicación de AJV6 para ESLint; npm ls ajv correcto y npm ci limpio aprobado en CI.
 - Gate real local: Chromium sin binario, Playwright no disponible, happy-dom
   no implementa IndexedDB. No afirmar persistencia real, cuota, accesibilidad o
   offline aprobados a partir del doble ni build. Workflow aislado
@@ -144,21 +143,40 @@ de identidad física o compatibilidades ambiguas.
   18068954107). Se detectó margen vertical excesivo en escritorio/tablet, tarjeta
   única demasiado ancha y texto comprimido en lista tablet; corrección CSS,
   navegación Back del diálogo y benchmark 1.000 registros agregados al gate.
-  Volver a ejecutar CI para ese cambio antes de cerrar B3.03/B3.06.
+  [CI final 52345233192](https://github.com/Badfriend20/backlog_quest/actions/runs/52345233192)
+  verde sobre código 64d39561ff1ede5c02fdb5f66749b7fdea1aa497: npm ci limpio,
+  55/55 TS, 13/13 DOM B2, Chromium prototipo B2 + 5 tamaños B3, axe grid/claro,
+  targets/no overflow, texto 200%, Escape/Back/foco, IDB, cuota simulada, CAS,
+  export/import/recuperación/offline. 55 capturas en
+  [artefacto 18070044243](https://github.com/Badfriend20/backlog_quest/actions/runs/52345233192/artifacts/18070044243);
+  revisión visual confirmada (margen, grid y tablet corregidos). Benchmark 1.000
+  títulos a 384px: importación/entrada 355 ms, filtros 463/463/447 ms,
+  guardar 931 ms, recargar 356 ms; presupuestos 8s/3s/5s/5s aprobados.
+  Son mediciones sintéticas del runner, no rendimiento de hardware de Alberto.
+  Build final JS 385.61 kB / 113.54 kB gzip; precache 394.49 KiB.
+  El commit documental de cierre conserva el árbol de código probado; no
+  desencadena nuevamente la CI por tratarse exclusivamente de documentación.
 - Sin datos privados, sin conversión, sin despliegue ni cambios en main.
 - Temas base Midnight, claro, sistema, grafito, bosque; tema custom importado
-  conservado pero fallback Midnight; revisar aplicación segura de colores y
-  edición en B3/B4. La app no tiene vistas ficticias de Lista/Plan/relaciones.
+  conservado pero fallback Midnight; aplicación segura/edición custom queda como
+  extensión AC-30 B4–B6 (D37), no pérdida de datos. No hay vistas ficticias de
+  Lista/Plan/relaciones. Preview público no creado, main se mantiene hasta B6.
+- Aceptación física: teclado virtual, Back del teléfono, contraste de todos
+  los temas y actualización entre releases en B6. Axe solo grid/claro probado;
+  no prometer WCAG completa. Los AC que abarcan B4–B6 siguen parciales.
 
-### Siguiente tarea exacta
+### Siguiente tarea exacta (B4.01)
 
-Completar B3.02/B3.03/B3.05/B3.06: comprobar CI de este checkpoint, ejecutar
-gate real y revisar capturas (360/384/412/768/1280, 200% texto, contraste,
-teclado/foco/Back), axe, recuperar revisión real, prueba offline y actualización,
-medir 1.000 registros en navegador. Corregir fallos y actualizar esta tabla.
-Si CI no está accesible, informar bloqueo explícito y buscar entorno con
-Chromium, sin aprobar por inferencia. Después B4.01: Biblioteca y detalle
-único según ROADMAP. No convertir el JSON del usuario hasta B6.
+**Biblioteca y detalle único.** Traer rama y leer ARCHITECTURE, DOMAIN_MODEL,
+DATA_SCHEMA, COMMANDS, UX-01–05, DESIGN_SYSTEM y ACCEPTANCE. Continuar en
+`v5/src/`; no volver a controles/modelo v4. Partir de la sección vertical:
+edición de actividad, portadas, metadatos, filtros, grid/lista, prioridad,
+privacidad/archivo, dependencias, selección y duplicación, detalle claro.
+Descomponer la composición de App por feature (sin store espejo). Después B4.02:
+catálogos, acceso/entorno/recurso físico y políticas; alta contextual, preview
+de impacto y fusión/reasignación/retirada/eliminación en lote de las 85 referencias,
+sin inventar ni alterar hechos históricos. B4.03–B4.06 según ROADMAP. Validar
+navegador, actualizar seguimiento y checkpoint; no migrar respaldo real hasta B6.
 
 ## Riesgos y pendientes transversales
 
@@ -167,7 +185,7 @@ Chromium, sin aprobar por inferencia. Después B4.01: Biblioteca y detalle
   mezclar historial de máquinas distintas. Los casos de recorrido sin fechas o
   progreso desconocido deben conservar ausencia, no inventar valores.
 - Q07/F Ext.: propuesta de alcance B2 registrada; confirmar equivalencias y
-  diferimientos B6 y preservar hechos/configuración útil. Gate visual D32 en B3. Q12: la aceptación en el móvil normalmente requiere main; no prometer una
+  diferimientos B6 y preservar hechos/configuración útil. Gate visual D32 aprobado en B3. Q12: la aceptación en el móvil normalmente requiere main; no prometer una
   preview que no existe. Elegir estrategia segura de revisión/corte y rollback.
 - Pruebas físicas de 4.0.6 aún pendientes; no trasladar su estado a 5.0 ni basarse en
   ellas para aceptar la reconstrucción. No hay datos privados en este paquete ni se alteraron.
