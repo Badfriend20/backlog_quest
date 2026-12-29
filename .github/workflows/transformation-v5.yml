@@ -39,6 +39,7 @@ jobs:
           node scripts/v5-b6-integral-browser.mjs || status=$?
           node scripts/v5-b6-update-browser.mjs || status=$?
           node scripts/v5-published-browser.mjs || status=$?
+          node scripts/v5-continue-cover-browser.mjs || status=$?
           exit "$status"
       - name: B6.05 storage rollback rehearsal (no deployment)
         run: |

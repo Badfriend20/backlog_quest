@@ -1,5 +1,11 @@
 # Changelog
 
+## 5.0.1 — Portada en Continuar (propuesta A)
+
+- Inicio → Continuar presenta portada a la izquierda y título/estado a la derecha; prioridad y acción de continuación conservan ancho y lógica.
+- ActivityIdentity y ActivityCover reutilizables, con espacio reservado, placeholder, carga diferida y fallback cuando falla una imagen. Se usan las portadas existentes, sin descargar ni almacenar nuevas imágenes automáticamente.
+- Conserva visibilidad de actividades privadas, datos y contrato JSON v6. Biblioteca, Próximos, Plan, Hoy, Historial y catálogos sin cambios; la extensión de la identidad a esas vistas queda pendiente de la revisión visual de Alberto.
+
 ## 5.0.0 — Reconstrucción y contrato de datos v6
 
 - Runtime independiente, identidad física de recursos/entornos, accesos, partes, ejecuciones y crédito histórico canónicos.

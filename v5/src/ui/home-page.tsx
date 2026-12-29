@@ -6,6 +6,7 @@ import { calendar } from "../domain/agenda";
 import { deferIntent } from "../application/planning";
 import { Button, Empty, Field } from "./primitives";
 import { InlinePriority, SuggestedCard } from "./planning-cards";
+import { ActivityIdentity } from "./activity-identity";
 import { PeriodGoals } from "./period-goals";
 import { priorityName } from "./core-shared";
 import type { StageProps } from "./core-shared";
@@ -63,8 +64,11 @@ export function HomePage({
           {open.length ? (
             open.map(({ a, run }) => (
               <div className="inset" key={run.id}>
-                <strong>{a.title}</strong>
-                <small>{runStatus(space, run)}</small>
+                <ActivityIdentity
+                  title={a.title}
+                  cover={a.cover}
+                  subtitle={runStatus(space, run)}
+                />
                 <InlinePriority space={space} a={a} {...props} />
                 <Button variant="primary" onClick={() => onOpen(a.id, run.id)}>
                   Continuar {lower(v.execution)}
