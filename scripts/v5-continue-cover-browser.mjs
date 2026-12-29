@@ -55,7 +55,7 @@ const browser = await chromium.launch({
 });
 try {
   await mkdir("artifacts/v5/continue-cover", { recursive: true });
-  for (const width of [360, 384, 768]) {
+  for (const width of [320, 360, 384, 768]) {
     const ctx = await browser.newContext({ viewport: { width, height: 854 } });
     await ctx.route("https://example.invalid/**", route => route.abort());
     const page = await ctx.newPage();
@@ -83,25 +83,33 @@ try {
     await cards.nth(1).locator('.activity-cover[data-state="missing"]').waitFor();
     await cards.nth(2).locator('.activity-cover[data-state="error"]').waitFor();
     assert.equal(await panel.getByText("Privado no visible", { exact: true }).count(), 0);
-    const geometry = async () => {
-      const result = await cards.evaluateAll(items =>
-        items.map(card => {
-          const cover = card.querySelector(".activity-cover").getBoundingClientRect();
-          const copy = card.querySelector(".activity-identity-copy").getBoundingClientRect();
-          const control = card.querySelector("select").getBoundingClientRect();
-          const button = card.querySelector("button").getBoundingClientRect();
-          const header = card.querySelector(".activity-identity").getBoundingClientRect();
-          return {
-            portrait: Math.abs(cover.height / cover.width - 1.5) < 0.06,
-            lateral: cover.right <= copy.left + 1,
-            fullWidth:
-              Math.abs(control.width - header.width) < 2 &&
-              Math.abs(button.width - header.width) < 2,
-            noOverflow:
-              card.scrollWidth <= card.clientWidth + 1 &&
-              document.documentElement.scrollWidth <= innerWidth + 1,
-          };
-        })
+    const geometry = async (stacked = width < 340) => {
+      const result = await cards.evaluateAll(
+        (items, stacked) =>
+          items.map(card => {
+            const cover = card.querySelector(".activity-cover").getBoundingClientRect();
+            const copy = card.querySelector(".activity-identity-copy").getBoundingClientRect();
+            const control = card.querySelector("select").getBoundingClientRect();
+            const button = card.querySelector("button").getBoundingClientRect();
+            const header = card.querySelector(".activity-identity").getBoundingClientRect();
+            return {
+              portrait: Math.abs(cover.height / cover.width - 1.5) < 0.06,
+              lateral: cover.right <= copy.left + 1,
+              priorityPlacement: stacked
+                ? Math.abs(control.width - header.width) < 2 && control.top >= copy.bottom - 1
+                : control.left >= cover.right - 1 &&
+                  Math.abs(control.left - copy.left) < 2 &&
+                  Math.abs(control.right - copy.right) < 2 &&
+                  control.top >= copy.bottom - 1,
+              fullWidthButton:
+                Math.abs(button.width - header.width) < 2 && button.top >= header.bottom - 1,
+              tapTargets: control.height >= 43 && button.height >= 43,
+              noOverflow:
+                card.scrollWidth <= card.clientWidth + 1 &&
+                document.documentElement.scrollWidth <= innerWidth + 1,
+            };
+          }),
+        stacked
       );
       assert.ok(
         result.every(r => Object.values(r).every(Boolean)),
@@ -134,13 +142,13 @@ try {
         document.querySelector(".app")?.getAttribute("style")?.includes("--font-scale: 2")
       );
       await nav("Inicio").click();
-      await geometry();
+      await geometry(true);
       await panel.screenshot({ path: "artifacts/v5/continue-cover/384-text-200.png" });
     }
     assert.deepEqual(errors, []);
     await ctx.close();
     console.log(
-      "Continue cover proposal A:",
+      "Continue cover proposal B:",
       width,
       "px; loaded, missing, failed, layout, actions OK"
     );

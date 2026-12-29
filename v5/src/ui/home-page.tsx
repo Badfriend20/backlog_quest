@@ -68,8 +68,8 @@ export function HomePage({
                   title={a.title}
                   cover={a.cover}
                   subtitle={runStatus(space, run)}
+                  accessory={<InlinePriority space={space} a={a} {...props} />}
                 />
-                <InlinePriority space={space} a={a} {...props} />
                 <Button variant="primary" onClick={() => onOpen(a.id, run.id)}>
                   Continuar {lower(v.execution)}
                 </Button>

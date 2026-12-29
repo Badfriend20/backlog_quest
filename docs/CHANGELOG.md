@@ -1,5 +1,10 @@
 # Changelog
 
+## 5.0.2 — Portada lateral integrada en Continuar (propuesta B)
+
+- Portada vertical más grande a la izquierda; título, estado y prioridad agrupados a la derecha. Botón Continuar a ancho completo debajo.
+- En pantallas muy estrechas o con texto ampliado, prioridad recupera el ancho completo; se conservan los controles existentes, datos y otras vistas.
+
 ## 5.0.1 — Portada en Continuar (propuesta A)
 
 - Inicio → Continuar presenta portada a la izquierda y título/estado a la derecha; prioridad y acción de continuación conservan ancho y lógica.

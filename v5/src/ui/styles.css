@@ -402,6 +402,54 @@ small {
   min-width: 0;
   overflow-wrap: anywhere;
 }
+/* Lateral identity with a caller-owned control in the right column. */
+.activity-identity--with-accessory {
+  grid-template-columns: min(104px, 35%) minmax(0, 1fr);
+  grid-template-areas:
+    "cover copy"
+    "cover accessory";
+  gap: 8px 12px;
+  align-items: start;
+}
+.activity-identity--with-accessory .activity-cover {
+  grid-area: cover;
+  align-self: center;
+}
+.activity-identity--with-accessory .activity-identity-copy {
+  grid-area: copy;
+  align-self: end;
+}
+.activity-identity-accessory {
+  grid-area: accessory;
+  min-width: 0;
+}
+.activity-identity-accessory select {
+  min-width: 0;
+  width: 100%;
+}
+/* Keep priority legible at narrow widths and large text sizes. */
+@media (max-width: 339px) {
+  .activity-identity--with-accessory {
+    grid-template-areas:
+      "cover copy"
+      "accessory accessory";
+  }
+  .activity-identity--with-accessory .activity-identity-copy {
+    align-self: center;
+  }
+}
+@media (max-width: 767px) {
+  .app[style*="--font-scale: 1.5"] .activity-identity--with-accessory,
+  .app[style*="--font-scale: 2"] .activity-identity--with-accessory {
+    grid-template-areas:
+      "cover copy"
+      "accessory accessory";
+  }
+  .app[style*="--font-scale: 1.5"] .activity-identity--with-accessory .activity-identity-copy,
+  .app[style*="--font-scale: 2"] .activity-identity--with-accessory .activity-identity-copy {
+    align-self: center;
+  }
+}
 .activity-cover {
   position: relative;
   display: grid;

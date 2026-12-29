@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { coverSource } from "./cover-field";
 
 type CoverState = "loading" | "loaded" | "error";
@@ -30,23 +30,26 @@ export function ActivityCover({ cover }: { cover?: string }) {
   return <CoverFrame key={source ?? ""} source={source} />;
 }
 
-/** Game/activity identity only; controls and execution actions belong to the caller. */
+/** Game/activity identity with an optional caller-owned accessory; no business actions. */
 export function ActivityIdentity({
   title,
   cover,
   subtitle,
+  accessory,
 }: {
   title: string;
   cover?: string;
   subtitle?: string;
+  accessory?: ReactNode;
 }) {
   return (
-    <div className="activity-identity">
+    <div className={`activity-identity${accessory ? " activity-identity--with-accessory" : ""}`}>
       <ActivityCover cover={cover} />
       <div className="activity-identity-copy">
         <strong>{title}</strong>
         {subtitle && <small>{subtitle}</small>}
       </div>
+      {accessory && <div className="activity-identity-accessory">{accessory}</div>}
     </div>
   );
 }
