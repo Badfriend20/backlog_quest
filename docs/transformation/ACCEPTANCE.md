@@ -162,7 +162,7 @@ como registro de defectos corregidos, no como gate vigente.
 
 No se declara conformidad WCAG integral ni aceptación física por el gate.
 
-## B5 · implementación en verificación
+## B5 · cierre técnico
 
 Consultar [B5_PLANNING.md](B5_PLANNING.md). 106/106 pruebas locales y build/PWA.
 AC-17/18: orden, pin, mover lote, selección/preview 85 sintéticos, prioridad
@@ -171,4 +171,14 @@ preferencia fija, prioridad baja, fechas/dependencias/privacidad, diversidad
 y ranking puro; AC-29: agenda, excepción, conflicto, reemplazo y pausa;
 AC-30: metas reales, plantilla de agenda, configuración; AC-20–22 y 25
 requieren gate visual/privacidad transversal. El nuevo script valida recorridos
-384/1280 y exportación. Primer gate real 52404418314 aprobado; 12 capturas revisadas. Segundo CI 52405290645 verificó B5; regresión B4 falló en selector ambiguo (getByLabel Actividad), no por dato. Se prueba por rol textbox y se refina acceso al conflicto; tercer gate pendiente de resultado.
+384/1280 y exportación. Primer gate real 52404418314 aprobado; 12 capturas revisadas. Segundo CI 52405290645 verificó B5; regresión B4 falló en selector ambiguo (getByLabel Actividad), no por dato. Se prueba por rol textbox y se refina acceso al conflicto; gate final aprobado en CI [52405938333](https://github.com/Badfriend20/backlog_quest/actions/runs/52405938333), artefacto 18096522462.
+
+| Criterios | Evidencia final B5                                                                                                                               | Resto en B6                                                           |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------- |
+| AC-17–18  | Pin, posición exacta, prioridad compartida, 84 de 85 filtradas incluyendo varias páginas, preview 83 compatibles y una intacta                   | Datos reales y uso físico móvil                                       |
+| AC-19     | Pruebas de fecha, acceso, dependencia, preferencia fija, recurso retirado/bajo, deuda física y diversidad; sugerencia y contexto en navegador    | Calibración de pesos con datos reales                                 |
+| AC-29     | Conflictos por fecha/franja, dos franjas el mismo día, exclusión en pausa, reanudación y excepciones por test, exportación y calendario derivado | Uso físico y verificación de formatos opcionales acordados            |
+| AC-30     | Metas por hechos, pesos, perfiles y plantillas agenda, vocabulario y regresión de extensiones anteriores                                         | Alcance de extensiones avanzadas/portabilidad                         |
+| AC-20–26  | Gates B2–B5 verdes y revisión visual de capturas a 384/1280 B5; regresión de capacidades, temas, aislamiento, privacidad y export                | Aceptación física, exportación parcial y actualización entre releases |
+
+AC-27–28 se mantienen pendientes: no hubo conversión ni promoción a main.

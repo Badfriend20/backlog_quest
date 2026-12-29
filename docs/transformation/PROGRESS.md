@@ -4,9 +4,9 @@
 **Rama autoritativa para continuar:** `transformation/v5`.
 **Base funcional estable:** 4.0.6, `e9a49e9c44f000a3aa6c3e86f45f2f70adac89cb`.
 **Versión objetivo:** app 5.0, contrato v6 en runtime aislado 5.0.0-alpha.5.
-**Estado actual:** B0–B2 cerrados en diseño; B3 cerrado a su alcance técnico; B4 cerrado a su alcance técnico; B5 en implementación y verificación.
-Gates reales B2/B3/B4 en CI aprobados y capturas revisadas; aceptación física en B6.
-36 de 43 tareas con implementación/especificación comprobada (84%); B5.01–05 implementadas y validadas localmente. B5.06 gate final y B6 pendientes.
+**Estado actual:** B0–B2 cerrados en diseño; B3 cerrado a su alcance técnico; B4 cerrado a su alcance técnico; B5 cerrado a su alcance técnico; B6 pendiente.
+Gates reales B2/B3/B4/B5 en CI aprobados y capturas revisadas; aceptación física en B6.
+37 de 43 tareas cerradas en sus respectivos alcances (86%); B5.01–06 cerradas técnicamente. B6 pendiente.
 Runtime nuevo en v5/, independiente de src y dist; main sigue sirviendo 4.0.6.
 
 ## Resumen por fase
@@ -18,7 +18,7 @@ Runtime nuevo en v5/, independiente de src y dist; main sigue sirviendo 4.0.6.
 | B2 UX y sistema visual | Cerrado en diseño | Auditoría, UX-01–07, tokens, prototipo y Q07–08                                   | Gate real B3 aprobado; aceptación física B6                                    |
 | B3 Base nueva          | Cerrado técnico   | Runtime, transacciones, UI, espacios, JSON, PWA, CI; Q09                          | Aceptación física/actualización entre releases B6; tema custom B4–6            |
 | B4 Núcleo              | Cerrado técnico   | Biblioteca, relaciones/catálogos, ejecuciones, historial y extensiones por perfil | Gate final aprobado; agenda, ranking y aceptación B5/B6                        |
-| B5 Planificación       | En verificación   | Lista, asignación, rotación, agenda, Inicio; Q10                                  | Gate real B5, revisión de capturas y límites de extensiones                    |
+| B5 Planificación       | Cerrado técnico   | Lista, asignación, rotación, agenda, Inicio; Q10                                  | Criterios de corte, verificación física y extensiones B6                       |
 | B6 Corte               | Pendiente         | último respaldo, conversión puntual, aceptación/publicación y rollback; Q11–12    | Informe privado, evidencia CI/navegador, versión publicada y aceptación física |
 
 ## B0 — subtareas
@@ -203,7 +203,7 @@ de identidad física o compatibilidades ambiguas.
   DECISIONS Q10. Separar asignación/rotación de prioridad; resolver Q10 antes
   de implementar ranking. No promover a main, no migrar datos ni inferir identidad física.
 
-## B5 — checkpoint de implementación
+## B5 — checkpoint de cierre técnico
 
 - Base remota verificada 78928ed; véase [B5_PLANNING.md](B5_PLANNING.md)
   para fórmula Q10, decisiones y limitaciones. No se cambia schemaVersion,
@@ -214,13 +214,25 @@ de identidad física o compatibilidades ambiguas.
   disposición de cierre, Inicio y metas de periodo. Refinamiento de feedback
   y términos de B4 incluido.
 - 106/106 tests, 35 módulos, lint, generación, build/PWA local aprobados.
-  Gate B5 extendido sobre 384/1280 con pruebas en navegador, capturas y axe;
-  CI 52404418314 aprobado sobre 4a403e4, 12 capturas revisadas; refinado aviso de conflicto visible, barra de navegación y controles. CI 52405290645 aprobó B5 en ambos tamaños; B4 falló por selector de texto ambiguo con nueva etiqueta accesible nav. Selector corregido a textbox y acceso directo a conflicto desde guardado; tercer gate pendiente. No declarar aprobados AC-17–19/29/30 hasta comprobar recorrido
-  y artefactos. Aviso de bundle >500 kB, no error.
-- Siguiente paso exacto: **B5.06** verificar CI de esta revisión, resolver
-  defectos, revisar imágenes y actualizar aceptación/roadmap. Solo después
-  pasar B6. No promover main. Definir alcance final de funciones diferidas
-  y aceptación física en B6.
+  Gate B5 extendido sobre 384/1280 con pruebas en navegador, capturas y axe.
+  Primer CI 52404418314 aprobado sobre 4a403e4; 12 capturas revisadas. Se
+  refinaron aviso de conflicto visible y acción de guardado, barra de navegación,
+  segmentos y reducción de controles redundantes. CI 52405290645 aprobó B5;
+  B4 falló por selector ambiguo al añadir aria-label a nav. Corregido selector
+  por rol y acceso directo al aviso.
+- Cierre B5.06: CI [52405938333](https://github.com/Badfriend20/backlog_quest/actions/runs/52405938333) aprobado sobre `dc2c420d177d3310116327f5ef48a64ea0e18355`, 106/106 pruebas,
+  regresión B2/B3/B4/B5, artefacto 18096522462, revisión visual de las 12
+  capturas B5 finales a 384/1280. Selección de 84 de 85, 83 compatibles y una
+  excluida; privacidad, pin/posición, prioridad, recomendación, agenda/conflicto
+  y exportación. No equivale a conformidad de toda la app ni a aceptación
+  física. Bundle >500 kB (aviso Vite, build válido).
+- Siguiente paso exacto: **B6.01–06, empezando B6.01**: reconciliar F01–F68,
+  extensiones y AC con inventario, [B5_PLANNING.md](B5_PLANNING.md),
+  [CONVERSION_MAP.md](CONVERSION_MAP.md), Q11/Q12. Documentar qué entra al corte
+  y qué se difiere; solicitar/confirmar respaldo vigente de Alberto y las
+  identidades físicas antes de convertir. No asumir que dos Ally son el mismo
+  equipo. Probar import/export/corte/rollback y aceptar físicamente en main
+  solo durante B6 acordado. No portar compatibilidad histórica automática.
 
 ## Riesgos y pendientes transversales
 

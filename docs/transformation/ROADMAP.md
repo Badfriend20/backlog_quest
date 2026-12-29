@@ -152,9 +152,9 @@ Checkpoint y límites: [B4_CORE.md](B4_CORE.md). B4.01–06 cerrados a su alcanc
 - [x] B4.06 Criterios AC-01–16, AC-20–26 y AC-30 pertinente; no pasar B5 con un vínculo o
       ejecución canónica defectuosos. Registrar límites/criterios pendientes.
 
-## B5 · Planificación, prioridades y rotación (en verificación)
+## B5 · Planificación, prioridades y rotación (cerrado técnico)
 
-[B5_PLANNING.md](B5_PLANNING.md): fórmula, implementación y resultados locales. B5.01–05 implementados; no cierre del bloque hasta B5.06.
+[B5_PLANNING.md](B5_PLANNING.md): fórmula, implementación y gate [52405938333](https://github.com/Badfriend20/backlog_quest/actions/runs/52405938333) aprobado. B5.01–06 cerrados a su alcance técnico; B6 confirma aceptación física y alcance final.
 
 - [x] B5.01 Lista opcional, intención, manual y sugerida; prioridad inline compartida,
       posición exacta, teclado/táctil, pin liberable, revisión/selección de todos los filtros.
@@ -168,7 +168,7 @@ Checkpoint y límites: [B4_CORE.md](B4_CORE.md). B4.01–06 cerrados a su alcanc
       duración estimada vs sesiones reales; gestionar actividad aunque no tenga horario.
 - [x] B5.05 Inicio con continuar/próximos, sugerencias explicables y mecanismos de repriorizar,
       postergar o iniciar sin ruido; métricas y módulos según capacidades.
-- [ ] B5.06 AC-17–19, AC-29, AC-30 pertinente y regresión completa de B3/B4. Revisar
+- [x] B5.06 AC-17–19, AC-29, AC-30 pertinente y regresión completa de B3/B4. Revisar
       extensiones pendientes y cerrar UX/rendimiento/privacidad con evidencia.
 
 ## B6 · Conversión, verificación integral, corte
