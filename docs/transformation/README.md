@@ -1,8 +1,8 @@
 # Transformación de Backlog Quest · 5.0 (objetivo)
 
 **Inicio:** 28-12-2026. **Versión de producción de referencia:** 4.0.6.
-**Rama de trabajo y fuente de verdad del avance:** `transformation/v5`.
-La versión actual permanece en `main` y GitHub Pages hasta el corte del bloque 6.
+**Rama del proceso de reconstrucción:** `transformation/v5`.
+Tras el corte autorizado B6.06 la fuente de mantenimiento es `main`; consultar PROGRESS para comprobar si ya se completó la publicación.
 El 5.0 es el objetivo de producto, no una versión publicada; la siguiente versión
 de documento objetivo es schema v6 (especificado en B1 e implementado en la fundación aislada B3).
 

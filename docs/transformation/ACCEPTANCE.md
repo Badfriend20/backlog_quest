@@ -218,3 +218,6 @@ de 1.000 actividades, cinco anchos/seis temas, mediciones, actualizaciones reale
 privacidad y nuevo round-trip exacto privado. Aceptación física/lector de pantalla
 y AC-28 pendientes; AC-25 parcial por diferimiento Q07, no se elimina.
 CI [52560556272](https://github.com/Badfriend20/backlog_quest/actions/runs/52560556272) aprobada sobre b766561; no es evidencia de despliegue.
+
+## B6.06 · acuerdo de corte
+Q12: Alberto autoriza corte directo sin prueba física previa. El candidato 5.0.0 se verifica técnicamente en CI y, tras publicación, por HTTP y Chromium en producción. AC-28 no se declara aprobado por completo: comprobación de actualización en una instalación legacy real y aceptación física no disponibles; no constituyen un requisito previo al corte por decisión explícita. Rollback preservado en rama específica.

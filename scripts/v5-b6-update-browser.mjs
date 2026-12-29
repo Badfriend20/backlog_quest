@@ -9,6 +9,8 @@ import { chromium } from "playwright";
 const temp = await mkdtemp(join(tmpdir(), "bq-update-"));
 const variant = join(temp, "next");
 const current = resolve("dist-v5");
+const currentVersion = JSON.parse(await readFile(join(current, "version.json"), "utf8")).version;
+const nextVersion = currentVersion + "-test-update";
 let served = current;
 const types = {
   ".html": "text/html",
@@ -49,7 +51,7 @@ try {
       "--outDir",
       variant,
     ],
-    { env: { ...process.env, VITE_BQ_VERSION: "5.0.0-alpha.5-test-update" }, stdio: "pipe" }
+    { env: { ...process.env, VITE_BQ_VERSION: nextVersion }, stdio: "pipe" }
   );
   await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
   const url = "http://127.0.0.1:" + server.address().port + "/";
@@ -74,7 +76,7 @@ try {
   const nav = (name, root = page) => b(name, root.getByRole("navigation"));
   const d = (root = page) => root.getByRole("dialog");
   await page.goto(url);
-  await page.getByText("5.0.0-alpha.5", { exact: true }).waitFor();
+  await page.getByText(currentVersion, { exact: true }).waitFor();
   await b("+ Espacio").click();
   await d().getByLabel("Nombre", { exact: true }).fill("Actualización sintética");
   await d().getByLabel("Perfil").selectOption("gaming");
@@ -109,19 +111,19 @@ try {
   served = variant;
   await b("Buscar actualización").click();
   await page.getByText(/Hay una actualización lista/).waitFor();
-  assert.equal(await page.getByText("5.0.0-alpha.5", { exact: true }).count(), 1);
+  assert.equal(await page.getByText(currentVersion, { exact: true }).count(), 1);
   await b("Aplicar actualización").click();
   await page.getByText(/Cierra otras pestañas de Backlog Quest/).waitFor();
   assert.equal(await d(other).getByLabel("Título").inputValue(), "Borrador no guardado");
-  assert.equal(await other.getByText("5.0.0-alpha.5", { exact: true }).count(), 1);
+  assert.equal(await other.getByText(currentVersion, { exact: true }).count(), 1);
   await other.close();
   await b("Aplicar actualización").click();
-  await page.getByText("5.0.0-alpha.5-test-update", { exact: true }).waitFor({ timeout: 30000 });
+  await page.getByText(nextVersion, { exact: true }).waitFor({ timeout: 30000 });
   await b("Configuración").click();
   assert.deepEqual(await exportDoc(), before);
   await ctx.setOffline(true);
   await page.reload();
-  await page.getByText("5.0.0-alpha.5-test-update", { exact: true }).waitFor();
+  await page.getByText(nextVersion, { exact: true }).waitFor();
   await nav("Biblioteca").click();
   await page.getByRole("heading", { name: "Juego conservado" }).waitFor();
   await nav("Lista").click();

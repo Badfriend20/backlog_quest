@@ -1,13 +1,14 @@
 import assert from "node:assert/strict";
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
-import { extname, resolve, sep } from "node:path";
+import { extname, join, resolve, sep } from "node:path";
 import { chromium } from "playwright";
 
 // Rehearsal only. Same localhost origin/scope for both compiled applications.
 // The context is isolated, every document is synthetic, nothing is deployed.
 const legacy = resolve("dist");
 const next = resolve("dist-v5");
+const releaseVersion = JSON.parse(await readFile(join(next, "version.json"), "utf8")).version;
 let served = legacy;
 const types = {
   ".html": "text/html",
@@ -76,7 +77,7 @@ try {
       .getByText(/v4\.0\.6/)
       .first()
       .waitFor();
-  const nextVersion = () => page.getByText("5.0.0-alpha.5", { exact: true }).waitFor();
+  const nextVersion = () => page.getByText(releaseVersion, { exact: true }).waitFor();
   const b = (name, root = page) => root.getByRole("button", { name, exact: true });
   const exportDoc = async () => {
     await b("Configuración").click();

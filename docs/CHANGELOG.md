@@ -1,5 +1,13 @@
 # Changelog
 
+## 5.0.0 — Reconstrucción y contrato de datos v6
+
+- Runtime independiente, identidad física de recursos/entornos, accesos, partes, ejecuciones y crédito histórico canónicos.
+- Biblioteca, lista, rotación, agenda, perfiles y presets, espacios locales, importación/exportación completa y PWA.
+- IndexedDB local, transacciones y backup, actualización manual protegida; respaldo anterior convertido por separado, sin migración automática.
+- Núcleo verificado en CI; simulador, temporizador, gráficas/CSV/ICS, temas avanzados y portabilidad parcial quedan aplazados. Aceptación física previa no disponible por acuerdo.
+- Corte, estado de publicación y recuperación documentados en [B6_RELEASE](transformation/B6_RELEASE.md) y [PROGRESS](transformation/PROGRESS.md).
+
 ## 4.0.6 — Fijar y liberar posiciones de Lista
 
 - El número de posición manual se convierte en el control para fijar o liberar el puesto actual. Al fijarlo muestra «FIJO · n» en el área de movimiento, sin duplicar el distintivo junto a la prioridad.

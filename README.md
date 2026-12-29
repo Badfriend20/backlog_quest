@@ -1,95 +1,65 @@
-# Backlog Quest v4.0.6
+# Backlog Quest 5.0
 
-Aplicación React + TypeScript + Vite para organizar colecciones de actividades, misiones,
-recorridos y planes sin servidor ni cuenta.
+Organizador local de colecciones, actividades, partidas y planificación.
+React, TypeScript y Vite; PWA sin servidor ni cuentas.
 
 ## Inicio rápido
 
-Requiere una versión de Node.js compatible con las dependencias declaradas en `package.json`.
+Con Node.js 24:
 
 ```bash
-npm install
+npm ci
 npm run dev
-```
-
-Para generar el sitio estático:
-
-```bash
+npm run validate
 npm run build
 ```
 
-La carpeta `dist` queda lista para GitHub Pages o cualquier hosting estático.
+`dist-v5/` contiene el artefacto publicable. El runtime está en `v5/src/`;
+`npm run preview` sirve el build. GitHub Pages publica exclusivamente ese
+directorio y comprueba por HTTP los hashes de los archivos compilados y un
+recorrido real en Chromium con un espacio sintético.
 
 ## Funciones principales
 
-- Colección y lista completa.
-- Misiones activas vinculadas a contenido, modalidad y recurso.
-- Calendario dinámico con distintas franjas por día.
-- Historial de recorridos y repeticiones.
-- Modalidades editables por canal y forma de acceso.
-- Agregado rápido dinámico.
-- Catálogo configurable de recursos.
-- Perfiles de vocabulario genérico, videojuegos, lectura, aprendizaje y proyectos.
-- Vocabulario personalizado con valores genéricos de respaldo.
-- Laboratorio reversible con seis JSON y 15 ejemplos por tipo de actividad.
-- Respaldos completos, importación selectiva y exportaciones parciales.
-- Espacios locales independientes con archivo, duplicación y recuperación.
-- Campos personalizados tipados, progreso, sesiones reales y metas por periodo.
-- Navegación móvil, filtros guardados, plantillas, rotación configurable y estadísticas.
-- Persistencia local y service worker.
-- Despliegue estático compatible con GitHub Pages.
+- Biblioteca y lista manual/sugerida, prioridades, posiciones fijas y rotación.
+- Recurso físico y entorno separados, accesos, plataformas, excepciones y contenido.
+- Misiones, recorridos, progreso acreditado, historial, sesiones y agenda.
+- Catálogos, presets, perfiles de vocabulario y temas.
+- Espacios independientes, duplicación, búsqueda, filtros guardados, respaldo completo y restauración.
+- Persistencia local, interfaz responsiva, offline y actualizaciones manuales.
 
-## Datos
+Simulador de rotación, temporizador, gráficas/CSV/ICS, gestión avanzada
+de temas y portabilidad parcial se difirieron explícitamente; los datos,
+pesos de rotación, agenda, presets y respaldo completo se conservan.
 
-El archivo `src/data/backlog.json` contiene el estado inicial anónimo. Los cambios del usuario se
-guardan en `localStorage` y pueden importarse o exportarse como respaldo JSON completo o como conjunto de espacios. La
-aplicación importa exclusivamente el documento de espacio v5. El respaldo anterior se convierte por separado; ver [contrato definitivo](docs/CREATION_FINAL_SCHEMA.md).
+## Actualizar desde 4.0.6
 
-## Documentación
+Los formatos son distintos: la versión 5.0 usa **esquema JSON v6** e
+IndexedDB `backlog-quest-v6`, sin borrar ni leer automáticamente el
+localStorage usado por 4.0.6. El respaldo v5 original debe mantenerse
+fuera del repositorio. Para cargar el respaldo convertido v6, abrir
+Configuración → Importar respaldo v6 y seleccionar el archivo privado.
+La app ofrece un espacio vacío cuando aún no se han importado datos.
+No borrar datos del sitio para actualizar o recuperar una instalación.
+Cerrar formularios y otras ventanas abiertas antes de aplicar una
+actualización, y abrir con conexión.
 
-**Reconstrucción 5.0:** nueva iniciativa en la rama
-[`transformation/v5`](https://github.com/Badfriend20/backlog_quest/tree/transformation/v5).
-El [paquete de transformación](docs/transformation/README.md) explica el producto y
-las etapas; el estado vivo se consulta en
-[`PROGRESS.md` de la rama](https://github.com/Badfriend20/backlog_quest/blob/transformation/v5/docs/transformation/PROGRESS.md).
-Mientras tanto, la 4.0.6 continúa operativa. Leer [AGENTS.md](AGENTS.md) para retomar
-el bloque exacto desde otro chat.
+## Documentación y mantenimiento
 
-- [Arquitectura](docs/ARCHITECTURE.md): módulos, capas, dependencias y reglas verificables.
-- [Especificación funcional](docs/FUNCTIONAL_SPEC.md): comportamiento e invariantes de no regresión.
-- [Datos y migración](docs/DATA_AND_MIGRATION.md): persistencia, referencias y compatibilidad.
-- [Agregado rápido](docs/QUICK_COPY.md): identidad, deduplicación y flujo de presets.
-- [Creación y relaciones](docs/CREATION_AND_RELATIONS.md): auditoría del modelo anterior, como referencia histórica.
-- [Auditoría de creación y relaciones](docs/CREATION_UX_AUDIT.md): problemas reproducidos y prioridades.
-- [Plan de autonomía de creación](docs/CREATION_UX_ROADMAP.md): fases y casos de aceptación.
-- [Creación contextual](docs/CREATION_FLOW.md): contrato de borradores, altas y guardado.
-- [Modelo objetivo](docs/CREATION_DOMAIN_MODEL.md) y [seguimiento](docs/CREATION_PROGRESS.md): contrato, recorrido de trabajo y límites.
-- [Estilos y temas](docs/STYLING.md): propiedad visual, temas y comportamiento responsivo.
-- [Modo offline y caché](docs/OFFLINE_AND_CACHE.md): PWA, Workbox y actualizaciones.
-- [Pruebas](docs/TESTING.md): validación automática y revisión manual.
-- [Changelog](docs/CHANGELOG.md): historial cronológico de versiones.
-- [Renovación 3.0](docs/V3_RENOVACION.md): alcance y decisiones.
-- [Checklist de cierre](docs/V3_CHECKLIST.md): evidencia y aceptación pendiente en dispositivo.
-- [Lenguaje del dominio](CONTEXT.md): términos funcionales compartidos.
-- Decisiones arquitectónicas: [local-first](docs/adr/0001-local-first-sin-backend.md),
-  [features y kernel compartido](docs/adr/0002-features-y-kernel-compartido-minimo.md),
-  [preservación del historial](docs/adr/0003-preservar-historial-al-desacoplar-relaciones.md) y
-  [evolución sin compatibilidad retroactiva](docs/adr/0004-evolucion-sin-compatibilidad-retroactiva.md).
+- [AGENTS.md](AGENTS.md): reglas de continuidad y elección del runtime.
+- [Transformación](docs/transformation/README.md): arquitectura, decisiones, datos y seguimiento.
+- [PROGRESS](docs/transformation/PROGRESS.md): checkpoint y aceptación.
+- [Release y recuperación](docs/transformation/B6_RELEASE.md): procedimiento de corte y rollback.
+- [Changelog](docs/CHANGELOG.md): historial de versiones.
 
-## Comandos principales
-
-```bash
-npm run dev
-npm run test
-npm run generate:examples
-npm run format
-npm run build
-npm run validate
-```
-
-`npm run validate` es el criterio automático de terminado: comprueba formato, lint, pruebas,
-arquitectura, build y despliegue para GitHub Pages.
+La fuente de mantenimiento de 5.0 es `main` desde su corte. La rama
+`transformation/v5` conserva la historia de reconstrucción y las decisiones.
+El runtime 4.0.6 en `src/` y las instrucciones históricas de `docs/`
+se conservan exclusivamente para recuperación. No es otra app por mantener.
+La rama `rollback/4.0.6-pre-v5` fija la producción anterior. Para compilar
+el artefacto de recuperación por separado: `npm run build:legacy` y
+`npm run check:pages:legacy`.
 
 ## Licencia
 
-Este proyecto no cuenta actualmente con una licencia de código abierto. Todos los derechos están reservados.
+Todos los derechos reservados.

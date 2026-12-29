@@ -3,8 +3,7 @@ name: Validate renovation
 on:
   push:
     branches: [v3-renovacion, refactor/creation-domain]
-  pull_request:
-    branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -19,17 +18,17 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: npm run build
-      - run: npm run check:pages
-      - run: npm test
+      - run: npm run build:legacy
+      - run: npm run check:pages:legacy
+      - run: npm run test:legacy
         if: ${{ !cancelled() }}
       - run: npm run check:architecture
         if: ${{ !cancelled() }}
       - run: npm run check:text
         if: ${{ !cancelled() }}
-      - run: npm run lint
+      - run: npm run lint:legacy
         if: ${{ !cancelled() }}
-      - run: npm run format:check
+      - run: npm run format:check:legacy
         if: ${{ !cancelled() }}
       - name: Report formatting differences (read-only)
         if: ${{ failure() }}

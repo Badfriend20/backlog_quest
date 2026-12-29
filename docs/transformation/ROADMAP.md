@@ -193,7 +193,7 @@ cerradas técnicamente para la copia privada vigente; B6.01 y B6.04 cerradas té
 - [x] B6.04 Validación de todo AC de corte, tests/format/lint/arquitectura/build/PWA,
       navegador móvil/escritorio y accesibilidad/rendimiento; evidencia de comparación de
       flujos, prueba de aceptación física cuando disponible. Resolver Q12 (preview/corte).
-- [ ] B6.05 Preparar backup, release y rollback (conservar código/almacenamiento v4 hasta
+- [x] B6.05 Preparar backup, release y rollback (conservar código/almacenamiento v4 hasta
       aceptación), claves nuevas, corte explícito. Confirmar estrategia de prueba del
       usuario (si solo puede probar Pages/main, acordar cómo controlar corte y recuperación).
 - [ ] B6.06 Integrar main cuando aprobado el corte; verificar JSON de versión, assets y
@@ -213,3 +213,5 @@ enfoque, actualizar primero los contratos/decisiones afectados sin perpetuar com
 
 B6.04: [B6_GATE.md](B6_GATE.md), gate local integral y conversión repetida, CI [52560556272](https://github.com/Badfriend20/backlog_quest/actions/runs/52560556272) aprobada. Q12 y aceptación física pendientes. No publicar. B6.05 puede
 preparar el procedimiento sin efectuar el corte solo con el alcance acordado.
+
+29-12-2026: Q12 resuelta por Alberto: corte directo cuando completado el gate técnico; no dispone de prueba previa física. B6.05 cerrada en alcance de preparación, rama rollback/4.0.6-pre-v5. B6.06 candidato en validación, antes de publicar main. La aceptación física queda registrada como no disponible, no aprobada.

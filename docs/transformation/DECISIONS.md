@@ -206,3 +206,5 @@ aceptación física.
   persistencia, no instalación ni actualización legacy. Q12 todavía sin
   aprobación; recomendación de origen HTTPS distinto y rollback por nuevo
   commit, no force ni borrado de storage. Ver [B6_RELEASE.md](B6_RELEASE.md).
+
+- Q12 (29-12-2026, confirmación explícita de Alberto): no dispone de prueba física previa; autoriza integrar a main cuando no haya pendientes técnicos bloqueantes. Se realiza corte directo con CI del candidato, verificación HTTP y navegador sintético en el sitio publicado. Preservar último respaldo privado disponible, ambos almacenes y rama rollback/4.0.6-pre-v5. No se afirma respaldo posterior al último recibido ni aceptación física; si ha cambiado, reconvertir cuando se facilite. No se añaden diferimientos Q07.

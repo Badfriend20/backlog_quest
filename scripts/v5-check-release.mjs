@@ -3,7 +3,11 @@ import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 
 const root = process.argv[2] ?? "dist-v5";
-const expected = process.env.VITE_BQ_VERSION ?? "5.0.0-alpha.5";
+const pkg = JSON.parse(readFileSync("package.json", "utf8"));
+const lock = JSON.parse(readFileSync("package-lock.json", "utf8"));
+const expected = process.env.VITE_BQ_VERSION ?? pkg.version;
+assert.equal(pkg.version, lock.version);
+assert.equal(pkg.version, lock.packages[""].version);
 const read = f => readFileSync(join(root, f), "utf8");
 const metadata = JSON.parse(read("version.json"));
 const manifest = JSON.parse(read("manifest.webmanifest"));

@@ -1,8 +1,12 @@
+import { readFileSync } from "node:fs";
 import { defineConfig } from "vitest/config";
 import react from "@vitejs/plugin-react";
 import { VitePWA } from "vite-plugin-pwa";
 
-const version = process.env.VITE_BQ_VERSION ?? "5.0.0-alpha.5";
+const packageVersion = JSON.parse(
+  readFileSync(new URL("./package.json", import.meta.url), "utf8")
+).version;
+const version = process.env.VITE_BQ_VERSION ?? packageVersion;
 if (!/^5\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/.test(version)) {
   throw new Error("Invalid Backlog Quest 5 build version");
 }

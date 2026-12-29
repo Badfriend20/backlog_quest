@@ -1,13 +1,13 @@
 # Seguimiento vivo · Backlog Quest 5.0
 
 **Última actualización:** 29-12-2026 (zona America/Mexico_City).
-**Rama autoritativa para continuar:** `transformation/v5`.
+**Rama autoritativa:** `transformation/v5` hasta integrar B6.06; `main` después del corte.
 **Base funcional estable:** 4.0.6, `e9a49e9c44f000a3aa6c3e86f45f2f70adac89cb`.
-**Versión objetivo:** app 5.0, contrato v6 en runtime aislado 5.0.0-alpha.5.
-**Estado actual:** B0–B2 cerrados en diseño; B3 cerrado a su alcance técnico; B4 cerrado a su alcance técnico; B5 cerrado a su alcance técnico; B6 en progreso (B6.01–04 cerradas técnicamente; B6.05 preparación en curso, Q12 pendiente).
+**Versión candidata:** app 5.0.0, contrato v6.
+**Estado actual:** B0–B2 cerrados en diseño; B3 cerrado a su alcance técnico; B4 cerrado a su alcance técnico; B5 cerrado a su alcance técnico; B6 en progreso (B6.01–04 cerradas técnicamente; B6.05 cerrada en alcance técnico/decisión Q12; B6.06 candidata en validación).
 Gates reales B2/B3/B4/B5 en CI aprobados y capturas revisadas; aceptación física en B6.
-41 de 43 tareas cerradas en sus respectivos alcances (95%); B6.04 CI aprobado, B6.05 preparación en curso; B6.06 pendiente.
-Runtime nuevo en v5/, independiente de src y dist; main sigue sirviendo 4.0.6.
+42 de 43 tareas cerradas en sus respectivos alcances (98%); B6.05 preparada y Q12 acordada; B6.06 pendiente de CI e integración/verificación pública.
+Runtime nuevo en v5/, independiente de src y dist. La versión anterior se preserva en rollback/4.0.6-pre-v5.
 
 ## Resumen por fase
 
@@ -371,3 +371,8 @@ Diagnóstico adicional B6.05: worker 4.0.6 activo bajo Vite preview directo
 pero sin cliente controlado tras reload/reapertura en Chromium local; el
 ensayo de cruce con SW no concluyó. No se altera legacy ni se extrapola a
 teléfono. El gate de almacenamiento y actualización entre builds v5 sí pasó.
+
+## B6.06 · corte directo autorizado
+Alberto confirmó que no tiene posibilidad de probar previamente; solicita main tras gate técnico. Q12 resuelta. Rama rollback/4.0.6-pre-v5 preserva fadad1f13ac2669a5efd2f2840cdc236e968ae9c. Se prepara 5.0.0 oficial y workflow Pages solo dist-v5, con hashes HTTP y Chromium de producción sintético. El respaldo privado vigente permanece intacto, sin un archivo posterior facilitado. Próximo: verificar candidato local y CI, avanzar main sin force/ref ajeno, verificar Pages y registrar comprobación; aceptación física fuera del gate por aprobación explícita. No inventar verificación de worker legacy instalado.
+
+Validación local candidato 5.0.0: 118+5 pruebas, lint/formato/types/arquitectura, build y presupuesto (429,93/127,04/468,75/577,34 KiB); build legacy y verificador, ensayo storage y nueva actualización v5 real; 29 archivos HTTP SHA-256 en ruta /backlog_quest/ y Chromium nuevo online/offline con export sintético exacto. Round-trip del respaldo privado vigente repetido con la versión 5.0.0, original y salida intactos y peticiones externas bloqueadas. CI candidata pendiente.
