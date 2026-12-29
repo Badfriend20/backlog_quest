@@ -120,5 +120,6 @@ estrategia de aceptación. No hay publicación ni aceptación física todavía.
 - JS inicial 490,32 kB (142,07 kB gzip), precache 572,32 KiB; lazy-load de
   detalle, catálogos, plantillas y seis ejemplos, pero excede presupuesto
   provisional raw/shell. Optimización y validación integral en B6.04.
-  El gate remoto sobre el nuevo checkpoint se verifica al guardar; su
-  resultado, si difiere, prevalece sobre esta evidencia local.
+  Gate remoto completo [52474626956](https://github.com/Badfriend20/backlog_quest/actions/runs/52474626956)
+  aprobado sobre `37d0eb941207ee303de7d31efa718f561164834d`: validación,
+  prototipo, navegador B2–B5 y ambas regresiones B6.01. No equivale a B6.04.

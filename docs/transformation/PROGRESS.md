@@ -283,7 +283,8 @@ de identidad física o compatibilidades ambiguas.
   en [B6_RECONCILIATION.md](B6_RECONCILIATION.md). Se implementaron los núcleos
   restantes; solo los diferimientos Q07 confirmados, F67/F68 fuera según D02/D24.
   118/118 pruebas runtime + 5/5 conversión, lint/tipos/arquitectura/build/PWA;
-  regresión B6 y conciliación nueva 384/1280 local aprobadas. Historial por hechos
+  regresión B6 y conciliación nueva 384/1280 local aprobadas.
+  Gate remoto completo [52474626956](https://github.com/Badfriend20/backlog_quest/actions/runs/52474626956) verde sobre `37d0eb941207ee303de7d31efa718f561164834d`; CI B2–B5 y B6.01. Historial por hechos
   y recursos físicos, relaciones atómicas, corrección de ejecución, plantillas,
   portadas, navegación, carga estimada, configuración reutilizable, privacidad y
   recuperación. La revisión integral de AC y física sigue sin aprobarse.
