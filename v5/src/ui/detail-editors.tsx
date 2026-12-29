@@ -139,7 +139,11 @@ export function MetadataEditor({
           .map(a => (
             <Check
               key={a.id}
-              label={a.title}
+              label={
+                a.private && space.settings.hidePrivateByDefault !== false
+                  ? "Dependencia privada vinculada"
+                  : a.title
+              }
               checked={!!draft.dependencyIds?.includes(a.id)}
               onChange={v =>
                 patch({

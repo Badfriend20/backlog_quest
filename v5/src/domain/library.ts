@@ -79,23 +79,22 @@ export function libraryResults(
       !a.executions.some(x => x.state === f.state)
     )
       return false;
-    const ctx = [
-      ...a.executions.map(x => x.context),
-      ...a.executions.flatMap(x => x.previousContexts.map(y => y.context)),
-      ...a.sessions.flatMap(x => (x.context ? [x.context] : [])),
-      ...s.planning.queue
-        .filter(x => x.activityId === a.id)
-        .flatMap(x => (x.assignment?.context ? [x.assignment.context] : [])),
-    ];
-    if (
-      (f.resourceId || f.environmentId) &&
-      !ctx.some(
-        c =>
-          (!f.resourceId || c.resourceId === f.resourceId) &&
-          (!f.environmentId || c.environmentId === f.environmentId)
+    if (f.resourceId || f.environmentId) {
+      const ctx = [
+        ...a.executions.map(x => x.context),
+        ...a.executions.flatMap(x => x.previousContexts.map(y => y.context)),
+        ...a.sessions.flatMap(x => (x.context ? [x.context] : [])),
+        ...(entry?.assignment?.context ? [entry.assignment.context] : []),
+      ];
+      if (
+        !ctx.some(
+          c =>
+            (!f.resourceId || c.resourceId === f.resourceId) &&
+            (!f.environmentId || c.environmentId === f.environmentId)
+        )
       )
-    )
-      return false;
+        return false;
+    }
     if (f.availability) {
       const state =
         a.availability === "blocked"

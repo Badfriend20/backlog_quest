@@ -78,3 +78,5 @@ privados siguen siendo input local para conversiones puntuales, nunca parte de l
 Cierre técnico B6.01: [B6_RECONCILIATION.md](B6_RECONCILIATION.md), matriz F01–F68,
 evidencia reproducible y límites. Para continuar, PROGRESS y B6.04;
 no confundir conciliación técnica con aceptación física/publicación.
+
+Gate B6.04: [B6_GATE.md](B6_GATE.md), matriz de los 30 AC, mediciones, pruebas de actualización/privacidad y límites de aceptación física.

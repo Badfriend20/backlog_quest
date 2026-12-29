@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import type { Capability, Appearance, Context } from "../domain/model";
 import { activeSpace } from "../application/workspace";
 import type { Workspace, WorkspaceContent } from "../application/workspace";
@@ -29,7 +29,7 @@ const demos = import.meta.glob("../../../docs/transformation/contract/examples/0
 import { validateDocument } from "../domain/validate";
 import { Button, Dialog, Empty, Field } from "./primitives";
 import { labels, termsFor, capabilityName } from "./labels";
-import { Library } from "./library";
+const Library = lazy(() => import("./library").then(m => ({ default: m.Library })));
 const ActivityDetail = lazy(() =>
   import("./activity-detail").then(m => ({ default: m.ActivityDetail }))
 );
@@ -37,11 +37,14 @@ const CatalogPage = lazy(() => import("./catalog-page").then(m => ({ default: m.
 const PresetSettings = lazy(() =>
   import("./preset-settings").then(m => ({ default: m.PresetSettings }))
 );
-import { RunLibrary } from "./run-library";
+const RunLibrary = lazy(() => import("./run-library").then(m => ({ default: m.RunLibrary })));
 import { CoreSettings } from "./core-settings";
-import { QueuePage } from "./queue-page";
+const QueuePage = lazy(() => import("./queue-page").then(m => ({ default: m.QueuePage })));
 import { HomePage } from "./home-page";
-import { PlanningSettings, PeriodGoals } from "./agenda-page";
+const PlanningSettings = lazy(() =>
+  import("./agenda-page").then(m => ({ default: m.PlanningSettings }))
+);
+import { PeriodGoals } from "./period-goals";
 import { ThemeEditor } from "./theme-editor";
 import { inspectPalette, resolvePalette } from "../domain/theme";
 import { CreateActivityEditor } from "./create-activity";
@@ -92,7 +95,8 @@ export function App() {
   const [error, setError] = useState("");
   const [stale, setStale] = useState(false);
   const [updateStatus, setUpdateStatus] = useState("");
-  const [updates] = useState(() => setupUpdates(setUpdateStatus));
+  const safeToReload = useRef(true);
+  const [updates] = useState(() => setupUpdates(setUpdateStatus, () => safeToReload.current));
   const [selected, setSelected] = useState("");
   const [preview, setPreview] = useState<ImportPreview | null>(null);
   const [undo, setUndo] = useState<Workspace | null>(null);
@@ -100,6 +104,9 @@ export function App() {
   const [refreshing, setRefreshing] = useState(false);
   const [initialRun, setInitialRun] = useState<string>();
   const [initialContext, setInitialContext] = useState<Context>();
+  useEffect(() => {
+    safeToReload.current = !busy && !modal && !restoreConfirm;
+  }, [busy, modal, restoreConfirm]);
   const space = w ? activeSpace(w) : undefined;
   const planning = space?.settings.capabilities.includes("planning") ?? false;
 
@@ -337,7 +344,7 @@ export function App() {
           </span>
           <div>
             <strong>Backlog Quest</strong>
-            <small>5.0.0-alpha.5</small>
+            <small>{import.meta.env.VITE_BQ_VERSION ?? "5.0.0-alpha.5"}</small>
           </div>
         </div>
         <div className="topbar-actions">
@@ -434,420 +441,427 @@ export function App() {
           )}
         </div>
         {!modal && showError}
-        {page === "settings" ? (
-          <>
-            <h1>Configuración</h1>
-            <SettingsIndex
-              hasSpace={!!space}
-              planning={planning}
-              goals={!!space?.settings.capabilities.includes("goals")}
-            />
-            {space && (
-              <section className="panel">
-                <h2 id="settings-catalogs" tabIndex={-1}>
-                  Relaciones y catálogos
-                </h2>
-                <Button variant="primary" onClick={() => setPage("catalogs")}>
-                  Administrar catálogos
-                </Button>
-              </section>
-            )}
-            {space && (
-              <>
-                <CoreSettings
-                  key={space.space.id}
-                  space={space}
-                  busy={busy}
-                  error={showError}
-                  commit={commit}
-                />
-                <Suspense fallback={<p role="status">Cargando plantillas…</p>}>
-                  <PresetSettings
-                    key={space.space.id}
-                    space={space}
-                    busy={busy}
-                    commit={commit}
-                    error={showError}
-                  />
-                </Suspense>
-              </>
-            )}
-            <section className="panel">
-              <h2 id="settings-spaces" tabIndex={-1}>
-                Espacios
-              </h2>
-              {w.spaces.map(s => (
-                <div className="space-item" key={s.space.id}>
-                  <div>
-                    <strong>{s.space.name}</strong>
-                    <small>
-                      {profileNames[s.settings.profile]} · {s.activities.length}{" "}
-                      {termsFor(s).activities.toLocaleLowerCase("es")}
-                      {s.space.archived ? " · Archivado" : ""}
-                    </small>
-                  </div>
-                  <div className="actions">
-                    <Button onClick={() => open("rename", s.space.id)} disabled={busy}>
-                      Renombrar
-                    </Button>
-                    <Button onClick={() => open("copy", s.space.id)} disabled={busy}>
-                      Duplicar
-                    </Button>
-                    <Button
-                      onClick={() => {
-                        if (
-                          s.space.archived ||
-                          window.confirm("¿Archivar este espacio? Sus datos se conservan.")
-                        )
-                          void commit(
-                            x => archiveSpace(x, s.space.id, !s.space.archived),
-                            s.space.archived ? "Espacio restaurado." : "Espacio archivado."
-                          );
-                      }}
-                      disabled={busy}
-                    >
-                      {s.space.archived ? "Restaurar" : "Archivar"}
-                    </Button>
-                    {s.space.archived ? (
-                      <Button
-                        variant="danger"
-                        disabled={busy}
-                        onClick={() => open("delete", s.space.id)}
-                      >
-                        Eliminar espacio
-                      </Button>
-                    ) : s.space.id === w.activeSpaceId ? (
-                      <Button
-                        variant="danger"
-                        disabled={
-                          busy ||
-                          (!s.activities.length && !s.events.length && !s.planning.queue.length)
-                        }
-                        onClick={() => open("clear", s.space.id)}
-                      >
-                        Vaciar espacio
-                      </Button>
-                    ) : null}
-                  </div>
-                </div>
-              ))}
-              <Button onClick={() => open("space")} variant="primary">
-                Crear espacio
-              </Button>
-              <Field label="Perfil de demostración">
-                <select value={demoProfile} onChange={e => setDemoProfile(e.target.value)}>
-                  {Object.entries(profileNames).map(([key, label]) => (
-                    <option key={key} value={key}>
-                      {label}
-                    </option>
-                  ))}
-                </select>
-              </Field>
-              <Button
-                disabled={busy}
-                onClick={async () => {
-                  try {
-                    const entry = Object.entries(demos).find(([path]) =>
-                      path.endsWith("-" + demoProfile + ".json")
-                    );
-                    if (!entry) throw Error("No existe el perfil de ejemplo.");
-                    const d = validateDocument(await entry[1]());
-                    if (d.format === "backlog-quest-space")
-                      void commit(
-                        x => addSpace(x, copySpace(d, "Demostración", "complete")),
-                        "Demostración creada por separado."
-                      );
-                  } catch (e) {
-                    setError(message(e));
-                  }
-                }}
-              >
-                Crear demostración
-              </Button>
-            </section>
-            {space && (
-              <>
+        <Suspense fallback={<p role="status">Cargando vista…</p>}>
+          {page === "settings" ? (
+            <>
+              <h1>Configuración</h1>
+              <SettingsIndex
+                hasSpace={!!space}
+                planning={planning}
+                goals={!!space?.settings.capabilities.includes("goals")}
+              />
+              {space && (
                 <section className="panel">
-                  <h2 id="settings-appearance" tabIndex={-1}>
-                    Apariencia
+                  <h2 id="settings-catalogs" tabIndex={-1}>
+                    Relaciones y catálogos
                   </h2>
-                  <Field
-                    label="Tema"
-                    hint={
-                      theme === "custom" && !customTheme?.css
-                        ? "La paleta personalizada se conserva, pero no cumple contraste. Se muestra Midnight hasta corregirla."
-                        : undefined
-                    }
-                  >
-                    <select
-                      value={theme}
-                      onChange={e =>
-                        void commit(x =>
-                          setAppearance(x, space.space.id, {
-                            theme: e.target.value as Appearance["theme"],
-                          })
-                        )
-                      }
-                      disabled={busy}
-                    >
-                      {["midnight", "light", "system", "graphite", "forest", "custom"].map(t => (
-                        <option key={t} value={t}>
-                          {
-                            (
-                              {
-                                midnight: "Midnight",
-                                light: "Claro",
-                                system: "Sistema",
-                                graphite: "Grafito",
-                                forest: "Bosque",
-                                custom: "Personalizado",
-                              } as Record<string, string>
-                            )[t]
-                          }
-                        </option>
-                      ))}
-                    </select>
-                  </Field>
-                  <ThemeEditor
-                    key={space.space.id}
-                    space={space}
-                    busy={busy}
-                    error={showError}
-                    commit={commit}
-                  />
-                  <Field label="Tamaño de texto">
-                    <select
-                      value={scale}
-                      disabled={busy}
-                      onChange={e =>
-                        void commit(x =>
-                          setAppearance(x, space.space.id, { fontScale: Number(e.target.value) })
-                        )
-                      }
-                    >
-                      {[...new Set([0.75, 1, 1.25, 1.5, 2, scale])]
-                        .sort((a, b) => a - b)
-                        .map(n => (
-                          <option key={n} value={n}>
-                            {Math.round(n * 100)}%
-                          </option>
-                        ))}
-                    </select>
-                  </Field>
-                  <Field label="Densidad">
-                    <select
-                      value={current?.density ?? "comfortable"}
-                      disabled={busy}
-                      onChange={e =>
-                        void commit(x =>
-                          setAppearance(x, space.space.id, {
-                            density: e.target.value as Appearance["density"],
-                          })
-                        )
-                      }
-                    >
-                      <option value="comfortable">Cómoda</option>
-                      <option value="compact">Compacta</option>
-                    </select>
-                  </Field>
-                  <Field label="Movimiento">
-                    <select
-                      value={current?.motion ?? "system"}
-                      disabled={busy}
-                      onChange={e =>
-                        void commit(x =>
-                          setAppearance(x, space.space.id, {
-                            motion: e.target.value as Appearance["motion"],
-                          })
-                        )
-                      }
-                    >
-                      <option value="system">Sistema</option>
-                      <option value="reduced">Reducido</option>
-                    </select>
-                  </Field>
+                  <Button variant="primary" onClick={() => setPage("catalogs")}>
+                    Administrar catálogos
+                  </Button>
                 </section>
-                {planning && (
-                  <PlanningSettings
-                    key={space.space.id}
-                    space={space}
-                    busy={busy}
-                    commit={commit}
-                    error={showError}
-                  />
-                )}
-                {space.settings.capabilities.includes("goals") && (
-                  <PeriodGoals
-                    key={space.space.id}
-                    space={space}
-                    busy={busy}
-                    commit={commit}
-                    error={showError}
-                    editable
-                  />
-                )}
-                <section className="panel">
-                  <h2 id="settings-capabilities" tabIndex={-1}>
-                    Capacidades
-                  </h2>
-                  <p>
-                    Las preferencias se conservan aunque se desactive una capacidad. Las relaciones
-                    existentes siguen disponibles en su detalle. La agenda aparece al activar
-                    planificación y agenda.
-                  </p>
-                  {(Object.keys(labels) as Capability[]).map(c => (
-                    <label className="check" key={c}>
-                      <input
-                        type="checkbox"
-                        checked={space.settings.capabilities.includes(c)}
-                        disabled={busy}
-                        onChange={e => {
-                          const checked = e.target.checked;
-                          void commit(x =>
-                            setCapabilities(
-                              x,
-                              space.space.id,
-                              checked
-                                ? [...space.settings.capabilities, c]
-                                : space.settings.capabilities.filter(v => v !== c)
-                            )
-                          );
-                        }}
-                      />
-                      {capabilityName(space, c)}
-                    </label>
-                  ))}
-                </section>
-              </>
-            )}
-            <section className="panel">
-              <h2 id="settings-backup" tabIndex={-1}>
-                Datos y respaldo
-              </h2>
-              <p>
-                Los respaldos incluyen los datos privados, si existen. Solamente se admite JSON v6.
-              </p>
-              <div className="actions">
-                <Button disabled={!space || busy} onClick={() => download(false)}>
-                  Exportar espacio
-                </Button>
-                <Button disabled={!w.spaces.length || busy} onClick={() => download(true)}>
-                  Exportar todo
-                </Button>
-              </div>
-              <Field
-                label="Importar respaldo v6"
-                hint="Primero se valida y se muestra una vista previa."
-              >
-                <input
-                  type="file"
-                  accept=".json,application/json"
-                  disabled={busy}
-                  onChange={e => {
-                    void chooseFile(e.target.files?.[0]);
-                    e.target.value = "";
-                  }}
-                />
-              </Field>
-              <Button disabled={!undo || busy} onClick={() => setRestoreConfirm(true)}>
-                Recuperar revisión anterior
-              </Button>
-              {undo && (
-                <small>
-                  Revisión {undo.revision} · {undo.spaces.length} espacios
-                </small>
               )}
-            </section>
-            <section className="panel">
-              <h2 id="settings-app" tabIndex={-1}>
-                Aplicación
-              </h2>
-              <p role="status">{updateStatus || "Los datos permanecen en este navegador."}</p>
-              <div className="actions">
-                <Button onClick={() => void updates.check()}>Buscar actualización</Button>
-                <Button
-                  disabled={!updateStatus.startsWith("Hay una actualización") || busy}
-                  onClick={() => {
-                    if (window.confirm("¿Aplicar la actualización y recargar?"))
-                      void updates.apply();
-                  }}
-                >
-                  Aplicar actualización
-                </Button>
-              </div>
-            </section>
-          </>
-        ) : !space ? (
-          <Empty
-            title="Tu primer espacio"
-            description="Crea un espacio según lo que quieras organizar. Puedes tener videojuegos, lecturas y proyectos sin mezclarlos."
-            action={
-              <>
-                <Button variant="primary" onClick={() => open("space")}>
+              {space && (
+                <>
+                  <CoreSettings
+                    key={space.space.id}
+                    space={space}
+                    busy={busy}
+                    error={showError}
+                    commit={commit}
+                  />
+                  <Suspense fallback={<p role="status">Cargando plantillas…</p>}>
+                    <PresetSettings
+                      key={space.space.id}
+                      space={space}
+                      busy={busy}
+                      commit={commit}
+                      error={showError}
+                    />
+                  </Suspense>
+                </>
+              )}
+              <section className="panel">
+                <h2 id="settings-spaces" tabIndex={-1}>
+                  Espacios
+                </h2>
+                {w.spaces.map(s => (
+                  <div className="space-item" key={s.space.id}>
+                    <div>
+                      <strong>{s.space.name}</strong>
+                      <small>
+                        {profileNames[s.settings.profile]} · {s.activities.length}{" "}
+                        {termsFor(s).activities.toLocaleLowerCase("es")}
+                        {s.space.archived ? " · Archivado" : ""}
+                      </small>
+                    </div>
+                    <div className="actions">
+                      <Button onClick={() => open("rename", s.space.id)} disabled={busy}>
+                        Renombrar
+                      </Button>
+                      <Button onClick={() => open("copy", s.space.id)} disabled={busy}>
+                        Duplicar
+                      </Button>
+                      <Button
+                        onClick={() => {
+                          if (
+                            s.space.archived ||
+                            window.confirm("¿Archivar este espacio? Sus datos se conservan.")
+                          )
+                            void commit(
+                              x => archiveSpace(x, s.space.id, !s.space.archived),
+                              s.space.archived ? "Espacio restaurado." : "Espacio archivado."
+                            );
+                        }}
+                        disabled={busy}
+                      >
+                        {s.space.archived ? "Restaurar" : "Archivar"}
+                      </Button>
+                      {s.space.archived ? (
+                        <Button
+                          variant="danger"
+                          disabled={busy}
+                          onClick={() => open("delete", s.space.id)}
+                        >
+                          Eliminar espacio
+                        </Button>
+                      ) : s.space.id === w.activeSpaceId ? (
+                        <Button
+                          variant="danger"
+                          disabled={
+                            busy ||
+                            (!s.activities.length && !s.events.length && !s.planning.queue.length)
+                          }
+                          onClick={() => open("clear", s.space.id)}
+                        >
+                          Vaciar espacio
+                        </Button>
+                      ) : null}
+                    </div>
+                  </div>
+                ))}
+                <Button onClick={() => open("space")} variant="primary">
                   Crear espacio
                 </Button>
-                <Button onClick={() => setPage("settings")}>Importar respaldo</Button>
-              </>
-            }
-          />
-        ) : page === "catalogs" ? (
-          <Suspense fallback={<p role="status">Cargando catálogos…</p>}>
-            <CatalogPage
+                <Field label="Perfil de demostración">
+                  <select value={demoProfile} onChange={e => setDemoProfile(e.target.value)}>
+                    {Object.entries(profileNames).map(([key, label]) => (
+                      <option key={key} value={key}>
+                        {label}
+                      </option>
+                    ))}
+                  </select>
+                </Field>
+                <Button
+                  disabled={busy}
+                  onClick={async () => {
+                    try {
+                      const entry = Object.entries(demos).find(([path]) =>
+                        path.endsWith("-" + demoProfile + ".json")
+                      );
+                      if (!entry) throw Error("No existe el perfil de ejemplo.");
+                      const d = validateDocument(await entry[1]());
+                      if (d.format === "backlog-quest-space")
+                        void commit(
+                          x => addSpace(x, copySpace(d, "Demostración", "complete")),
+                          "Demostración creada por separado."
+                        );
+                    } catch (e) {
+                      setError(message(e));
+                    }
+                  }}
+                >
+                  Crear demostración
+                </Button>
+              </section>
+              {space && (
+                <>
+                  <section className="panel">
+                    <h2 id="settings-appearance" tabIndex={-1}>
+                      Apariencia
+                    </h2>
+                    <Field
+                      label="Tema"
+                      hint={
+                        theme === "custom" && !customTheme?.css
+                          ? "La paleta personalizada se conserva, pero no cumple contraste. Se muestra Midnight hasta corregirla."
+                          : undefined
+                      }
+                    >
+                      <select
+                        value={theme}
+                        onChange={e =>
+                          void commit(x =>
+                            setAppearance(x, space.space.id, {
+                              theme: e.target.value as Appearance["theme"],
+                            })
+                          )
+                        }
+                        disabled={busy}
+                      >
+                        {["midnight", "light", "system", "graphite", "forest", "custom"].map(t => (
+                          <option key={t} value={t}>
+                            {
+                              (
+                                {
+                                  midnight: "Midnight",
+                                  light: "Claro",
+                                  system: "Sistema",
+                                  graphite: "Grafito",
+                                  forest: "Bosque",
+                                  custom: "Personalizado",
+                                } as Record<string, string>
+                              )[t]
+                            }
+                          </option>
+                        ))}
+                      </select>
+                    </Field>
+                    <ThemeEditor
+                      key={space.space.id}
+                      space={space}
+                      busy={busy}
+                      error={showError}
+                      commit={commit}
+                    />
+                    <Field label="Tamaño de texto">
+                      <select
+                        value={scale}
+                        disabled={busy}
+                        onChange={e =>
+                          void commit(x =>
+                            setAppearance(x, space.space.id, { fontScale: Number(e.target.value) })
+                          )
+                        }
+                      >
+                        {[...new Set([0.75, 1, 1.25, 1.5, 2, scale])]
+                          .sort((a, b) => a - b)
+                          .map(n => (
+                            <option key={n} value={n}>
+                              {Math.round(n * 100)}%
+                            </option>
+                          ))}
+                      </select>
+                    </Field>
+                    <Field label="Densidad">
+                      <select
+                        value={current?.density ?? "comfortable"}
+                        disabled={busy}
+                        onChange={e =>
+                          void commit(x =>
+                            setAppearance(x, space.space.id, {
+                              density: e.target.value as Appearance["density"],
+                            })
+                          )
+                        }
+                      >
+                        <option value="comfortable">Cómoda</option>
+                        <option value="compact">Compacta</option>
+                      </select>
+                    </Field>
+                    <Field label="Movimiento">
+                      <select
+                        value={current?.motion ?? "system"}
+                        disabled={busy}
+                        onChange={e =>
+                          void commit(x =>
+                            setAppearance(x, space.space.id, {
+                              motion: e.target.value as Appearance["motion"],
+                            })
+                          )
+                        }
+                      >
+                        <option value="system">Sistema</option>
+                        <option value="reduced">Reducido</option>
+                      </select>
+                    </Field>
+                  </section>
+                  {planning && (
+                    <PlanningSettings
+                      key={space.space.id}
+                      space={space}
+                      busy={busy}
+                      commit={commit}
+                      error={showError}
+                    />
+                  )}
+                  {space.settings.capabilities.includes("goals") && (
+                    <PeriodGoals
+                      key={space.space.id}
+                      space={space}
+                      busy={busy}
+                      commit={commit}
+                      error={showError}
+                      editable
+                    />
+                  )}
+                  <section className="panel">
+                    <h2 id="settings-capabilities" tabIndex={-1}>
+                      Capacidades
+                    </h2>
+                    <p>
+                      Las preferencias se conservan aunque se desactive una capacidad. Las
+                      relaciones existentes siguen disponibles en su detalle. La agenda aparece al
+                      activar planificación y agenda.
+                    </p>
+                    {(Object.keys(labels) as Capability[]).map(c => (
+                      <label className="check" key={c}>
+                        <input
+                          type="checkbox"
+                          checked={space.settings.capabilities.includes(c)}
+                          disabled={busy}
+                          onChange={e => {
+                            const checked = e.target.checked;
+                            void commit(x =>
+                              setCapabilities(
+                                x,
+                                space.space.id,
+                                checked
+                                  ? [...space.settings.capabilities, c]
+                                  : space.settings.capabilities.filter(v => v !== c)
+                              )
+                            );
+                          }}
+                        />
+                        {capabilityName(space, c)}
+                      </label>
+                    ))}
+                  </section>
+                </>
+              )}
+              <section className="panel">
+                <h2 id="settings-backup" tabIndex={-1}>
+                  Datos y respaldo
+                </h2>
+                <p>
+                  Los respaldos incluyen los datos privados, si existen. Solamente se admite JSON
+                  v6.
+                </p>
+                <div className="actions">
+                  <Button disabled={!space || busy} onClick={() => download(false)}>
+                    Exportar espacio
+                  </Button>
+                  <Button disabled={!w.spaces.length || busy} onClick={() => download(true)}>
+                    Exportar todo
+                  </Button>
+                </div>
+                <Field
+                  label="Importar respaldo v6"
+                  hint="Primero se valida y se muestra una vista previa."
+                >
+                  <input
+                    type="file"
+                    accept=".json,application/json"
+                    disabled={busy}
+                    onChange={e => {
+                      void chooseFile(e.target.files?.[0]);
+                      e.target.value = "";
+                    }}
+                  />
+                </Field>
+                <Button disabled={!undo || busy} onClick={() => setRestoreConfirm(true)}>
+                  Recuperar revisión anterior
+                </Button>
+                {undo && (
+                  <small>
+                    Revisión {undo.revision} · {undo.spaces.length} espacios
+                  </small>
+                )}
+              </section>
+              <section className="panel">
+                <h2 id="settings-app" tabIndex={-1}>
+                  Aplicación
+                </h2>
+                <p role="status">{updateStatus || "Los datos permanecen en este navegador."}</p>
+                <div className="actions">
+                  <Button onClick={() => void updates.check()}>Buscar actualización</Button>
+                  <Button
+                    disabled={!updateStatus.startsWith("Hay una actualización") || busy}
+                    onClick={() => {
+                      if (
+                        window.confirm(
+                          "¿Aplicar la actualización y recargar? Guarda primero todos los cambios pendientes."
+                        )
+                      )
+                        void updates.apply();
+                    }}
+                  >
+                    Aplicar actualización
+                  </Button>
+                </div>
+              </section>
+            </>
+          ) : !space ? (
+            <Empty
+              title="Tu primer espacio"
+              description="Crea un espacio según lo que quieras organizar. Puedes tener videojuegos, lecturas y proyectos sin mezclarlos."
+              action={
+                <>
+                  <Button variant="primary" onClick={() => open("space")}>
+                    Crear espacio
+                  </Button>
+                  <Button onClick={() => setPage("settings")}>Importar respaldo</Button>
+                </>
+              }
+            />
+          ) : page === "catalogs" ? (
+            <Suspense fallback={<p role="status">Cargando catálogos…</p>}>
+              <CatalogPage
+                key={space.space.id}
+                workspace={w}
+                space={space}
+                busy={busy}
+                error={showError}
+                commit={commit}
+                onBack={() => setPage("settings")}
+              />
+            </Suspense>
+          ) : page === "queue" && planning ? (
+            <QueuePage
               key={space.space.id}
-              workspace={w}
               space={space}
               busy={busy}
               error={showError}
               commit={commit}
-              onBack={() => setPage("settings")}
+              onOpen={aid => open("detail", aid)}
+              onStart={openSuggestion}
+              onLibrary={() => setPage("library")}
             />
-          </Suspense>
-        ) : page === "queue" && planning ? (
-          <QueuePage
-            key={space.space.id}
-            space={space}
-            busy={busy}
-            error={showError}
-            commit={commit}
-            onOpen={aid => open("detail", aid)}
-            onStart={openSuggestion}
-            onLibrary={() => setPage("library")}
-          />
-        ) : page === "runs" ? (
-          <RunLibrary
-            key={space.space.id}
-            space={space}
-            onOpen={openRun}
-            busy={busy}
-            commit={commit}
-            error={showError}
-          />
-        ) : page === "home" ? (
-          <HomePage
-            key={space.space.id}
-            space={space}
-            busy={busy}
-            error={showError}
-            commit={commit}
-            onLibrary={() => setPage("library")}
-            onQueue={() => setPage("queue")}
-            onOpen={openRun}
-            onStart={openSuggestion}
-          />
-        ) : (
-          <Library
-            key={space.space.id}
-            space={space}
-            busy={busy}
-            error={showError}
-            commit={commit}
-            activityLabel={activityLabel}
-            collection={collection}
-            searchRequest={searchRequest}
-            onCreate={() => open("activity")}
-            onOpen={aid => open("detail", aid)}
-          />
-        )}
+          ) : page === "runs" ? (
+            <RunLibrary
+              key={space.space.id}
+              space={space}
+              onOpen={openRun}
+              busy={busy}
+              commit={commit}
+              error={showError}
+            />
+          ) : page === "home" ? (
+            <HomePage
+              key={space.space.id}
+              space={space}
+              busy={busy}
+              error={showError}
+              commit={commit}
+              onLibrary={() => setPage("library")}
+              onQueue={() => setPage("queue")}
+              onOpen={openRun}
+              onStart={openSuggestion}
+            />
+          ) : (
+            <Library
+              key={space.space.id}
+              space={space}
+              busy={busy}
+              error={showError}
+              commit={commit}
+              activityLabel={activityLabel}
+              collection={collection}
+              searchRequest={searchRequest}
+              onCreate={() => open("activity")}
+              onOpen={aid => open("detail", aid)}
+            />
+          )}
+        </Suspense>
       </main>
       {(modal === "clear" || modal === "delete") && selectedSpace && (
         <ProtectedSpaceAction

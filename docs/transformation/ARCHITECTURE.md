@@ -110,3 +110,14 @@ persisten con ésta en un commit único. Copia de espacio por modos: catálogos,
 catálogos/configuración, biblioteca/Lista sin historia, completo, con IDs nuevos y
 referencias coherentes. No hay cambio de esquema ni migración del respaldo ya
 convertido. Véase [B6_RECONCILIATION.md](B6_RECONCILIATION.md).
+
+## B6.04 · carga inicial y SW seguro
+Vistas bajo demanda, componentes compartidos independientes de páginas.
+Manifest define cierre estático; el precache contiene todos los chunks.
+Presupuesto inicial 450 KiB raw/150 gzip y shell 500 KiB se mantienen;
+límite provisional adicional 600 KiB de caché offline completa.
+Medido: 429,93/127,05/468,69/577,27 KiB respectivamente.
+Actualización manual comprueba cliente único del scope, borrador y operación
+bloqueante y no recarga otras ventanas silenciosamente. Dos builds reales
+en Chromium validan la transición sin pérdida de datos. No supone aceptación
+física ni publicación. Ver [B6_GATE.md](B6_GATE.md).

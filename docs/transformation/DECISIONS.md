@@ -191,3 +191,11 @@ aceptación física.
   hechos históricos por ID de recurso cuando conocido; copia selectiva con IDs nuevos;
   corrección explícita de ámbito, recuperación de revisión anterior completa.
   Q12 sigue abierta; no hay aprobación física ni corte.
+
+- B6.04 (decisión técnica): distinguir cierre estático del shell y totalidad
+  de precache; mantener 450/150/500 KiB y fijar 600 KiB provisional offline
+  completo. Lazy sin eliminar offline. Aplicación de update solo con una
+  ventana del scope, sin operación/borrador activo y confirmación explícita.
+  No implica diferimiento ni cambio de contrato. [B6_GATE.md](B6_GATE.md).
+  Q12 sigue abierta; recomendar preview HTTPS aislado, sin cargar datos
+  privados por terceros. No declarar aceptación física o aprobación de corte.

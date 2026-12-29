@@ -4,9 +4,9 @@
 **Rama autoritativa para continuar:** `transformation/v5`.
 **Base funcional estable:** 4.0.6, `e9a49e9c44f000a3aa6c3e86f45f2f70adac89cb`.
 **Versión objetivo:** app 5.0, contrato v6 en runtime aislado 5.0.0-alpha.5.
-**Estado actual:** B0–B2 cerrados en diseño; B3 cerrado a su alcance técnico; B4 cerrado a su alcance técnico; B5 cerrado a su alcance técnico; B6 en progreso (B6.01–03 cerradas técnicamente).
+**Estado actual:** B0–B2 cerrados en diseño; B3 cerrado a su alcance técnico; B4 cerrado a su alcance técnico; B5 cerrado a su alcance técnico; B6 en progreso (B6.01–03 cerradas técnicamente; B6.04 gate local aprobado, CI/Q12 pendientes).
 Gates reales B2/B3/B4/B5 en CI aprobados y capturas revisadas; aceptación física en B6.
-40 de 43 tareas cerradas en sus respectivos alcances (93%); B5.01–06 y B6.01–03 cerradas técnicamente. B6.04–06 pendientes.
+40 de 43 tareas cerradas en sus respectivos alcances (93%); B6.04 gate local aprobado y validación remota pendiente; B6.05–06 pendientes.
 Runtime nuevo en v5/, independiente de src y dist; main sigue sirviendo 4.0.6.
 
 ## Resumen por fase
@@ -290,7 +290,7 @@ de identidad física o compatibilidades ambiguas.
   recuperación. La revisión integral de AC y física sigue sin aprobarse.
   JS inicial 490,32 kB/142,07 gzip, precache 572,32 KiB: por encima del
   presupuesto crudo/shell; optimizar y medir en B6.04. No hay datos privados en CI.
-- Próxima tarea exacta: **B6.04**, gate integral AC de corte, accesibilidad,
+- Próxima tarea exacta al cerrar B6.01: **B6.04**, gate integral AC de corte, accesibilidad,
   rendimiento, regresión móvil/escritorio y revisión de evidencia/capturas; Q12
   estrategia de preview/corte y aceptación física. B6.05 prepara rollback;
   B6.06 solo tras aprobación del corte. Si cambia el respaldo, repetir
@@ -347,3 +347,14 @@ o para el corte acordado.
   para redescubrir la rama. Confirmar publicación leyendo el ref remoto, nunca por
   el estado de este texto aislado. No se publica 5.0; 4.0.6 sigue operativa.
 - Siguiente bloque: **B1.01**, no iniciar implementación antes de B1/B2.
+
+## B6.04 · gate integral local
+[B6_GATE.md](B6_GATE.md) contiene 30 AC, resultados y límites. Se separan chunks
+lazy precacheados; JS inicial 429,93 KiB raw / 127,05 gzip, shell 468,69,
+offline completo 577,27 KiB; nuevo límite explícito offline 600 KiB, shell e
+inicial intactos. 118+5 pruebas, format/lint/types/arquitectura/build aprobados.
+Chromium 360/384/412/768/1280, 6 temas, 71 capturas sintéticas, axe y 200%,
+benchmark de 1.000 juegos relacionales, y actualización real entre dos builds.
+Round-trip privado y dry-run repetidos sin cambiar los respaldos. No main ni release.
+Siguiente: verificar CI del checkpoint B6.04 y resolver Q12; preparar B6.05
+sin publicación, luego B6.06 solo con corte aprobado. Aceptación física pendiente.

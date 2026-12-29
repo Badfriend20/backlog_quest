@@ -1,16 +1,9 @@
 import { useViewState } from "./view-state";
 import { useMemo, useState } from "react";
-import type {
-  Activity,
-  Assignment,
-  Context,
-  Priority,
-  QueueEntry,
-  SpaceDocument,
-} from "../domain/model";
+import type { Assignment, Context, Priority, QueueEntry, SpaceDocument } from "../domain/model";
 import { localDay } from "../domain/compatibility";
 import { assignmentLabel, recommendations, reviewQueue } from "../domain/planning";
-import type { Candidate, QueueReview } from "../domain/planning";
+import type { QueueReview } from "../domain/planning";
 import {
   addIntent,
   deferIntent,
@@ -24,8 +17,6 @@ import {
   setPin,
   updateIntent,
 } from "../application/planning";
-import type { QuickMove } from "../application/planning";
-import { changeActivityPriority } from "../application/commands";
 import { bulkPriority } from "../application/core";
 import { Button, Dialog, Empty, Field } from "./primitives";
 import {
@@ -38,6 +29,7 @@ import {
 } from "./core-shared";
 import type { StageProps } from "./core-shared";
 import { termsFor, lower } from "./labels";
+import { InlinePriority, QuickMoves, SuggestedCard } from "./planning-cards";
 
 export const intentName = (s: SpaceDocument, intent: QueueEntry["intent"]) =>
   ({
@@ -48,124 +40,6 @@ export const intentName = (s: SpaceDocument, intent: QueueEntry["intent"]) =>
     undecided: "Sin decidir",
   })[intent];
 const intents = ["next", "repeat", "later", "wishlist", "undecided"] as const;
-export function InlinePriority({
-  space,
-  a,
-  busy,
-  commit,
-}: { space: SpaceDocument; a: Activity } & StageProps) {
-  return (
-    <Field label="Prioridad">
-      <select
-        aria-label={`Prioridad de ${a.title}`}
-        value={a.priority}
-        disabled={busy}
-        onChange={e =>
-          void commit(
-            w => changeActivityPriority(w, a.id, e.target.value as Priority),
-            "Prioridad actualizada."
-          )
-        }
-      >
-        {priorityKeys.map(p => (
-          <option key={p} value={p}>
-            {priorityName(space, p)}
-          </option>
-        ))}
-      </select>
-    </Field>
-  );
-}
-const quickMoves: { move: QuickMove; label: string }[] = [
-  { move: "up", label: "Subir" },
-  { move: "down", label: "Bajar" },
-  { move: "middle", label: "Mitad" },
-  { move: "twoThirds", label: "Dos tercios" },
-  { move: "end", label: "Final" },
-];
-function QuickMoves({
-  space,
-  activity,
-  busy,
-  commit,
-}: { space: SpaceDocument; activity: Activity } & StageProps) {
-  return (
-    <div className="actions">
-      {quickMoves.map(({ move, label }) => {
-        const position = quickMovePosition(space, activity.id, move);
-        return (
-          <Button
-            key={move}
-            aria-label={label + " " + activity.title}
-            disabled={busy || position === undefined}
-            onClick={() => {
-              if (position !== undefined)
-                void commit(w => moveIntents(w, [activity.id], position), "Posición actualizada.");
-            }}
-          >
-            {label}
-          </Button>
-        );
-      })}
-    </div>
-  );
-}
-export function SuggestedCard({
-  space,
-  c,
-  onOpen,
-  onStart,
-  onDefer,
-  ...props
-}: {
-  space: SpaceDocument;
-  c: Candidate;
-  onOpen: () => void;
-  onStart: () => void;
-  onDefer?: () => void;
-} & StageProps) {
-  return (
-    <article className="panel queue-card">
-      <strong>{c.activity.title}</strong>
-      <p>{assignmentLabel(space, c.activity, c.context)}</p>
-      <InlinePriority space={space} a={c.activity} {...props} />
-      <details>
-        <summary>Por qué se sugiere</summary>
-        <ul>
-          {c.reasons.map((r, i) => (
-            <li key={i}>
-              {r
-                .replace(
-                  /Prioridad de actividad: (critical|high|normal|low)/,
-                  (_, p: Priority) => "Prioridad de actividad: " + priorityName(space, p)
-                )
-                .replace(
-                  /Prioridad de uso: (critical|high|normal|low)/,
-                  (_, p: Priority) => "Prioridad de uso: " + priorityName(space, p)
-                )}
-            </li>
-          ))}
-        </ul>
-      </details>
-      <details>
-        <summary>Mover en Lista</summary>
-        <p>Solo cambia el orden manual; la recomendación se vuelve a calcular.</p>
-        <QuickMoves space={space} activity={c.activity} {...props} />
-      </details>
-      <div className="actions">
-        <Button variant="primary" disabled={props.busy} onClick={onStart}>
-          Preparar {lower(termsFor(space).execution)}
-        </Button>
-        <Button onClick={onOpen}>Ver detalle</Button>
-        {onDefer && (
-          <Button disabled={props.busy} onClick={onDefer}>
-            Aplazar
-          </Button>
-        )}
-      </div>
-    </article>
-  );
-}
 function AssignmentDialog({
   space,
   ids,

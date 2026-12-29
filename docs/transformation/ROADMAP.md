@@ -211,3 +211,7 @@ guardar checkpoint en remoto y verificar ref (sin forzar una rama ajena). En cas
 interrupción persiste también el estado parcial sin declarar éxito. No avanzar Bn+1 si
 no terminó Bn ni se autorizó una replanificación. Si en un bloque se descubre un mejor
 enfoque, actualizar primero los contratos/decisiones afectados sin perpetuar compatibilidad.
+
+B6.04: [B6_GATE.md](B6_GATE.md), gate local integral y conversión repetida,
+pendiente verificar CI, Q12 y aceptación física. No publicar. B6.05 puede
+preparar el procedimiento sin efectuar el corte solo con el alcance acordado.

@@ -189,13 +189,11 @@ try {
       };
       await page.getByRole("button", { name: "Configuración", exact: true }).click();
       const start = performance.now();
-      await page
-        .getByLabel("Importar respaldo v6")
-        .setInputFiles({
-          name: "benchmark.json",
-          mimeType: "application/json",
-          buffer: Buffer.from(JSON.stringify(large)),
-        });
+      await page.getByLabel("Importar respaldo v6").setInputFiles({
+        name: "benchmark.json",
+        mimeType: "application/json",
+        buffer: Buffer.from(JSON.stringify(large)),
+      });
       await page.getByRole("dialog").getByRole("button", { name: "Importar 1 espacios" }).click();
       await page.getByLabel("Espacio activo").selectOption("benchmark-v6");
       await page.getByText("1000 resultados", { exact: true }).waitFor();

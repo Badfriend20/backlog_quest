@@ -123,3 +123,5 @@ estrategia de aceptación. No hay publicación ni aceptación física todavía.
   Gate remoto completo [52474626956](https://github.com/Badfriend20/backlog_quest/actions/runs/52474626956)
   aprobado sobre `37d0eb941207ee303de7d31efa718f561164834d`: validación,
   prototipo, navegador B2–B5 y ambas regresiones B6.01. No equivale a B6.04.
+
+Evidencia integral posterior: [B6_GATE.md](B6_GATE.md). Los tamaños anteriores son mediciones históricas del checkpoint B6.01.

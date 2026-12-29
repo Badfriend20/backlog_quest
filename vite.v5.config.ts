@@ -26,6 +26,7 @@ export default defineConfig({
       },
       workbox: {
         cacheId: "backlog-quest-v6",
+        importScripts: ["update-clients.js"],
         cleanupOutdatedCaches: false,
         navigateFallback: "index.html",
         globPatterns: ["**/*.{js,css,html,png,webmanifest}"],
@@ -33,6 +34,6 @@ export default defineConfig({
       },
     }),
   ],
-  build: { outDir: "../dist-v5", emptyOutDir: true },
+  build: { outDir: "../dist-v5", emptyOutDir: true, manifest: true },
   test: { include: ["src/**/*.test.ts"], environment: "node" },
 });

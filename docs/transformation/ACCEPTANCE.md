@@ -211,3 +211,10 @@ especificadas allí quedan diferidas por confirmación de Alberto.
   aceptación física ni AC-27/28 a aprobados finales; el siguiente gate es B6.04.
   La primera carga JS aún excede el presupuesto provisional sin compresión,
   y se verificará el rendimiento junto al resto de AC en B6.04.
+
+## B6.04 · gate integral local
+Ver [B6_GATE.md](B6_GATE.md) para los 30 estados por AC, nueva regresión relacional
+de 1.000 actividades, cinco anchos/seis temas, mediciones, actualizaciones reales,
+privacidad y nuevo round-trip exacto privado. Aceptación física/lector de pantalla
+y AC-28 pendientes; AC-25 parcial por diferimiento Q07, no se elimina.
+CI de este checkpoint por confirmar, no es evidencia de despliegue.

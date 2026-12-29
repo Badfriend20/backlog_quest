@@ -203,3 +203,5 @@ B6.01–03 cerradas técnicamente para el respaldo vigente; si se modifica, repe
 conversión con el plan privado confirmado y validar diferencias. B6.04–06:
 validación integral, estrategia de aceptación/rollback y publicación acordada;
 mantener main estable. No repetir B0–B5.
+
+B6.04: repetido dry-run y round-trip privado real tras optimización, original y salida intactos. [B6_GATE.md](B6_GATE.md) documenta gate, Q12 y próximos pasos.

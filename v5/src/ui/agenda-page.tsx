@@ -1,28 +1,22 @@
 import { useViewState } from "./view-state";
 import { useRef, useState } from "react";
-import type { Activity, Agenda, Execution, PeriodGoal, SpaceDocument } from "../domain/model";
+import type { Activity, Agenda, Execution, SpaceDocument } from "../domain/model";
 import {
   beginningOfWeek,
   addDays,
   agendaConflicts,
   calendar,
   estimateTotals,
-  periodValue,
 } from "../domain/agenda";
 import { defaultWeights } from "../domain/planning";
 import { localDay } from "../domain/compatibility";
 import { saveAgenda, saveAgendaPreset, saveSlotProfile } from "../application/agenda";
-import { savePeriodGoal, savePlanningSettings } from "../application/planning";
+import { savePlanningSettings } from "../application/planning";
 import { id } from "../application/commands";
-import { Button, Field, Empty } from "./primitives";
+import { Button, Field } from "./primitives";
 import { Check } from "./core-shared";
 import type { StageProps } from "./core-shared";
 const weekdays = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"];
-const metricNames = {
-  minutes: "Minutos reales",
-  sessions: "Sesiones registradas",
-  completed: "Terminaciones acreditadas",
-};
 const dateLabel = (d: string) =>
   new Date(d + "T12:00:00").toLocaleDateString("es-MX", {
     weekday: "short",
@@ -36,7 +30,7 @@ export function AgendaEditor({
   onSaved,
   ...props
 }: { space: SpaceDocument; activity: Activity; run: Execution; onSaved: () => void } & StageProps) {
-  const { busy, commit, error } = props;
+  const { busy, commit } = props;
   const conflictRef = useRef<HTMLDivElement>(null);
   const [draft, setDraft] = useState<Agenda>(
       structuredClone(run.agenda ?? { recurrences: [], exceptions: [] })
@@ -337,7 +331,6 @@ export function AgendaEditor({
                 : "Completa una duración válida."}
           </small>
         )}
-        {error}
         <div className="actions agenda-action-buttons">
           <Button variant="primary" type="submit" disabled={busy || !valid}>
             Guardar agenda
@@ -465,12 +458,7 @@ export function CalendarView({
     </section>
   );
 }
-export function PlanningSettings({
-  space,
-  busy,
-  commit,
-  error,
-}: { space: SpaceDocument } & StageProps) {
+export function PlanningSettings({ space, busy, commit }: { space: SpaceDocument } & StageProps) {
   const p = space.settings.planning ?? {};
   const [weights, setWeights] = useState({ ...defaultWeights, ...p.weights });
   const [rules, setRules] = useState((p.rulesNotes ?? []).join("\n"));
@@ -668,123 +656,6 @@ export function PlanningSettings({
             Guardar perfil
           </Button>
         </details>
-      )}
-      {error}
-    </section>
-  );
-}
-export function PeriodGoals({
-  space,
-  busy,
-  commit,
-  editable = false,
-}: { space: SpaceDocument; editable?: boolean } & StageProps) {
-  const [period, setPeriod] = useState(localDay().slice(0, 7)),
-    [metric, setMetric] = useState<PeriodGoal["metric"]>("completed"),
-    [target, setTarget] = useState("1");
-  const goals = space.settings.periodGoals ?? [];
-  return (
-    <section className="panel">
-      <h2 id="settings-goals" tabIndex={-1}>
-        Metas por periodo
-      </h2>
-      {goals.length ? (
-        goals.map(g => (
-          <div className="inset" key={g.id}>
-            <strong>
-              {g.period} · {metricNames[g.metric]}
-            </strong>
-            <p>
-              {periodValue(space, g)} / {g.target}
-            </p>
-            <progress
-              aria-label={metricNames[g.metric]}
-              max={g.target}
-              value={Math.min(g.target, periodValue(space, g))}
-            />
-            {editable && (
-              <Button
-                disabled={busy}
-                onClick={() => void commit(w => savePeriodGoal(w, null, g.id), "Meta retirada.")}
-              >
-                Quitar meta
-              </Button>
-            )}
-          </div>
-        ))
-      ) : (
-        <Empty
-          title="Sin metas por periodo"
-          description="El progreso solo cuenta hechos con fecha, no estimaciones."
-        />
-      )}
-      {editable && (
-        <form
-          onSubmit={e => {
-            e.preventDefault();
-            if (
-              /^\d{4}(-(?:0[1-9]|1[0-2]))?$/.test(period) &&
-              Number.isInteger(+target) &&
-              +target > 0
-            )
-              void commit(
-                w =>
-                  savePeriodGoal(
-                    w,
-                    {
-                      id: goals.find(g => g.period === period && g.metric === metric)?.id ?? id(),
-                      period,
-                      metric,
-                      target: +target,
-                    },
-                    goals.find(g => g.period === period && g.metric === metric)?.id ?? ""
-                  ),
-                "Meta guardada."
-              );
-          }}
-        >
-          <Field label="Periodo (AAAA o AAAA-MM)">
-            <input
-              value={period}
-              onChange={e => setPeriod(e.target.value)}
-              pattern="[0-9]{4}(-[0-9]{2})?"
-              required
-            />
-          </Field>
-          <Field label="Medida">
-            <select
-              value={metric}
-              onChange={e => setMetric(e.target.value as PeriodGoal["metric"])}
-            >
-              {Object.entries(metricNames).map(([k, v]) => (
-                <option key={k} value={k}>
-                  {v}
-                </option>
-              ))}
-            </select>
-          </Field>
-          <Field label="Objetivo">
-            <input
-              type="number"
-              min={1}
-              value={target}
-              onChange={e => setTarget(e.target.value)}
-              required
-            />
-          </Field>
-          <Button
-            variant="primary"
-            type="submit"
-            disabled={
-              busy ||
-              !/^\d{4}(-(?:0[1-9]|1[0-2]))?$/.test(period) ||
-              !Number.isInteger(+target) ||
-              +target < 1
-            }
-          >
-            Guardar meta
-          </Button>
-        </form>
       )}
     </section>
   );

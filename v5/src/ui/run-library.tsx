@@ -9,7 +9,7 @@ import type { StageProps } from "./core-shared";
 import { historyRows, realSessions, untrackedHistory } from "../domain/history";
 import type { HistoryFilter } from "../domain/history";
 import { useViewState } from "./view-state";
-import { InlinePriority } from "./queue-page";
+import { InlinePriority } from "./planning-cards";
 export function RunLibrary({
   space,
   onOpen,
