@@ -189,7 +189,7 @@ try {
     await button("Cerrar", dialog()).click();
     await nav("Plan").click();
     const planCard = name =>
-      page.locator("article.panel").filter({ has: page.getByText(name, { exact: true }) });
+      page.locator("article.plan-card").filter({ has: page.getByText(name, { exact: true }) });
     await button("Abrir trabajo", planCard("Caso 00")).click();
     await button("Agregar agenda", dialog()).click();
     await dialog().getByLabel("Franja recurrente").selectOption("am");
@@ -216,8 +216,8 @@ try {
     await button("Cerrar", dialog()).click();
     await button("Agenda").click();
     await page.getByLabel("Desde", { exact: true }).fill("2026-12-28");
-    await page.getByRole("button", { name: "Caso 00", exact: true }).waitFor();
-    await page.getByRole("button", { name: "Caso 01", exact: true }).waitFor();
+    await page.getByRole("button", { name: "Abrir trabajo: Caso 00", exact: true }).waitFor();
+    await page.getByRole("button", { name: "Abrir trabajo: Caso 01", exact: true }).waitFor();
     await page.evaluate(() => window.scrollTo(0, 0));
     await capture("agenda");
     await nav("Inicio").click();

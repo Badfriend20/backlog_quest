@@ -14,6 +14,8 @@ import { saveAgenda, saveAgendaPreset, saveSlotProfile } from "../application/ag
 import { savePlanningSettings } from "../application/planning";
 import { id } from "../application/commands";
 import { Button, Field } from "./primitives";
+import { ActivityCardBase } from "./activity-card-base";
+import { lower, termsFor } from "./labels";
 import { Check } from "./core-shared";
 import type { StageProps } from "./core-shared";
 const weekdays = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"];
@@ -439,16 +441,26 @@ export function CalendarView({
             })()}
           {items.length ? (
             items.map(({ activity, run, slot, estimate }) => (
-              <div className="inset" key={run.id + slot.id}>
-                <small>
-                  {slot.name}
-                  {slot.startsAt ? " · " + slot.startsAt + "–" + slot.endsAt : ""}
-                  {estimate
-                    ? " · " + estimate.minMinutes + "–" + estimate.maxMinutes + " min estimados"
-                    : ""}
-                </small>
-                <Button onClick={() => onOpen(activity.id, run.id)}>{activity.title}</Button>
-              </div>
+              <ActivityCardBase
+                key={run.id + slot.id}
+                title={activity.title}
+                cover={activity.cover}
+                subtitle={[
+                  slot.name,
+                  slot.startsAt && `${slot.startsAt}–${slot.endsAt}`,
+                  estimate && `${estimate.minMinutes}–${estimate.maxMinutes} min estimados`,
+                ]
+                  .filter(Boolean)
+                  .join(" · ")}
+                primaryAction={
+                  <Button
+                    aria-label={`Abrir ${lower(termsFor(space).execution)}: ${activity.title}`}
+                    onClick={() => onOpen(activity.id, run.id)}
+                  >
+                    Abrir {lower(termsFor(space).execution)}
+                  </Button>
+                }
+              />
             ))
           ) : (
             <small>Sin horario</small>

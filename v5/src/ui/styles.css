@@ -826,7 +826,8 @@ details[open] > *:not(summary) {
   background: var(--elevated);
   overflow-wrap: anywhere;
 }
-.activity-card-base.queue-card {
+.activity-card-base.queue-card,
+.activity-card-base.plan-card {
   margin-bottom: 16px;
 }
 .panel > .activity-card-base {

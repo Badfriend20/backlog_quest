@@ -1,5 +1,11 @@
 # Changelog
 
+## 5.0.5 — Portadas en Plan
+
+- Plan → En curso, Historial (incluidos créditos históricos) y Agenda reutilizan ActivityCardBase y la portada de la actividad; mantienen contexto, prioridad donde corresponde, fechas, filtros y acciones.
+- Agenda muestra franja y horario junto a la portada y una acción para abrir la ejecución. No modifica Biblioteca, modelo ni datos.
+- El smoke test de Pages espera un controlador activo mediante recarga y, si es necesario, una navegación nueva dentro del mismo contexto; conserva recarga offline, rutas lazy y comparación exacta del respaldo. Añade diagnóstico de scope/estado en caso de error; sin cambios en el service worker de producción.
+
 ## 5.0.4 — Tarjeta de actividad transversal
 
 - ActivityCardBase es la fuente visual común en Inicio → Continuar (también planificadas), Próximos y Lista → Manual/Sugerida/Revisión.

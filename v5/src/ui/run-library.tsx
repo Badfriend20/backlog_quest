@@ -10,6 +10,7 @@ import { historyRows, realSessions, untrackedHistory } from "../domain/history";
 import type { HistoryFilter } from "../domain/history";
 import { useViewState } from "./view-state";
 import { InlinePriority } from "./planning-cards";
+import { ActivityCardBase } from "./activity-card-base";
 export function RunLibrary({
   space,
   onOpen,
@@ -310,11 +311,18 @@ export function RunLibrary({
                   (i === 0 || groupKey(visible[i - 1]) !== groupKey(visible[i])) && (
                     <h2>{groupKey(visible[i])}</h2>
                   )}
-                <article className="panel">
-                  <strong>{x.snapshot?.activityTitle ?? a.title}</strong>
-                  <small>
-                    {x.label ?? x.snapshot?.partTitle ?? "Alcance completo"} · {runStatus(space, x)}
-                  </small>
+                <ActivityCardBase
+                  className="plan-card"
+                  title={x.snapshot?.activityTitle ?? a.title}
+                  cover={a.cover}
+                  subtitle={`${x.label ?? x.snapshot?.partTitle ?? "Alcance completo"} · ${runStatus(space, x)}`}
+                  accessory={mode === "open" && <InlinePriority space={space} a={a} {...props} />}
+                  primaryAction={
+                    <Button onClick={() => onOpen(a.id, x.id)}>
+                      Abrir {lower(termsFor(space).execution)}
+                    </Button>
+                  }
+                >
                   <p>
                     {x.state === "planned" ? "Previsto: " : ""}
                     {[caption?.platformName, caption?.resourceName, caption?.environmentName]
@@ -322,11 +330,7 @@ export function RunLibrary({
                       .join(" · ") || "Sin contexto registrado"}
                   </p>
                   <small>{x.closedOn ?? x.startedOn ?? "Sin fecha conocida"}</small>
-                  {mode === "open" && <InlinePriority space={space} a={a} {...props} />}
-                  <Button onClick={() => onOpen(a.id, x.id)}>
-                    Abrir {lower(termsFor(space).execution)}
-                  </Button>
-                </article>
+                </ActivityCardBase>
               </div>
             ))
           ) : (
@@ -357,8 +361,7 @@ export function RunLibrary({
           )}
           {mode === "history" &&
             old.map(a => (
-              <article className="panel" key={a.id}>
-                <strong>{a.title}</strong>
+              <ActivityCardBase className="plan-card" key={a.id} title={a.title} cover={a.cover}>
                 {!!a.historicalFacts?.untrackedCompletions && (
                   <p>
                     {a.historicalFacts.untrackedCompletions} terminaciones históricas sin ejecución
@@ -374,7 +377,7 @@ export function RunLibrary({
                     </p>
                   ))}
                 {a.historicalFacts?.notes && <small>{a.historicalFacts.notes}</small>}
-              </article>
+              </ActivityCardBase>
             ))}
         </>
       )}
