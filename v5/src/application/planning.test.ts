@@ -5,9 +5,11 @@ import type { Workspace, WorkspaceContent } from "./workspace";
 import { newSpace } from "./commands";
 import {
   addIntent,
+  deferIntent,
   assignIntents,
   assignmentPreview,
   moveIntents,
+  quickMovePosition,
   removalImpact,
   removeIntents,
   setPin,
@@ -16,7 +18,13 @@ import {
 } from "./planning";
 import { closeRun, createRun, resumeRun, pauseRun, bulkPriority } from "./core";
 import { physicalUse, recommendations, reviewQueue, contextsFor } from "../domain/planning";
-import { agendaConflicts, calendar, collides, periodValue } from "../domain/agenda";
+import {
+  agendaConflicts,
+  beginningOfWeek,
+  calendar,
+  collides,
+  periodValue,
+} from "../domain/agenda";
 import { saveAgenda, saveAgendaPreset, saveSlotProfile } from "./agenda";
 const day = "2026-12-28";
 // Test commands generate local dates; keep them on the same calendar day as fixtures.
@@ -105,6 +113,24 @@ describe("Manual queue, fixed positions, bulk assignment", () => {
     expect(doc(w).planning.queue[5].pinned).toBe(true);
     expect(() => moveIntents(w, ["a0", "a1"], 8)).toThrow(/suficientes/);
   });
+  it("uses the entire queue and skips fixed positions for quick moves", () => {
+    let w = fixture(8);
+    w = next(w, setPin(w, "a2", true));
+    w = next(w, setPin(w, "a5", true));
+    w = next(w, setPin(w, "a7", true));
+    const s = doc(w);
+    expect(quickMovePosition(s, "a1", "down")).toBe(4);
+    expect(quickMovePosition(s, "a3", "up")).toBe(2);
+    expect(quickMovePosition(s, "a0", "up")).toBeUndefined();
+    expect(quickMovePosition(s, "a2", "end")).toBeUndefined();
+    expect(quickMovePosition(s, "a0", "middle")).toBe(4);
+    expect(quickMovePosition(s, "a0", "twoThirds")).toBe(7);
+    expect(quickMovePosition(s, "a0", "end")).toBe(7);
+    w = next(w, moveIntents(w, ["a0"], quickMovePosition(s, "a0", "end")!));
+    expect(ids(w)).toEqual(["a1", "a3", "a2", "a4", "a6", "a5", "a0", "a7"]);
+    expect(s.planning.queue[0].activityId).toBe("a0");
+    expect(quickMovePosition(doc(w), "a0", "end")).toBeUndefined();
+  });
   it("removes only intention and confirms compaction", () => {
     let w = fixture();
     w = next(w, setPin(w, "a3", true));
@@ -145,6 +171,23 @@ describe("Manual queue, fixed positions, bulk assignment", () => {
     expect(() =>
       assignIntents(w, ["a0"], { mode: "fixed", context: { resourceId: null } }, true)
     ).toThrow(/concreto/);
+  });
+  it("defers atomically at the configured free position and honors pins", () => {
+    let w = fixture();
+    doc(w).settings.planning = { deferPosition: 3 };
+    w = next(w, setPin(w, "a2", true));
+    w = next(w, deferIntent(w, "a0", "2026-12-30"));
+    expect(ids(w)).toEqual(["a1", "a3", "a2", "a0", "a4"]);
+    expect(doc(w).planning.queue[3].deferredUntil).toBe("2026-12-30");
+    w = next(w, deferIntent(w, "a2"));
+    expect(ids(w)[2]).toBe("a2");
+    expect(doc(w).planning.queue[2].intent).toBe("later");
+    expect(doc(w).activities).toEqual(fixture().spaces[0].activities);
+  });
+  it("aligns the calendar to the configured Monday or Sunday including year boundaries", () => {
+    expect(beginningOfWeek("2027-01-01", 1)).toBe("2026-12-28");
+    expect(beginningOfWeek("2027-01-01", 7)).toBe("2026-12-27");
+    expect(beginningOfWeek("2027-01-03", 7)).toBe("2027-01-03");
   });
   it("defers without touching runs, restores intention after date", () => {
     let w = fixture();

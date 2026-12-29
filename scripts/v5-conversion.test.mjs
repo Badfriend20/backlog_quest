@@ -18,6 +18,7 @@ function fixture() {
     meta: { title: "Synthetic space" },
     settings: {
       vocabularyProfile: "gaming",
+      weekStartsOn: 0,
       activeSlotProfileId: "day-night",
       slotProfiles: [
         {
@@ -174,6 +175,7 @@ test("merges only confirmed aliases, preserves scoped history and physical-devic
   const original = structuredClone(source);
   const { document, audit } = convertV5(source, plan);
   assert.deepEqual(source, original);
+  assert.equal(document.settings.planning.weekStartsOn, 7);
   assert.equal(document.catalogs.resources.length, 2);
   const [a, b] = document.catalogs.resources;
   assert.notEqual(a.id, b.id);

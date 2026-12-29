@@ -207,7 +207,9 @@ siguiente priorización es decisión de diseño, revisable antes de B6, no uso c
 | F56 | Temas integrados, contraste/escala y editor de tema; CRUD/importación de tema avanzado diferible                                                                         | B3                        |
 | F61 | Respaldo íntegro obligatorio, vista de selección/export/import parcial con preview si entra al corte; no prometer parcial antes de su validador y cierre de dependencias | B3/B6                     |
 
-B6 confirma equivalencia/diferimiento con Alberto y cierra todas las extensiones.
+B6: Alberto confirmó diferir únicamente las extensiones avanzadas concretas
+registradas en [B6_CONVERSION.md](B6_CONVERSION.md). Las equivalencias y la
+implementación básica aún se reconcilian; no se cierra B6.01 hasta verificarlas.
 Mostrar preferencias preservadas y capacidad de rehabilitación, sin controles inertes.
 B2 no crea runtime ni migra archivos. La demostración interactiva ilustra UX-01–07;
 no es un importador, simulador de ranking ni una app persistente.

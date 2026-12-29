@@ -1,5 +1,5 @@
 import { termsFor } from "./labels";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { Filter, Priority, SavedView, SpaceDocument } from "../domain/model";
 import { libraryResults } from "../domain/library";
 import {
@@ -24,13 +24,22 @@ export function Library({
   onOpen,
   activityLabel,
   collection,
+  searchRequest = 0,
 }: {
   space: SpaceDocument;
   onCreate: () => void;
   onOpen: (id: string) => void;
   activityLabel: string;
   collection: string;
+  searchRequest?: number;
 } & StageProps) {
+  const searchRef = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    if (searchRequest) {
+      searchRef.current?.focus();
+      searchRef.current?.select();
+    }
+  }, [searchRequest]);
   const [f, setF] = useState<Filter>({});
   const [sort, setSort] = useState<SavedView["sort"]>("title");
   const [view, setView] = useState<"grid" | "list">("grid");
@@ -60,6 +69,7 @@ export function Library({
         <Field label="Buscar">
           <input
             type="search"
+            ref={searchRef}
             placeholder="Título, etiqueta o nota"
             value={f.query ?? ""}
             onChange={e => patch({ query: e.target.value })}

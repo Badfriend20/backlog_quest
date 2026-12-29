@@ -13,26 +13,69 @@ evidencia de los recorridos implementados, no prueban equivalencia de todas las
 operaciones históricas. Los grupos con huecos requieren una decisión o implementación
 antes del corte; los criterios AC de B6 permanecen abiertos.
 
-| Inventario     | Evidencia/estado actual                                                                      | Revisión de salida B6.01                                                                                                                                       |
-| -------------- | -------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| F01–05         | Inicio, módulos, navegación y búsqueda en biblioteca (B3/B5)                                 | Comprobar búsqueda/atajos globales y restauración de navegación; equivalencia de acceso rápido                                                                 |
-| F06–14, F18–19 | Alta, edición, biblioteca, prioridad, relaciones, partes, progreso, operaciones en lote (B4) | Revisar cada acción de edición/duplicado, filtros y eliminación/retirada con sus impactos                                                                      |
-| F15–17         | Presets, vistas guardadas, campos/checklist (B4)                                             | Confirmar edición avanzada y reglas de datos; conservar presets convertidos                                                                                    |
-| F20–29         | Catálogos, acceso, entorno físico y compatibilidad (B4)                                      | Verificar operaciones de catálogo, etiquetas por método, creación/reparación contextual y conteos con datos reales                                             |
-| F30–35, F39    | Ejecución única, estados, contexto, terminación, historial (B4/B5)                           | Revisar todas las transiciones y filtros de historial, corrección y feedback                                                                                   |
-| F36–38         | Sesiones reales, progreso y metas (B4/B5)                                                    | Temporizador, CSV/gráficas y reportes avanzados son extensiones; no confundir duración planificada con uso real                                                |
-| F40–45         | Cola, orden exacto, pin, selección, asignación, ranking (B5)                                 | Mover a posición está implementado; no hay arrastre verificable, ni todos los accesos rápidos mitad/tercios; decidir equivalencias o completar antes del corte |
-| F46–50         | Pesos, agenda, perfiles, conflictos, plantillas y cantidad (B5)                              | Simulador, CSV/ICS, editor completo de plantillas, semana/aplazamiento y opciones conservadas sin UI requieren decisión                                        |
-| F51–55, F57–60 | Espacios, copia, archivo, vocabulario, temas, demo separada y respaldo completo (B3/B4)      | Configuración no tiene búsqueda dedicada equivalente; revisar vaciado/eliminación protegida, presets, privacidad y escala                                      |
-| F56, F61       | Editor de paletas y backup íntegro (B3/B4)                                                   | CRUD completo/importación de tema y portabilidad parcial aún no tienen equivalencia integral                                                                   |
-| F62–66         | Persistencia, recuperación, feedback, PWA offline y actualización preparada (B3–B5)          | Validación física de teclado/táctil, alcance de recuperación y actualización entre releases/rollback B6                                                        |
-| F67–68         | Mecanismos históricos excluidos por D02/D24                                                  | Mantener lector canónico exclusivo v6; herramienta offline separada, sin estado espejo                                                                         |
+| Inventario     | Evidencia/estado actual                                                                      | Revisión de salida B6.01                                                                                                                                |
+| -------------- | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| F01–05         | Inicio, módulos, navegación y búsqueda en biblioteca (B3/B5)                                 | F04: búsqueda global y alta rápida, Ctrl/⌘+K y Alt+N implementados; queda restauración de navegación F05                                                |
+| F06–14, F18–19 | Alta, edición, biblioteca, prioridad, relaciones, partes, progreso, operaciones en lote (B4) | Revisar cada acción de edición/duplicado, filtros y eliminación/retirada con sus impactos                                                               |
+| F15–17         | Presets, vistas guardadas, campos/checklist (B4)                                             | Confirmar edición avanzada y reglas de datos; conservar presets convertidos                                                                             |
+| F20–29         | Catálogos, acceso, entorno físico y compatibilidad (B4)                                      | Verificar operaciones de catálogo, etiquetas por método, creación/reparación contextual y conteos con datos reales                                      |
+| F30–35, F39    | Ejecución única, estados, contexto, terminación, historial (B4/B5)                           | Revisar todas las transiciones y filtros de historial, corrección y feedback                                                                            |
+| F36–38         | Sesiones reales, progreso y metas (B4/B5)                                                    | Temporizador, CSV/gráficas y reportes avanzados son extensiones; no confundir duración planificada con uso real                                         |
+| F40–45         | Cola, orden exacto, pin, selección, asignación, ranking (B5)                                 | F41/F45: arriba/abajo, arrastre con ratón/táctil y teclado, mitad/tercios/final implementados sobre orden absoluto; mantener validación integral B6.04  |
+| F46–50         | Pesos, agenda, perfiles, conflictos, plantillas y cantidad (B5)                              | F48/F50: semana y posición al aplazar efectivas; simulador e ICS diferidos por confirmación; verificar carga estimada, presets y ayuda restantes        |
+| F51–55, F57–60 | Espacios, copia, archivo, vocabulario, temas, demo separada y respaldo completo (B3/B4)      | F53/F63: vaciado/eliminación protegidos; F58: índice con búsqueda. Revisar reutilización selectiva, opciones de presentación y escenarios de privacidad |
+| F56, F61       | Editor de paletas y backup íntegro (B3/B4)                                                   | CRUD/importación avanzada de temas y portabilidad parcial diferidos explícitamente; no perder datos                                                     |
+| F62–66         | Persistencia, recuperación, feedback, PWA offline y actualización preparada (B3–B5)          | Validación física de teclado/táctil, alcance de recuperación y actualización entre releases/rollback B6                                                 |
+| F67–68         | Mecanismos históricos excluidos por D02/D24                                                  | Mantener lector canónico exclusivo v6; herramienta offline separada, sin estado espejo                                                                  |
 
-No se declara B6.01 cerrada: quedan comparación visual de diferencias, resolución
-explícita de extensiones y tareas de corte de la matriz. En particular, la portabilidad
-selectiva necesita validador y cierre de dependencias si entra; la interfaz de arrastre
-y equivalencias de teclado/táctil necesitan decisión verificable. La aceptación física
-no se sustituye por pruebas sintéticas.
+### Segundo checkpoint de B6.01
+
+**Q07, confirmación de Alberto (28-12-2026):** priorizar el núcleo y aplazar únicamente
+las extensiones avanzadas indicadas: simulador de rotación (F46), temporizador de
+sesiones (F36), gráficas/CSV (F37), ICS (F49), gestión avanzada/importación/exportación
+de temas (F56), portabilidad parcial (F61). Se conservan datos, presets, pesos de
+rotación, agenda, respaldos íntegros y las preferencias convertidas. La tarea diferida
+se reevalúa después de 5.0; para importación parcial se exige preview y cierre de
+dependencias. No se difieren F02/F15/F16/F17/F38/F50 por silencio, ni la parte básica
+de F36/F37/F46/F49/F56/F61.
+
+Cambios comprobables en este checkpoint:
+
+- F04: barra superior con búsqueda y alta rápida, Ctrl/⌘+K y Alt+N, inhibidos en
+  diálogos y guardado; usa el buscador y editor existentes, no un segundo motor.
+- F41/F45: cálculo puro de destino absoluto de Lista, botones subir/bajar,
+  mitad/dos tercios/final, control de arrastre por puntero y flechas del teclado en
+  Manual. No mueve puestos fijos; no cambia prioridad, asignación o registros.
+  El arrastre opera entre filas visibles; para destinos fuera de página se usa
+  posición exacta o accesos rápidos. La sugerida nunca reordena sola.
+- F48/F50: inicio lunes/domingo para vista semanal y Hoy; conversor remapea domingo
+  legacy 0 a ISO 7. El aplazamiento guarda intención/fecha y mueve a posición
+  configurada (siguiente hueco libre, o último libre); un pin sigue fijo. No se
+  reescribe historial; el respaldo privado ya convertido no se toca.
+- F53/F63: vaciar únicamente el espacio activo conserva catálogos/preferencias;
+  eliminar requiere archivo previo y no estar activo. Confirmación exacta de nombre,
+  descarga preparada y confirmación explícita de guardado; operación atómica y
+  revisión anterior recuperable. No se ejecuta en datos reales.
+- F58: índice/buscador de configuración sensible a capacidades, búsqueda sin
+  acentos y foco en la sección existente; no duplica editores.
+
+Validación local del checkpoint: `npm run validate:v5` (110 runtime + 5
+conversión) y `scripts/v5-b6-browser.mjs` en 384×854 y 1280×854. Arrastre real
+por eventos CDP táctiles/ratón, teclado, búsqueda y alta desde Inicio, índice,
+preferencias, reflujo horizontal al 200%, backup previo, confirmación y recarga
+IndexedDB con fixture sintético; cero errores de página. La prueba queda en CI
+sin datos privados. No equivale a gate integral B6.04 o aceptación física.
+
+**Estado de B6.01:** sigue abierto. La matriz inicial F01–F68 se actualiza; falta
+reconciliar con evidencia por acción las diferencias restantes, especialmente
+F05 navegación/filtros, F12/F14/F19 operaciones y protección a nivel actividad,
+F15–17 presets/vistas/checklists, F20–29 relaciones/creación contextual, F32–39
+transiciones/historial y uso real, F47/F49/F50 carga estimada/presets, F52
+reutilización de configuración sin historia, F57 presentación, F66 feedback y
+deshacer. No tratar una preferencia serializada como feature implementada ni
+considerar que las extensiones diferidas autorizan perder datos. F67–68 siguen fuera
+por decisión preventiva. La validación integral, accesibilidad y revisión física
+son B6.04; no sustituirlas por este checkpoint local.
 
 ## B6.02: herramienta puntual (cerrada)
 

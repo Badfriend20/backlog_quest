@@ -68,9 +68,45 @@ export function moveQueue(s: SpaceDocument, ids: string[], position: number) {
   const ordered = [...other.slice(0, start), ...movable, ...other.slice(start)];
   return q.map((x, i) => (x.pinned ? x : ordered[free.indexOf(i)]));
 }
+export type QuickMove = "up" | "down" | "middle" | "twoThirds" | "end";
+// Destinations are absolute positions across the complete queue, not just filtered rows.
+export function quickMovePosition(
+  s: SpaceDocument,
+  aid: string,
+  move: QuickMove
+): number | undefined {
+  const queue = s.planning.queue;
+  const current = queue.findIndex(q => q.activityId === aid) + 1;
+  const free = queue.flatMap((q, i) => (q.pinned ? [] : [i + 1]));
+  const index = free.indexOf(current);
+  if (index < 0) return undefined;
+  const destination =
+    move === "up"
+      ? free[index - 1]
+      : move === "down"
+        ? free[index + 1]
+        : move === "end"
+          ? free.at(-1)
+          : (free.find(i => i >= Math.ceil(queue.length * (move === "middle" ? 1 / 2 : 2 / 3))) ??
+            free.at(-1));
+  return destination === current ? undefined : destination;
+}
 export const moveIntents = (w: Workspace, ids: string[], position: number) =>
   editActive(w, s => {
     s.planning.queue = moveQueue(s, ids, position);
+  });
+// Deferral changes intention and its preferred position atomically, never a run.
+export const deferIntent = (w: Workspace, aid: string, until?: string) =>
+  editActive(w, s => {
+    const q = entryOf(s, aid);
+    q.intent = until ? (q.intent === "repeat" ? "repeat" : "next") : "later";
+    if (until) q.deferredUntil = until;
+    else delete q.deferredUntil;
+    if (!q.pinned) {
+      const free = s.planning.queue.flatMap((entry, i) => (entry.pinned ? [] : [i + 1]));
+      const target = free.find(i => i >= (s.settings.planning?.deferPosition ?? 2)) ?? free.at(-1);
+      if (target !== undefined) s.planning.queue = moveQueue(s, [aid], target);
+    }
   });
 export function assignmentPreview(s: SpaceDocument, ids: string[], assignment: Assignment) {
   return [...new Set(ids)].map(aid => {

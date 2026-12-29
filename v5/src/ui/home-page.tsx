@@ -3,7 +3,7 @@ import type { Context, SpaceDocument } from "../domain/model";
 import { completionCount, localDay } from "../domain/compatibility";
 import { physicalUse, recommendations } from "../domain/planning";
 import { calendar } from "../domain/agenda";
-import { updateIntent } from "../application/planning";
+import { deferIntent } from "../application/planning";
 import { Button, Empty, Field } from "./primitives";
 import { InlinePriority, SuggestedCard } from "./queue-page";
 import { PeriodGoals } from "./agenda-page";
@@ -114,12 +114,11 @@ export function HomePage({
                 onStart={() => onStart(c.activity.id, c.context)}
                 onDefer={() => {
                   if (
-                    window.confirm("¿Dejar esta intención para después sin modificar el historial?")
+                    window.confirm(
+                      "¿Aplazar y mover a la posición configurada sin modificar el historial?"
+                    )
                   )
-                    void props.commit(
-                      w => updateIntent(w, c.activity.id, { intent: "later" }),
-                      "Intención aplazada."
-                    );
+                    void props.commit(w => deferIntent(w, c.activity.id), "Intención aplazada.");
                 }}
                 {...props}
               />

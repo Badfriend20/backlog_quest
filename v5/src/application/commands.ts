@@ -147,6 +147,26 @@ export const archiveSpace = (w: Workspace, spaceId: string, archived: boolean) =
   modify(w, spaceId, s => {
     s.space.archived = archived;
   });
+export const clearSpace = (w: Workspace, spaceId: string, confirmation: string) =>
+  modify(w, spaceId, s => {
+    if (s.space.archived || w.activeSpaceId !== spaceId)
+      invalid("Solo se puede vaciar el espacio activo.");
+    if (confirmation !== s.space.name) invalid("El nombre de confirmación no coincide.");
+    s.activities = [];
+    s.planning.queue = [];
+    s.events = [];
+  });
+export function deleteArchivedSpace(
+  w: Workspace,
+  spaceId: string,
+  confirmation: string
+): WorkspaceContent {
+  const s = w.spaces.find(s => s.space.id === spaceId) ?? invalid("El espacio no existe.");
+  if (!s.space.archived || w.activeSpaceId === spaceId)
+    invalid("Archiva el espacio antes de eliminarlo.");
+  if (confirmation !== s.space.name) invalid("El nombre de confirmación no coincide.");
+  return { spaces: w.spaces.filter(s => s.space.id !== spaceId), activeSpaceId: w.activeSpaceId };
+}
 export const renameSpace = (w: Workspace, spaceId: string, name: string) =>
   modify(w, spaceId, s => {
     s.space.name = title(name);

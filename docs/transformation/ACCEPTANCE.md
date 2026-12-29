@@ -194,3 +194,11 @@ local 384×854 importación por UI, persistencia real IndexedDB, reload y export
 JSON idéntica; datos privados fuera de Git/CI. Queda revisión de diferencias
 del producto B6.01 y gate integral/accesibilidad/aceptación física B6.04.
 AC-28 pendiente: no hay publicación ni prueba física entre releases/rollback.
+
+### Checkpoint intermedio B6.01
+
+F04/F41/F45/F48/F50/F53/F58/F63: cambios y límites registrados en
+[B6_CONVERSION.md](B6_CONVERSION.md). Pruebas de comandos y navegador sintético
+384/1280 aprobadas localmente, no se modifican los estados finales de AC-27/28
+ni se sustituye B6.04 por el checkpoint. Solo las extensiones avanzadas
+especificadas allí quedan diferidas por confirmación de Alberto.

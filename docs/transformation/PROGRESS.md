@@ -240,7 +240,20 @@ de identidad física o compatibilidades ambiguas.
   Primer checkpoint remoto `3e16f536be23ef4b3e87d45710b1fe387ee34b39`.
   Se recuperó el trabajo que no estaba en Git; no se modificó main ni datos de producción.
 - B6.01: matriz inicial de F01–F68 y extensiones en [B6_CONVERSION.md](B6_CONVERSION.md).
-  No cerrada: diferencias funcionales/visuales y extensiones requieren reconciliación y decisión.
+  Segundo checkpoint: Q07 confirmado por Alberto; núcleo en alcance, solo
+  simulador, temporizador, gráficas/CSV/ICS, temas avanzados y portabilidad parcial
+  diferidos. F04, F41, F45, F48, F50 (parte de preferencias), F53/F63 y F58
+  avanzan con búsqueda/alta global, orden manual y arrastre, semana/aplazamiento,
+  operaciones de espacio protegidas e índice de configuración. Domingo legacy
+  0 remapeado a ISO 7 en conversor. Ver matriz actualizada. No cerrada:
+  diferencias restantes por reconciliar; no se altera el respaldo vigente.
+- Evidencia del segundo checkpoint B6.01: 110 pruebas de runtime y 5 de conversión,
+  lint/tipos/arquitectura/build; `scripts/v5-b6-browser.mjs` local aprobado en
+  Chromium 384×854 (puntero táctil CDP) y 1280×854 (ratón), con teclado, búsqueda
+  y alta global, orden respetando pin, índice y preferencias, 200% sin overflow,
+  descarga JSON previa y vaciado confirmado; recarga IndexedDB sin errores.
+  El fixture solo usa datos sintéticos. Nuevo gate en CI para esta regresión;
+  CI del checkpoint y gate integral B6.04 no se presuponen aprobados.
 - B6.02 cerrada: conversor puntual externo, CLI dry-run/write y 5 pruebas sintéticas;
   no importador legacy dentro de v5. Q11 confirmada por Alberto para el respaldo vigente:
   identidad física, no retiro, prioridad discrepante y restricciones software/entorno.
@@ -267,8 +280,8 @@ de identidad física o compatibilidades ambiguas.
   kB gzip), aviso de Vite ya existente. CI [52442565417](https://github.com/Badfriend20/backlog_quest/actions/runs/52442565417) aprobada sobre primer checkpoint 3e16f53 (regresión B2–B5 y 5 pruebas de conversión); revisión integral B6.04 aún pendiente.
 - B6.04–06: pendientes. AC-27 evidencia técnica de conversión aprobada, no
   aceptación física/corte; AC-28 pendiente. No se publica ni cambia main.
-- Próxima tarea exacta: B6.01, acabar reconciliación de capacidades de corte y
-  acordar diferimientos; después B6.04 (gate integral), B6.05 (rollback y estrategia
+- Próxima tarea exacta: B6.01, continuar reconciliación de capacidades de corte
+  (historial, relaciones/alta contextual, preservación de filtros y otras filas abiertas de la matriz); después B6.04 (gate integral), B6.05 (rollback y estrategia
   de prueba), B6.06 solo tras aprobación del corte. Si cambia el respaldo, repetir
   B6.02/03 con el plan privado revisado. Consultar [B6_CONVERSION.md](B6_CONVERSION.md).
 
@@ -278,8 +291,8 @@ de identidad física o compatibilidades ambiguas.
   un dispositivo va a venderse. Confirmar último respaldo previo a conversión; no
   mezclar historial de máquinas distintas. Los casos de recorrido sin fechas o
   progreso desconocido deben conservar ausencia, no inventar valores.
-- Q07/F Ext.: propuesta de alcance B2 registrada; confirmar equivalencias y
-  diferimientos B6 y preservar hechos/configuración útil. Gate visual D32 aprobado en B3. Q12: la aceptación en el móvil normalmente requiere main; no prometer una
+- Q07/F Ext.: diferimientos avanzados concretos acordados; comprobar equivalencias del núcleo
+  B6 y preservar hechos/configuración útil. Gate visual D32 aprobado en B3. Q12: la aceptación en el móvil normalmente requiere main; no prometer una
   preview que no existe. Elegir estrategia segura de revisión/corte y rollback.
 - Pruebas físicas de 4.0.6 aún pendientes; no trasladar su estado a 5.0 ni basarse en
   ellas para aceptar la reconstrucción. No hay datos privados en este paquete ni se alteraron.

@@ -12,15 +12,18 @@ import { assignmentLabel, recommendations, reviewQueue } from "../domain/plannin
 import type { Candidate, QueueReview } from "../domain/planning";
 import {
   addIntent,
+  deferIntent,
   assignIntents,
   assignmentPreview,
   moveIntents,
   moveQueue,
+  quickMovePosition,
   removalImpact,
   removeIntents,
   setPin,
   updateIntent,
 } from "../application/planning";
+import type { QuickMove } from "../application/planning";
 import { changeActivityPriority } from "../application/commands";
 import { bulkPriority } from "../application/core";
 import { Button, Dialog, Empty, Field } from "./primitives";
@@ -72,6 +75,40 @@ export function InlinePriority({
     </Field>
   );
 }
+const quickMoves: { move: QuickMove; label: string }[] = [
+  { move: "up", label: "Subir" },
+  { move: "down", label: "Bajar" },
+  { move: "middle", label: "Mitad" },
+  { move: "twoThirds", label: "Dos tercios" },
+  { move: "end", label: "Final" },
+];
+function QuickMoves({
+  space,
+  activity,
+  busy,
+  commit,
+}: { space: SpaceDocument; activity: Activity } & StageProps) {
+  return (
+    <div className="actions">
+      {quickMoves.map(({ move, label }) => {
+        const position = quickMovePosition(space, activity.id, move);
+        return (
+          <Button
+            key={move}
+            aria-label={label + " " + activity.title}
+            disabled={busy || position === undefined}
+            onClick={() => {
+              if (position !== undefined)
+                void commit(w => moveIntents(w, [activity.id], position), "Posición actualizada.");
+            }}
+          >
+            {label}
+          </Button>
+        );
+      })}
+    </div>
+  );
+}
 export function SuggestedCard({
   space,
   c,
@@ -108,6 +145,11 @@ export function SuggestedCard({
             </li>
           ))}
         </ul>
+      </details>
+      <details>
+        <summary>Mover en Lista</summary>
+        <p>Solo cambia el orden manual; la recomendación se vuelve a calcular.</p>
+        <QuickMoves space={space} activity={c.activity} {...props} />
       </details>
       <div className="actions">
         <Button variant="primary" disabled={props.busy} onClick={onStart}>
@@ -355,11 +397,47 @@ export function QueuePage({
     const a = r.activity,
       q = r.entry;
     return (
-      <article className="panel queue-card" key={a.id}>
+      <article
+        className="panel queue-card"
+        key={a.id}
+        data-queue-move-id={q.pinned ? undefined : a.id}
+      >
         <div className="result-row">
           <strong>
             {r.position}. {a.title}
           </strong>
+          {mode === "manual" && !q.pinned && (
+            <Button
+              className="queue-drag"
+              disabled={busy}
+              aria-label={"Arrastrar " + a.title}
+              title="Arrastra sobre otro puesto libre o usa las flechas arriba y abajo"
+              onPointerDown={e => {
+                if (e.button !== 0) return;
+                e.currentTarget.setPointerCapture(e.pointerId);
+              }}
+              onPointerUp={e => {
+                if (!e.currentTarget.hasPointerCapture(e.pointerId)) return;
+                e.currentTarget.releasePointerCapture(e.pointerId);
+                const id = document
+                  .elementFromPoint(e.clientX, e.clientY)
+                  ?.closest<HTMLElement>("[data-queue-move-id]")?.dataset.queueMoveId;
+                const target =
+                  space.planning.queue.findIndex(x => x.activityId === id && !x.pinned) + 1;
+                if (target && id !== a.id)
+                  void commit(w => moveIntents(w, [a.id], target), "Posición actualizada.");
+              }}
+              onKeyDown={e => {
+                if (e.key !== "ArrowUp" && e.key !== "ArrowDown") return;
+                e.preventDefault();
+                const target = quickMovePosition(space, a.id, e.key === "ArrowUp" ? "up" : "down");
+                if (target !== undefined)
+                  void commit(w => moveIntents(w, [a.id], target), "Posición actualizada.");
+              }}
+            >
+              ↕
+            </Button>
+          )}
           {mode === "review" && (
             <Check
               label={`Seleccionar ${a.title}`}
@@ -381,6 +459,7 @@ export function QueuePage({
         {r.reason && <small className="muted">{r.reason}</small>}
         <details>
           <summary>Organizar</summary>
+          <QuickMoves space={space} activity={a} {...props} />
           <Field label="Intención">
             <select
               aria-label={`Intención de ${a.title}`}
@@ -756,26 +835,17 @@ export function QueuePage({
               onChange={e => setDate(e.target.value)}
             />
           </Field>
-          <p>El recorrido y su historial no se alteran.</p>
+          <p>
+            El recorrido y su historial no se alteran. La intención pasa a la posición configurada,
+            respetando los puestos fijos.
+          </p>
           {error}
           <Button
             variant="primary"
             disabled={busy}
             onClick={async () => {
               if (
-                await commit(
-                  w =>
-                    updateIntent(w, defer, {
-                      intent: date
-                        ? space.planning.queue.find(q => q.activityId === defer)?.intent ===
-                          "repeat"
-                          ? "repeat"
-                          : "next"
-                        : "later",
-                      ...(date ? { deferredUntil: date } : {}),
-                    }),
-                  "Intención aplazada."
-                )
+                await commit(w => deferIntent(w, defer, date || undefined), "Intención aplazada.")
               )
                 setDefer(undefined);
             }}

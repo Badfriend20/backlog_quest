@@ -3,6 +3,8 @@ import {
   addSpace,
   applyImport,
   archiveSpace,
+  clearSpace,
+  deleteArchivedSpace,
   copySpace,
   createActivity,
   exportSpace,
@@ -83,6 +85,33 @@ describe("workspace commands and repository contract", () => {
       applyImport(empty, previewImport(JSON.stringify(all), empty), "preserve")
     );
     expect(restored.spaces).toEqual(w.spaces);
+  });
+  it("protects destructive actions and preserves isolated spaces and settings", async () => {
+    const repo = new MemoryRepository();
+    let w = await repo.commit(
+      0,
+      addSpace(emptyWorkspace(), copySpace(gaming as SpaceDocument, "A", "complete"))
+    );
+    const a = activeSpace(w)!;
+    w = await repo.commit(w.revision, addSpace(w, newSpace("B", "generic")));
+    const b = activeSpace(w)!;
+    expect(() => clearSpace(w, a.space.id, "A")).toThrow(/activo/);
+    expect(() => deleteArchivedSpace(w, b.space.id, "B")).toThrow(/Archiva/);
+    w = await repo.commit(w.revision, switchSpace(w, a.space.id));
+    expect(() => clearSpace(w, a.space.id, "a")).toThrow(/coincide/);
+    w = await repo.commit(w.revision, clearSpace(w, a.space.id, "A"));
+    expect(activeSpace(w)?.activities).toEqual([]);
+    expect(activeSpace(w)?.planning.queue).toEqual([]);
+    expect(activeSpace(w)?.events).toEqual([]);
+    expect(activeSpace(w)?.settings).toEqual(a.settings);
+    expect(activeSpace(w)?.catalogs).toEqual(a.catalogs);
+    expect(w.spaces[1]).toEqual(b);
+    expect((await repo.recovery())?.spaces[0].activities).toEqual(a.activities);
+    w = await repo.commit(w.revision, archiveSpace(w, a.space.id, true));
+    expect(() => deleteArchivedSpace(w, a.space.id, "wrong")).toThrow(/coincide/);
+    w = await repo.commit(w.revision, deleteArchivedSpace(w, a.space.id, "A"));
+    expect(w.spaces).toEqual([b]);
+    expect(w.activeSpaceId).toBe(b.space.id);
   });
   it("quota, corrupt write, stale revision, and undo do not silently overwrite", async () => {
     const repo = new MemoryRepository();

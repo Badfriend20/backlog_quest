@@ -3,6 +3,8 @@ import { localDay } from "./compatibility";
 export const addDays = (day: string, n: number) =>
   new Date(Date.parse(day) + n * 86400000).toISOString().slice(0, 10);
 const weekday = (day: string) => new Date(day + "T00:00:00Z").getUTCDay() || 7;
+export const beginningOfWeek = (day: string, startsOn: 1 | 7 = 1) =>
+  addDays(day, -((weekday(day) - startsOn + 7) % 7));
 export function occurs(agenda: Agenda, day: string, slotId: string) {
   if (agenda.notBefore && day < agenda.notBefore) return false;
   const exception = agenda.exceptions.find(x => x.on === day && x.slotId === slotId);

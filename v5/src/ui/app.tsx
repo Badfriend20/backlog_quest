@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import type { Capability, Appearance, Context } from "../domain/model";
 import { activeSpace } from "../application/workspace";
 import type { Workspace, WorkspaceContent } from "../application/workspace";
@@ -6,6 +6,8 @@ import {
   addSpace,
   applyImport,
   archiveSpace,
+  clearSpace,
+  deleteArchivedSpace,
   copySpace,
   createActivity,
   exportSpace,
@@ -38,11 +40,14 @@ import { inspectPalette, resolvePalette } from "../domain/theme";
 import { CreateActivityEditor } from "./create-activity";
 import { createFromPreset } from "../application/core";
 import { NameEditor, SpaceEditor, CopyEditor, ImportEditor } from "./editors";
+import { SettingsIndex } from "./settings-index";
+import { ProtectedSpaceAction } from "./protected-space-action";
 
 const message = (e: unknown) => (e instanceof Error ? e.message : "Ocurrió un error inesperado.");
 type Page = "home" | "library" | "settings" | "catalogs" | "runs" | "queue";
 type Commit = (fn: (w: Workspace) => WorkspaceContent, success?: string) => Promise<boolean>;
-type Modal = "space" | "activity" | "import" | "copy" | "rename" | "detail" | null;
+type Modal =
+  "space" | "activity" | "import" | "copy" | "rename" | "detail" | "clear" | "delete" | null;
 const repo = new IndexedDbRepository();
 const rpc =
   typeof BroadcastChannel === "undefined"
@@ -54,6 +59,7 @@ export function App() {
   const [loadError, setLoadError] = useState("");
   const [recovery, setRecovery] = useState<{ snapshot: Workspace; revision: number } | null>(null);
   const [page, setPage] = useState<Page>("home");
+  const [searchRequest, setSearchRequest] = useState(0);
   const [modal, setModal] = useState<Modal>(null);
   const [busy, setBusy] = useState(false);
   const [feedback, setFeedback] = useState("");
@@ -70,6 +76,42 @@ export function App() {
   const [initialContext, setInitialContext] = useState<Context>();
   const space = w ? activeSpace(w) : undefined;
   const planning = space?.settings.capabilities.includes("planning") ?? false;
+
+  const open = useCallback((next: Modal, id = "") => {
+    setError("");
+    setSelected(id);
+    setInitialRun(undefined);
+    setInitialContext(undefined);
+    setModal(next);
+  }, []);
+
+  useEffect(() => {
+    if (!space || modal || busy) return;
+    const shortcuts = (event: KeyboardEvent) => {
+      if (
+        event.defaultPrevented ||
+        event.repeat ||
+        event.isComposing ||
+        document.querySelector("dialog[open]")
+      )
+        return;
+      if ((event.ctrlKey || event.metaKey) && !event.altKey && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        setPage("library");
+        setSearchRequest(n => n + 1);
+      } else if (
+        event.altKey &&
+        !event.ctrlKey &&
+        !event.metaKey &&
+        event.key.toLowerCase() === "n"
+      ) {
+        event.preventDefault();
+        open("activity");
+      }
+    };
+    document.addEventListener("keydown", shortcuts);
+    return () => document.removeEventListener("keydown", shortcuts);
+  }, [space, modal, busy, open]);
 
   async function reload() {
     setRefreshing(true);
@@ -134,13 +176,6 @@ export function App() {
     } finally {
       setBusy(false);
     }
-  }
-  function open(next: Modal, id = "") {
-    setError("");
-    setSelected(id);
-    setInitialRun(undefined);
-    setInitialContext(undefined);
-    setModal(next);
   }
   function close() {
     setError("");
@@ -276,9 +311,32 @@ export function App() {
             <small>5.0.0-alpha.5</small>
           </div>
         </div>
-        <Button variant="quiet" aria-label="Configuración" onClick={() => setPage("settings")}>
-          ⋯
-        </Button>
+        <div className="topbar-actions">
+          <Button
+            variant="quiet"
+            aria-label="Buscar en biblioteca"
+            title="Buscar (Ctrl/⌘ + K)"
+            disabled={!space || busy}
+            onClick={() => {
+              setPage("library");
+              setSearchRequest(n => n + 1);
+            }}
+          >
+            <span aria-hidden="true">⌕</span>
+          </Button>
+          <Button
+            variant="quiet"
+            aria-label={"Agregar " + activityLabel.toLocaleLowerCase("es")}
+            title={"Agregar " + activityLabel + " (Alt+N)"}
+            disabled={!space || busy}
+            onClick={() => open("activity")}
+          >
+            <span aria-hidden="true">+</span>
+          </Button>
+          <Button variant="quiet" aria-label="Configuración" onClick={() => setPage("settings")}>
+            ⋯
+          </Button>
+        </div>
       </header>
       <nav className="nav" aria-label="Navegación principal">
         {nav.map(n => (
@@ -341,9 +399,16 @@ export function App() {
         {page === "settings" ? (
           <>
             <h1>Configuración</h1>
+            <SettingsIndex
+              hasSpace={!!space}
+              planning={planning}
+              goals={!!space?.settings.capabilities.includes("goals")}
+            />
             {space && (
               <section className="panel">
-                <h2>Relaciones y catálogos</h2>
+                <h2 id="settings-catalogs" tabIndex={-1}>
+                  Relaciones y catálogos
+                </h2>
                 <Button variant="primary" onClick={() => setPage("catalogs")}>
                   Administrar catálogos
                 </Button>
@@ -359,7 +424,9 @@ export function App() {
               />
             )}
             <section className="panel">
-              <h2>Espacios</h2>
+              <h2 id="settings-spaces" tabIndex={-1}>
+                Espacios
+              </h2>
               {w.spaces.map(s => (
                 <div className="space-item" key={s.space.id}>
                   <div>
@@ -392,6 +459,26 @@ export function App() {
                     >
                       {s.space.archived ? "Restaurar" : "Archivar"}
                     </Button>
+                    {s.space.archived ? (
+                      <Button
+                        variant="danger"
+                        disabled={busy}
+                        onClick={() => open("delete", s.space.id)}
+                      >
+                        Eliminar espacio
+                      </Button>
+                    ) : s.space.id === w.activeSpaceId ? (
+                      <Button
+                        variant="danger"
+                        disabled={
+                          busy ||
+                          (!s.activities.length && !s.events.length && !s.planning.queue.length)
+                        }
+                        onClick={() => open("clear", s.space.id)}
+                      >
+                        Vaciar espacio
+                      </Button>
+                    ) : null}
                   </div>
                 </div>
               ))}
@@ -415,7 +502,9 @@ export function App() {
             {space && (
               <>
                 <section className="panel">
-                  <h2>Apariencia</h2>
+                  <h2 id="settings-appearance" tabIndex={-1}>
+                    Apariencia
+                  </h2>
                   <Field
                     label="Tema"
                     hint={
@@ -532,7 +621,9 @@ export function App() {
                   />
                 )}
                 <section className="panel">
-                  <h2>Capacidades</h2>
+                  <h2 id="settings-capabilities" tabIndex={-1}>
+                    Capacidades
+                  </h2>
                   <p>
                     Las preferencias se conservan aunque se desactive una capacidad. Las relaciones
                     existentes siguen disponibles en su detalle. La agenda aparece al activar
@@ -564,7 +655,9 @@ export function App() {
               </>
             )}
             <section className="panel">
-              <h2>Datos y respaldo</h2>
+              <h2 id="settings-backup" tabIndex={-1}>
+                Datos y respaldo
+              </h2>
               <p>
                 Los respaldos incluyen los datos privados, si existen. Solamente se admite JSON v6.
               </p>
@@ -600,7 +693,9 @@ export function App() {
               )}
             </section>
             <section className="panel">
-              <h2>Aplicación</h2>
+              <h2 id="settings-app" tabIndex={-1}>
+                Aplicación
+              </h2>
               <p role="status">{updateStatus || "Los datos permanecen en este navegador."}</p>
               <div className="actions">
                 <Button onClick={() => void updates.check()}>Buscar actualización</Button>
@@ -680,11 +775,32 @@ export function App() {
             commit={commit}
             activityLabel={activityLabel}
             collection={collection}
+            searchRequest={searchRequest}
             onCreate={() => open("activity")}
             onOpen={aid => open("detail", aid)}
           />
         )}
       </main>
+      {(modal === "clear" || modal === "delete") && selectedSpace && (
+        <ProtectedSpaceAction
+          key={selectedSpace.space.id + modal + w.revision}
+          space={selectedSpace}
+          action={modal}
+          busy={busy}
+          error={showError}
+          onClose={close}
+          onConfirm={async confirmation => {
+            const success = await commit(
+              x =>
+                modal === "clear"
+                  ? clearSpace(x, selectedSpace.space.id, confirmation)
+                  : deleteArchivedSpace(x, selectedSpace.space.id, confirmation),
+              modal === "clear" ? "Espacio vaciado." : "Espacio eliminado."
+            );
+            if (success) close();
+          }}
+        />
+      )}
       {modal === "space" && (
         <SpaceEditor
           spaces={w.spaces}

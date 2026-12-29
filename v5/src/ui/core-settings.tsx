@@ -12,7 +12,9 @@ export function CoreSettings({ space, commit, busy }: { space: SpaceDocument } &
   const defaults = termsFor({ ...space, settings: { ...space.settings, vocabulary: undefined } });
   return (
     <section className="panel">
-      <h2>Lenguaje del espacio</h2>
+      <h2 id="settings-language" tabIndex={-1}>
+        Lenguaje del espacio
+      </h2>
       <Check
         label="Ocultar actividades privadas por defecto"
         disabled={busy}

@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import type { Activity, Agenda, Execution, PeriodGoal, SpaceDocument } from "../domain/model";
-import { addDays, agendaConflicts, calendar, periodValue } from "../domain/agenda";
+import { beginningOfWeek, addDays, agendaConflicts, calendar, periodValue } from "../domain/agenda";
 import { defaultWeights } from "../domain/planning";
 import { localDay } from "../domain/compatibility";
 import { saveAgenda, saveAgendaPreset, saveSlotProfile } from "../application/agenda";
@@ -336,7 +336,9 @@ export function CalendarView({
   onOpen: (aid: string, rid: string) => void;
   initialDay?: string;
 }) {
-  const [start, setStart] = useState(initialDay ?? localDay()),
+  const [start, setStart] = useState(
+      initialDay ?? beginningOfWeek(localDay(), space.settings.planning?.weekStartsOn)
+    ),
     [priv, setPriv] = useState(false);
   const weeks = space.settings.planning?.scheduleWeeks ?? 1;
   const rows = calendar(space, start, weeks * 7, priv);
@@ -347,7 +349,13 @@ export function CalendarView({
         <Button aria-label="Semana anterior" onClick={() => setStart(addDays(start, -7))}>
           Anterior
         </Button>
-        <Button onClick={() => setStart(localDay())}>Hoy</Button>
+        <Button
+          onClick={() =>
+            setStart(beginningOfWeek(localDay(), space.settings.planning?.weekStartsOn))
+          }
+        >
+          Hoy
+        </Button>
         <Button aria-label="Semana siguiente" onClick={() => setStart(addDays(start, 7))}>
           Siguiente
         </Button>
@@ -406,7 +414,43 @@ export function PlanningSettings({
     [ids, setIds] = useState<string[]>([]);
   return (
     <section className="panel">
-      <h2>Configuración de planificación</h2>
+      <h2 id="settings-planning" tabIndex={-1}>
+        Configuración de planificación
+      </h2>
+      <Field label="Inicio de semana">
+        <select
+          value={p.weekStartsOn ?? 1}
+          disabled={busy}
+          onChange={e =>
+            void commit(w =>
+              savePlanningSettings(w, { weekStartsOn: Number(e.target.value) as 1 | 7 })
+            )
+          }
+        >
+          <option value={1}>Lunes</option>
+          <option value={7}>Domingo</option>
+        </select>
+      </Field>
+      <Field
+        label="Posición al aplazar"
+        hint="Se respeta cualquier puesto fijo; sin hueco posterior se usa el último libre."
+      >
+        <select
+          value={p.deferPosition ?? 2}
+          disabled={busy}
+          onChange={e =>
+            void commit(w => savePlanningSettings(w, { deferPosition: Number(e.target.value) }))
+          }
+        >
+          {[...new Set([1, 2, 3, 5, 10, p.deferPosition ?? 2])]
+            .sort((a, b) => a - b)
+            .map(n => (
+              <option key={n} value={n}>
+                {n}
+              </option>
+            ))}
+        </select>
+      </Field>
       <Field label="Cantidad de sugerencias">
         <select
           value={p.recommendationCount ?? 5}
@@ -586,7 +630,9 @@ export function PeriodGoals({
   const goals = space.settings.periodGoals ?? [];
   return (
     <section className="panel">
-      <h2>Metas por periodo</h2>
+      <h2 id="settings-goals" tabIndex={-1}>
+        Metas por periodo
+      </h2>
       {goals.length ? (
         goals.map(g => (
           <div className="inset" key={g.id}>

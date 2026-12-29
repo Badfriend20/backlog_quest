@@ -787,7 +787,7 @@ export function convertV5(source, plan) {
         preferredSlotProfileId: settings.activeSlotProfileId
           ? id("slot-profile", settings.activeSlotProfileId)
           : undefined,
-        weekStartsOn: settings.weekStartsOn,
+        weekStartsOn: settings.weekStartsOn === 0 ? 7 : settings.weekStartsOn,
         scheduleWeeks: settings.scheduleWeeks,
         recommendationCount: settings.queueDisplayCount,
         deferPosition: settings.deferPosition,

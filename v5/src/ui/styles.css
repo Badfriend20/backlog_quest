@@ -802,3 +802,26 @@ progress {
 .agenda-actions > .button--quiet {
   padding-block: 6px;
 }
+
+/* Global shortcuts and queue manipulation share the same touch target as other buttons. */
+.topbar-actions {
+  display: flex;
+  flex-shrink: 0;
+  gap: 4px;
+}
+.topbar {
+  flex-wrap: wrap;
+}
+.brand strong {
+  overflow-wrap: anywhere;
+}
+.queue-drag {
+  touch-action: none;
+  cursor: grab;
+}
+.queue-drag:active {
+  cursor: grabbing;
+}
+h2[id^="settings-"] {
+  scroll-margin-top: 130px;
+}

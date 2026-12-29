@@ -83,20 +83,20 @@ los prototipos/runtime o feedback revelan alternativa mejor.
 
 ## Resolución y pendientes
 
-| ID  | Resolver en                                          | Decisión pendiente / criterio                                                                                                                                                                              |
-| --- | ---------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Q01 | B1 · resuelta                                        | Resuelta en diseño D17/D18: scope, resultado y crédito; agregados históricos explícitos.                                                                                                                   |
-| Q02 | B1 · resuelta                                        | Resuelta en D18/D19: estados independientes, prioridad ordinal, orden/pin.                                                                                                                                 |
-| Q03 | B1 · resuelta                                        | Resuelta en D20: identidades, políticas y cuatro resultados de compatibilidad.                                                                                                                             |
-| Q04 | B1 · resuelta                                        | Resuelta en D21: segmentos, snapshots, sesiones y corrección deliberada.                                                                                                                                   |
-| Q05 | B1 · resuelta                                        | Resuelta en D22: semántica de identidad, transferencia, retiro y transacción.                                                                                                                              |
-| Q06 | B1 · resuelta                                        | Resuelta en D16/D17/D23/D24: contrato, espacio, ID, portabilidad e integridad.                                                                                                                             |
-| Q07 | B2 resuelta en diseño / B3–B6 implementación y corte | 12 extensiones clasificadas en USER_FLOWS §5; B6 confirma diferimientos con Alberto. Portabilidad selectiva y datos no se pierden por diferir UI.                                                          |
-| Q08 | B2 resuelta en diseño                                | D25–D30; UX-01–07, sistema visual y prototipo; layout/aceptación pendiente según D32.                                                                                                                      |
-| Q09 | B3                                                   | Elegir tecnologías de persistencia (incl. transacción, concurrencia de pestañas, cuota y backup), store, estructura modular, pipeline de validación y vía de revisión previa compatible con Pages y móvil. |
-| Q10 | B5 · resuelta                                        | Fórmula, pesos y explicación de ranking, deuda y diversidad; usando pruebas de uso real, preferencias y reglas de bloqueo, sin copiar números actuales por contrato.                                       |
-| Q11 | B6 · resuelta para el respaldo vigente               | Identidades físicas, prioridades, no retiro y restricciones por entorno confirmados por Alberto; conversión y auditoría privadas. Revalidar si se cambia el respaldo.                                      |
-| Q12 | B6                                                   | Corte de claves y recuperación previa, estrategia de rollback, validación del último JSON convertido, revisión móvil y aceptación de diferencias antes de publicar.                                        |
+| ID  | Resolver en                                                        | Decisión pendiente / criterio                                                                                                                                                                              |
+| --- | ------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Q01 | B1 · resuelta                                                      | Resuelta en diseño D17/D18: scope, resultado y crédito; agregados históricos explícitos.                                                                                                                   |
+| Q02 | B1 · resuelta                                                      | Resuelta en D18/D19: estados independientes, prioridad ordinal, orden/pin.                                                                                                                                 |
+| Q03 | B1 · resuelta                                                      | Resuelta en D20: identidades, políticas y cuatro resultados de compatibilidad.                                                                                                                             |
+| Q04 | B1 · resuelta                                                      | Resuelta en D21: segmentos, snapshots, sesiones y corrección deliberada.                                                                                                                                   |
+| Q05 | B1 · resuelta                                                      | Resuelta en D22: semántica de identidad, transferencia, retiro y transacción.                                                                                                                              |
+| Q06 | B1 · resuelta                                                      | Resuelta en D16/D17/D23/D24: contrato, espacio, ID, portabilidad e integridad.                                                                                                                             |
+| Q07 | Alcance de diferimiento confirmado en B6; núcleo en reconciliación | 12 extensiones clasificadas en USER_FLOWS §5; B6 confirma diferimientos con Alberto. Portabilidad selectiva y datos no se pierden por diferir UI.                                                          |
+| Q08 | B2 resuelta en diseño                                              | D25–D30; UX-01–07, sistema visual y prototipo; layout/aceptación pendiente según D32.                                                                                                                      |
+| Q09 | B3                                                                 | Elegir tecnologías de persistencia (incl. transacción, concurrencia de pestañas, cuota y backup), store, estructura modular, pipeline de validación y vía de revisión previa compatible con Pages y móvil. |
+| Q10 | B5 · resuelta                                                      | Fórmula, pesos y explicación de ranking, deuda y diversidad; usando pruebas de uso real, preferencias y reglas de bloqueo, sin copiar números actuales por contrato.                                       |
+| Q11 | B6 · resuelta para el respaldo vigente                             | Identidades físicas, prioridades, no retiro y restricciones por entorno confirmados por Alberto; conversión y auditoría privadas. Revalidar si se cambia el respaldo.                                      |
+| Q12 | B6                                                                 | Corte de claves y recuperación previa, estrategia de rollback, validación del último JSON convertido, revisión móvil y aceptación de diferencias antes de publicar.                                        |
 
 Q01–Q06 están resueltas a nivel de especificación, no de implementación. Q07–Q08 resueltas a nivel de diseño con alcance y límites explícitos;
 implementación y aceptación pendientes. Q09 resuelta a nivel de arquitectura B3; Q10 resuelta y validada en B5; Q11–Q12 entonces pendientes (Q11 resuelta en checkpoint B6 para respaldo vigente). Q11 depende de datos finales y no bloquea
@@ -175,5 +175,12 @@ aceptación física.
   software/entorno confirmadas por el usuario. Plan privado confirmado y persistido
   dentro de la auditoría; no publicar ese mapeo en Git. Se prueba compatibilidad
   futura sin alterar hechos históricos.
-- Q07/Q12 no se consideran cerradas; se mantienen extensiones y prueba/corte
-  acordados para revisión de B6.01–06. Véase B6_CONVERSION y PROGRESS.
+- Q07: confirmación explícita de Alberto (28-12-2026) de aplazar solo simulador,
+  temporizador, gráficas/CSV/ICS, gestión avanzada de temas y portabilidad parcial.
+  Preservar datos, presets, pesos, agenda y respaldos completos. Las partes básicas
+  y demás funcionalidades de corte siguen en alcance; no se cierra B6.01 por esta
+  decisión. Q12 queda abierta para prueba/corte. Véase B6_CONVERSION y PROGRESS.
+- F41/F45/F50: los movimientos son absolutos y respetan pines. Aplazar cambia
+  expectativa y posición configurada de futuro, pero no ejecución, créditos ni historia.
+  F53/F63: vaciado del activo conserva catálogos y ajustes; eliminación solo de
+  archivados no activos, con respaldo y confirmación explícita.
