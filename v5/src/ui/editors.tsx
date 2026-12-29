@@ -64,13 +64,15 @@ export function SpaceEditor({
     name: string,
     p: Profile,
     c: Capability[],
-    reuse?: SpaceDocument["catalogs"]
+    reuse?: SpaceDocument["catalogs"],
+    settings?: SpaceDocument["settings"]
   ) => Promise<void>;
 }) {
   const [name, setName] = useState("");
   const [profile, setProfile] = useState<Profile>("generic");
   const [caps, setCaps] = useState<Capability[]>([]);
   const [reuse, setReuse] = useState("");
+  const [reuseSettings, setReuseSettings] = useState(false);
   return (
     <Dialog
       title="Crear espacio"
@@ -87,7 +89,14 @@ export function SpaceEditor({
         id="space-editor"
         onSubmit={e => {
           e.preventDefault();
-          void onSave(name, profile, caps, spaces.find(s => s.space.id === reuse)?.catalogs);
+          const origin = spaces.find(s => s.space.id === reuse);
+          void onSave(
+            name,
+            profile,
+            caps,
+            origin?.catalogs,
+            reuseSettings ? origin?.settings : undefined
+          );
         }}
       >
         <Field label="Nombre">
@@ -137,6 +146,17 @@ export function SpaceEditor({
             </select>
           </Field>
         )}
+        {reuse && (
+          <label className="check">
+            <input
+              type="checkbox"
+              checked={reuseSettings}
+              onChange={e => setReuseSettings(e.target.checked)}
+            />
+            Reusar también preferencias, vistas y plantillas (sin historial; prevalecen el perfil y
+            capacidades elegidos)
+          </label>
+        )}
         {error}
       </form>
     </Dialog>
@@ -150,10 +170,15 @@ export function CopyEditor({
   onSave,
 }: EditorProps & {
   source: SpaceDocument;
-  onSave: (name: string, mode: "catalogs" | "complete") => Promise<void>;
+  onSave: (
+    name: string,
+    mode: "catalogs" | "configuration" | "withoutHistory" | "complete"
+  ) => Promise<void>;
 }) {
   const [name, setName] = useState(source.space.name + " (copia)");
-  const [mode, setMode] = useState<"catalogs" | "complete">("catalogs");
+  const [mode, setMode] = useState<"catalogs" | "configuration" | "withoutHistory" | "complete">(
+    "catalogs"
+  );
   return (
     <Dialog
       title="Duplicar espacio"
@@ -179,10 +204,26 @@ export function CopyEditor({
         <Field label="Contenido">
           <select value={mode} onChange={e => setMode(e.target.value as typeof mode)}>
             <option value="catalogs">Solo catálogos</option>
+            <option value="configuration">Catálogos y configuración</option>
+            <option value="withoutHistory">Biblioteca, Lista y configuración sin historial</option>
             <option value="complete">Todo, incluido historial y datos privados</option>
           </select>
         </Field>
         <p>Se creará un espacio independiente con IDs nuevos. El original no cambiará.</p>
+        <p>
+          {mode === "catalogs" || mode === "configuration"
+            ? "0 actividades; "
+            : source.activities.length + " actividades; "}
+          {mode === "complete"
+            ? source.activities.reduce((n, a) => n + a.executions.length, 0) +
+              " ejecuciones y " +
+              source.activities.reduce((n, a) => n + a.sessions.length, 0) +
+              " sesiones; incluye datos privados."
+            : "0 ejecuciones y sesiones. "}
+          {mode === "withoutHistory"
+            ? "Incluye datos privados de biblioteca, intenciones y asignaciones, no créditos, sesiones ni progreso."
+            : ""}
+        </p>
         {error}
       </form>
     </Dialog>

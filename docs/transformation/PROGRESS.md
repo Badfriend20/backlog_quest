@@ -1,12 +1,12 @@
 # Seguimiento vivo · Backlog Quest 5.0
 
-**Última actualización:** 28-12-2026 (zona America/Mexico_City).
+**Última actualización:** 29-12-2026 (zona America/Mexico_City).
 **Rama autoritativa para continuar:** `transformation/v5`.
 **Base funcional estable:** 4.0.6, `e9a49e9c44f000a3aa6c3e86f45f2f70adac89cb`.
 **Versión objetivo:** app 5.0, contrato v6 en runtime aislado 5.0.0-alpha.5.
-**Estado actual:** B0–B2 cerrados en diseño; B3 cerrado a su alcance técnico; B4 cerrado a su alcance técnico; B5 cerrado a su alcance técnico; B6 en progreso (checkpoint parcial).
+**Estado actual:** B0–B2 cerrados en diseño; B3 cerrado a su alcance técnico; B4 cerrado a su alcance técnico; B5 cerrado a su alcance técnico; B6 en progreso (B6.01–03 cerradas técnicamente).
 Gates reales B2/B3/B4/B5 en CI aprobados y capturas revisadas; aceptación física en B6.
-39 de 43 tareas cerradas en sus respectivos alcances (91%); B5.01–06 y B6.02–03 cerradas técnicamente. B6.01 en progreso; B6.04–06 pendientes.
+40 de 43 tareas cerradas en sus respectivos alcances (93%); B5.01–06 y B6.01–03 cerradas técnicamente. B6.04–06 pendientes.
 Runtime nuevo en v5/, independiente de src y dist; main sigue sirviendo 4.0.6.
 
 ## Resumen por fase
@@ -245,8 +245,7 @@ de identidad física o compatibilidades ambiguas.
   diferidos. F04, F41, F45, F48, F50 (parte de preferencias), F53/F63 y F58
   avanzan con búsqueda/alta global, orden manual y arrastre, semana/aplazamiento,
   operaciones de espacio protegidas e índice de configuración. Domingo legacy
-  0 remapeado a ISO 7 en conversor. Ver matriz actualizada. No cerrada:
-  diferencias restantes por reconciliar; no se altera el respaldo vigente.
+  0 remapeado a ISO 7 en conversor. Ver matriz actualizada. Checkpoint histórico previo al cierre; no se altera el respaldo vigente.
 - Evidencia del segundo checkpoint B6.01: 110 pruebas de runtime y 5 de conversión,
   lint/tipos/arquitectura/build; `scripts/v5-b6-browser.mjs` local aprobado en
   Chromium 384×854 (puntero táctil CDP) y 1280×854 (ratón), con teclado, búsqueda
@@ -280,10 +279,21 @@ de identidad física o compatibilidades ambiguas.
   kB gzip), aviso de Vite ya existente. CI [52442565417](https://github.com/Badfriend20/backlog_quest/actions/runs/52442565417) aprobada sobre primer checkpoint 3e16f53 (regresión B2–B5 y 5 pruebas de conversión); revisión integral B6.04 aún pendiente.
 - B6.04–06: pendientes. AC-27 evidencia técnica de conversión aprobada, no
   aceptación física/corte; AC-28 pendiente. No se publica ni cambia main.
-- Próxima tarea exacta: B6.01, continuar reconciliación de capacidades de corte
-  (historial, relaciones/alta contextual, preservación de filtros y otras filas abiertas de la matriz); después B6.04 (gate integral), B6.05 (rollback y estrategia
-  de prueba), B6.06 solo tras aprobación del corte. Si cambia el respaldo, repetir
-  B6.02/03 con el plan privado revisado. Consultar [B6_CONVERSION.md](B6_CONVERSION.md).
+- **B6.01 cerrada técnicamente (29-12-2026)**: matriz por F01–F68 y evidencia
+  en [B6_RECONCILIATION.md](B6_RECONCILIATION.md). Se implementaron los núcleos
+  restantes; solo los diferimientos Q07 confirmados, F67/F68 fuera según D02/D24.
+  118/118 pruebas runtime + 5/5 conversión, lint/tipos/arquitectura/build/PWA;
+  regresión B6 y conciliación nueva 384/1280 local aprobadas. Historial por hechos
+  y recursos físicos, relaciones atómicas, corrección de ejecución, plantillas,
+  portadas, navegación, carga estimada, configuración reutilizable, privacidad y
+  recuperación. La revisión integral de AC y física sigue sin aprobarse.
+  JS inicial 490,32 kB/142,07 gzip, precache 572,32 KiB: por encima del
+  presupuesto crudo/shell; optimizar y medir en B6.04. No hay datos privados en CI.
+- Próxima tarea exacta: **B6.04**, gate integral AC de corte, accesibilidad,
+  rendimiento, regresión móvil/escritorio y revisión de evidencia/capturas; Q12
+  estrategia de preview/corte y aceptación física. B6.05 prepara rollback;
+  B6.06 solo tras aprobación del corte. Si cambia el respaldo, repetir
+  B6.02/03 con el plan privado revisado. No empezar B6.05 o publicar sin acuerdo.
 
 ## Riesgos y pendientes transversales
 

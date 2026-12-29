@@ -191,8 +191,8 @@ round-trip por comandos v6, reconciliación por actividad. Salida y auditoría
 privadas guardadas; original intacto. Cero excepciones pendientes y asignaciones
 fijas compatibles. AC-27 tiene evidencia técnica de datos y recarga: Chromium
 local 384×854 importación por UI, persistencia real IndexedDB, reload y exportación
-JSON idéntica; datos privados fuera de Git/CI. Queda revisión de diferencias
-del producto B6.01 y gate integral/accesibilidad/aceptación física B6.04.
+JSON idéntica; datos privados fuera de Git/CI. Revisión de diferencias del producto B6.01 cerrada técnicamente; quedan gate integral,
+accesibilidad y aceptación física B6.04.
 AC-28 pendiente: no hay publicación ni prueba física entre releases/rollback.
 
 ### Checkpoint intermedio B6.01
@@ -202,3 +202,12 @@ F04/F41/F45/F48/F50/F53/F58/F63: cambios y límites registrados en
 384/1280 aprobadas localmente, no se modifican los estados finales de AC-27/28
 ni se sustituye B6.04 por el checkpoint. Solo las extensiones avanzadas
 especificadas allí quedan diferidas por confirmación de Alberto.
+
+### Cierre técnico B6.01
+
+[B6_RECONCILIATION.md](B6_RECONCILIATION.md): F01–F68, 118 pruebas del runtime
+
+- 5 conversión, dos regresiones específicas 384/1280 en Chromium. No cambia la
+  aceptación física ni AC-27/28 a aprobados finales; el siguiente gate es B6.04.
+  La primera carga JS aún excede el presupuesto provisional sin compresión,
+  y se verificará el rendimiento junto al resto de AC en B6.04.

@@ -23,6 +23,62 @@ export function CoreSettings({ space, commit, busy }: { space: SpaceDocument } &
           void commit(w => editSettings(w, { hidePrivateByDefault }))
         }
       />
+      <Check
+        label="Mostrar ayudas emergentes de controles"
+        disabled={busy}
+        checked={space.settings.showTooltips !== false}
+        onChange={showTooltips => void commit(w => editSettings(w, { showTooltips }))}
+      />
+      <small>
+        Las etiquetas accesibles y las confirmaciones obligatorias se mantienen aunque desactives
+        las ayudas.
+      </small>
+      <details>
+        <summary>Módulos de Inicio</summary>
+        {(["metrics", "missions", "today", "rotation", "resources", "log"] as const).map(k => (
+          <Check
+            key={k}
+            label={
+              {
+                metrics: "Métricas",
+                missions: "Continuar",
+                today: "Hoy",
+                rotation: "Próximos",
+                resources: "Rotación de recursos",
+                log: "Registro de eventos",
+              }[k]
+            }
+            checked={(
+              space.settings.dashboardModules ?? [
+                "metrics",
+                "missions",
+                "today",
+                "rotation",
+                "resources",
+                "log",
+              ]
+            ).includes(k)}
+            disabled={busy}
+            onChange={v => {
+              const modules = space.settings.dashboardModules ?? [
+                "metrics",
+                "missions",
+                "today",
+                "rotation",
+                "resources",
+                "log",
+              ];
+              void commit(w =>
+                editSettings(w, {
+                  dashboardModules: v
+                    ? [...modules.filter(x => x !== k), k]
+                    : modules.filter(x => x !== k),
+                })
+              );
+            }}
+          />
+        ))}
+      </details>
       <details>
         <summary>Personalizar términos</summary>
         <form

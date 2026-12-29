@@ -13,3 +13,21 @@ export async function readJsonFile(file: File) {
     throw new Error("El archivo supera 25 MB. Divide el respaldo por espacios.");
   return file.text();
 }
+
+export async function readCoverFile(file: File): Promise<string> {
+  if (
+    !["image/png", "image/jpeg", "image/webp", "image/gif"].includes(file.type) ||
+    file.size > 1024 * 1024 ||
+    file.size === 0
+  )
+    throw new Error("Elige una imagen PNG, JPEG, WebP o GIF de hasta 1 MiB.");
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () =>
+      typeof reader.result === "string"
+        ? resolve(reader.result)
+        : reject(Error("No se pudo leer la imagen."));
+    reader.onerror = () => reject(Error("No se pudo leer la imagen."));
+    reader.readAsDataURL(file);
+  });
+}

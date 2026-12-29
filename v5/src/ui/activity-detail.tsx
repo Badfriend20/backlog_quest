@@ -1,4 +1,5 @@
 import { termsFor, lower, runStatus } from "./labels";
+import { coverSource } from "./cover-field";
 import { useState } from "react";
 import type {
   Activity,
@@ -15,10 +16,14 @@ import {
   archiveActivities,
   changeRunContext,
   closeRun,
+  correctRunDetails,
   createRun,
   deleteAccess,
   deleteActivity,
   deletePart,
+  movePart,
+  removeExecution,
+  activityCopySummary,
   duplicateActivities,
   editActivity,
   pauseRun,
@@ -59,6 +64,7 @@ import {
   RunCard,
   RunContextEditor,
   RunProgressEditor,
+  RunDetailsEditor,
   SessionEditor,
 } from "./run-editors";
 type Screen =
@@ -71,6 +77,7 @@ type Screen =
   | "context"
   | "result"
   | "progress"
+  | "runDetails"
   | "session"
   | "field"
   | "extra"
@@ -85,12 +92,16 @@ export function ActivityDetail({
   onClose,
   initialRun,
   initialContext,
+  feedback,
+  onUndo,
 }: {
   space: SpaceDocument;
   activity: Activity;
   onClose: () => void;
   initialRun?: string;
   initialContext?: Context;
+  feedback?: string;
+  onUndo?: () => Promise<void>;
 } & StageProps) {
   const [screen, setScreen] = useState<Screen>(
       initialRun ? "run" : initialContext ? "newRun" : "summary"
@@ -101,6 +112,7 @@ export function ActivityDetail({
     [session, setSession] = useState<Session>(),
     [field, setField] = useState<CustomField>(),
     [goal, setGoal] = useState(""),
+    [goalEdit, setGoalEdit] = useState<{ id: string; title: string }>(),
     [presetAccess, setPresetAccess] = useState<Access>(),
     [presetName, setPresetName] = useState("");
   const v = termsFor(space);
@@ -146,6 +158,7 @@ export function ActivityDetail({
     context: `Contexto · ${v.execution}`,
     result: "Resultado",
     progress: `Progreso · ${v.execution}`,
+    runDetails: `Datos · ${v.execution}`,
     session: "Sesión real",
     field: "Campo personalizado",
     extra: "Objetivos y campos",
@@ -153,12 +166,16 @@ export function ActivityDetail({
     agenda: "Agenda",
   }[screen];
   const runScreen =
-    screen === "context" || screen === "result" || screen === "progress" || screen === "agenda";
-  const back = () => setScreen(runScreen ? "run" : "summary");
+    screen === "context" ||
+    screen === "result" ||
+    screen === "progress" ||
+    screen === "runDetails" ||
+    screen === "agenda";
+  const back = () => setScreen(runScreen ? "run" : screen === "field" ? "extra" : "summary");
   const deleteConfirm = async () => {
     if (
       window.confirm(
-        `¿Eliminar "${a.title}" junto con ${a.executions.length} ejecuciones, ${a.sessions.length} sesiones y sus vínculos? Se puede recuperar la revisión anterior.`
+        `¿Eliminar "${a.title}" junto con ${a.executions.length} ejecuciones, ${a.sessions.length} sesiones y sus vínculos? Se quitarán sus eventos, la intención en Lista y ${space.activities.filter(x => x.dependencyIds?.includes(a.id)).length} dependencias entrantes. Los puestos restantes se compactan. Se puede recuperar la revisión anterior.`
       )
     ) {
       if (await commit(w => deleteActivity(w, a.id, true), "Registro eliminado.")) onClose();
@@ -170,6 +187,11 @@ export function ActivityDetail({
       busy={busy}
       dirty={!["summary", "run", "extra"].includes(screen)}
       onClose={onClose}
+      onBack={() => {
+        if (screen === "summary") return false;
+        back();
+        return true;
+      }}
     >
       {screen !== "summary" && (
         <Button
@@ -186,10 +208,20 @@ export function ActivityDetail({
         </Button>
       )}
       {error}
+      {feedback && (
+        <div role="status" className="feedback">
+          <span>{feedback}</span>
+          {onUndo && (
+            <Button disabled={busy} onClick={() => void onUndo()}>
+              Deshacer último cambio
+            </Button>
+          )}
+        </div>
+      )}
       {screen === "summary" && (
         <>
           <div className="detail-hero">
-            {a.cover && /^https?:\/\//i.test(a.cover) && (
+            {coverSource(a.cover) && (
               <img
                 src={a.cover}
                 alt=""
@@ -348,7 +380,7 @@ export function ActivityDetail({
                 <h2>{v.parts}</h2>
                 <Button onClick={() => openPart()}>+ {v.part}</Button>
               </div>
-              {a.parts.map(p => (
+              {a.parts.map((p, i) => (
                 <div className="inset" key={p.id}>
                   <strong>{p.title}</strong>
                   <small>
@@ -357,6 +389,24 @@ export function ActivityDetail({
                   </small>
                   <div className="actions">
                     <Button onClick={() => openPart(p)}>Editar</Button>
+                    <Button
+                      aria-label={"Subir " + p.title}
+                      disabled={busy || i === 0}
+                      onClick={() =>
+                        void save(w => movePart(w, a.id, p.id, -1), "Orden de partes guardado.")
+                      }
+                    >
+                      ↑
+                    </Button>
+                    <Button
+                      aria-label={"Bajar " + p.title}
+                      disabled={busy || i === a.parts.length - 1}
+                      onClick={() =>
+                        void save(w => movePart(w, a.id, p.id, 1), "Orden de partes guardado.")
+                      }
+                    >
+                      ↓
+                    </Button>
                     <Button
                       onClick={() =>
                         void save(
@@ -445,9 +495,10 @@ export function ActivityDetail({
               </Button>
               <Button
                 disabled={busy}
-                onClick={() =>
-                  void save(w => duplicateActivities(w, [a.id]), "Copia creada sin historial.")
-                }
+                onClick={() => {
+                  if (window.confirm(activityCopySummary([a])))
+                    void save(w => duplicateActivities(w, [a.id]), "Copia creada sin historial.");
+                }}
               >
                 Duplicar sin historial
               </Button>
@@ -548,8 +599,8 @@ export function ActivityDetail({
           activity={a}
           initialContext={initialContext}
           busy={busy}
-          onSave={(d, mode, past) =>
-            void save(w => createRun(w, a.id, d, mode, past), "Registro guardado.")
+          onSave={(d, mode, past, additions) =>
+            void save(w => createRun(w, a.id, d, mode, past, additions), "Registro guardado.")
           }
         />
       )}
@@ -620,6 +671,12 @@ export function ActivityDetail({
               </Button>
             </>
           )}
+          {run.state === "active" && !canUse(eligibility(space, a, run.context, run.scope)) && (
+            <p role="status">
+              {eligibility(space, a, run.context, run.scope).reason}. Corrige el contexto si
+              corresponde.
+            </p>
+          )}
           {run.state === "active" && (
             <Button
               onClick={() =>
@@ -632,6 +689,7 @@ export function ActivityDetail({
           <Button onClick={() => setScreen("context")}>
             {run.state === "closed" ? "Corregir contexto" : "Cambiar o corregir contexto"}
           </Button>
+          <Button onClick={() => setScreen("runDetails")}>Editar datos de ejecución</Button>
           <Button onClick={() => setScreen("progress")}>Editar progreso y notas</Button>
           {run.state !== "closed" &&
             ((caps.includes("planning") && caps.includes("agenda")) || run.agenda) && (
@@ -653,6 +711,24 @@ export function ActivityDetail({
               }}
             >
               Quitar plan
+            </Button>
+          )}
+          {run.state === "closed" && (
+            <Button
+              variant="danger"
+              disabled={busy}
+              onClick={() => {
+                if (
+                  window.confirm(
+                    "¿Eliminar este hecho y su crédito? Se conservarán " +
+                      a.sessions.filter(x => x.executionId === run.id).length +
+                      " sesiones reales, desvinculadas; se eliminarán los eventos de la ejecución."
+                  )
+                )
+                  void save(w => removeExecution(w, a.id, run.id, true), "Ejecución eliminada.");
+              }}
+            >
+              Eliminar ejecución cerrada
             </Button>
           )}
           {run.previousContexts.length > 0 && (
@@ -684,10 +760,25 @@ export function ActivityDetail({
           space={space}
           activity={a}
           run={run}
-          onSave={(c, m, b, d) =>
+          onSave={(c, m, b, d, additions) =>
             void save(
-              w => changeRunContext(w, a.id, run.id, c, m, b, d),
+              w => changeRunContext(w, a.id, run.id, c, m, b, d, additions),
               "Contexto actualizado.",
+              "run"
+            )
+          }
+        />
+      )}
+      {screen === "runDetails" && run && (
+        <RunDetailsEditor
+          space={space}
+          activity={a}
+          run={run}
+          busy={busy}
+          onSave={v =>
+            void save(
+              w => correctRunDetails(w, a.id, run.id, v),
+              "Datos de ejecución guardados.",
               "run"
             )
           }
@@ -745,6 +836,34 @@ export function ActivityDetail({
                       )
                     }
                   />
+                  <Button disabled={busy} onClick={() => setGoalEdit({ id: x.id, title: x.title })}>
+                    Editar objetivo
+                  </Button>
+                  {goalEdit?.id === x.id && (
+                    <div className="fields">
+                      <Field label="Título del objetivo">
+                        <input
+                          value={goalEdit.title}
+                          onChange={e => setGoalEdit({ ...goalEdit, title: e.target.value })}
+                        />
+                      </Field>
+                      <Button
+                        disabled={busy || !goalEdit.title.trim()}
+                        onClick={async () => {
+                          if (
+                            await commit(
+                              w => saveGoal(w, a.id, { ...x, title: goalEdit.title }, x.id),
+                              "Objetivo actualizado."
+                            )
+                          )
+                            setGoalEdit(undefined);
+                        }}
+                      >
+                        Guardar objetivo
+                      </Button>
+                      <Button onClick={() => setGoalEdit(undefined)}>Cancelar edición</Button>
+                    </div>
+                  )}
                   <Button
                     variant="danger"
                     onClick={() =>

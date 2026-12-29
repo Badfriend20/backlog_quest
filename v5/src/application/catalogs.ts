@@ -138,11 +138,14 @@ function references(s: SpaceDocument, key: CatalogKey, source: string): Referenc
       arr(r, "environmentIds", "structural", r.name + " · inventario");
   for (const p of s.catalogs.platforms) policy(p.compatibility, p.name + " · regla de plataforma");
   for (const a of s.activities) {
-    for (const x of a.accesses) access(x, a.title + " · acceso " + (x.label ?? x.id));
+    const hidden = a.private && s.settings.hidePrivateByDefault !== false;
+    const title = hidden ? "Actividad privada" : a.title;
+    for (const x of a.accesses)
+      access(x, title + " · acceso" + (hidden ? "" : " " + (x.label ?? x.id)));
     for (const x of a.executions) {
       const category =
         x.state === "closed" ? "historical" : x.state === "planned" ? "future" : "open";
-      const label = a.title + " · " + x.state + " " + (x.label ?? x.id);
+      const label = title + " · " + x.state + (hidden ? "" : " " + (x.label ?? x.id));
       ctx(x.context, category, label, a.id);
       agenda(x.agenda, x.state === "closed" ? "historical" : "future", label);
       snapshot(x.snapshot, label);
@@ -152,12 +155,16 @@ function references(s: SpaceDocument, key: CatalogKey, source: string): Referenc
       }
     }
     for (const x of a.sessions) {
-      if (x.context) ctx(x.context, "historical", a.title + " · sesión", a.id);
-      snapshot(x.snapshot, a.title + " · sesión");
+      if (x.context) ctx(x.context, "historical", title + " · sesión", a.id);
+      snapshot(x.snapshot, title + " · sesión");
     }
   }
   for (const q of s.planning.queue) {
-    const title = s.activities.find(a => a.id === q.activityId)?.title ?? q.activityId;
+    const a = s.activities.find(a => a.id === q.activityId);
+    const title =
+      a?.private && s.settings.hidePrivateByDefault !== false
+        ? "Actividad privada"
+        : (a?.title ?? "Actividad");
     if (q.assignment?.context)
       ctx(q.assignment.context, "future", title + " · asignación", q.activityId);
     if (key === "slots") prop(q, "preferredSlotId", "future", title + " · franja preferida");

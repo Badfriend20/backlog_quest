@@ -1,4 +1,4 @@
-import type { Agenda, Execution, PeriodGoal, SpaceDocument } from "./model";
+import type { Agenda, Duration, Execution, PeriodGoal, SpaceDocument } from "./model";
 import { localDay } from "./compatibility";
 export const addDays = (day: string, n: number) =>
   new Date(Date.parse(day) + n * 86400000).toISOString().slice(0, 10);
@@ -75,6 +75,19 @@ export function calendar(s: SpaceDocument, start = localDay(), days = 7, include
         ),
     };
   });
+}
+export function estimateTotals(items: { estimate?: Duration }[]) {
+  return items.reduce(
+    (acc, item) => {
+      if (item.estimate) {
+        acc.min += item.estimate.minMinutes;
+        acc.max += item.estimate.maxMinutes;
+        acc.estimated++;
+      } else acc.unknown++;
+      return acc;
+    },
+    { min: 0, max: 0, estimated: 0, unknown: 0 }
+  );
 }
 export function assertAgendaAvailable(s: SpaceDocument, run: Execution) {
   if (!run.agenda) return;

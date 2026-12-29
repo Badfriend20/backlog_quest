@@ -1,4 +1,4 @@
-# B6 · Reconciliación y conversión puntual (B6.02–03 cerradas técnicamente)
+# B6 · Reconciliación y conversión puntual (B6.01–03 cerradas técnicamente)
 
 La rama de transformación sigue aislada; no se promociona a main ni se modifica el
 almacenamiento v4. La conversión se ejecuta contra una copia privada fuera del repo.
@@ -66,16 +66,15 @@ preferencias, reflujo horizontal al 200%, backup previo, confirmación y recarga
 IndexedDB con fixture sintético; cero errores de página. La prueba queda en CI
 sin datos privados. No equivale a gate integral B6.04 o aceptación física.
 
-**Estado de B6.01:** sigue abierto. La matriz inicial F01–F68 se actualiza; falta
-reconciliar con evidencia por acción las diferencias restantes, especialmente
-F05 navegación/filtros, F12/F14/F19 operaciones y protección a nivel actividad,
-F15–17 presets/vistas/checklists, F20–29 relaciones/creación contextual, F32–39
-transiciones/historial y uso real, F47/F49/F50 carga estimada/presets, F52
-reutilización de configuración sin historia, F57 presentación, F66 feedback y
-deshacer. No tratar una preferencia serializada como feature implementada ni
-considerar que las extensiones diferidas autorizan perder datos. F67–68 siguen fuera
-por decisión preventiva. La validación integral, accesibilidad y revisión física
-son B6.04; no sustituirlas por este checkpoint local.
+**Cierre técnico B6.01 (29-12-2026):** matriz individual de las 68 capacidades,
+decisiones, evidencia y límites en [B6_RECONCILIATION.md](B6_RECONCILIATION.md).
+Se concluyen las diferencias abiertas de núcleo: navegación/filtros, acciones
+de actividad y ejecución, presets/checklists, imágenes, relaciones inline,
+historial y uso real, agenda estimada, reutilización de configuración, privacidad
+y recuperación. Q07 conserva únicamente los diferimientos acordados. Validación
+local 118 + 5 pruebas y ambas regresiones B6.01 (384/1280). No sustituye B6.04,
+aceptación física, comparación integral ni estrategia de rollback. No se modificó
+el JSON privado ya convertido.
 
 ## B6.02: herramienta puntual (cerrada)
 
@@ -199,8 +198,8 @@ ni prueba de actualización entre releases.
 
 ## Siguiente paso
 
-B6.01: terminar revisión de capacidades de corte y acordar diferencias. B6.02 y
-B6.03 cerradas técnicamente para el respaldo vigente; si se modifica, repetir la
+B6.04: validación integral de AC, regresión en navegador, accesibilidad y rendimiento.
+B6.01–03 cerradas técnicamente para el respaldo vigente; si se modifica, repetir la
 conversión con el plan privado confirmado y validar diferencias. B6.04–06:
 validación integral, estrategia de aceptación/rollback y publicación acordada;
 mantener main estable. No repetir B0–B5.

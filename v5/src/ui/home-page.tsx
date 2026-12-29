@@ -195,6 +195,11 @@ export function HomePage({
                 <div key={e.id} className="inset">
                   <small>{e.at ?? "Sin fecha"}</small>
                   <p>{e.description}</p>
+                  {e.activityId && visible.some(a => a.id === e.activityId) && (
+                    <Button onClick={() => onOpen(e.activityId!)}>
+                      {visible.find(a => a.id === e.activityId)!.title}
+                    </Button>
+                  )}
                 </div>
               ))}
           </section>

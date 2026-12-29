@@ -97,3 +97,16 @@ física siguen en B6.
   foco. Chromium no disponible localmente; aceptación física, teclado virtual,
   todos los temas y actualización entre releases permanecen B6. No declarar AC
   transversales aprobados para toda la app, revalidar al introducir nuevos flujos.
+
+## B6.01 · reconciliación del núcleo
+
+Las limitaciones históricas B3 listadas arriba no describen el runtime actual.
+Detalle, catálogos, plantillas y ejemplos pasan a chunks lazy precacheados;
+bundle inicial 490,32 kB (142,07 kB gzip), precache 572,32 KiB, todavía mayor
+que el presupuesto provisional raw/shell. B6.04 mide y optimiza. Historial es
+read model por snapshots y sesiones, no otro almacén; preferencias de navegación
+son volátiles por espacio. Additions del borrador de ejecución se validan y
+persisten con ésta en un commit único. Copia de espacio por modos: catálogos,
+catálogos/configuración, biblioteca/Lista sin historia, completo, con IDs nuevos y
+referencias coherentes. No hay cambio de esquema ni migración del respaldo ya
+convertido. Véase [B6_RECONCILIATION.md](B6_RECONCILIATION.md).

@@ -18,16 +18,20 @@ export type StageProps = { commit: Commit; busy: boolean; error: ReactNode };
 export const priorityKeys = Object.keys(priorities) as Priority[];
 export const priorityName = (s: SpaceDocument, p: Priority) =>
   s.settings.priorityDisplay?.[p]?.label ?? priorities[p];
-export const accessName = (s: SpaceDocument, a: Access) =>
-  a.label ||
-  [
-    s.catalogs.platforms.find(p => p.id === a.platformId)?.name,
-    s.catalogs.accessMethods.find(p => p.id === a.methodId)?.name,
-    a.edition,
-  ]
-    .filter(Boolean)
-    .join(" · ") ||
-  "Acceso sin nombre";
+export const accessName = (s: SpaceDocument, a: Access) => {
+  const method = s.catalogs.accessMethods.find(p => p.id === a.methodId);
+  return (
+    a.label ||
+    [
+      s.catalogs.platforms.find(p => p.id === a.platformId)?.name,
+      method?.hideLabel ? undefined : (method?.displayLabel ?? method?.name),
+      a.edition,
+    ]
+      .filter(Boolean)
+      .join(" · ") ||
+    "Acceso sin nombre"
+  );
+};
 export const axisValue = (v: string | null | undefined) =>
   v === null ? "@none" : v === undefined ? "@unknown" : v;
 export const decodeAxis = (v: string): string | null | undefined =>

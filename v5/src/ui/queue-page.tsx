@@ -1,3 +1,4 @@
+import { useViewState } from "./view-state";
 import { useMemo, useState } from "react";
 import type {
   Activity,
@@ -315,13 +316,21 @@ export function QueuePage({
   onLibrary: () => void;
 } & StageProps) {
   const { busy, commit, error } = props;
-  const [mode, setMode] = useState<"manual" | "suggested" | "review">("manual"),
-    [query, setQuery] = useState(""),
-    [priority, setPriority] = useState<Priority | "">(""),
-    [resource, setResource] = useState(""),
-    [intent, setIntent] = useState<QueueEntry["intent"] | "">(""),
-    [order, setOrder] = useState("manual"),
-    [priv, setPriv] = useState(false),
+  const [mode, setMode] = useViewState<"manual" | "suggested" | "review">(
+      space.space.id,
+      "queue-mode",
+      "manual"
+    ),
+    [query, setQuery] = useViewState(space.space.id, "queue-query", ""),
+    [priority, setPriority] = useViewState<Priority | "">(space.space.id, "queue-priority", ""),
+    [resource, setResource] = useViewState(space.space.id, "queue-resource", ""),
+    [intent, setIntent] = useViewState<QueueEntry["intent"] | "">(
+      space.space.id,
+      "queue-intent",
+      ""
+    ),
+    [order, setOrder] = useViewState(space.space.id, "queue-order", "manual"),
+    [priv, setPriv] = useViewState(space.space.id, "queue-private", false),
     [selected, setSelected] = useState<string[]>([]),
     [assign, setAssign] = useState<string[]>([]),
     [moving, setMoving] = useState<string[]>([]),
@@ -332,7 +341,7 @@ export function QueuePage({
     [bulk, setBulk] = useState<Priority>("normal"),
     [defer, setDefer] = useState<string>(),
     [date, setDate] = useState("");
-  const [page, setPage] = useState(0);
+  const [page, setPage] = useViewState(space.space.id, "queue-page", 0);
   const reviews = useMemo(() => reviewQueue(space, localDay(), priv), [space, priv]);
   const suggestions = useMemo(
     () => recommendations(space, localDay(), priv, reviews),
@@ -411,7 +420,11 @@ export function QueuePage({
               className="queue-drag"
               disabled={busy}
               aria-label={"Arrastrar " + a.title}
-              title="Arrastra sobre otro puesto libre o usa las flechas arriba y abajo"
+              title={
+                space.settings.showTooltips === false
+                  ? undefined
+                  : "Arrastra sobre otro puesto libre o usa las flechas arriba y abajo"
+              }
               onPointerDown={e => {
                 if (e.button !== 0) return;
                 e.currentTarget.setPointerCapture(e.pointerId);

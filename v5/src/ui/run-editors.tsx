@@ -11,10 +11,11 @@ import type {
   Session,
 } from "../domain/model";
 import { canUse, eligibility, localDay, snapshotFor } from "../domain/compatibility";
-import type { NewRun } from "../application/core";
+import type { NewRun, ContextAdditions, correctRunDetails } from "../application/core";
 import { id } from "../application/commands";
 import { Button, Field } from "./primitives";
 import { Check, ContextFields } from "./core-shared";
+import { useRunRelations, RunAccessDraft, RunRelationFields } from "./run-relations";
 import { ProgressEditor } from "./detail-editors";
 
 export function RunCard({
@@ -113,7 +114,8 @@ export function NewRunEditor({
   onSave: (
     v: NewRun,
     mode: "active" | "planned" | "closed",
-    past?: { result: Result; closedOn?: string }
+    past?: { result: Result; closedOn?: string },
+    additions?: ContextAdditions
   ) => void;
 }) {
   const [mode, setMode] = useState<"active" | "planned" | "closed">("active"),
@@ -125,7 +127,17 @@ export function NewRunEditor({
     [start, setStart] = useState(""),
     [end, setEnd] = useState(""),
     [result, setResult] = useState<Result>({ outcome: "finished", credit: "activity" });
-  const gate = eligibility(space, activity, context, scope);
+  const relations = useRunRelations(space, activity);
+  const gate = eligibility(relations.space, relations.activity, context, scope);
+  if (relations.access)
+    return (
+      <RunAccessDraft
+        relations={relations}
+        busy={busy}
+        onSelect={accessId => setContext(c => ({ ...c, accessId }))}
+      />
+    );
+
   return (
     <form
       onSubmit={e => {
@@ -141,7 +153,8 @@ export function NewRunEditor({
         onSave(
           draft,
           mode,
-          mode === "closed" ? { result, ...(end ? { closedOn: end } : {}) } : undefined
+          mode === "closed" ? { result, ...(end ? { closedOn: end } : {}) } : undefined,
+          relations.additions
         );
       }}
     >
@@ -179,9 +192,8 @@ export function NewRunEditor({
       </Field>
       <details open={activity.accesses.length > 0}>
         <summary>Contexto opcional</summary>
-        <ContextFields
-          space={space}
-          activity={activity}
+        <RunRelationFields
+          relations={relations}
           value={context}
           onChange={setContext}
           allowRetired={mode === "closed"}
@@ -240,7 +252,13 @@ export function RunContextEditor({
   activity: Activity;
   run: Execution;
   busy: boolean;
-  onSave: (c: Context, mode: "correct" | "change", continuity: boolean, day?: string) => void;
+  onSave: (
+    c: Context,
+    mode: "correct" | "change",
+    continuity: boolean,
+    day?: string,
+    additions?: ContextAdditions
+  ) => void;
 }) {
   const [context, setContext] = useState(run.context),
     [mode, setMode] = useState<"correct" | "change">(
@@ -248,12 +266,22 @@ export function RunContextEditor({
     ),
     [continuity, setContinuity] = useState(false),
     [day, setDay] = useState(localDay());
-  const gate = eligibility(space, activity, context, run.scope);
+  const relations = useRunRelations(space, activity);
+  const gate = eligibility(relations.space, relations.activity, context, run.scope);
+  if (relations.access)
+    return (
+      <RunAccessDraft
+        relations={relations}
+        busy={busy}
+        onSelect={accessId => setContext(c => ({ ...c, accessId }))}
+      />
+    );
+
   return (
     <form
       onSubmit={e => {
         e.preventDefault();
-        onSave(context, mode, continuity, day || undefined);
+        onSave(context, mode, continuity, day || undefined, relations.additions);
       }}
     >
       {run.state !== "closed" && run.state !== "planned" && (
@@ -264,9 +292,8 @@ export function RunContextEditor({
           </select>
         </Field>
       )}
-      <ContextFields
-        space={space}
-        activity={activity}
+      <RunRelationFields
+        relations={relations}
         value={context}
         onChange={setContext}
         allowRetired={mode === "correct" && run.state !== "planned"}
@@ -387,6 +414,92 @@ export function CloseRunEditor({
         disabled={busy || (showDisposition && disposition === "remove" && pins > 0 && !confirmed)}
       >
         Guardar resultado
+      </Button>
+    </form>
+  );
+}
+export function RunDetailsEditor({
+  space,
+  activity,
+  run,
+  busy,
+  onSave,
+}: {
+  space: SpaceDocument;
+  activity: Activity;
+  run: Execution;
+  busy: boolean;
+  onSave: (v: Parameters<typeof correctRunDetails>[3]) => void;
+}) {
+  const [label, setLabel] = useState(run.label ?? "");
+  const [start, setStart] = useState(run.startedOn ?? "");
+  const [scope, setScope] = useState<Scope>(run.scope);
+  const [result, setResult] = useState(run.result);
+  const [confirmed, setConfirmed] = useState(false);
+  const changed = JSON.stringify(scope) !== JSON.stringify(run.scope);
+  return (
+    <form
+      onSubmit={e => {
+        e.preventDefault();
+        onSave({ label, startedOn: start || undefined, scope, result, confirmed });
+      }}
+    >
+      <Field label="Nombre de ejecución">
+        <input value={label} onChange={e => setLabel(e.target.value)} />
+      </Field>
+      {run.state !== "planned" && (
+        <Field label="Fecha de inicio conocida">
+          <input type="date" value={start} onChange={e => setStart(e.target.value)} />
+        </Field>
+      )}
+      <Field label="Ámbito corregido">
+        <select
+          value={scope.kind === "activity" ? "@all" : scope.partId}
+          onChange={e => {
+            const v = e.target.value;
+            setScope(v === "@all" ? { kind: "activity" } : { kind: "part", partId: v });
+            setConfirmed(false);
+            if (result && v === "@all" && result.credit === "part")
+              setResult({ ...result, credit: "none" });
+          }}
+        >
+          <option value="@all">Alcance completo</option>
+          {activity.parts
+            .filter(
+              p =>
+                !p.retired ||
+                run.state === "closed" ||
+                (run.scope.kind === "part" && run.scope.partId === p.id)
+            )
+            .map(p => (
+              <option key={p.id} value={p.id}>
+                {p.title}
+              </option>
+            ))}
+        </select>
+      </Field>
+      {changed && run.state !== "planned" && (
+        <>
+          <p>
+            Corrige el ámbito de la misma ejecución y su crédito; no registra un nuevo uso. Si
+            cambiaste realmente de contenido, crea otra ejecución.
+          </p>
+          {result && (
+            <ResultFields space={space} scope={scope} value={result} onChange={setResult} />
+          )}
+          <Check
+            label="Confirmo la corrección del ámbito"
+            checked={confirmed}
+            onChange={setConfirmed}
+          />
+        </>
+      )}
+      <Button
+        type="submit"
+        variant="primary"
+        disabled={busy || (changed && run.state !== "planned" && !confirmed)}
+      >
+        Guardar datos de ejecución
       </Button>
     </form>
   );

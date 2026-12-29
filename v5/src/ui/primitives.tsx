@@ -15,6 +15,7 @@ export function Dialog({
   children,
   footer,
   onClose,
+  onBack,
   busy = false,
   dirty = false,
 }: {
@@ -22,13 +23,15 @@ export function Dialog({
   children: ReactNode;
   footer?: ReactNode;
   onClose: () => void;
+  onBack?: () => boolean;
   busy?: boolean;
   dirty?: boolean;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   const label = useId();
-  const close = () => {
+  const close = (back = false) => {
     if (busy || (dirty && !window.confirm("¿Descartar los cambios sin guardar?"))) return false;
+    if (back && onBack?.()) return false;
     onClose();
     return true;
   };
@@ -46,7 +49,7 @@ export function Dialog({
     const push = () => window.history.pushState({ ...window.history.state, bqDialog: label }, "");
     push();
     const pop = () => {
-      if (window.history.state?.bqDialog !== label && !closeRef.current()) push();
+      if (window.history.state?.bqDialog !== label && !closeRef.current(true)) push();
     };
     window.addEventListener("popstate", pop);
     return () => {
@@ -62,12 +65,12 @@ export function Dialog({
       aria-labelledby={label}
       onCancel={e => {
         e.preventDefault();
-        close();
+        close(true);
       }}
     >
       <header className="dialog-header">
         <h2 id={label}>{title}</h2>
-        <Button variant="quiet" aria-label="Cerrar" disabled={busy} onClick={close}>
+        <Button variant="quiet" aria-label="Cerrar" disabled={busy} onClick={() => close()}>
           ✕
         </Button>
       </header>

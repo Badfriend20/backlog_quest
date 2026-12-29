@@ -180,3 +180,24 @@ describe("workspace commands and repository contract", () => {
     expect(performance.now() - start).toBeLessThan(2000);
   });
 });
+
+describe("B6 selective reuse", () => {
+  it("copies configuration with catalog identities remapped consistently and without history", () => {
+    const source = validateDocument(gaming) as SpaceDocument;
+    const config = copySpace(source, "Ajustes", "configuration");
+    expect(config.activities).toEqual([]);
+    expect(config.events).toEqual([]);
+    expect(config.settings.profile).toBe(source.settings.profile);
+    expect(config.catalogs.resources[0].id).not.toBe(source.catalogs.resources[0].id);
+    expect(() => validateDocument(config)).not.toThrow();
+    const content = copySpace(source, "Biblioteca", "withoutHistory");
+    expect(content.activities.length).toBe(source.activities.length);
+    expect(
+      content.activities.every(
+        a => !a.executions.length && !a.sessions.length && !a.historicalFacts && !a.progress
+      )
+    ).toBe(true);
+    expect(content.planning.queue.length).toBe(source.planning.queue.length);
+    expect(() => validateDocument(content)).not.toThrow();
+  });
+});

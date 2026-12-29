@@ -1,10 +1,17 @@
+import { useViewState } from "./view-state";
 import { useRef, useState } from "react";
 import type { Activity, Agenda, Execution, PeriodGoal, SpaceDocument } from "../domain/model";
-import { beginningOfWeek, addDays, agendaConflicts, calendar, periodValue } from "../domain/agenda";
+import {
+  beginningOfWeek,
+  addDays,
+  agendaConflicts,
+  calendar,
+  estimateTotals,
+  periodValue,
+} from "../domain/agenda";
 import { defaultWeights } from "../domain/planning";
 import { localDay } from "../domain/compatibility";
 import { saveAgenda, saveAgendaPreset, saveSlotProfile } from "../application/agenda";
-import { editSettings } from "../application/core";
 import { savePeriodGoal, savePlanningSettings } from "../application/planning";
 import { id } from "../application/commands";
 import { Button, Field, Empty } from "./primitives";
@@ -40,6 +47,7 @@ export function AgendaEditor({
     [exceptionSlot, setExceptionSlot] = useState(""),
     [exceptionAction, setExceptionAction] = useState<"add" | "skip">("add"),
     [preset, setPreset] = useState(""),
+    [selectedPreset, setSelectedPreset] = useState(""),
     [profile, setProfile] = useState(space.settings.planning?.preferredSlotProfileId ?? ""),
     [replace, setReplace] = useState(false),
     [min, setMin] = useState(run.agenda?.estimate?.minMinutes?.toString() ?? ""),
@@ -98,9 +106,12 @@ export function AgendaEditor({
       {!!space.settings.presets?.agendas?.length && (
         <Field label="Cargar plantilla de agenda">
           <select
-            value=""
+            value={selectedPreset}
             onChange={e => {
-              const a = space.settings.presets?.agendas?.find(p => p.id === e.target.value)?.agenda;
+              setSelectedPreset(e.target.value);
+              const template = space.settings.presets?.agendas?.find(p => p.id === e.target.value);
+              const a = template?.agenda;
+              if (template) setPreset(template.name);
               if (a) {
                 setDraft(structuredClone(a));
                 setMin(a.estimate?.minMinutes?.toString() ?? "");
@@ -289,6 +300,24 @@ export function AgendaEditor({
         >
           Guardar como plantilla de agenda
         </Button>
+        {selectedPreset && (
+          <Button
+            disabled={busy || !preset.trim() || !durationOk || invalidSlot}
+            onClick={() => {
+              if (
+                window.confirm(
+                  "¿Actualizar la plantilla seleccionada? Las agendas ya guardadas no cambian."
+                )
+              )
+                void commit(
+                  w => saveAgendaPreset(w, { id: selectedPreset, name: preset.trim(), agenda }),
+                  "Plantilla de agenda actualizada."
+                );
+            }}
+          >
+            Actualizar plantilla seleccionada
+          </Button>
+        )}
       </details>
       <div className="agenda-actions">
         {conflicts.length > 0 && !replace && (
@@ -336,12 +365,15 @@ export function CalendarView({
   onOpen: (aid: string, rid: string) => void;
   initialDay?: string;
 }) {
-  const [start, setStart] = useState(
+  const [start, setStart] = useViewState(
+      space.space.id,
+      "agenda-start",
       initialDay ?? beginningOfWeek(localDay(), space.settings.planning?.weekStartsOn)
     ),
-    [priv, setPriv] = useState(false);
+    [priv, setPriv] = useViewState(space.space.id, "agenda-private", false);
   const weeks = space.settings.planning?.scheduleWeeks ?? 1;
   const rows = calendar(space, start, weeks * 7, priv);
+  const load = estimateTotals(rows.flatMap(x => x.items));
   return (
     <section className="panel">
       <h2>Agenda</h2>
@@ -370,9 +402,48 @@ export function CalendarView({
         />
       </Field>
       <Check label="Incluir privadas" checked={priv} onChange={setPriv} />
+      <div className="inset">
+        <strong>Carga prevista del periodo</strong>
+        <p>
+          {load.estimated ? load.min + "–" + load.max + " min estimados" : "Sin duración estimada"}{" "}
+          · {load.estimated + load.unknown} citas
+          {load.unknown ? " · " + load.unknown + " sin estimación" : ""}
+        </p>
+        <small>
+          No es tiempo jugado. No se suman minutos inventados para las citas sin duración.
+        </small>
+      </div>
+      {weeks > 1 && (
+        <details>
+          <summary>Carga semanal prevista</summary>
+          {Array.from({ length: weeks }, (_, i) => {
+            const week = rows.slice(i * 7, i * 7 + 7),
+              total = estimateTotals(week.flatMap(d => d.items));
+            return (
+              <p key={week[0].day}>
+                {dateLabel(week[0].day)} – {dateLabel(week.at(-1)!.day)}:{" "}
+                {total.estimated ? total.min + "–" + total.max + " min" : "Sin duración estimada"} ·{" "}
+                {total.unknown} sin estimación
+              </p>
+            );
+          })}
+        </details>
+      )}
       {rows.map(({ day, items }) => (
         <section className="agenda-day" key={day}>
           <strong>{dateLabel(day)}</strong>
+          {items.length > 0 &&
+            (() => {
+              const total = estimateTotals(items);
+              return (
+                <small>
+                  {total.estimated
+                    ? total.min + "–" + total.max + " min estimados"
+                    : "Sin duración estimada"}
+                  {total.unknown ? " · " + total.unknown + " sin estimación" : ""}
+                </small>
+              );
+            })()}
           {items.length ? (
             items.map(({ activity, run, slot, estimate }) => (
               <div className="inset" key={run.id + slot.id}>
@@ -402,6 +473,7 @@ export function PlanningSettings({
 }: { space: SpaceDocument } & StageProps) {
   const p = space.settings.planning ?? {};
   const [weights, setWeights] = useState({ ...defaultWeights, ...p.weights });
+  const [rules, setRules] = useState((p.rulesNotes ?? []).join("\n"));
   const weightLabels = {
     activityPriority: "Prioridad de actividad",
     manualOrder: "Orden manual",
@@ -472,51 +544,34 @@ export function PlanningSettings({
         disabled={busy}
         onChange={v => void commit(w => savePlanningSettings(w, { autoSuggestNext: v }))}
       />
+
       <details>
-        <summary>Módulos de Inicio</summary>
-        {(["metrics", "missions", "today", "rotation", "resources", "log"] as const).map(k => (
-          <Check
-            key={k}
-            label={
-              {
-                metrics: "Métricas",
-                missions: "Continuar",
-                today: "Hoy",
-                rotation: "Próximos",
-                resources: "Rotación de recursos",
-                log: "Registro de eventos",
-              }[k]
-            }
-            checked={(
-              space.settings.dashboardModules ?? [
-                "metrics",
-                "missions",
-                "today",
-                "rotation",
-                "resources",
-                "log",
-              ]
-            ).includes(k)}
-            disabled={busy}
-            onChange={v => {
-              const modules = space.settings.dashboardModules ?? [
-                "metrics",
-                "missions",
-                "today",
-                "rotation",
-                "resources",
-                "log",
-              ];
-              void commit(w =>
-                editSettings(w, {
-                  dashboardModules: v
-                    ? [...modules.filter(x => x !== k), k]
-                    : modules.filter(x => x !== k),
-                })
-              );
-            }}
-          />
-        ))}
+        <summary>Ayuda y notas de planificación</summary>
+        <p>
+          Las sugerencias combinan los pesos y las relaciones elegibles; no cambian el orden manual.
+          Aplazar mueve la intención sin reescribir recorridos.
+        </p>
+        <Field label="Notas de reglas personales (una por línea)">
+          <textarea value={rules} onChange={e => setRules(e.target.value)} />
+        </Field>
+        <small>Son recordatorios, no reglas ejecutables ni cambios automáticos de estado.</small>
+        <Button
+          disabled={busy}
+          onClick={() =>
+            void commit(
+              w =>
+                savePlanningSettings(w, {
+                  rulesNotes: rules
+                    .split("\n")
+                    .map(x => x.trim())
+                    .filter(Boolean),
+                }),
+              "Notas de planificación guardadas."
+            )
+          }
+        >
+          Guardar notas
+        </Button>
       </details>
       <details>
         <summary>Ajustar importancia de sugerencias</summary>

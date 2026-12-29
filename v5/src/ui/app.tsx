@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useState } from "react";
 import type { Capability, Appearance, Context } from "../domain/model";
 import { activeSpace } from "../application/workspace";
 import type { Workspace, WorkspaceContent } from "../application/workspace";
@@ -23,13 +23,20 @@ import type { ImportPreview } from "../application/commands";
 import { IndexedDbRepository } from "../persistence/indexed-db";
 import { downloadJson, readJsonFile } from "../platform/files";
 import { setupUpdates } from "../platform/updates";
-import demo from "../../../docs/transformation/contract/examples/02-gaming.json";
+const demos = import.meta.glob("../../../docs/transformation/contract/examples/0[1-6]-*.json", {
+  import: "default",
+});
 import { validateDocument } from "../domain/validate";
 import { Button, Dialog, Empty, Field } from "./primitives";
 import { labels, termsFor, capabilityName } from "./labels";
 import { Library } from "./library";
-import { ActivityDetail } from "./activity-detail";
-import { CatalogPage } from "./catalog-page";
+const ActivityDetail = lazy(() =>
+  import("./activity-detail").then(m => ({ default: m.ActivityDetail }))
+);
+const CatalogPage = lazy(() => import("./catalog-page").then(m => ({ default: m.CatalogPage })));
+const PresetSettings = lazy(() =>
+  import("./preset-settings").then(m => ({ default: m.PresetSettings }))
+);
 import { RunLibrary } from "./run-library";
 import { CoreSettings } from "./core-settings";
 import { QueuePage } from "./queue-page";
@@ -58,8 +65,27 @@ export function App() {
   const [w, setW] = useState<Workspace | null>(null);
   const [loadError, setLoadError] = useState("");
   const [recovery, setRecovery] = useState<{ snapshot: Workspace; revision: number } | null>(null);
-  const [page, setPage] = useState<Page>("home");
+  const [page, updatePage] = useState<Page>("home");
+  const setPage = useCallback((next: Page) => {
+    // Never copy the dialog marker into a route entry.
+    if (window.history.state?.bqPage !== next) {
+      if (window.history.state?.bqDialog) window.history.replaceState({ bqPage: next }, "");
+      else window.history.pushState({ bqPage: next }, "");
+    }
+    updatePage(next);
+  }, []);
+  useEffect(() => {
+    window.history.replaceState({ bqPage: "home" }, "");
+    const onBack = (e: PopStateEvent) => {
+      const next = e.state?.bqPage;
+      if (["home", "library", "settings", "catalogs", "runs", "queue"].includes(next))
+        updatePage(next);
+    };
+    window.addEventListener("popstate", onBack);
+    return () => window.removeEventListener("popstate", onBack);
+  }, []);
   const [searchRequest, setSearchRequest] = useState(0);
+  const [demoProfile, setDemoProfile] = useState("gaming");
   const [modal, setModal] = useState<Modal>(null);
   const [busy, setBusy] = useState(false);
   const [feedback, setFeedback] = useState("");
@@ -79,6 +105,7 @@ export function App() {
 
   const open = useCallback((next: Modal, id = "") => {
     setError("");
+    setFeedback("");
     setSelected(id);
     setInitialRun(undefined);
     setInitialContext(undefined);
@@ -111,7 +138,7 @@ export function App() {
     };
     document.addEventListener("keydown", shortcuts);
     return () => document.removeEventListener("keydown", shortcuts);
-  }, [space, modal, busy, open]);
+  }, [space, modal, busy, open, setPage]);
 
   async function reload() {
     setRefreshing(true);
@@ -171,8 +198,10 @@ export function App() {
       setFeedback("Se recuperó el respaldo anterior.");
       rpc?.postMessage(next.revision);
       setRestoreConfirm(false);
+      return true;
     } catch (e) {
       setError(message(e));
+      return false;
     } finally {
       setBusy(false);
     }
@@ -315,7 +344,7 @@ export function App() {
           <Button
             variant="quiet"
             aria-label="Buscar en biblioteca"
-            title="Buscar (Ctrl/⌘ + K)"
+            title={space?.settings.showTooltips === false ? undefined : "Buscar (Ctrl/⌘ + K)"}
             disabled={!space || busy}
             onClick={() => {
               setPage("library");
@@ -327,7 +356,11 @@ export function App() {
           <Button
             variant="quiet"
             aria-label={"Agregar " + activityLabel.toLocaleLowerCase("es")}
-            title={"Agregar " + activityLabel + " (Alt+N)"}
+            title={
+              space?.settings.showTooltips === false
+                ? undefined
+                : "Agregar " + activityLabel + " (Alt+N)"
+            }
             disabled={!space || busy}
             onClick={() => open("activity")}
           >
@@ -346,7 +379,7 @@ export function App() {
             className={page === n.id ? "nav-active" : ""}
             aria-current={page === n.id ? "page" : undefined}
             aria-label={n.label}
-            title={n.label}
+            title={space?.settings.showTooltips === false ? undefined : n.label}
             onClick={() => {
               setPage(n.id);
               setError("");
@@ -393,7 +426,12 @@ export function App() {
           </div>
         )}
         <div aria-live="polite" className="feedback">
-          {feedback}
+          {modal !== "detail" && <span>{feedback}</span>}
+          {!modal && feedback && undo && !busy && (
+            <Button variant="quiet" onClick={() => setRestoreConfirm(true)}>
+              Deshacer último cambio
+            </Button>
+          )}
         </div>
         {!modal && showError}
         {page === "settings" ? (
@@ -415,13 +453,24 @@ export function App() {
               </section>
             )}
             {space && (
-              <CoreSettings
-                key={space.space.id}
-                space={space}
-                busy={busy}
-                error={showError}
-                commit={commit}
-              />
+              <>
+                <CoreSettings
+                  key={space.space.id}
+                  space={space}
+                  busy={busy}
+                  error={showError}
+                  commit={commit}
+                />
+                <Suspense fallback={<p role="status">Cargando plantillas…</p>}>
+                  <PresetSettings
+                    key={space.space.id}
+                    space={space}
+                    busy={busy}
+                    commit={commit}
+                    error={showError}
+                  />
+                </Suspense>
+              </>
             )}
             <section className="panel">
               <h2 id="settings-spaces" tabIndex={-1}>
@@ -485,16 +534,33 @@ export function App() {
               <Button onClick={() => open("space")} variant="primary">
                 Crear espacio
               </Button>
+              <Field label="Perfil de demostración">
+                <select value={demoProfile} onChange={e => setDemoProfile(e.target.value)}>
+                  {Object.entries(profileNames).map(([key, label]) => (
+                    <option key={key} value={key}>
+                      {label}
+                    </option>
+                  ))}
+                </select>
+              </Field>
               <Button
-                onClick={() => {
-                  const d = validateDocument(demo);
-                  if (d.format === "backlog-quest-space")
-                    void commit(
-                      x => addSpace(x, copySpace(d, "Demostración", "complete")),
-                      "Demostración creada por separado."
-                    );
-                }}
                 disabled={busy}
+                onClick={async () => {
+                  try {
+                    const entry = Object.entries(demos).find(([path]) =>
+                      path.endsWith("-" + demoProfile + ".json")
+                    );
+                    if (!entry) throw Error("No existe el perfil de ejemplo.");
+                    const d = validateDocument(await entry[1]());
+                    if (d.format === "backlog-quest-space")
+                      void commit(
+                        x => addSpace(x, copySpace(d, "Demostración", "complete")),
+                        "Demostración creada por separado."
+                      );
+                  } catch (e) {
+                    setError(message(e));
+                  }
+                }}
               >
                 Crear demostración
               </Button>
@@ -725,15 +791,17 @@ export function App() {
             }
           />
         ) : page === "catalogs" ? (
-          <CatalogPage
-            key={space.space.id}
-            workspace={w}
-            space={space}
-            busy={busy}
-            error={showError}
-            commit={commit}
-            onBack={() => setPage("settings")}
-          />
+          <Suspense fallback={<p role="status">Cargando catálogos…</p>}>
+            <CatalogPage
+              key={space.space.id}
+              workspace={w}
+              space={space}
+              busy={busy}
+              error={showError}
+              commit={commit}
+              onBack={() => setPage("settings")}
+            />
+          </Suspense>
         ) : page === "queue" && planning ? (
           <QueuePage
             key={space.space.id}
@@ -807,10 +875,10 @@ export function App() {
           busy={busy}
           error={showError}
           onClose={close}
-          onSave={async (name, profile, caps, reuse) => {
+          onSave={async (name, profile, caps, reuse, settings) => {
             if (
               await commit(
-                x => addSpace(x, newSpace(name, profile, caps, reuse)),
+                x => addSpace(x, newSpace(name, profile, caps, reuse, settings)),
                 "Espacio creado."
               )
             ) {
@@ -883,17 +951,33 @@ export function App() {
         />
       )}
       {modal === "detail" && selectedActivity && space && (
-        <ActivityDetail
-          key={selectedActivity.id}
-          space={space}
-          activity={selectedActivity}
-          busy={busy}
-          error={showError}
-          commit={commit}
-          initialRun={initialRun}
-          initialContext={initialContext}
-          onClose={close}
-        />
+        <Suspense fallback={<p role="status">Cargando detalle…</p>}>
+          <ActivityDetail
+            key={selectedActivity.id}
+            space={space}
+            activity={selectedActivity}
+            busy={busy}
+            error={showError}
+            commit={commit}
+            initialRun={initialRun}
+            initialContext={initialContext}
+            onClose={close}
+            feedback={feedback}
+            onUndo={
+              undo && feedback
+                ? async () => {
+                    if (
+                      window.confirm(
+                        "¿Recuperar la revisión anterior completa? Se descartará el último cambio del workspace."
+                      )
+                    ) {
+                      if (await restore(w.revision)) close();
+                    }
+                  }
+                : undefined
+            }
+          />
+        </Suspense>
       )}
       {restoreConfirm && undo && (
         <Dialog

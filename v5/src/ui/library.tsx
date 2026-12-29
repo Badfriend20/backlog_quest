@@ -1,9 +1,11 @@
+import { useViewState } from "./view-state";
 import { termsFor } from "./labels";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Filter, Priority, SavedView, SpaceDocument } from "../domain/model";
 import { libraryResults } from "../domain/library";
 import {
   archiveActivities,
+  activityCopySummary,
   bulkPriority,
   duplicateActivities,
   saveLibraryView,
@@ -40,13 +42,13 @@ export function Library({
       searchRef.current?.select();
     }
   }, [searchRequest]);
-  const [f, setF] = useState<Filter>({});
-  const [sort, setSort] = useState<SavedView["sort"]>("title");
-  const [view, setView] = useState<"grid" | "list">("grid");
-  const [advanced, setAdvanced] = useState(false),
+  const [f, setF] = useViewState<Filter>(space.space.id, "library-filter", {});
+  const [sort, setSort] = useViewState<SavedView["sort"]>(space.space.id, "library-sort", "title");
+  const [view, setView] = useViewState<"grid" | "list">(space.space.id, "library-display", "grid");
+  const [advanced, setAdvanced] = useViewState(space.space.id, "library-advanced", false),
     [selecting, setSelecting] = useState(false),
     [selected, setSelected] = useState<string[]>([]),
-    [page, setPage] = useState(0),
+    [page, setPage] = useViewState(space.space.id, "library-page", 0),
     [viewName, setViewName] = useState("");
   const results = useMemo(() => libraryResults(space, f, sort), [space, f, sort]),
     pages = Math.max(1, Math.ceil(results.length / size)),
@@ -415,7 +417,11 @@ export function Library({
             <Button
               disabled={!selectedIds.length || busy}
               onClick={() => {
-                if (window.confirm("¿Duplicar sin historial las actividades seleccionadas?"))
+                if (
+                  window.confirm(
+                    activityCopySummary(results.filter(a => selectedIds.includes(a.id)))
+                  )
+                )
                   void save(
                     w => duplicateActivities(w, selectedIds),
                     "Copias independientes creadas."

@@ -7,6 +7,7 @@ import type {
   Bundle,
   Appearance,
   Priority,
+  Settings,
 } from "../domain/model";
 import { validateDocument } from "../domain/validate";
 import { activeSpace, WorkspaceError } from "./workspace";
@@ -82,15 +83,20 @@ export function newSpace(
   name: string,
   profile: Profile,
   capabilities = profileCapabilities[profile],
-  reuse?: Catalogs
+  reuse?: Catalogs,
+  reuseSettings?: Settings
 ): SpaceDocument {
   const stamp = now();
+  const copied = reidentify({
+    catalogs: reuse ?? blankCatalogs(),
+    settings: reuseSettings ?? { profile, capabilities },
+  });
   return {
     format: "backlog-quest-space",
     schemaVersion: 6,
     space: { id: id(), name: title(name), createdAt: stamp, updatedAt: stamp },
-    settings: { profile, capabilities: [...capabilities] },
-    catalogs: reuse ? reidentify(reuse) : blankCatalogs(),
+    settings: { ...copied.settings, profile, capabilities: [...capabilities] },
+    catalogs: copied.catalogs,
     activities: [],
     planning: { queue: [] },
     events: [],
@@ -99,11 +105,34 @@ export function newSpace(
 export function copySpace(
   source: SpaceDocument,
   name: string,
-  mode: "catalogs" | "complete"
+  mode: "catalogs" | "configuration" | "withoutHistory" | "complete"
 ): SpaceDocument {
   if (mode === "catalogs")
     return newSpace(name, source.settings.profile, source.settings.capabilities, source.catalogs);
+  if (mode === "configuration")
+    return newSpace(
+      name,
+      source.settings.profile,
+      source.settings.capabilities,
+      source.catalogs,
+      source.settings
+    );
   const copy = reidentify(source);
+  if (mode === "withoutHistory") {
+    copy.events = [];
+    for (const a of copy.activities) {
+      a.executions = [];
+      a.sessions = [];
+      delete a.historicalFacts;
+      delete a.progress;
+      a.parts.forEach(p => {
+        delete p.historicalFacts;
+      });
+      a.goals?.forEach(g => {
+        g.done = false;
+      });
+    }
+  }
   copy.space = {
     ...copy.space,
     name: title(name),

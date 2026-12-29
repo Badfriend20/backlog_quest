@@ -178,9 +178,16 @@ aceptación física.
 - Q07: confirmación explícita de Alberto (28-12-2026) de aplazar solo simulador,
   temporizador, gráficas/CSV/ICS, gestión avanzada de temas y portabilidad parcial.
   Preservar datos, presets, pesos, agenda y respaldos completos. Las partes básicas
-  y demás funcionalidades de corte siguen en alcance; no se cierra B6.01 por esta
-  decisión. Q12 queda abierta para prueba/corte. Véase B6_CONVERSION y PROGRESS.
+  y demás funcionalidades de corte siguen en alcance; el cierre técnico exige la
+  implementación y evidencia de [B6_RECONCILIATION.md](B6_RECONCILIATION.md). Q12 queda abierta para prueba/corte. Véase B6_CONVERSION y PROGRESS.
 - F41/F45/F50: los movimientos son absolutos y respetan pines. Aplazar cambia
   expectativa y posición configurada de futuro, pero no ejecución, créditos ni historia.
   F53/F63: vaciado del activo conserva catálogos y ajustes; eliminación solo de
   archivados no activos, con respaldo y confirmación explícita.
+
+- Cierre técnico B6.01 (29-12-2026): matriz individual F01–F68, evidencia local y
+  límites de implementación en B6_RECONCILIATION. Decisiones técnicas, no nuevos
+  diferimientos: navegación volátil por espacio; portada raster local hasta 1 MiB;
+  hechos históricos por ID de recurso cuando conocido; copia selectiva con IDs nuevos;
+  corrección explícita de ámbito, recuperación de revisión anterior completa.
+  Q12 sigue abierta; no hay aprobación física ni corte.

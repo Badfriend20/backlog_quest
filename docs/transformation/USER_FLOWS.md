@@ -195,7 +195,7 @@ siguiente priorización es decisión de diseño, revisable antes de B6, no uso c
 | ID  | Presentación / disposición                                                                                                                                               | Bloque                    |
 | --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------- |
 | F02 | Inicio con módulos pertinentes por capacidad y cantidad configurable en Preferencias; evitar editor de dashboard complejo                                                | B5                        |
-| F15 | Guardar/reutilizar valores de alta desde acceso/actividad; editor avanzado de plantillas diferible                                                                       | B4                        |
+| F15 | Guardar/reutilizar valores de alta desde acceso/actividad; crear/editar/quitar presets en Configuración                                                                  | B4                        |
 | F16 | Guardar filtros como vista nombrada desde barra de filtros; reutilizar motor sin otra biblioteca                                                                         | B4                        |
 | F17 | Checklist y campos tipados como sección optativa del detalle                                                                                                             | B4                        |
 | F36 | Registro manual de sesión y edición; temporizador en foreground como extensión posterior si útil                                                                         | B4; temporizador diferido |
@@ -208,8 +208,8 @@ siguiente priorización es decisión de diseño, revisable antes de B6, no uso c
 | F61 | Respaldo íntegro obligatorio, vista de selección/export/import parcial con preview si entra al corte; no prometer parcial antes de su validador y cierre de dependencias | B3/B6                     |
 
 B6: Alberto confirmó diferir únicamente las extensiones avanzadas concretas
-registradas en [B6_CONVERSION.md](B6_CONVERSION.md). Las equivalencias y la
-implementación básica aún se reconcilian; no se cierra B6.01 hasta verificarlas.
+registradas en [B6_CONVERSION.md](B6_CONVERSION.md). Las equivalencias y la implementación básica quedaron conciliadas técnicamente en
+[B6_RECONCILIATION.md](B6_RECONCILIATION.md); gate integral y físico B6.04.
 Mostrar preferencias preservadas y capacidad de rehabilitación, sin controles inertes.
 B2 no crea runtime ni migra archivos. La demostración interactiva ilustra UX-01–07;
 no es un importador, simulador de ranking ni una app persistente.

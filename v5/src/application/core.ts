@@ -32,6 +32,32 @@ const runOf = (a: Activity, rid: string) =>
   a.executions.find(x => x.id === rid) ?? invalid("La ejecución ya no existe.");
 const required = (v: string) => v.trim() || invalid("Escribe un nombre.");
 const trimOptional = (v: string | undefined) => v?.trim() || undefined;
+export function auditActivity(
+  s: SpaceDocument,
+  activityId: string,
+  kind: string,
+  description: string,
+  executionId?: string
+) {
+  s.events.push({
+    id: id(),
+    kind,
+    at: new Date().toISOString(),
+    description,
+    activityId,
+    ...(executionId ? { executionId } : {}),
+  });
+}
+export function activityCopySummary(activities: Activity[]) {
+  return (
+    activities.length +
+    " actividades · " +
+    activities.reduce((n, a) => n + a.parts.length, 0) +
+    " partes · " +
+    activities.reduce((n, a) => n + a.accesses.length, 0) +
+    " accesos. Se copian metadatos, dependencias y checklist reiniciado; no se copian ejecuciones, sesiones, progreso, créditos ni Lista."
+  );
+}
 export type ActivityMetadata = Pick<
   Activity,
   | "title"
@@ -95,12 +121,16 @@ export const duplicateActivities = (w: Workspace, ids: string[]) =>
 export const deleteActivity = (w: Workspace, aid: string, confirmed: boolean) =>
   editActive(w, s => {
     if (!confirmed) invalid("Confirma la eliminación de esta actividad y su historial.");
-    activityOf(s, aid);
+    const removed = activityOf(s, aid);
     s.activities = s.activities.filter(a => a.id !== aid);
     for (const a of s.activities)
       if (a.dependencyIds) a.dependencyIds = a.dependencyIds.filter(i => i !== aid);
     s.planning.queue = s.planning.queue.filter(q => q.activityId !== aid);
-    // Event facts retain historical IDs and description, not a live relation.
+    // Explicit permanent deletion includes the target's log to avoid leaking
+    // a deleted private activity through orphan descriptions.
+    s.events = s.events.filter(
+      e => e.activityId !== aid && !removed.executions.some(r => r.id === e.executionId)
+    );
   });
 export const savePart = (w: Workspace, aid: string, p: Part) =>
   editActive(w, s => {
@@ -110,9 +140,20 @@ export const savePart = (w: Workspace, aid: string, p: Part) =>
     if (idx < 0) a.parts.push(value);
     else a.parts[idx] = value;
   });
+export const movePart = (w: Workspace, aid: string, pid: string, direction: -1 | 1) =>
+  editActive(w, s => {
+    const parts = activityOf(s, aid).parts;
+    const index = parts.findIndex(p => p.id === pid);
+    const destination = index + direction;
+    if (index < 0 || destination < 0 || destination >= parts.length)
+      invalid("No hay otra posición disponible.");
+    [parts[index], parts[destination]] = [parts[destination], parts[index]];
+  });
 export const deletePart = (w: Workspace, aid: string, pid: string) =>
   editActive(w, s => {
     const a = activityOf(s, aid);
+    if (a.parts.find(p => p.id === pid)?.historicalFacts)
+      invalid("La parte conserva hechos históricos agregados. Retírala para conservarlos.");
     if (
       a.executions.some(
         x => x.state !== "closed" && x.scope.kind === "part" && x.scope.partId === pid
@@ -158,6 +199,26 @@ export const deleteAccess = (w: Workspace, aid: string, accessId: string) =>
       }
     a.accesses = a.accesses.filter(x => x.id !== accessId);
   });
+export type ContextAdditions = { catalogs: Partial<Catalogs>; accesses: Access[] };
+export const emptyContextAdditions = (): ContextAdditions => ({ catalogs: {}, accesses: [] });
+export function previewContextAdditions(
+  s: SpaceDocument,
+  a: Activity,
+  additions: ContextAdditions
+) {
+  const catalogs = { ...s.catalogs };
+  for (const k of Object.keys(additions.catalogs) as (keyof Catalogs)[])
+    (catalogs[k] as { id: string }[]) = [...s.catalogs[k], ...(additions.catalogs[k] ?? [])];
+  return {
+    space: { ...s, catalogs },
+    activity: { ...a, accesses: [...a.accesses, ...additions.accesses] },
+  };
+}
+function appendContextAdditions(s: SpaceDocument, a: Activity, additions: ContextAdditions) {
+  const preview = previewContextAdditions(s, a, additions);
+  s.catalogs = preview.space.catalogs;
+  a.accesses = preview.activity.accesses;
+}
 export type NewRun = {
   scope: Scope;
   context: Context;
@@ -189,10 +250,12 @@ export const createRun = (
   aid: string,
   draft: NewRun,
   mode: "planned" | "active" | "closed",
-  past?: { result: Result; closedOn?: string }
+  past?: { result: Result; closedOn?: string },
+  additions = emptyContextAdditions()
 ) =>
   editActive(w, s => {
     const a = activityOf(s, aid);
+    appendContextAdditions(s, a, additions);
     const { startedOn, ...fields } = draft;
     const x: Execution = { ...fields, id: id(), state: mode, previousContexts: [] };
     if (mode === "active") {
@@ -209,12 +272,24 @@ export const createRun = (
       x.snapshot = snap(s, a, x);
     }
     a.executions.push(x);
+    auditActivity(
+      s,
+      aid,
+      "execution-created",
+      mode === "active"
+        ? "Se inició una ejecución."
+        : mode === "planned"
+          ? "Se preparó una ejecución."
+          : "Se registró un hecho pasado.",
+      x.id
+    );
   });
 export const pauseRun = (w: Workspace, aid: string, rid: string) =>
   editActive(w, s => {
     const x = runOf(activityOf(s, aid), rid);
     if (x.state !== "active") invalid("Solo se puede pausar una ejecución en curso.");
     x.state = "paused";
+    auditActivity(s, aid, "execution-paused", "Se pausó una ejecución.", rid);
   });
 export const resumeRun = (w: Workspace, aid: string, rid: string) =>
   editActive(w, s => {
@@ -230,6 +305,7 @@ export const resumeRun = (w: Workspace, aid: string, rid: string) =>
       x.snapshot = snap(s, a, x);
     }
     x.state = "active";
+    auditActivity(s, aid, "execution-resumed", "Se continuó una ejecución.", rid);
   });
 export const changeRunContext = (
   w: Workspace,
@@ -238,16 +314,19 @@ export const changeRunContext = (
   context: Context,
   mode: "change" | "correct",
   continuity: boolean,
-  day?: string
+  day?: string,
+  additions = emptyContextAdditions()
 ) =>
   editActive(w, s => {
     const a = activityOf(s, aid),
       x = runOf(a, rid);
+    appendContextAdditions(s, a, additions);
     if (sameContext(x.context, context)) return;
     if (x.state === "closed" && mode !== "correct")
       invalid("Un hecho cerrado solo puede corregirse.");
     if (x.state === "planned") {
       x.context = context;
+      auditActivity(s, aid, "plan-context", "Se cambió el contexto previsto.", rid);
       return;
     }
     if (mode === "change") {
@@ -290,6 +369,62 @@ export const changeRunContext = (
       }
       x.snapshot = next;
     } else x.snapshot = updated;
+    auditActivity(
+      s,
+      aid,
+      mode === "correct" ? "context-corrected" : "context-changed",
+      mode === "correct" ? "Se corrigió el contexto." : "Se cambió el contexto de la ejecución.",
+      rid
+    );
+  });
+// Correct identification of the same execution, not a new use or continuation.
+export const correctRunDetails = (
+  w: Workspace,
+  aid: string,
+  rid: string,
+  draft: { label?: string; startedOn?: string; scope: Scope; result?: Result; confirmed: boolean }
+) =>
+  editActive(w, s => {
+    const a = activityOf(s, aid),
+      x = runOf(a, rid);
+    const part =
+      draft.scope.kind === "part"
+        ? a.parts.find(p => draft.scope.kind === "part" && p.id === draft.scope.partId)
+        : undefined;
+    if (draft.scope.kind === "part" && !part) invalid("La parte ya no existe.");
+    const changed = JSON.stringify(x.scope) !== JSON.stringify(draft.scope);
+    if (changed && x.state !== "planned" && !draft.confirmed)
+      invalid("Confirma la corrección del ámbito histórico.");
+    if (part?.retired && x.state !== "closed" && changed) invalid("Selecciona una parte vigente.");
+    if (changed) {
+      x.scope = draft.scope;
+      if (x.state === "closed") {
+        if (!draft.result) invalid("Confirma el crédito corregido.");
+        x.result = draft.result;
+      }
+      // Only the scope label was incorrect. All context labels and dates survive.
+      for (const snapshot of [x.snapshot, ...x.previousContexts.map(c => c.snapshot)]) {
+        if (!snapshot) continue;
+        if (part) snapshot.partTitle = part.title;
+        else delete snapshot.partTitle;
+      }
+    }
+    if (draft.label?.trim()) x.label = draft.label.trim();
+    else delete x.label;
+    if (x.state !== "planned" && draft.startedOn !== x.startedOn) {
+      const old = x.startedOn;
+      const first = x.previousContexts[0];
+      if (first && old && first.startedOn === old) {
+        if (draft.startedOn) first.startedOn = draft.startedOn;
+        else delete first.startedOn;
+      } else if (!first && old && x.contextSince === old) {
+        if (draft.startedOn) x.contextSince = draft.startedOn;
+        else delete x.contextSince;
+      }
+      if (draft.startedOn) x.startedOn = draft.startedOn;
+      else delete x.startedOn;
+    }
+    auditActivity(s, aid, "execution-corrected", "Se corrigieron los datos de una ejecución.", rid);
   });
 export const updateRunProgress = (
   w: Workspace,
@@ -303,6 +438,7 @@ export const updateRunProgress = (
     if (progress) x.progress = progress;
     else delete x.progress;
     x.notes = notes;
+    auditActivity(s, aid, "progress-edited", "Se editaron progreso y notas.", rid);
   });
 export const closeRun = (
   w: Workspace,
@@ -322,6 +458,13 @@ export const closeRun = (
     x.result = result;
     if (closedOn) x.closedOn = closedOn;
     else delete x.closedOn;
+    auditActivity(
+      s,
+      aid,
+      "execution-result",
+      initialClose ? "Se cerró una ejecución." : "Se corrigió un resultado.",
+      rid
+    );
     if (initialClose && result.credit === "activity" && disposition !== "keep") {
       const q = s.planning.queue.find(q => q.activityId === aid);
       if (q && disposition === "remove") {
@@ -343,6 +486,25 @@ export const removePlan = (w: Workspace, aid: string, rid: string) =>
       x = runOf(a, rid);
     if (x.state !== "planned") invalid("Un hecho de uso no se elimina como un plan.");
     a.executions = a.executions.filter(r => r.id !== rid);
+    for (const session of a.sessions) if (session.executionId === rid) delete session.executionId;
+    s.events = s.events.filter(e => e.executionId !== rid);
+    auditActivity(s, aid, "plan-removed", "Se quitó un plan sin registrar uso.");
+  });
+export const removeExecution = (w: Workspace, aid: string, rid: string, confirmed: boolean) =>
+  editActive(w, s => {
+    const a = activityOf(s, aid);
+    const run = runOf(a, rid);
+    if (run.state !== "closed" || !confirmed)
+      invalid("Solo se elimina un hecho cerrado con confirmación explícita.");
+    a.executions = a.executions.filter(r => r.id !== rid);
+    for (const session of a.sessions) if (session.executionId === rid) delete session.executionId;
+    s.events = s.events.filter(e => e.executionId !== rid);
+    auditActivity(
+      s,
+      aid,
+      "execution-removed",
+      "Se eliminó una ejecución; se conservaron sus sesiones independientes."
+    );
   });
 export const saveSession = (w: Workspace, aid: string, session: Session) =>
   editActive(w, s => {
@@ -375,6 +537,7 @@ export const saveSession = (w: Workspace, aid: string, session: Session) =>
     } else delete x.snapshot;
     if (i < 0) a.sessions.push(x);
     else a.sessions[i] = x;
+    auditActivity(s, aid, "session-saved", "Se guardó una sesión real.", x.executionId);
   });
 export const removeSession = (w: Workspace, aid: string, sid: string) =>
   editActive(w, s => {
@@ -409,8 +572,14 @@ export const deleteLibraryView = (w: Workspace, vid: string) =>
   editActive(w, s => {
     s.settings.savedViews = (s.settings.savedViews ?? []).filter(v => v.id !== vid);
   });
-export const saveAccessPreset = (w: Workspace, preset: AccessPreset) =>
+export const saveAccessPreset = (
+  w: Workspace,
+  preset: AccessPreset,
+  additions: Partial<Catalogs> = {}
+) =>
   editActive(w, s => {
+    for (const k of Object.keys(additions) as (keyof Catalogs)[])
+      (s.catalogs[k] as { id: string }[]).push(...(additions[k] ?? []));
     s.settings.presets ??= {};
     s.settings.presets.accesses = [
       ...(s.settings.presets.accesses ?? []).filter(v => v.id !== preset.id),
@@ -424,6 +593,23 @@ export const saveActivityPreset = (w: Workspace, preset: ActivityPreset) =>
       ...(s.settings.presets.activities ?? []).filter(v => v.id !== preset.id),
       preset,
     ];
+  });
+export const deletePreset = (
+  w: Workspace,
+  kind: "activities" | "accesses" | "agendas",
+  pid: string
+) =>
+  editActive(w, s => {
+    const p = s.settings.presets;
+    if (!p) return;
+    if (kind === "accesses") {
+      if (p.activities?.some(x => x.accessPresetIds?.includes(pid)))
+        invalid(
+          "La plantilla está vinculada a una plantilla de actividad. Retira primero ese vínculo."
+        );
+      p.accesses = p.accesses?.filter(x => x.id !== pid) ?? [];
+    } else if (kind === "activities") p.activities = p.activities?.filter(x => x.id !== pid) ?? [];
+    else p.agendas = p.agendas?.filter(x => x.id !== pid) ?? [];
   });
 export const createFromPreset = (w: Workspace, title: string, pid: string) =>
   editActive(w, s => {

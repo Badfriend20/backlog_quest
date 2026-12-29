@@ -1,4 +1,5 @@
 import { termsFor, lower } from "./labels";
+import { CoverField } from "./cover-field";
 import { useState } from "react";
 import type {
   Access,
@@ -76,13 +77,7 @@ export function MetadataEditor({
       <Field label="Tipo / categoría">
         <input value={draft.kind ?? ""} onChange={e => patch({ kind: optional(e.target.value) })} />
       </Field>
-      <Field label="Portada (URL)">
-        <input
-          type="url"
-          value={draft.cover ?? ""}
-          onChange={e => patch({ cover: optional(e.target.value) })}
-        />
-      </Field>
+      <CoverField value={draft.cover} onChange={value => patch({ cover: optional(value) })} />
       <Field label="Notas">
         <textarea value={draft.notes ?? ""} onChange={e => patch({ notes: e.target.value })} />
       </Field>

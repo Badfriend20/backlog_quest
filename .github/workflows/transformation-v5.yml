@@ -33,6 +33,7 @@ jobs:
           node scripts/v5-b4-browser.mjs || status=$?
           node scripts/v5-b5-browser.mjs || status=$?
           node scripts/v5-b6-browser.mjs || status=$?
+          node scripts/v5-b6-reconciliation-browser.mjs || status=$?
           exit "$status"
       - uses: actions/upload-artifact@v6
         if: always()

@@ -1,4 +1,5 @@
 import { termsFor } from "./labels";
+import { CoverField, coverSource } from "./cover-field";
 import { useState } from "react";
 import type {
   Catalogs,
@@ -97,6 +98,18 @@ export function CatalogPage({
       ) : (
         list.map(x => (
           <article className="panel" key={x.id}>
+            {coverSource(x.cover) && (
+              <img
+                className="catalog-cover"
+                src={x.cover}
+                alt=""
+                loading="lazy"
+                referrerPolicy="no-referrer"
+                onError={e => {
+                  e.currentTarget.hidden = true;
+                }}
+              />
+            )}
             <div className="result-row">
               <strong>{x.name}</strong>
               <span className="pill">{x.retired ? "Retirado" : "Activo"}</span>
@@ -284,6 +297,17 @@ function CatalogEditor({
         <Field label="Alias separados por coma">
           <input value={alias} onChange={e => setAlias(e.target.value)} />
         </Field>
+        <CoverField
+          value={draft.cover}
+          onChange={cover =>
+            setDraft(old => {
+              const next = { ...old };
+              if (cover) next.cover = cover;
+              else delete next.cover;
+              return next;
+            })
+          }
+        />
         <Field label="Notas">
           <textarea value={draft.notes ?? ""} onChange={e => set({ notes: e.target.value })} />
         </Field>

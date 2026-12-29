@@ -74,3 +74,7 @@ expresadas explícitamente por Alberto prevalecen sobre cualquier propuesta.
 **Privacidad:** no versionar respaldos reales, títulos, relaciones personales, capturas ni rutas
 del workspace. Solo ejemplos ficticios y resultados agregados de auditoría. Los archivos
 privados siguen siendo input local para conversiones puntuales, nunca parte de la app.
+
+Cierre técnico B6.01: [B6_RECONCILIATION.md](B6_RECONCILIATION.md), matriz F01–F68,
+evidencia reproducible y límites. Para continuar, PROGRESS y B6.04;
+no confundir conciliación técnica con aceptación física/publicación.

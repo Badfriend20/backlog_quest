@@ -15,6 +15,12 @@ const groups = [
     active: "space",
   },
   {
+    id: "presets",
+    label: "Plantillas",
+    keywords: "preset reutilizar actividad acceso agenda",
+    active: "space",
+  },
+  {
     id: "spaces",
     label: "Espacios",
     keywords: "crear renombrar duplicar archivar restaurar demostración eliminar vaciar",

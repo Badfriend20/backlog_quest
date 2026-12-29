@@ -1,3 +1,4 @@
+import { coverSource } from "./cover-field";
 import type { Activity, Priority } from "../domain/model";
 import { priorities } from "./labels";
 import { completionCount } from "../domain/compatibility";
@@ -32,7 +33,7 @@ export function ActivityCard({
         </label>
       )}
       <div className="cover" aria-hidden>
-        {a.cover && /^https?:\/\//i.test(a.cover) ? (
+        {coverSource(a.cover) ? (
           <img
             src={a.cover}
             alt=""

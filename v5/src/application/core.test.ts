@@ -8,9 +8,13 @@ import {
   bulkPriority,
   changeRunContext,
   closeRun,
+  correctRunDetails,
   createRun,
   deleteAccess,
   deletePart,
+  movePart,
+  removeExecution,
+  deletePreset,
   duplicateActivities,
   editActivity,
   pauseRun,
@@ -349,5 +353,119 @@ describe("B4 optional extensions", () => {
     expect(roundtrip.activities[0].customFields?.[0].value).toBe(12);
     expect(roundtrip.settings.savedViews?.[0].filters.priority).toBe("normal");
     expect(completionCount(roundtrip.activities[0])).toBe(0);
+  });
+});
+
+describe("B6.01 recovered core actions", () => {
+  it("creates run context and catalogs atomically; invalid relation leaves the original intact", () => {
+    const w = generic(),
+      a = doc(w).activities[0],
+      original = structuredClone(w);
+    const additions = {
+      catalogs: {
+        resources: [
+          { id: "r", name: "Equipo", priority: "normal" as const, environmentIds: ["e"] },
+        ],
+        environments: [{ id: "e", name: "Sistema" }],
+        platforms: [{ id: "p", name: "Tienda", compatibility: { default: "allow" as const } }],
+      },
+      accesses: [{ id: "acc", platformId: "p", availability: "available" as const }],
+    };
+    const context = { accessId: "acc", resourceId: "r", environmentId: "e" };
+    expect(() =>
+      createRun(
+        w,
+        a.id,
+        { scope, context: { ...context, resourceId: "missing" } },
+        "active",
+        undefined,
+        additions
+      )
+    ).toThrow();
+    expect(w).toEqual(original);
+    const n = next(w, createRun(w, a.id, { scope, context }, "active", undefined, additions));
+    expect(doc(n).activities[0].accesses[0].id).toBe("acc");
+    expect(doc(n).catalogs.resources[0].id).toBe("r");
+    expect(doc(n).activities[0].executions[0].snapshot?.resourceName).toBe("Equipo");
+    expect(doc(n).events.some(e => e.kind === "execution-created")).toBe(true);
+  });
+  it("retains aggregate part facts and preserves independent sessions on explicit run removal", () => {
+    let w = generic();
+    const a = doc(w).activities[0];
+    w = next(
+      w,
+      savePart(w, a.id, {
+        id: "p1",
+        title: "Primera",
+        historicalFacts: { untrackedCompletions: 2 },
+      })
+    );
+    w = next(w, savePart(w, a.id, { id: "p2", title: "Segunda" }));
+    expect(() => deletePart(w, a.id, "p1")).toThrow(/históricos/);
+    w = next(w, movePart(w, a.id, "p2", -1));
+    expect(doc(w).activities[0].parts.map(x => x.id)).toEqual(["p2", "p1"]);
+    w = next(w, createRun(w, a.id, { scope, context: {} }, "closed", { result: pastResult }));
+    const rid = doc(w).activities[0].executions[0].id;
+    w = next(w, saveSession(w, a.id, { id: "s", executionId: rid, minutes: 20 }));
+    expect(() => removeExecution(w, a.id, rid, false)).toThrow(/confirmación/);
+    w = next(w, removeExecution(w, a.id, rid, true));
+    expect(doc(w).activities[0].executions).toEqual([]);
+    expect(doc(w).activities[0].sessions).toEqual([{ id: "s", minutes: 20 }]);
+    expect(doc(w).events.some(e => e.executionId === rid)).toBe(false);
+  });
+  it("corrects the scope and known start of the same execution without fabricating a new use", () => {
+    let w = generic();
+    const a = doc(w).activities[0];
+    w = next(w, savePart(w, a.id, { id: "p", title: "Parte" }));
+    w = next(
+      w,
+      createRun(w, a.id, { scope, context: {}, startedOn: "2026-10-01" }, "closed", {
+        result: pastResult,
+        closedOn: "2026-10-02",
+      })
+    );
+    const rid = doc(w).activities[0].executions[0].id;
+    const v = {
+      scope: { kind: "part" as const, partId: "p" },
+      startedOn: "2026-09-30",
+      result: { outcome: "finished" as const, credit: "part" as const },
+      label: "Corregido",
+      confirmed: false,
+    };
+    expect(() => correctRunDetails(w, a.id, rid, v)).toThrow(/Confirma/);
+    w = next(w, correctRunDetails(w, a.id, rid, { ...v, confirmed: true }));
+    const r = doc(w).activities[0].executions[0];
+    expect(r).toMatchObject({
+      id: rid,
+      label: "Corregido",
+      startedOn: "2026-09-30",
+      snapshot: { partTitle: "Parte" },
+      result: v.result,
+    });
+    expect(r.previousContexts).toEqual([]);
+    expect(doc(w).activities[0].sessions).toEqual([]);
+  });
+  it("does not expose private relation labels in catalog impact previews", () => {
+    const w = fixture();
+    doc(w).activities[0].private = true;
+    doc(w).settings.hidePrivateByDefault = true;
+    const p = previewCatalog(w, { key: "resources", source: "r-a-baz", action: "retire" });
+    expect(JSON.stringify(p)).not.toContain(doc(w).activities[0].title);
+    expect(JSON.stringify(p)).toContain("Actividad privada");
+  });
+  it("prevents deletion of access presets linked to activity presets", () => {
+    let w = generic();
+    w = next(
+      w,
+      saveAccessPreset(w, { id: "acc", name: "Licencia", access: { availability: "unknown" } })
+    );
+    w = next(
+      w,
+      saveActivityPreset(w, { id: "activity-preset", name: "Plantilla", accessPresetIds: ["acc"] })
+    );
+    expect(() => deletePreset(w, "accesses", "acc")).toThrow(/vinculada/);
+    w = next(w, deletePreset(w, "activities", "activity-preset"));
+    w = next(w, deletePreset(w, "accesses", "acc"));
+    expect(doc(w).settings.presets?.accesses).toEqual([]);
   });
 });

@@ -174,15 +174,15 @@ Checkpoint y límites: [B4_CORE.md](B4_CORE.md). B4.01–06 cerrados a su alcanc
 ## B6 · Conversión, verificación integral, corte
 
 Checkpoint en [B6_CONVERSION.md](B6_CONVERSION.md) y PROGRESS: B6.02–03
-cerradas técnicamente para la copia privada vigente; B6.01 en progreso, B6.04–06
+cerradas técnicamente para la copia privada vigente; B6.01 cerrada técnicamente, B6.04–06
 pendientes. No se afirma aceptación integral ni se promociona main.
 
-- [ ] B6.01 Revisar inventario, cerrar todas las C de corte y documentar resolución de
+- [x] B6.01 Revisar inventario, cerrar todas las C de corte y documentar resolución de
       Ext./Fuera (equivalencia, preservación y fecha/criterio de diferimiento). Revisar diferencias
       visibles con Alberto; no trasladar accesorios por nostalgia ni perder datos sin autorización.
-      Checkpoint: Q07 diferimientos avanzados confirmados; F04/F41/F45/F48/F50/F53/F58/F63
-      implementados o avanzados. Mantener B6.01 abierta por matriz restante
-      en [B6_CONVERSION.md](B6_CONVERSION.md).
+      Cierre técnico: [B6_RECONCILIATION.md](B6_RECONCILIATION.md) documenta F01–F68,
+      evidencia local y los seis diferimientos avanzados Q07. B6.04 valida integralmente;
+      no es aceptación física ni aprobación de publicación.
 - [x] B6.02 Pedir último respaldo o paquete de espacios; mantener original íntegro fuera de
       repo. Confirmar decisiones Q11 (equipos equivalentes vs vendidos/reemplazados,
       contextos ambiguos, accesos/compatibilidad) sin suponer. Script puntual fuera del
