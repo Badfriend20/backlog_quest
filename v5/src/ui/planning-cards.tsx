@@ -5,7 +5,7 @@ import { moveIntents, quickMovePosition } from "../application/planning";
 import type { QuickMove } from "../application/planning";
 import { changeActivityPriority } from "../application/commands";
 import { Button, Field } from "./primitives";
-import { ActivityIdentity } from "./activity-identity";
+import { ActivityCardBase } from "./activity-card-base";
 import { priorityKeys, priorityName } from "./core-shared";
 import type { StageProps } from "./core-shared";
 import { termsFor, lower } from "./labels";
@@ -87,13 +87,28 @@ export function SuggestedCard({
   onDefer?: () => void;
 } & StageProps) {
   return (
-    <article className="panel queue-card suggested-card">
-      <ActivityIdentity
-        title={c.activity.title}
-        cover={c.activity.cover}
-        subtitle={assignmentLabel(space, c.activity, c.context)}
-        accessory={<InlinePriority space={space} a={c.activity} {...props} />}
-      />
+    <ActivityCardBase
+      className="queue-card suggested-card"
+      title={c.activity.title}
+      cover={c.activity.cover}
+      subtitle={assignmentLabel(space, c.activity, c.context)}
+      accessory={<InlinePriority space={space} a={c.activity} {...props} />}
+      primaryAction={
+        <Button variant="primary" disabled={props.busy} onClick={onStart}>
+          Preparar {lower(termsFor(space).execution)}
+        </Button>
+      }
+      secondaryActions={
+        <>
+          <Button onClick={onOpen}>Ver detalle</Button>
+          {onDefer && (
+            <Button disabled={props.busy} onClick={onDefer}>
+              Aplazar
+            </Button>
+          )}
+        </>
+      }
+    >
       <details>
         <summary>Por qué se sugiere</summary>
         <ul>
@@ -117,17 +132,6 @@ export function SuggestedCard({
         <p>Solo cambia el orden manual; la recomendación se vuelve a calcular.</p>
         <QuickMoves space={space} activity={c.activity} {...props} />
       </details>
-      <div className="suggested-card-actions">
-        <Button variant="primary" disabled={props.busy} onClick={onStart}>
-          Preparar {lower(termsFor(space).execution)}
-        </Button>
-        <Button onClick={onOpen}>Ver detalle</Button>
-        {onDefer && (
-          <Button disabled={props.busy} onClick={onDefer}>
-            Aplazar
-          </Button>
-        )}
-      </div>
-    </article>
+    </ActivityCardBase>
   );
 }

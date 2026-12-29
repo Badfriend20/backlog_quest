@@ -815,39 +815,72 @@ details[open] > *:not(summary) {
   background: var(--surface);
 }
 
-/* Planning uses the same surface, typography, controls and focus tokens. */
-.queue-card {
+/* One card shell for activity identity, optional controls, content and actions. */
+.activity-card-base {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--elevated);
+  overflow-wrap: anywhere;
+}
+.activity-card-base.queue-card {
+  margin-bottom: 16px;
+}
+.panel > .activity-card-base {
+  margin-bottom: 0;
+}
+.activity-card-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.activity-card-context {
+  flex: 1 1 160px;
+  min-width: 0;
+}
+.activity-card-utility {
+  min-width: 0;
+  max-width: 100%;
+}
+.activity-card-body,
+.activity-card-actions {
   display: grid;
   gap: 8px;
   min-width: 0;
 }
-.queue-card > .result-row {
-  flex-wrap: wrap;
-}
-.queue-card > .button {
-  white-space: normal;
-  overflow-wrap: anywhere;
-}
-.queue-card details ul {
-  margin: 8px 0;
-  padding-inline-start: 24px;
-}
-.suggested-card > details:first-of-type {
+.activity-card-body > details:first-of-type {
   border-top: 1px solid var(--border);
   padding-top: 4px;
 }
-.suggested-card-actions {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
+.activity-card-body details ul {
+  margin: 8px 0;
+  padding-inline-start: 24px;
+}
+.activity-card-primary,
+.activity-card-secondary {
   min-width: 0;
 }
-.suggested-card-actions > .button {
+.activity-card-context > .button,
+.activity-card-primary > .button {
+  width: 100%;
   min-width: 0;
   overflow-wrap: anywhere;
 }
-.suggested-card-actions > .button:first-child,
-.suggested-card-actions > .button:nth-child(2):last-child {
+.activity-card-secondary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.activity-card-secondary > .button {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.activity-card-secondary > :only-child {
   grid-column: 1 / -1;
 }
 .agenda-day {

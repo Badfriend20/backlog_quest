@@ -1,5 +1,11 @@
 # Changelog
 
+## 5.0.4 — Tarjeta de actividad transversal
+
+- ActivityCardBase es la fuente visual común en Inicio → Continuar (también planificadas), Próximos y Lista → Manual/Sugerida/Revisión.
+- Reutiliza identidad, portada, superficie, controles y disposición de acciones mediante slots; mantiene posición, intención, arrastre, selección, asignación y comandos de cada modo.
+- Biblioteca y Plan no cambian; datos, esquema y reglas de recomendación intactos.
+
 ## 5.0.3 — Portada lateral en Próximos y Sugerida
 
 - Se reutiliza ActivityIdentity en SuggestedCard: portada vertical, título, contexto y prioridad; motivos y movimientos desplegables.

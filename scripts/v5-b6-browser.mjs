@@ -36,7 +36,7 @@ for (const width of [384, 1280]) {
     ...(process.env.BQ_CHROMIUM
       ? {
           executablePath: process.env.BQ_CHROMIUM,
-          args: ["--no-sandbox", "--single-process", "--disable-dev-shm-usage", "--disable-gpu"],
+          args: ["--no-sandbox", "--disable-dev-shm-usage", "--disable-gpu"],
         }
       : {}),
   });
@@ -56,7 +56,7 @@ for (const width of [384, 1280]) {
     const waitOrder = async titles => {
       await page.waitForFunction(
         expected =>
-          [...document.querySelectorAll("article.queue-card > .result-row > strong")]
+          [...document.querySelectorAll("article.queue-card .activity-identity-copy > strong")]
             .map(x => x.textContent.trim())
             .join("|") === expected.join("|"),
         titles.map((t, i) => i + 1 + ". " + t)

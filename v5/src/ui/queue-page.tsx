@@ -30,6 +30,7 @@ import {
 import type { StageProps } from "./core-shared";
 import { termsFor, lower } from "./labels";
 import { InlinePriority, QuickMoves, SuggestedCard } from "./planning-cards";
+import { ActivityCardBase } from "./activity-card-base";
 
 export const intentName = (s: SpaceDocument, intent: QueueEntry["intent"]) =>
   ({
@@ -280,69 +281,79 @@ export function QueuePage({
     const a = r.activity,
       q = r.entry;
     return (
-      <article
-        className="panel queue-card"
+      <ActivityCardBase
         key={a.id}
+        className="queue-card"
         data-queue-move-id={q.pinned ? undefined : a.id}
+        title={r.position + ". " + a.title}
+        cover={a.cover}
+        subtitle={
+          (q.pinned ? "Puesto fijo · " : "") +
+          intentName(space, q.intent) +
+          (q.deferredUntil ? " · " + q.deferredUntil : "")
+        }
+        accessory={<InlinePriority space={space} a={a} {...props} />}
+        contextAction={
+          <Button onClick={() => setAssign([a.id])}>
+            {q.assignment?.mode === "fixed" ? "Fija" : "Automática"} ·{" "}
+            {assignmentLabel(space, a, q.assignment?.context)}
+          </Button>
+        }
+        utility={
+          (mode === "review" || (mode === "manual" && !q.pinned)) && (
+            <>
+              {mode === "manual" && !q.pinned && (
+                <Button
+                  className="queue-drag"
+                  disabled={busy}
+                  aria-label={"Arrastrar " + a.title}
+                  title={
+                    space.settings.showTooltips === false
+                      ? undefined
+                      : "Arrastra sobre otro puesto libre o usa las flechas arriba y abajo"
+                  }
+                  onPointerDown={e => {
+                    if (e.button !== 0) return;
+                    e.currentTarget.setPointerCapture(e.pointerId);
+                  }}
+                  onPointerUp={e => {
+                    if (!e.currentTarget.hasPointerCapture(e.pointerId)) return;
+                    e.currentTarget.releasePointerCapture(e.pointerId);
+                    const id = document
+                      .elementFromPoint(e.clientX, e.clientY)
+                      ?.closest<HTMLElement>("[data-queue-move-id]")?.dataset.queueMoveId;
+                    const target =
+                      space.planning.queue.findIndex(x => x.activityId === id && !x.pinned) + 1;
+                    if (target && id !== a.id)
+                      void commit(w => moveIntents(w, [a.id], target), "Posición actualizada.");
+                  }}
+                  onKeyDown={e => {
+                    if (e.key !== "ArrowUp" && e.key !== "ArrowDown") return;
+                    e.preventDefault();
+                    const target = quickMovePosition(
+                      space,
+                      a.id,
+                      e.key === "ArrowUp" ? "up" : "down"
+                    );
+                    if (target !== undefined)
+                      void commit(w => moveIntents(w, [a.id], target), "Posición actualizada.");
+                  }}
+                >
+                  ↕
+                </Button>
+              )}
+              {mode === "review" && (
+                <Check
+                  label={`Seleccionar ${a.title}`}
+                  checked={ids.includes(a.id)}
+                  onChange={v => selection(a.id, v)}
+                />
+              )}
+            </>
+          )
+        }
+        primaryAction={<Button onClick={() => onOpen(a.id)}>Ver detalle</Button>}
       >
-        <div className="result-row">
-          <strong>
-            {r.position}. {a.title}
-          </strong>
-          {mode === "manual" && !q.pinned && (
-            <Button
-              className="queue-drag"
-              disabled={busy}
-              aria-label={"Arrastrar " + a.title}
-              title={
-                space.settings.showTooltips === false
-                  ? undefined
-                  : "Arrastra sobre otro puesto libre o usa las flechas arriba y abajo"
-              }
-              onPointerDown={e => {
-                if (e.button !== 0) return;
-                e.currentTarget.setPointerCapture(e.pointerId);
-              }}
-              onPointerUp={e => {
-                if (!e.currentTarget.hasPointerCapture(e.pointerId)) return;
-                e.currentTarget.releasePointerCapture(e.pointerId);
-                const id = document
-                  .elementFromPoint(e.clientX, e.clientY)
-                  ?.closest<HTMLElement>("[data-queue-move-id]")?.dataset.queueMoveId;
-                const target =
-                  space.planning.queue.findIndex(x => x.activityId === id && !x.pinned) + 1;
-                if (target && id !== a.id)
-                  void commit(w => moveIntents(w, [a.id], target), "Posición actualizada.");
-              }}
-              onKeyDown={e => {
-                if (e.key !== "ArrowUp" && e.key !== "ArrowDown") return;
-                e.preventDefault();
-                const target = quickMovePosition(space, a.id, e.key === "ArrowUp" ? "up" : "down");
-                if (target !== undefined)
-                  void commit(w => moveIntents(w, [a.id], target), "Posición actualizada.");
-              }}
-            >
-              ↕
-            </Button>
-          )}
-          {mode === "review" && (
-            <Check
-              label={`Seleccionar ${a.title}`}
-              checked={ids.includes(a.id)}
-              onChange={v => selection(a.id, v)}
-            />
-          )}
-        </div>
-        <small>
-          {q.pinned ? "Puesto fijo · " : ""}
-          {intentName(space, q.intent)}
-          {q.deferredUntil ? " · " + q.deferredUntil : ""}
-        </small>
-        <InlinePriority space={space} a={a} {...props} />
-        <Button onClick={() => setAssign([a.id])}>
-          {q.assignment?.mode === "fixed" ? "Fija" : "Automática"} ·{" "}
-          {assignmentLabel(space, a, q.assignment?.context)}
-        </Button>
         {r.reason && <small className="muted">{r.reason}</small>}
         <details>
           <summary>Organizar</summary>
@@ -395,8 +406,7 @@ export function QueuePage({
             </Button>
           </div>
         </details>
-        <Button onClick={() => onOpen(a.id)}>Ver detalle</Button>
-      </article>
+      </ActivityCardBase>
     );
   };
   const available = space.activities.filter(

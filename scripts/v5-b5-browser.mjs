@@ -76,7 +76,15 @@ const fixture = {
   },
   events: [],
 };
-const browser = await chromium.launch({ headless: true });
+const browser = await chromium.launch({
+  headless: true,
+  ...(process.env.BQ_CHROMIUM
+    ? {
+        executablePath: process.env.BQ_CHROMIUM,
+        args: ["--no-sandbox", "--disable-dev-shm-usage", "--disable-gpu"],
+      }
+    : {}),
+});
 try {
   for (const [width, height] of [
     [384, 854],

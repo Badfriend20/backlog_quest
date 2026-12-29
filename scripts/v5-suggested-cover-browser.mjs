@@ -1,4 +1,4 @@
-/* global document, innerWidth */
+/* global document, innerWidth, getComputedStyle */
 import assert from "node:assert/strict";
 import { mkdir, readFile } from "node:fs/promises";
 import { chromium } from "playwright";
@@ -75,6 +75,51 @@ try {
     };
     const cards = page.locator("article.suggested-card");
     const card = title => cards.filter({ has: page.getByText(title, { exact: true }) });
+    const shellStyle = item =>
+      item.evaluate(el => {
+        const style = getComputedStyle(el);
+        return [style.backgroundColor, style.borderRadius, style.padding, style.gap];
+      });
+    const manual = page.locator("article.queue-card:not(.suggested-card)");
+    const manualGeometry = async (stacked = width < 340) => {
+      await manual.first().waitFor();
+      const result = await manual.evaluateAll(
+        (items, stacked) =>
+          items.map(item => {
+            const rect = selector => item.querySelector(selector).getBoundingClientRect();
+            const cover = rect(".activity-cover");
+            const copy = rect(".activity-identity-copy");
+            const header = rect(".activity-identity");
+            const priority = rect(".activity-identity-accessory select");
+            const primary = rect(".activity-card-primary button");
+            const controls = [
+              ...item.querySelectorAll(
+                "button:not([disabled]), select:not([disabled]), label.check"
+              ),
+            ]
+              .filter(el => el.getClientRects().length)
+              .map(el => el.getBoundingClientRect());
+            return {
+              lateral:
+                cover.right <= copy.left + 1 && Math.abs(cover.height / cover.width - 1.5) < 0.06,
+              priority: stacked
+                ? Math.abs(priority.width - header.width) < 2
+                : Math.abs(priority.left - copy.left) < 2 &&
+                  Math.abs(priority.right - copy.right) < 2,
+              action: Math.abs(primary.width - header.width) < 2,
+              touch: controls.every(r => r.height >= 43 && r.width >= 43),
+              noOverflow:
+                item.scrollWidth <= item.clientWidth + 1 &&
+                document.documentElement.scrollWidth <= innerWidth + 1,
+            };
+          }),
+        stacked
+      );
+      assert.ok(
+        result.length > 0 && result.every(r => Object.values(r).every(Boolean)),
+        width + " queue " + JSON.stringify(result)
+      );
+    };
     await page.goto(url);
     await b("Configuración").click();
     await page.getByLabel("Importar respaldo v6").setInputFiles({
@@ -93,9 +138,9 @@ try {
             const copy = rect(".activity-identity-copy");
             const header = rect(".activity-identity");
             const priority = rect(".activity-identity-accessory select");
-            const primary = rect(".suggested-card-actions > :nth-child(1)");
-            const detail = rect(".suggested-card-actions > :nth-child(2)");
-            const defer = rect(".suggested-card-actions > :nth-child(3)");
+            const primary = rect(".activity-card-primary > .button");
+            const detail = rect(".activity-card-secondary > :nth-child(1)");
+            const defer = rect(".activity-card-secondary > :nth-child(2)");
             return {
               portrait: Math.abs(cover.height / cover.width - 1.5) < 0.06,
               lateral: cover.right <= copy.left + 1,
@@ -160,6 +205,7 @@ try {
     await page.getByRole("heading", { name: "Próximos", exact: true }).waitFor();
     await states();
     await geometry();
+    const commonStyle = await shellStyle(cards.first());
     await card(titles[1]).screenshot({ path: output + "/" + width + "-inicio.png" });
     await checkActions();
     await card(titles[0]).getByRole("combobox").selectOption("high");
@@ -167,8 +213,33 @@ try {
     await go("Lista");
     await b("Manual").click();
     await page.locator("article.queue-card:not(.suggested-card)").first().waitFor();
-    // Normal list cards remain untouched.
-    assert.equal(await page.locator("article.queue-card .activity-identity").count(), 0);
+    // Manual and review share the identical shell while retaining their own controls.
+    assert.equal(await manual.count(), 3);
+    for (const [i, state] of ["loaded", "missing", "error"].entries()) {
+      const row = manual.filter({ hasText: titles[i] });
+      await row.scrollIntoViewIfNeeded();
+      await row.locator('.activity-cover[data-state="' + state + '"]').waitFor();
+      await row.locator(".activity-card-context button").waitFor();
+      await b("Arrastrar " + titles[i], row).waitFor();
+      await b("Ver detalle", row).waitFor();
+    }
+    await manualGeometry();
+    assert.deepEqual(await shellStyle(manual.first()), commonStyle);
+    const manualFirst = manual.filter({ hasText: titles[0] });
+    await manualFirst.locator(".activity-card-context button").click();
+    await dialog().getByRole("heading", { name: "Asignación futura", exact: true }).waitFor();
+    await close();
+    await manualFirst.getByText("Organizar", { exact: true }).click();
+    await b("Fijar puesto", manualFirst).waitFor();
+    await manualFirst.getByText("Organizar", { exact: true }).click();
+    await b("Revisión").click();
+    await page.getByRole("checkbox", { name: "Seleccionar " + titles[0], exact: true }).check();
+    assert.equal(await manual.and(page.locator(".activity-card-base")).count(), 3);
+    assert.equal(await manual.locator(".activity-identity").count(), 3);
+    assert.equal(await manual.locator(".queue-drag").count(), 0);
+    await manualGeometry();
+    assert.deepEqual(await shellStyle(manual.first()), commonStyle);
+    await page.getByRole("checkbox", { name: "Seleccionar " + titles[0], exact: true }).uncheck();
     await b("Sugerida").click();
     await states();
     await geometry();
@@ -184,7 +255,11 @@ try {
       await go("Inicio");
       await geometry(true);
       await go("Lista");
-      // The queue page may retain the last display mode or restart in Manual.
+      await b("Manual").click();
+      await manualGeometry(true);
+      await b("Revisión").click();
+      await page.getByRole("checkbox", { name: "Seleccionar " + titles[0], exact: true }).waitFor();
+      await manualGeometry(true);
       await b("Sugerida").click();
       await geometry(true);
     }
@@ -202,7 +277,11 @@ try {
     assert.equal(await cards.count(), 1);
     assert.deepEqual(errors, []);
     await ctx.close();
-    console.log("Suggested cover:", width, "px; Inicio, Sugerida, covers, context, actions OK");
+    console.log(
+      "Shared activity cards:",
+      width,
+      "px; Inicio, Sugerida, Manual, Revisión, covers, context, actions OK"
+    );
   }
 } finally {
   await browser.close();

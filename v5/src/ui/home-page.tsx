@@ -6,7 +6,7 @@ import { calendar } from "../domain/agenda";
 import { deferIntent } from "../application/planning";
 import { Button, Empty, Field } from "./primitives";
 import { InlinePriority, SuggestedCard } from "./planning-cards";
-import { ActivityIdentity } from "./activity-identity";
+import { ActivityCardBase } from "./activity-card-base";
 import { PeriodGoals } from "./period-goals";
 import { priorityName } from "./core-shared";
 import type { StageProps } from "./core-shared";
@@ -63,17 +63,18 @@ export function HomePage({
           <h2>Continuar</h2>
           {open.length ? (
             open.map(({ a, run }) => (
-              <div className="inset" key={run.id}>
-                <ActivityIdentity
-                  title={a.title}
-                  cover={a.cover}
-                  subtitle={runStatus(space, run)}
-                  accessory={<InlinePriority space={space} a={a} {...props} />}
-                />
-                <Button variant="primary" onClick={() => onOpen(a.id, run.id)}>
-                  Continuar {lower(v.execution)}
-                </Button>
-              </div>
+              <ActivityCardBase
+                key={run.id}
+                title={a.title}
+                cover={a.cover}
+                subtitle={runStatus(space, run)}
+                accessory={<InlinePriority space={space} a={a} {...props} />}
+                primaryAction={
+                  <Button variant="primary" onClick={() => onOpen(a.id, run.id)}>
+                    Continuar {lower(v.execution)}
+                  </Button>
+                }
+              />
             ))
           ) : (
             <Empty
@@ -85,10 +86,15 @@ export function HomePage({
             <>
               <h3>{v.missions} sin iniciar</h3>
               {planned.map(({ a, run }) => (
-                <div key={run.id} className="inset">
-                  <strong>{a.title}</strong>
-                  <Button onClick={() => onOpen(a.id, run.id)}>Abrir {lower(v.execution)}</Button>
-                </div>
+                <ActivityCardBase
+                  key={run.id}
+                  title={a.title}
+                  cover={a.cover}
+                  subtitle={runStatus(space, run)}
+                  primaryAction={
+                    <Button onClick={() => onOpen(a.id, run.id)}>Abrir {lower(v.execution)}</Button>
+                  }
+                />
               ))}
             </>
           )}

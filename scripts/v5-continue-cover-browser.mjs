@@ -76,7 +76,9 @@ try {
     const panel = page
       .locator("section.panel")
       .filter({ has: page.getByRole("heading", { name: "Continuar", exact: true }) });
-    const cards = panel.locator(".inset").filter({ has: page.locator(".activity-identity") });
+    const cards = panel
+      .locator(".activity-card-base")
+      .filter({ has: page.locator(".activity-identity") });
     assert.equal(await cards.count(), 3);
     await cards.nth(2).scrollIntoViewIfNeeded();
     await cards.nth(0).locator('.activity-cover[data-state="loaded"]').waitFor();
@@ -124,7 +126,7 @@ try {
     await page.waitForFunction(() => {
       const select = document
         .querySelector(".activity-identity")
-        ?.closest(".inset")
+        ?.closest(".activity-card-base")
         ?.querySelector("select");
       return select?.value === "high" && !select.disabled;
     });
