@@ -3,7 +3,7 @@
 **Última actualización:** 29-12-2026 (zona America/Mexico_City).
 **Rama autoritativa para mantenimiento:** `main`. `transformation/v5` conserva el historial.
 **Base funcional estable:** 4.0.6, `e9a49e9c44f000a3aa6c3e86f45f2f70adac89cb`.
-**Versión publicada:** app 5.0.2, contrato v6.
+**Versión publicada:** app 5.0.3, contrato v6.
 **Estado actual:** B0–B2 cerrados en diseño; B3 cerrado a su alcance técnico; B4 cerrado a su alcance técnico; B5 cerrado a su alcance técnico; B6.01–06 cerradas a su alcance técnico y de publicación; aceptación física no disponible por Q12.
 Gates reales B2/B3/B4/B5 en CI aprobados y capturas revisadas; aceptación física en B6.
 43 de 43 tareas cerradas a su alcance técnico acordado (100%); CI, integración y verificación pública aprobadas. Aceptación física y transición de una instalación legacy real no verificadas, no bloqueantes por Q12.
@@ -408,3 +408,6 @@ Validación local del candidato: `npm run validate` aprobada (118+5 pruebas, for
 Alberto aprobó la propuesta en Próximos y el alcance transversal de SuggestedCard para Lista → Sugerida. Se reutiliza ActivityIdentity con portada existente, título, contexto y accesorio InlinePriority; se mantienen motivos y movimientos desplegables, acción principal a ancho completo y secundarias equitativas. En anchos estrechos y texto ampliado se conserva el fallback de prioridad a ancho completo. No se cambia la Lista manual, Continuar, datos, reglas de rotación, orden ni acciones. Pendiente validación proporcional específica de ambas vistas y publicación.
 
 Validación local del candidato: npm run validate (118+5 pruebas, formato, lint, tipado, arquitectura, build, presupuestos y artefacto v6); prueba específica Chromium en Inicio y Lista → Sugerida a 320/384/768 px y 200% de texto a 384 px. Portada válida/ausente/fallida, privacidad, contexto, selector persistente al cambiar vista, motivos, movimientos desplegables, preparar con contexto, detalle, aplazamiento que elimina la sugerencia en ambas vistas, objetivos táctiles y cero overflow aprobados. Lista manual sin ActivityIdentity; gate añadido a validación de navegador. Se integra por fast-forward verificando el árbol de la rama candidata y se verifica el despliegue público.
+
+- Candidato `feature/suggested-cover` (`7ca2a33432c8454940c2bae39f2ada29d40fa9b5`) validado localmente, árbol remoto idéntico y main integrado por fast-forward. Pages [52589918578](https://github.com/Badfriend20/backlog_quest/actions/runs/52589918578): build, deploy y verify aprobados; 28 archivos publicados SHA-256 coincidentes. Primer verify (162729280273) agotó 30 s esperando controlador SW tras reload; reintento (162730320780) aprobó versión, SW, lazy routes, reload offline y JSON sintético idéntico. Se conserva el seguimiento de esta incidencia repetida tras publicación (5.0.1, 5.0.2, 5.0.3); no se modificó el SW.
+- [Sitio 5.0.3](https://badfriend20.github.io/backlog_quest/) disponible. Alberto aprobó visualmente el diseño previo de Continuar 5.0.2 y autorizó ambas vistas de sugerencias; pendiente su opinión visual sobre la 5.0.3. Checkpoint documental, sin alteración de artefactos ([skip ci]).
