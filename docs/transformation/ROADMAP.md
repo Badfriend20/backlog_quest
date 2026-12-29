@@ -173,18 +173,18 @@ Checkpoint y límites: [B4_CORE.md](B4_CORE.md). B4.01–06 cerrados a su alcanc
 
 ## B6 · Conversión, verificación integral, corte
 
-Checkpoint parcial en [B6_CONVERSION.md](B6_CONVERSION.md) y PROGRESS: B6.01–03
-en progreso; no se marcan cerradas hasta reconciliar las diferencias y confirmar el
-plan privado definitivo. B6.04–06 pendientes.
+Checkpoint en [B6_CONVERSION.md](B6_CONVERSION.md) y PROGRESS: B6.02–03
+cerradas técnicamente para la copia privada vigente; B6.01 en progreso, B6.04–06
+pendientes. No se afirma aceptación integral ni se promociona main.
 
 - [ ] B6.01 Revisar inventario, cerrar todas las C de corte y documentar resolución de
       Ext./Fuera (equivalencia, preservación y fecha/criterio de diferimiento). Revisar diferencias
       visibles con Alberto; no trasladar accesorios por nostalgia ni perder datos sin autorización.
-- [ ] B6.02 Pedir último respaldo o paquete de espacios; mantener original íntegro fuera de
+- [x] B6.02 Pedir último respaldo o paquete de espacios; mantener original íntegro fuera de
       repo. Confirmar decisiones Q11 (equipos equivalentes vs vendidos/reemplazados,
       contextos ambiguos, accesos/compatibilidad) sin suponer. Script puntual fuera del
       nuevo runtime; mapa de campos y de identidades, reporte agregado y excepciones.
-- [ ] B6.03 Validar la conversión con lector nuevo, integridad, importación/exportación/
+- [x] B6.03 Validar la conversión con lector nuevo, integridad, importación/exportación/
       recarga, hechos y relaciones conciliados; confrontar resultados con original y
       revisar excepciones con Alberto. No falsificar progresos/fechas/sesiones, no incluir
       respaldo privado en código, fixtures, CI ni Pages.

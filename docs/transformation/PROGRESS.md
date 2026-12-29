@@ -6,7 +6,7 @@
 **Versión objetivo:** app 5.0, contrato v6 en runtime aislado 5.0.0-alpha.5.
 **Estado actual:** B0–B2 cerrados en diseño; B3 cerrado a su alcance técnico; B4 cerrado a su alcance técnico; B5 cerrado a su alcance técnico; B6 en progreso (checkpoint parcial).
 Gates reales B2/B3/B4/B5 en CI aprobados y capturas revisadas; aceptación física en B6.
-37 de 43 tareas cerradas en sus respectivos alcances (86%); B5.01–06 cerradas técnicamente. B6.01–03 en progreso; B6.04–06 pendientes.
+39 de 43 tareas cerradas en sus respectivos alcances (91%); B5.01–06 y B6.02–03 cerradas técnicamente. B6.01 en progreso; B6.04–06 pendientes.
 Runtime nuevo en v5/, independiente de src y dist; main sigue sirviendo 4.0.6.
 
 ## Resumen por fase
@@ -234,31 +234,43 @@ de identidad física o compatibilidades ambiguas.
   equipo. Probar import/export/corte/rollback y aceptar físicamente en main
   solo durante B6 acordado. No portar compatibilidad histórica automática.
 
-## B6 — recuperación y checkpoint parcial
+## B6 — conversión privada completada, corte pendiente
 
-- Base remota verificada: `98371c84455c14642df323f62fb0dbc7bf7169ae`.
+- Base de recuperación verificada: `98371c84455c14642df323f62fb0dbc7bf7169ae`.
+  Primer checkpoint remoto `3e16f536be23ef4b3e87d45710b1fe387ee34b39`.
   Se recuperó el trabajo que no estaba en Git; no se modificó main ni datos de producción.
 - B6.01: matriz inicial de F01–F68 y extensiones en [B6_CONVERSION.md](B6_CONVERSION.md).
   No cerrada: diferencias funcionales/visuales y extensiones requieren reconciliación y decisión.
-- B6.02: reconstruido el conversor puntual externo, CLI dry-run y pruebas sintéticas;
-  no importador legacy dentro de v5. Agrupaciones físicas y hosts de software confirmados,
-  sin datos personales en repo. Quedan decisiones de prioridades/entornos contradictorios.
-- B6.03: copia privada vigente prevalidada con el lector 4.0.6 y el importador/exportador
-  canónico nuevo. 124 actividades, 127 partes, 159 accesos, 49 ejecuciones, 46 créditos
-  de actividad, 5 de parte, 124 filas, 50 eventos y 11 presets conciliados; 10 registros
-  de equipo pasan a 6 físicos. Diez asignaciones fijas válidas en la prevalidación.
-  Sunday 0 → ISO 7 corregido. No se escribió respaldo convertido, ni se tocó el original.
+- B6.02 cerrada: conversor puntual externo, CLI dry-run/write y 5 pruebas sintéticas;
+  no importador legacy dentro de v5. Q11 confirmada por Alberto para el respaldo vigente:
+  identidad física, no retiro, prioridad discrepante y restricciones software/entorno.
+  El plan confirmado queda en la auditoría privada, no en Git.
+- B6.03 cerrada técnicamente: original íntegro comprobado por hash y round-trip 4.0.6;
+  importación, exportación, relectura y conciliación por comandos v6. Salida y auditoría
+  privadas creadas y guardadas mediante la biblioteca del usuario. 124 actividades, 127
+  partes, 159 accesos, 49 ejecuciones, 46 créditos de actividad, 5 de parte, 124 filas,
+  50 eventos y 11 presets conciliados; 10 registros pasan a 6 físicos, 9 plataformas.
+  Cero excepciones pendientes y 10/10 asignaciones fijas compatibles. Restricciones
+  confirmadas aplicadas solo a elegibilidad futura, sin reescribir hechos históricos.
+  Sunday 0 → ISO 7 corregido.
+- Reload real de B6.03: preview local del build aislado, Chromium headless a 384×854,
+  importación por UI del archivo convertido, commit real IndexedDB, recarga de
+  página, exportación por UI y comparación JSON exacta. Solicitudes externas
+  bloqueadas; sin capturas privadas, sin CI ni publicación de datos. El ejecutable
+  del entorno era un enlace roto; se usó binario Chromium 158.0.1 desde dependencia
+  temporal fuera de repo. No es prueba física, ni gate completo B6.04.
 - Validación local: `npm run validate:v5` aprobado, 106/106 tests de runtime + 5/5
   de conversión, lint, tipos, frontera de arquitectura (35 módulos), build/PWA.
   La primera regresión encontró una prueba B5 que cerraba con la fecha fija del
   28-12 pero iniciaba con el reloj real ya en el 29-12; se fija el reloj del
   test, no se altera la lógica de fechas del producto. Bundle 518.24 kB (147.35
-  kB gzip), aviso de Vite ya existente; gate real Chromium de este checkpoint y
-  revisión B6 integral aún pendientes.
-- B6.04–06: pendientes. No hay aceptación física ni publicación; no aprobar AC-27/28 todavía.
-- Próxima tarea: resolver decisiones accesorias de B6.02, acabar B6.01, repetir
-  B6.03 con plan privado confirmado y reportar diferencias; seguir ROADMAP. Ver
-  [B6_CONVERSION.md](B6_CONVERSION.md) para comandos, límites y condiciones.
+  kB gzip), aviso de Vite ya existente. CI [52442565417](https://github.com/Badfriend20/backlog_quest/actions/runs/52442565417) aprobada sobre primer checkpoint 3e16f53 (regresión B2–B5 y 5 pruebas de conversión); revisión integral B6.04 aún pendiente.
+- B6.04–06: pendientes. AC-27 evidencia técnica de conversión aprobada, no
+  aceptación física/corte; AC-28 pendiente. No se publica ni cambia main.
+- Próxima tarea exacta: B6.01, acabar reconciliación de capacidades de corte y
+  acordar diferimientos; después B6.04 (gate integral), B6.05 (rollback y estrategia
+  de prueba), B6.06 solo tras aprobación del corte. Si cambia el respaldo, repetir
+  B6.02/03 con el plan privado revisado. Consultar [B6_CONVERSION.md](B6_CONVERSION.md).
 
 ## Riesgos y pendientes transversales
 

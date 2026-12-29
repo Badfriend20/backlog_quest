@@ -1,4 +1,4 @@
-# B6 · Reconciliación y conversión puntual (checkpoint parcial)
+# B6 · Reconciliación y conversión puntual (B6.02–03 cerradas técnicamente)
 
 La rama de transformación sigue aislada; no se promociona a main ni se modifica el
 almacenamiento v4. La conversión se ejecuta contra una copia privada fuera del repo.
@@ -34,7 +34,7 @@ selectiva necesita validador y cierre de dependencias si entra; la interfaz de a
 y equivalencias de teclado/táctil necesitan decisión verificable. La aceptación física
 no se sustituye por pruebas sintéticas.
 
-## B6.02: herramienta puntual (implementación inicial)
+## B6.02: herramienta puntual (cerrada)
 
 - `scripts/v5-conversion.mjs`: función pura de transformación, sin I/O, no importada por
   el runtime; formatos desconocidos, referencias sin resolver, conflictos de agrupación,
@@ -106,48 +106,58 @@ Límites explícitos: por ahora se admite un espacio de origen v5, no un paquete
 Se rechazan colecciones guardadas, vocabulario personalizado, temas guardados, metas
 por periodo y campos personalizados tipados no vacíos hasta modelar su equivalencia;
 requiere ampliar la herramienta si aparecen. No se recupera dato que el origen no
-registró. La verificación del importador es del runtime puro, no una prueba física de
-IndexedDB con el respaldo real.
+registró. La verificación CLI es del runtime puro; la recarga real local se registra en B6.03.
 
-## B6.03: prevalidación privada del respaldo vigente
+## B6.03: conversión privada del respaldo vigente (cerrada técnicamente)
 
-Prevalidación sin escribir salida, con mapeo físico confirmado y decisiones accesorias
-provisionales. Original leído y vuelta exacta por lector legacy; importación, validación,
+Prevalidación inicial sin escribir salida; después se confirmaron las decisiones
+accesorias con Alberto y se generó la salida nueva y su auditoría privada. Original leído y vuelta exacta por lector legacy; importación, validación,
 exportación y relectura por comandos v6 aprobadas. La comparación concilia cada actividad
 y sus recorridos (no solo totales); las 10 asignaciones fijas resultaron compatibles en
-la prevalidación conservadora. Resultados agregados sin datos personales:
+la conversión final después de aplicar restricciones confirmadas. Resultados agregados sin datos personales:
 
-| Concepto                                             | Antes | Prevalidación |
-| ---------------------------------------------------- | ----: | ------------: |
-| Actividades                                          |   124 |           124 |
-| Partes                                               |   127 |           127 |
-| Accesos                                              |   159 |           159 |
-| Ejecuciones                                          |    49 |            49 |
-| Créditos de actividad (incluye agregados existentes) |    46 |            46 |
-| Créditos explícitos de parte                         |     5 |             5 |
-| Cola                                                 |   124 |           124 |
-| Eventos                                              |    50 |            50 |
-| Presets                                              |    11 |            11 |
-| Registros de recurso / físicos                       |    10 |             6 |
-| Plataformas                                          |     9 |             9 |
+| Concepto                                             | Antes | Después |
+| ---------------------------------------------------- | ----: | ------: |
+| Actividades                                          |   124 |     124 |
+| Partes                                               |   127 |     127 |
+| Accesos                                              |   159 |     159 |
+| Ejecuciones                                          |    49 |      49 |
+| Créditos de actividad (incluye agregados existentes) |    46 |      46 |
+| Créditos explícitos de parte                         |     5 |       5 |
+| Cola                                                 |   124 |     124 |
+| Eventos                                              |    50 |      50 |
+| Presets                                              |    11 |      11 |
+| Registros de recurso / físicos                       |    10 |       6 |
+| Plataformas                                          |     9 |       9 |
+
+CI [52442565417](https://github.com/Badfriend20/backlog_quest/actions/runs/52442565417) aprobada sobre primer checkpoint 3e16f53 (regresión B2–B5 y nuevas pruebas de conversión).
 
 Suite local: `npm run validate:v5` aprobada (106 tests de runtime + 5 de
 conversión, lint, tipos, arquitectura y build PWA). Se corrigió una prueba B5
 dependiente del reloj real para que utilice la fecha de sus fixtures. No se
-alteró la lógica de fechas del producto. Gate de navegador B6 y aceptación física
+alteró la lógica de fechas del producto. Gate integral de navegador B6.04 y aceptación física
 siguen pendientes; permanece aviso de tamaño del bundle de B5.
 
-No hay entrega de JSON convertido en este checkpoint, ni aceptación de corte.
-Pendientes: resolver discrepancia de prioridad entre última copia y confirmación previa,
-y restricciones de software/entorno ambiguas que estaban registradas en legado. No
-decidir por modelo o por nombre de plataforma; repetir la prueba final después de
-resolverlas. El resultado podría variar en compatibilidad, nunca debe perder hechos,
-accesos ni historial. Las decisiones y configuración reales continúan por vía privada.
+Se crearon dos archivos privados nuevos (respaldo canónico v6 y auditoría)
+y se guardaron por vía autorizada. La auditoría incluye el plan confirmado para repetir
+la conversión, sin versionarlo en Git. El hash del original permanece idéntico;
+no hay excepciones pendientes ni asignación fija incompatible. La información
+legacy sin equivalente ejecutable se conserva en el informe privado, no se promete
+que todo campo tenga ahora control en UI.
+
+Prueba adicional de recarga: binario Chromium 158.0.1 temporal fuera del repo
+(el ejecutable de sistema no existía), Playwright local, vista de 384×854.
+Se abrió el build aislado, importó el respaldo privado vía formulario, confirmó
+el guardado real en IndexedDB, recargó la página y exportó el mismo espacio por UI.
+La comparación JSON profunda fue exacta, sin errores de aplicación. Se bloquearon
+solicitudes externas y no se crearon capturas ni se enviaron datos a CI.
+Este gate no equivale a revisión visual completa, accesibilidad, aceptación física
+ni prueba de actualización entre releases.
 
 ## Siguiente paso
 
-B6.01: terminar revisión de capacidades de corte y acordar diferencias. B6.02/03:
-confirmar decisiones accesorias, rehacer plan privado desde último respaldo, ejecutar
-prevalidación, comparar preferencias y restricciones, generar salida y auditoría
-privada si no hay excepciones. B6.04–06: mantener sin iniciar aprobación integral,
-publicación y rollback hasta completar esas condiciones. No repetir B0–B5.
+B6.01: terminar revisión de capacidades de corte y acordar diferencias. B6.02 y
+B6.03 cerradas técnicamente para el respaldo vigente; si se modifica, repetir la
+conversión con el plan privado confirmado y validar diferencias. B6.04–06:
+validación integral, estrategia de aceptación/rollback y publicación acordada;
+mantener main estable. No repetir B0–B5.

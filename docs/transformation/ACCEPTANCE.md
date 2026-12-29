@@ -183,10 +183,14 @@ requieren gate visual/privacidad transversal. El nuevo script valida recorridos
 
 AC-27–28 se mantienen pendientes: no hubo conversión ni promoción a main.
 
-## B6 · prevalidación (no aceptación)
+## B6 · conversión validada técnicamente (no aceptación física)
 
-[B6_CONVERSION.md](B6_CONVERSION.md): herramienta offline, cinco pruebas sintéticas,
-lectura exacta del original y round-trip por comandos canónicos; se conservan los
-hechos agregados y relaciones reconciliadas en ejecución dry-run. AC-27/28 siguen
-pendientes hasta decisiones accesorias, conversión definitiva y corte. No hay evidencia
-física, IndexedDB con datos reales ni publicación; no se cierra B6.
+[B6_CONVERSION.md](B6_CONVERSION.md): conversión offline con plan confirmado,
+cinco pruebas sintéticas, lectura exacta del original, importación/exportación y
+round-trip por comandos v6, reconciliación por actividad. Salida y auditoría
+privadas guardadas; original intacto. Cero excepciones pendientes y asignaciones
+fijas compatibles. AC-27 tiene evidencia técnica de datos y recarga: Chromium
+local 384×854 importación por UI, persistencia real IndexedDB, reload y exportación
+JSON idéntica; datos privados fuera de Git/CI. Queda revisión de diferencias
+del producto B6.01 y gate integral/accesibilidad/aceptación física B6.04.
+AC-28 pendiente: no hay publicación ni prueba física entre releases/rollback.

@@ -82,6 +82,7 @@ async function main() {
   const source = JSON.parse(bytes),
     plan = JSON.parse(readFileSync(planFile));
   const { document, audit } = convertV5(source, plan);
+  audit.confirmedPlan = structuredClone(plan);
   audit.integrity = { ...(await verifyConversion(source, document)), sourceSha256: digest(bytes) };
   assert.equal(
     digest(readFileSync(sourceFile)),
