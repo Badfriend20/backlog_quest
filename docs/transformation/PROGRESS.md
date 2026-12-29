@@ -365,5 +365,9 @@ v4→v5→v4→v5 con dos builds y ambos almacenes intactos; se deshabilitaron
 service workers para aislar la prueba de persistencia porque la activación
 legacy no alcanzó estado activo en servidor local. No sustituye el gate
 de instalación física. Mantener versión alpha.5 y deploy de main intactos.
-Próximo: comprobar CI de preparación B6.05; resolver Q12/preview seguro y
+CI de preparación [52562378514](https://github.com/Badfriend20/backlog_quest/actions/runs/52562378514) aprobada sobre c5ec972; incluye gates B2–B6 y ensayo de almacenamiento. Próximo: resolver Q12/preview seguro y
 acordar respaldo final y rollback antes de cierre técnico y corte B6.06.
+Diagnóstico adicional B6.05: worker 4.0.6 activo bajo Vite preview directo
+pero sin cliente controlado tras reload/reapertura en Chromium local; el
+ensayo de cruce con SW no concluyó. No se altera legacy ni se extrapola a
+teléfono. El gate de almacenamiento y actualización entre builds v5 sí pasó.

@@ -99,4 +99,12 @@ Validación local de preparación: `npm run validate:v5` (118+5 pruebas,
 presupuestos 429,93 / 127,05 / 468,77 / 577,35 KiB, metadata y allowlist)
 aprobada; build temporal con 5.0.0-rc.1 y verificador aprobado, sin release.
 Repetición postmetadata de rollback de almacenamiento y actualización
-entre dos builds v5 aprobada. CI de preparación por verificar.
+entre dos builds v5 aprobada. CI de preparación [52562378514](https://github.com/Badfriend20/backlog_quest/actions/runs/52562378514) aprobada sobre c5ec972: gates B2–B6, build legacy/check:pages y ensayo de rollback de almacenamiento. No se ejecutó despliegue.
+
+Diagnóstico adicional: Vite preview directo de 4.0.6 permitió que el SW legado
+alcanzara estado `activated`, pero Chromium local no presentó
+`navigator.serviceWorker.controller` incluso después de recargar y reabrir.
+El proxy HTTP de las dos previews también alcanzó activo sin controlador.
+No se resolvió ese límite del ensayo y no se cambia código legacy; se conserva
+la prueba reproducible de almacenamiento aprobada y el gate de transición
+instalada como pendiente. No inferir que la PWA física presenta ese fallo.
