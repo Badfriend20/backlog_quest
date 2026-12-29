@@ -10,8 +10,15 @@ import type {
   Progress,
   Session,
 } from "../domain/model";
-import { canUse, eligibility, localDay, snapshotFor } from "../domain/compatibility";
-import type { NewRun, ContextAdditions, correctRunDetails } from "../application/core";
+import {
+  canUse,
+  eligibility,
+  historicalCompletionCounts,
+  localDay,
+  snapshotFor,
+} from "../domain/compatibility";
+import type { HistoricalCreditSource } from "../domain/compatibility";
+import type { NewRun, PastRun, ContextAdditions, correctRunDetails } from "../application/core";
 import { id } from "../application/commands";
 import { Button, Field } from "./primitives";
 import { Check, ContextFields } from "./core-shared";
@@ -65,11 +72,13 @@ export function ResultFields({
   scope,
   value,
   onChange,
+  lockCredit = false,
 }: {
   space: SpaceDocument;
   scope: Scope;
   value: Result;
   onChange: (v: Result) => void;
+  lockCredit?: boolean;
 }) {
   return (
     <>
@@ -89,7 +98,7 @@ export function ResultFields({
       <Field label="Crédito de terminación">
         <select
           value={value.credit}
-          disabled={value.outcome === "abandoned"}
+          disabled={value.outcome === "abandoned" || lockCredit}
           onChange={e => onChange({ ...value, credit: e.target.value as Result["credit"] })}
         >
           <option value="none">Sin crédito</option>
@@ -106,19 +115,21 @@ export function NewRunEditor({
   busy,
   onSave,
   initialContext,
+  pastOnly = false,
 }: {
   space: SpaceDocument;
   activity: Activity;
   busy: boolean;
   initialContext?: Context;
+  pastOnly?: boolean;
   onSave: (
     v: NewRun,
     mode: "active" | "planned" | "closed",
-    past?: { result: Result; closedOn?: string },
+    past?: PastRun,
     additions?: ContextAdditions
   ) => void;
 }) {
-  const [mode, setMode] = useState<"active" | "planned" | "closed">("active"),
+  const [mode, setMode] = useState<"active" | "planned" | "closed">(pastOnly ? "closed" : "active"),
     [scope, setScope] = useState<Scope>({ kind: "activity" }),
     [context, setContext] = useState<Context>(initialContext ?? {}),
     [label, setLabel] = useState(""),
@@ -126,7 +137,21 @@ export function NewRunEditor({
     [progress, setProgress] = useState<Progress>(),
     [start, setStart] = useState(""),
     [end, setEnd] = useState(""),
-    [result, setResult] = useState<Result>({ outcome: "finished", credit: "activity" });
+    [result, setResult] = useState<Result>({ outcome: "finished", credit: "activity" }),
+    [source, setSource] = useState<HistoricalCreditSource | "new" | "">("");
+  const counts = historicalCompletionCounts(activity, scope);
+  const hasHistorical = counts.activity > 0 || counts.part > 0;
+  const historicalCredit =
+    mode === "closed" && result.outcome !== "abandoned" && source && source !== "new"
+      ? source
+      : undefined;
+  const chooseSource =
+    mode === "closed" && result.outcome !== "abandoned" && (hasHistorical || !!historicalCredit);
+  const selectedAvailable =
+    !historicalCredit ||
+    (((historicalCredit !== "activity" && historicalCredit !== "both") || counts.activity > 0) &&
+      ((historicalCredit !== "part" && historicalCredit !== "both") || counts.part > 0));
+  const historicalReady = selectedAvailable && (!chooseSource || !!source);
   const relations = useRunRelations(space, activity);
   const gate = eligibility(relations.space, relations.activity, context, scope);
   if (relations.access)
@@ -142,6 +167,7 @@ export function NewRunEditor({
     <form
       onSubmit={e => {
         e.preventDefault();
+        if (!historicalReady) return;
         const draft: NewRun = {
           scope,
           context,
@@ -153,24 +179,39 @@ export function NewRunEditor({
         onSave(
           draft,
           mode,
-          mode === "closed" ? { result, ...(end ? { closedOn: end } : {}) } : undefined,
+          mode === "closed"
+            ? {
+                result,
+                ...(end ? { closedOn: end } : {}),
+                ...(historicalCredit ? { historicalCredit } : {}),
+              }
+            : undefined,
           relations.additions
         );
       }}
     >
-      <Field label="Qué quieres hacer">
-        <select value={mode} onChange={e => setMode(e.target.value as typeof mode)}>
-          <option value="active">Empezar ahora</option>
-          <option value="planned">Preparar para después</option>
-          <option value="closed">Registrar algo que ya ocurrió</option>
-        </select>
-      </Field>
+      {!pastOnly && (
+        <Field label="Qué quieres hacer">
+          <select
+            value={mode}
+            onChange={e => {
+              setMode(e.target.value as typeof mode);
+              setSource("");
+            }}
+          >
+            <option value="active">Empezar ahora</option>
+            <option value="planned">Preparar para después</option>
+            <option value="closed">Registrar algo que ya ocurrió</option>
+          </select>
+        </Field>
+      )}
       <Field label="Ámbito">
         <select
           value={scope.kind === "activity" ? "@all" : scope.partId}
           onChange={e => {
             const v = e.target.value;
             setScope(v === "@all" ? { kind: "activity" } : { kind: "part", partId: v });
+            setSource("");
             setResult(x => ({
               ...x,
               credit: x.outcome === "abandoned" ? "none" : v === "@all" ? "activity" : "part",
@@ -187,10 +228,70 @@ export function NewRunEditor({
             ))}
         </select>
       </Field>
+      {mode === "closed" && (
+        <>
+          {chooseSource && (
+            <>
+              <Field label="Terminación anterior">
+                <select
+                  value={source}
+                  onChange={e => {
+                    const next = e.target.value as typeof source;
+                    setSource(next);
+                    setResult(r => ({
+                      ...r,
+                      credit:
+                        next === "activity" || next === "both"
+                          ? "activity"
+                          : next === "part"
+                            ? "part"
+                            : scope.kind === "part"
+                              ? "part"
+                              : "activity",
+                    }));
+                  }}
+                >
+                  <option value="">Elige una opción</option>
+                  {counts.activity > 0 && (
+                    <option value="activity">
+                      Usar existente · {lower(termsFor(space).activity)} ({counts.activity})
+                    </option>
+                  )}
+                  {counts.part > 0 && (
+                    <option value="part">Usar existente · parte ({counts.part})</option>
+                  )}
+                  {counts.activity > 0 && counts.part > 0 && (
+                    <option value="both">Usar ambas · misma ejecución</option>
+                  )}
+                  <option value="new">No estaba registrada</option>
+                </select>
+              </Field>
+              <small>
+                Si ya estaba contabilizada, utiliza su terminación existente para no duplicarla.
+              </small>
+              {!selectedAvailable && (
+                <p role="status">
+                  La terminación seleccionada ya no está disponible. Elige otra opción.
+                </p>
+              )}
+            </>
+          )}
+          <ResultFields
+            space={space}
+            scope={scope}
+            value={result}
+            lockCredit={!!historicalCredit}
+            onChange={r => {
+              setResult(r);
+              if (r.outcome === "abandoned") setSource("");
+            }}
+          />
+        </>
+      )}
       <Field label={`Nombre de ${lower(termsFor(space).execution)} (opcional)`}>
         <input value={label} onChange={e => setLabel(e.target.value)} />
       </Field>
-      <details open={activity.accesses.length > 0}>
+      <details open={!pastOnly && activity.accesses.length > 0}>
         <summary>Contexto opcional</summary>
         <RunRelationFields
           relations={relations}
@@ -218,7 +319,6 @@ export function NewRunEditor({
           <Field label="Fecha de cierre conocida">
             <input type="date" value={end} onChange={e => setEnd(e.target.value)} />
           </Field>
-          <ResultFields space={space} scope={scope} value={result} onChange={setResult} />
         </>
       )}
       <Field label="Notas">
@@ -230,13 +330,15 @@ export function NewRunEditor({
       <Button
         variant="primary"
         type="submit"
-        disabled={busy || (mode === "active" && !canUse(gate))}
+        disabled={busy || !historicalReady || (mode === "active" && !canUse(gate))}
       >
         {mode === "active"
           ? "Iniciar"
           : mode === "planned"
             ? "Guardar plan"
-            : "Registrar resultado"}
+            : pastOnly
+              ? `Agregar ${lower(termsFor(space).execution)} anterior`
+              : "Registrar resultado"}
       </Button>
     </form>
   );

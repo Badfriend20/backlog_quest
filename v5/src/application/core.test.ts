@@ -32,7 +32,12 @@ import {
   editSettings,
 } from "./core";
 import { applyCatalog, previewCatalog, saveCatalog } from "./catalogs";
-import { compatibility, completionCount, eligibility } from "../domain/compatibility";
+import {
+  compatibility,
+  completionCount,
+  partCompletionCount,
+  eligibility,
+} from "../domain/compatibility";
 import { libraryResults } from "../domain/library";
 import gaming from "../../../docs/transformation/contract/examples/02-gaming.json";
 import reading from "../../../docs/transformation/contract/examples/03-reading.json";
@@ -467,5 +472,139 @@ describe("B6.01 recovered core actions", () => {
     w = next(w, deletePreset(w, "activities", "activity-preset"));
     w = next(w, deletePreset(w, "accesses", "acc"));
     expect(doc(w).settings.presets?.accesses).toEqual([]);
+  });
+});
+
+describe("previous executions and existing completion credits", () => {
+  const previous = { kind: "part", partId: "campaign" } as const;
+  const pastFixture = (activityCount = 1, partCount = 0) => {
+    const w = generic();
+    const a = doc(w).activities[0];
+    a.historicalFacts = {
+      untrackedCompletions: activityCount,
+      lastUseOn: "2026-09-02",
+      notes: "Known past use",
+    };
+    a.parts = [
+      {
+        id: "campaign",
+        title: "Campaña",
+        ...(partCount ? { historicalFacts: { untrackedCompletions: partCount } } : {}),
+      },
+      { id: "extra", title: "Expansión" },
+    ];
+    return next(w, createRun(w, a.id, { scope: previous, context: {} }, "active"));
+  };
+  it("adds the missing replay without double-counting the whole-game completion, inventing dates or changing the active execution", () => {
+    const w = pastFixture();
+    const a = doc(w).activities[0];
+    const original = structuredClone(w);
+    const n = next(
+      w,
+      createRun(w, a.id, { scope: previous, context: {}, label: "Primera vuelta" }, "closed", {
+        result: pastResult,
+        historicalCredit: "activity",
+      })
+    );
+    const updated = doc(n).activities[0];
+    expect(w).toEqual(original);
+    expect(updated.executions[0]).toEqual(a.executions[0]);
+    expect(updated.executions[1]).toMatchObject({
+      state: "closed",
+      scope: previous,
+      result: pastResult,
+      snapshot: { partTitle: "Campaña" },
+    });
+    expect(updated.executions[1].startedOn).toBeUndefined();
+    expect(updated.executions[1].closedOn).toBeUndefined();
+    expect(updated.historicalFacts).toEqual({ lastUseOn: "2026-09-02", notes: "Known past use" });
+    expect(completionCount(updated)).toBe(completionCount(a));
+    expect(partCompletionCount(updated, "campaign")).toBe(1);
+    expect(doc(n).planning).toEqual(doc(w).planning);
+    expect(updated.sessions).toEqual(a.sessions);
+    expect(() =>
+      createRun(n, a.id, { scope: previous, context: {} }, "closed", {
+        result: pastResult,
+        historicalCredit: "activity",
+      })
+    ).toThrow(/ya no está disponible/);
+  });
+  it("uses part-only or both credits explicitly, preserving the appropriate counters", () => {
+    const w = pastFixture(2, 1);
+    const a = doc(w).activities[0];
+    const part = next(
+      w,
+      createRun(w, a.id, { scope: previous, context: {} }, "closed", {
+        result: { outcome: "finished", credit: "part" },
+        historicalCredit: "part",
+      })
+    );
+    const p = doc(part).activities[0];
+    expect(p.historicalFacts).toEqual(a.historicalFacts);
+    expect(p.parts[0].historicalFacts).toBeUndefined();
+    expect(completionCount(p)).toBe(completionCount(a));
+    expect(partCompletionCount(p, "campaign")).toBe(partCompletionCount(a, "campaign"));
+    const both = next(
+      w,
+      createRun(w, a.id, { scope: previous, context: {} }, "closed", {
+        result: pastResult,
+        historicalCredit: "both",
+      })
+    );
+    const b = doc(both).activities[0];
+    expect(b.historicalFacts?.untrackedCompletions).toBe(1);
+    expect(b.parts[0].historicalFacts).toBeUndefined();
+    expect(completionCount(b)).toBe(completionCount(a));
+    expect(partCompletionCount(b, "campaign")).toBe(partCompletionCount(a, "campaign"));
+  });
+  it("treats a new past execution as additional and rejects inconsistent or stale credit selections atomically", () => {
+    const w = pastFixture(1, 0);
+    const a = doc(w).activities[0];
+    const original = structuredClone(w);
+    expect(() =>
+      createRun(w, a.id, { scope: previous, context: {} }, "closed", {
+        result: { outcome: "finished", credit: "part" },
+        historicalCredit: "activity",
+      })
+    ).toThrow(/corresponder/);
+    expect(() =>
+      createRun(w, a.id, { scope: previous, context: {} }, "closed", {
+        result: pastResult,
+        historicalCredit: "both",
+      })
+    ).toThrow(/disponible/);
+    expect(() =>
+      createRun(w, a.id, { scope, context: {} }, "closed", {
+        result: { outcome: "finished", credit: "part" },
+        historicalCredit: "part",
+      })
+    ).toThrow(/disponible/);
+    expect(() =>
+      createRun(w, a.id, { scope: previous, context: {} }, "closed", {
+        result: { outcome: "abandoned", credit: "none" },
+        historicalCredit: "activity",
+      })
+    ).toThrow(/corresponder/);
+    expect(() =>
+      createRun(w, a.id, { scope: previous, context: {} }, "planned", {
+        result: pastResult,
+        historicalCredit: "activity",
+      })
+    ).toThrow(/anterior/);
+    expect(() =>
+      createRun(w, a.id, { scope: previous, context: {}, startedOn: "2026-10-02" }, "closed", {
+        result: pastResult,
+        historicalCredit: "activity",
+        closedOn: "2026-10-01",
+      })
+    ).toThrow();
+    expect(w).toEqual(original);
+    const n = next(
+      w,
+      createRun(w, a.id, { scope: previous, context: {} }, "closed", { result: pastResult })
+    );
+    const updated = doc(n).activities[0];
+    expect(updated.historicalFacts).toEqual(a.historicalFacts);
+    expect(completionCount(updated)).toBe(completionCount(a) + 1);
   });
 });

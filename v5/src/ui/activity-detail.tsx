@@ -73,6 +73,7 @@ type Screen =
   | "access"
   | "part"
   | "newRun"
+  | "pastRun"
   | "run"
   | "context"
   | "result"
@@ -154,6 +155,7 @@ export function ActivityDetail({
     access: `Editar ${lower(v.access)}`,
     part: `Editar ${lower(v.part)}`,
     newRun: `Crear ${lower(v.execution)}`,
+    pastRun: `Agregar ${lower(v.execution)} anterior`,
     run: v.execution,
     context: `Contexto · ${v.execution}`,
     result: "Resultado",
@@ -291,6 +293,9 @@ export function ActivityDetail({
           <section className="detail-section">
             <div className="result-row">
               <h2>{v.executions}</h2>
+              <Button onClick={() => setScreen("pastRun")}>
+                Agregar {lower(v.execution)} anterior
+              </Button>
             </div>
             {a.executions.length ? (
               a.executions.map(x => (
@@ -593,11 +598,13 @@ export function ActivityDetail({
           onSave={p => void save(w => savePart(w, a.id, p), "Registro guardado.")}
         />
       )}
-      {screen === "newRun" && (
+      {(screen === "newRun" || screen === "pastRun") && (
         <NewRunEditor
+          key={screen}
           space={space}
           activity={a}
-          initialContext={initialContext}
+          pastOnly={screen === "pastRun"}
+          initialContext={screen === "newRun" ? initialContext : undefined}
           busy={busy}
           onSave={(d, mode, past, additions) =>
             void save(w => createRun(w, a.id, d, mode, past, additions), "Registro guardado.")

@@ -19,7 +19,15 @@ import type {
   AccessPreset,
   ActivityPreset,
 } from "../domain/model";
-import { canUse, eligibility, localDay, sameContext, snapshotFor } from "../domain/compatibility";
+import {
+  canUse,
+  eligibility,
+  historicalCompletionCounts,
+  localDay,
+  sameContext,
+  snapshotFor,
+} from "../domain/compatibility";
+import type { HistoricalCreditSource } from "../domain/compatibility";
 import { assertAgendaAvailable } from "../domain/agenda";
 import { activeSpace } from "./workspace";
 import type { Workspace } from "./workspace";
@@ -245,16 +253,48 @@ const snap = (
   }
   return value;
 };
+export type PastRun = {
+  result: Result;
+  closedOn?: string;
+  historicalCredit?: HistoricalCreditSource;
+};
+function consumeHistoricalCredit(a: Activity, scope: Scope, past: PastRun) {
+  const source = past.historicalCredit;
+  if (!source) return;
+  if (scope.kind === "part" && !a.parts.some(p => p.id === scope.partId))
+    invalid("La parte ya no existe.");
+  const counts = historicalCompletionCounts(a, scope);
+  const activity = source === "activity" || source === "both";
+  const part = source === "part" || source === "both";
+  if (
+    past.result.outcome === "abandoned" ||
+    past.result.credit !== (activity ? "activity" : "part")
+  )
+    invalid("El crédito de la ejecución debe corresponder a la terminación anterior seleccionada.");
+  if ((activity && counts.activity < 1) || (part && counts.part < 1))
+    invalid("La terminación anterior seleccionada ya no está disponible.");
+  const consume = (item: Activity | Part) => {
+    const facts = item.historicalFacts!;
+    const remaining = (facts.untrackedCompletions ?? 0) - 1;
+    if (remaining > 0) facts.untrackedCompletions = remaining;
+    else delete facts.untrackedCompletions;
+    if (!Object.keys(facts).length) delete item.historicalFacts;
+  };
+  if (activity) consume(a);
+  if (part && scope.kind === "part") consume(a.parts.find(p => p.id === scope.partId)!);
+}
 export const createRun = (
   w: Workspace,
   aid: string,
   draft: NewRun,
   mode: "planned" | "active" | "closed",
-  past?: { result: Result; closedOn?: string },
+  past?: PastRun,
   additions = emptyContextAdditions()
 ) =>
   editActive(w, s => {
     const a = activityOf(s, aid);
+    if (past?.historicalCredit && mode !== "closed")
+      invalid("Solo una ejecución anterior puede usar una terminación ya registrada.");
     appendContextAdditions(s, a, additions);
     const { startedOn, ...fields } = draft;
     const x: Execution = { ...fields, id: id(), state: mode, previousContexts: [] };
@@ -266,6 +306,7 @@ export const createRun = (
     }
     if (mode === "closed") {
       if (!past) invalid("Elige resultado del registro pasado.");
+      consumeHistoricalCredit(a, draft.scope, past!);
       if (startedOn) x.startedOn = startedOn;
       if (past!.closedOn) x.closedOn = past!.closedOn;
       x.result = past!.result;
@@ -280,7 +321,9 @@ export const createRun = (
         ? "Se inició una ejecución."
         : mode === "planned"
           ? "Se preparó una ejecución."
-          : "Se registró un hecho pasado.",
+          : past?.historicalCredit
+            ? "Se registró una ejecución anterior con crédito histórico existente."
+            : "Se registró un hecho pasado.",
       x.id
     );
   });

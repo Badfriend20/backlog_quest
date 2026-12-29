@@ -1,5 +1,11 @@
 # Changelog
 
+## 5.0.6 — Agregar ejecución anterior
+
+- El detalle de Biblioteca incorpora Agregar ejecución anterior junto a Ejecuciones. Abre directamente el formulario de un hecho pasado con estado Terminada, ámbito, contexto y fechas opcionales.
+- Si existen terminaciones agregadas sin ejecución individual, se puede utilizar el crédito existente del juego, de la parte o ambos si corresponden al mismo hecho. Se transfiere el crédito de forma atómica, sin duplicar las cifras; también se puede registrar una ejecución no contabilizada.
+- El formulario de registro pasado existente ofrece la misma opción. No se inventan fechas ni sesiones ni se alteran ejecuciones abiertas o planificación; contrato v6 sin cambios.
+
 ## 5.0.5 — Portadas en Plan
 
 - Plan → En curso, Historial (incluidos créditos históricos) y Agenda reutilizan ActivityCardBase y la portada de la actividad; mantienen contexto, prioridad donde corresponde, fechas, filtros y acciones.

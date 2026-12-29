@@ -81,7 +81,7 @@ for (const width of [384, 1280]) {
     ...(process.env.BQ_CHROMIUM
       ? {
           executablePath: process.env.BQ_CHROMIUM,
-          args: ["--no-sandbox", "--single-process", "--disable-dev-shm-usage", "--disable-gpu"],
+          args: ["--no-sandbox", "--disable-dev-shm-usage", "--disable-gpu"],
         }
       : {}),
   });

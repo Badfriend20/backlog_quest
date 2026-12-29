@@ -30,6 +30,15 @@ export const partCompletionCount = (a: Activity, pid: string) =>
       x.scope.partId === pid &&
       x.result?.credit !== "none"
   ).length;
+/** Credits preserved from older records that lack an individual execution. */
+export type HistoricalCreditSource = "activity" | "part" | "both";
+export const historicalCompletionCounts = (a: Activity, scope: Scope) => ({
+  activity: a.historicalFacts?.untrackedCompletions ?? 0,
+  part:
+    scope.kind === "part"
+      ? (a.parts.find(p => p.id === scope.partId)?.historicalFacts?.untrackedCompletions ?? 0)
+      : 0,
+});
 export const progressLabel = (x: Execution) =>
   ({
     planned: "Planificada",
