@@ -173,6 +173,10 @@ Checkpoint y límites: [B4_CORE.md](B4_CORE.md). B4.01–06 cerrados a su alcanc
 
 ## B6 · Conversión, verificación integral, corte
 
+Checkpoint parcial en [B6_CONVERSION.md](B6_CONVERSION.md) y PROGRESS: B6.01–03
+en progreso; no se marcan cerradas hasta reconciliar las diferencias y confirmar el
+plan privado definitivo. B6.04–06 pendientes.
+
 - [ ] B6.01 Revisar inventario, cerrar todas las C de corte y documentar resolución de
       Ext./Fuera (equivalencia, preservación y fecha/criterio de diferimiento). Revisar diferencias
       visibles con Alberto; no trasladar accesorios por nostalgia ni perder datos sin autorización.

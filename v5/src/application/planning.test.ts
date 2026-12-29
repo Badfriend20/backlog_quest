@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Activity, Agenda, SpaceDocument } from "../domain/model";
 import { activeSpace, assertWorkspace } from "./workspace";
 import type { Workspace, WorkspaceContent } from "./workspace";
@@ -19,6 +19,12 @@ import { physicalUse, recommendations, reviewQueue, contextsFor } from "../domai
 import { agendaConflicts, calendar, collides, periodValue } from "../domain/agenda";
 import { saveAgenda, saveAgendaPreset, saveSlotProfile } from "./agenda";
 const day = "2026-12-28";
+// Test commands generate local dates; keep them on the same calendar day as fixtures.
+beforeEach(() => {
+  vi.useFakeTimers();
+  vi.setSystemTime(new Date(2026, 11, 28, 12));
+});
+afterEach(() => vi.useRealTimers());
 const a = (i: number): Activity => ({
   id: "a" + i,
   title: "Título " + i,

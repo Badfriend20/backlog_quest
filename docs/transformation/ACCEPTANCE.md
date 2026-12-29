@@ -182,3 +182,11 @@ requieren gate visual/privacidad transversal. El nuevo script valida recorridos
 | AC-20–26  | Gates B2–B5 verdes y revisión visual de capturas a 384/1280 B5; regresión de capacidades, temas, aislamiento, privacidad y export                | Aceptación física, exportación parcial y actualización entre releases |
 
 AC-27–28 se mantienen pendientes: no hubo conversión ni promoción a main.
+
+## B6 · prevalidación (no aceptación)
+
+[B6_CONVERSION.md](B6_CONVERSION.md): herramienta offline, cinco pruebas sintéticas,
+lectura exacta del original y round-trip por comandos canónicos; se conservan los
+hechos agregados y relaciones reconciliadas en ejecución dry-run. AC-27/28 siguen
+pendientes hasta decisiones accesorias, conversión definitiva y corte. No hay evidencia
+física, IndexedDB con datos reales ni publicación; no se cierra B6.

@@ -166,3 +166,12 @@ aceptación física.
   `dc2c420d177d3310116327f5ef48a64ea0e18355`, 106/106 tests, revisión visual de 12 capturas B5 finales.
   Cierre técnico no implica aprobación de conversión ni física.
   B6.01 revisa extensiones y límites sin asumir identidades reales.
+
+## B6 · decisiones parciales
+
+- Agrupaciones físicas y hosts de software confirmados explícitamente por el usuario,
+  sin versión de sus identidades en el repositorio. No se retiran equipos por inferencia.
+- Q11 sigue parcial: prioridad discrepante respecto del respaldo vigente y reglas
+  de software/entorno anteriormente ambiguas deben confirmarse antes de escribir.
+- Q07/Q12 no se consideran cerradas; se mantienen extensiones y prueba/corte
+  acordados para revisión de B6.01–06. Véase B6_CONVERSION y PROGRESS.

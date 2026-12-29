@@ -1,6 +1,7 @@
 # B1 · Plan de correspondencia v5 → v6
 
-**Especificación conceptual, no migrador ni conversión ejecutada.** Fuente:
+**Especificación conceptual B1.** La herramienta puntual B6 y su estado de prevalidación
+se documentan en [B6_CONVERSION.md](B6_CONVERSION.md). Fuente:
 documento canónico v5 de 4.0.6, tipos de `shared/kernel/quest.ts`, serialización
 y auditoría privada B0 (respaldo del 28-12-2026). El mapa cubre también capacidades
 opcionales aunque no se usen en ese archivo. No trasladar objetos legacy de runtime.

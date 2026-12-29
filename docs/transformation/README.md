@@ -63,6 +63,9 @@ pruebas y pendientes exactos de cierre. Consultar PROGRESS para checkpoint vigen
 
 En B5: [B5_PLANNING.md](B5_PLANNING.md), fórmula de recomendación, operaciones, agenda y evidencia local/CI.
 
+En B6: [B6_CONVERSION.md](B6_CONVERSION.md), reconciliación inicial y conversor puntual;
+consultar PROGRESS para estado/decisiones y condiciones de corte.
+
 Los documentos existentes en `docs/`, las pruebas y el código de 4.0.6 son evidencia
 del producto precedente, no requisitos de compatibilidad. En caso de discrepancia por
 evolución, manda la decisión más reciente documentada en transformación. Las necesidades

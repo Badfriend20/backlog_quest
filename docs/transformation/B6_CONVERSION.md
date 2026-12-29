@@ -1,0 +1,153 @@
+# B6 · Reconciliación y conversión puntual (checkpoint parcial)
+
+La rama de transformación sigue aislada; no se promociona a main ni se modifica el
+almacenamiento v4. La conversión se ejecuta contra una copia privada fuera del repo.
+No contiene respaldos, nombres de actividades, identificadores de equipos reales ni
+decisiones privadas de asignación en Git. Toda configuración de mapeo se proporciona
+localmente y debe confirmarse antes de escribir un nuevo JSON.
+
+## Reconciliación B6.01: revisar antes de aceptar el corte
+
+Esta matriz inicia la conciliación del inventario F01–F68. Los gates B2–B5 documentan
+evidencia de los recorridos implementados, no prueban equivalencia de todas las
+operaciones históricas. Los grupos con huecos requieren una decisión o implementación
+antes del corte; los criterios AC de B6 permanecen abiertos.
+
+| Inventario     | Evidencia/estado actual                                                                      | Revisión de salida B6.01                                                                                                                                       |
+| -------------- | -------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| F01–05         | Inicio, módulos, navegación y búsqueda en biblioteca (B3/B5)                                 | Comprobar búsqueda/atajos globales y restauración de navegación; equivalencia de acceso rápido                                                                 |
+| F06–14, F18–19 | Alta, edición, biblioteca, prioridad, relaciones, partes, progreso, operaciones en lote (B4) | Revisar cada acción de edición/duplicado, filtros y eliminación/retirada con sus impactos                                                                      |
+| F15–17         | Presets, vistas guardadas, campos/checklist (B4)                                             | Confirmar edición avanzada y reglas de datos; conservar presets convertidos                                                                                    |
+| F20–29         | Catálogos, acceso, entorno físico y compatibilidad (B4)                                      | Verificar operaciones de catálogo, etiquetas por método, creación/reparación contextual y conteos con datos reales                                             |
+| F30–35, F39    | Ejecución única, estados, contexto, terminación, historial (B4/B5)                           | Revisar todas las transiciones y filtros de historial, corrección y feedback                                                                                   |
+| F36–38         | Sesiones reales, progreso y metas (B4/B5)                                                    | Temporizador, CSV/gráficas y reportes avanzados son extensiones; no confundir duración planificada con uso real                                                |
+| F40–45         | Cola, orden exacto, pin, selección, asignación, ranking (B5)                                 | Mover a posición está implementado; no hay arrastre verificable, ni todos los accesos rápidos mitad/tercios; decidir equivalencias o completar antes del corte |
+| F46–50         | Pesos, agenda, perfiles, conflictos, plantillas y cantidad (B5)                              | Simulador, CSV/ICS, editor completo de plantillas, semana/aplazamiento y opciones conservadas sin UI requieren decisión                                        |
+| F51–55, F57–60 | Espacios, copia, archivo, vocabulario, temas, demo separada y respaldo completo (B3/B4)      | Configuración no tiene búsqueda dedicada equivalente; revisar vaciado/eliminación protegida, presets, privacidad y escala                                      |
+| F56, F61       | Editor de paletas y backup íntegro (B3/B4)                                                   | CRUD completo/importación de tema y portabilidad parcial aún no tienen equivalencia integral                                                                   |
+| F62–66         | Persistencia, recuperación, feedback, PWA offline y actualización preparada (B3–B5)          | Validación física de teclado/táctil, alcance de recuperación y actualización entre releases/rollback B6                                                        |
+| F67–68         | Mecanismos históricos excluidos por D02/D24                                                  | Mantener lector canónico exclusivo v6; herramienta offline separada, sin estado espejo                                                                         |
+
+No se declara B6.01 cerrada: quedan comparación visual de diferencias, resolución
+explícita de extensiones y tareas de corte de la matriz. En particular, la portabilidad
+selectiva necesita validador y cierre de dependencias si entra; la interfaz de arrastre
+y equivalencias de teclado/táctil necesitan decisión verificable. La aceptación física
+no se sustituye por pruebas sintéticas.
+
+## B6.02: herramienta puntual (implementación inicial)
+
+- `scripts/v5-conversion.mjs`: función pura de transformación, sin I/O, no importada por
+  el runtime; formatos desconocidos, referencias sin resolver, conflictos de agrupación,
+  campos no soportados o capacidades opcionales no vacías de forma no implementada fallan
+  explícitamente. IDs deterministas por tipo y dueño, no por coincidencia de nombre.
+- `scripts/v5-convert.mjs`: CLI local. Antes de escribir valida lectura/exportación exacta
+  por lector 4.0.6, integridad y el importador/commit de contenido/exportador de v5,
+  relectura canónica, compatibilidad de asignaciones fijas y hash del original. No
+  escribe durante la prevalidación. Solo genera dos archivos nuevos, fuera del repo,
+  si el plan está confirmado, no hay revisiones abiertas ni asignaciones fijas
+  incompatibles. No sobrescribe origen ni destino.
+- `scripts/v5-conversion.test.mjs`: cinco pruebas sintéticas con equipos distintos,
+  alias, historia, crédito, fechas desconocidas, domingo, políticas y errores. Integradas
+  en `npm run validate:v5`. No se añaden datos personales a tests, CI o Pages.
+
+### Configuración privada
+
+Usar un archivo de plan local fuera del repo, con las propiedades que se ilustran aquí
+con datos inventados:
+
+```json
+{
+  "spaceId": "new-space",
+  "confirmed": false,
+  "environments": [{ "id": "env-a", "name": "Sistema A" }],
+  "groups": [
+    {
+      "id": "hardware-a",
+      "name": "Equipo A",
+      "sources": [{ "id": "old-a", "environment": "env-a" }],
+      "priority": "normal"
+    }
+  ],
+  "virtualResources": [
+    {
+      "id": "old-software",
+      "targets": [{ "group": "hardware-a", "environment": "env-a" }]
+    }
+  ],
+  "platformContexts": [{ "platformId": "old-platform", "environments": ["env-a"] }]
+}
+```
+
+Cada recurso antiguo debe aparecer exactamente una vez como origen físico o virtual;
+`environment: null` significa que no aplica un entorno separado. Varias fuentes
+físicas se agrupan **solo por decisión explícita**, no por similitud. El campo opcional
+`priority` resuelve discrepancias dentro de la agrupación; el software con más de un
+host conserva sus políticas, pero una referencia histórica que no identifica host se
+envía a revisión. `platformContexts` restringe únicamente entornos explícitos
+confirmados, no amplía compatibilidades. No se cambia un hecho histórico al cambiar
+reglas futuras. No copiar mapeo real en Git.
+
+```sh
+node scripts/v5-convert.mjs /ruta/privada/original.json /ruta/privada/plan.json
+# Sólo tras decidir y confirmar el plan, y revisar las diferencias:
+node scripts/v5-convert.mjs /ruta/privada/original.json /ruta/privada/plan.json --write /ruta/privada/convertido.json /ruta/privada/auditoria.json
+```
+
+Sin `--write` solo se muestran conteos y estado. El informe privado de la conversión
+incluye correspondencias de identidades, campos antiguos que carecen de equivalente
+ejecutable, exclusiones confirmadas, excepciones y hash. Los valores de preferencias
+por acceso, continuidad y estados antiguos no generan nuevas ejecuciones, fechas o
+sesiones. Se conserva la nota original y la información de continuidad conocida; el
+informe retiene el valor original, incluso si la nueva UI usa otro eje. El catálogo
+de franjas separa identidades por perfil y traduce los domingos 0 del legado a 7 ISO.
+No se interpreta un aplazamiento pasado como fecha de reanudación futura.
+
+Límites explícitos: por ahora se admite un espacio de origen v5, no un paquete legacy.
+Se rechazan colecciones guardadas, vocabulario personalizado, temas guardados, metas
+por periodo y campos personalizados tipados no vacíos hasta modelar su equivalencia;
+requiere ampliar la herramienta si aparecen. No se recupera dato que el origen no
+registró. La verificación del importador es del runtime puro, no una prueba física de
+IndexedDB con el respaldo real.
+
+## B6.03: prevalidación privada del respaldo vigente
+
+Prevalidación sin escribir salida, con mapeo físico confirmado y decisiones accesorias
+provisionales. Original leído y vuelta exacta por lector legacy; importación, validación,
+exportación y relectura por comandos v6 aprobadas. La comparación concilia cada actividad
+y sus recorridos (no solo totales); las 10 asignaciones fijas resultaron compatibles en
+la prevalidación conservadora. Resultados agregados sin datos personales:
+
+| Concepto                                             | Antes | Prevalidación |
+| ---------------------------------------------------- | ----: | ------------: |
+| Actividades                                          |   124 |           124 |
+| Partes                                               |   127 |           127 |
+| Accesos                                              |   159 |           159 |
+| Ejecuciones                                          |    49 |            49 |
+| Créditos de actividad (incluye agregados existentes) |    46 |            46 |
+| Créditos explícitos de parte                         |     5 |             5 |
+| Cola                                                 |   124 |           124 |
+| Eventos                                              |    50 |            50 |
+| Presets                                              |    11 |            11 |
+| Registros de recurso / físicos                       |    10 |             6 |
+| Plataformas                                          |     9 |             9 |
+
+Suite local: `npm run validate:v5` aprobada (106 tests de runtime + 5 de
+conversión, lint, tipos, arquitectura y build PWA). Se corrigió una prueba B5
+dependiente del reloj real para que utilice la fecha de sus fixtures. No se
+alteró la lógica de fechas del producto. Gate de navegador B6 y aceptación física
+siguen pendientes; permanece aviso de tamaño del bundle de B5.
+
+No hay entrega de JSON convertido en este checkpoint, ni aceptación de corte.
+Pendientes: resolver discrepancia de prioridad entre última copia y confirmación previa,
+y restricciones de software/entorno ambiguas que estaban registradas en legado. No
+decidir por modelo o por nombre de plataforma; repetir la prueba final después de
+resolverlas. El resultado podría variar en compatibilidad, nunca debe perder hechos,
+accesos ni historial. Las decisiones y configuración reales continúan por vía privada.
+
+## Siguiente paso
+
+B6.01: terminar revisión de capacidades de corte y acordar diferencias. B6.02/03:
+confirmar decisiones accesorias, rehacer plan privado desde último respaldo, ejecutar
+prevalidación, comparar preferencias y restricciones, generar salida y auditoría
+privada si no hay excepciones. B6.04–06: mantener sin iniciar aprobación integral,
+publicación y rollback hasta completar esas condiciones. No repetir B0–B5.

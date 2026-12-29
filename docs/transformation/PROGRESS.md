@@ -4,9 +4,9 @@
 **Rama autoritativa para continuar:** `transformation/v5`.
 **Base funcional estable:** 4.0.6, `e9a49e9c44f000a3aa6c3e86f45f2f70adac89cb`.
 **Versión objetivo:** app 5.0, contrato v6 en runtime aislado 5.0.0-alpha.5.
-**Estado actual:** B0–B2 cerrados en diseño; B3 cerrado a su alcance técnico; B4 cerrado a su alcance técnico; B5 cerrado a su alcance técnico; B6 pendiente.
+**Estado actual:** B0–B2 cerrados en diseño; B3 cerrado a su alcance técnico; B4 cerrado a su alcance técnico; B5 cerrado a su alcance técnico; B6 en progreso (checkpoint parcial).
 Gates reales B2/B3/B4/B5 en CI aprobados y capturas revisadas; aceptación física en B6.
-37 de 43 tareas cerradas en sus respectivos alcances (86%); B5.01–06 cerradas técnicamente. B6 pendiente.
+37 de 43 tareas cerradas en sus respectivos alcances (86%); B5.01–06 cerradas técnicamente. B6.01–03 en progreso; B6.04–06 pendientes.
 Runtime nuevo en v5/, independiente de src y dist; main sigue sirviendo 4.0.6.
 
 ## Resumen por fase
@@ -19,7 +19,7 @@ Runtime nuevo en v5/, independiente de src y dist; main sigue sirviendo 4.0.6.
 | B3 Base nueva          | Cerrado técnico   | Runtime, transacciones, UI, espacios, JSON, PWA, CI; Q09                          | Aceptación física/actualización entre releases B6; tema custom B4–6            |
 | B4 Núcleo              | Cerrado técnico   | Biblioteca, relaciones/catálogos, ejecuciones, historial y extensiones por perfil | Gate final aprobado; agenda, ranking y aceptación B5/B6                        |
 | B5 Planificación       | Cerrado técnico   | Lista, asignación, rotación, agenda, Inicio; Q10                                  | Criterios de corte, verificación física y extensiones B6                       |
-| B6 Corte               | Pendiente         | último respaldo, conversión puntual, aceptación/publicación y rollback; Q11–12    | Informe privado, evidencia CI/navegador, versión publicada y aceptación física |
+| B6 Corte               | En progreso       | último respaldo, conversión puntual, aceptación/publicación y rollback; Q11–12    | Informe privado, evidencia CI/navegador, versión publicada y aceptación física |
 
 ## B0 — subtareas
 
@@ -233,6 +233,32 @@ de identidad física o compatibilidades ambiguas.
   identidades físicas antes de convertir. No asumir que dos Ally son el mismo
   equipo. Probar import/export/corte/rollback y aceptar físicamente en main
   solo durante B6 acordado. No portar compatibilidad histórica automática.
+
+## B6 — recuperación y checkpoint parcial
+
+- Base remota verificada: `98371c84455c14642df323f62fb0dbc7bf7169ae`.
+  Se recuperó el trabajo que no estaba en Git; no se modificó main ni datos de producción.
+- B6.01: matriz inicial de F01–F68 y extensiones en [B6_CONVERSION.md](B6_CONVERSION.md).
+  No cerrada: diferencias funcionales/visuales y extensiones requieren reconciliación y decisión.
+- B6.02: reconstruido el conversor puntual externo, CLI dry-run y pruebas sintéticas;
+  no importador legacy dentro de v5. Agrupaciones físicas y hosts de software confirmados,
+  sin datos personales en repo. Quedan decisiones de prioridades/entornos contradictorios.
+- B6.03: copia privada vigente prevalidada con el lector 4.0.6 y el importador/exportador
+  canónico nuevo. 124 actividades, 127 partes, 159 accesos, 49 ejecuciones, 46 créditos
+  de actividad, 5 de parte, 124 filas, 50 eventos y 11 presets conciliados; 10 registros
+  de equipo pasan a 6 físicos. Diez asignaciones fijas válidas en la prevalidación.
+  Sunday 0 → ISO 7 corregido. No se escribió respaldo convertido, ni se tocó el original.
+- Validación local: `npm run validate:v5` aprobado, 106/106 tests de runtime + 5/5
+  de conversión, lint, tipos, frontera de arquitectura (35 módulos), build/PWA.
+  La primera regresión encontró una prueba B5 que cerraba con la fecha fija del
+  28-12 pero iniciaba con el reloj real ya en el 29-12; se fija el reloj del
+  test, no se altera la lógica de fechas del producto. Bundle 518.24 kB (147.35
+  kB gzip), aviso de Vite ya existente; gate real Chromium de este checkpoint y
+  revisión B6 integral aún pendientes.
+- B6.04–06: pendientes. No hay aceptación física ni publicación; no aprobar AC-27/28 todavía.
+- Próxima tarea: resolver decisiones accesorias de B6.02, acabar B6.01, repetir
+  B6.03 con plan privado confirmado y reportar diferencias; seguir ROADMAP. Ver
+  [B6_CONVERSION.md](B6_CONVERSION.md) para comandos, límites y condiciones.
 
 ## Riesgos y pendientes transversales
 
