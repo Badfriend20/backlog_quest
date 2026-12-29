@@ -208,3 +208,5 @@ aceptación física.
   commit, no force ni borrado de storage. Ver [B6_RELEASE.md](B6_RELEASE.md).
 
 - Q12 (29-12-2026, confirmación explícita de Alberto): no dispone de prueba física previa; autoriza integrar a main cuando no haya pendientes técnicos bloqueantes. Se realiza corte directo con CI del candidato, verificación HTTP y navegador sintético en el sitio publicado. Preservar último respaldo privado disponible, ambos almacenes y rama rollback/4.0.6-pre-v5. No se afirma respaldo posterior al último recibido ni aceptación física; si ha cambiado, reconvertir cuando se facilite. No se añaden diferimientos Q07.
+
+- B6.06 (ejecución Q12): main en 5.0.0 tras CI candidato verde, publicación HTTP y prueba Chromium de producción aprobadas. Cambia autoridad de mantenimiento a main; rama transformación histórica. Q07 permanece aplazado; aceptación física/instalación legacy no comprobada y no requerida como entrada por decisión explícita. Registro en B6_RELEASE y PROGRESS, rollback anterior preservado.

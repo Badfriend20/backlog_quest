@@ -1,15 +1,13 @@
-# Transformación de Backlog Quest · 5.0 (objetivo)
+# Transformación de Backlog Quest · 5.0 (publicado)
 
 **Inicio:** 28-12-2026. **Versión de producción de referencia:** 4.0.6.
 **Rama del proceso de reconstrucción:** `transformation/v5`.
 Tras el corte autorizado B6.06 la fuente de mantenimiento es `main`; consultar PROGRESS para comprobar si ya se completó la publicación.
-El 5.0 es el objetivo de producto, no una versión publicada; la siguiente versión
-de documento objetivo es schema v6 (especificado en B1 e implementado en la fundación aislada B3).
+5.0.0 publicada con esquema v6 el 29-12-2026; CI y verificación pública aprobadas. Véase [B6_RELEASE.md](B6_RELEASE.md). 4.0.6 permanece como referencia de recuperación.
 
 ## Retomar en cualquier conversación
 
-1. Leer `AGENTS.md` en la raíz. Si estás en main, localizar y traer `transformation/v5`
-   antes de trabajar sobre la reconstrucción. No seguir el plan histórico 3.0/4.0.
+1. Leer `AGENTS.md` en la raíz. Tras el cierre de B6.06, partir de main vigente; transformation/v5 conserva la reconstrucción histórica. No seguir el plan histórico 3.0/4.0.
 2. Leer [PROGRESS.md](PROGRESS.md): checkpoint, bloque activo, última tarea terminada,
    siguiente tarea exacta, decisiones pendientes y validaciones. Comprobar git status y
    que coincidan el árbol local y la rama remota antes de editar.
@@ -83,3 +81,5 @@ Gate B6.04: [B6_GATE.md](B6_GATE.md), matriz de los 30 AC, mediciones, pruebas d
 
 Preparación B6.05: [B6_RELEASE.md](B6_RELEASE.md), build candidato, protección de
 almacenes y procedimiento de corte/rollback. No implica autorización de publicación.
+
+Cierre técnico y publicación B6.06: [PROGRESS.md](PROGRESS.md) y [B6_RELEASE.md](B6_RELEASE.md). No reabrir la transformación por un chat nuevo.

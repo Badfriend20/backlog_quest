@@ -104,3 +104,5 @@ respaldo privado solo por Alberto, sin publicarlo; alternativa prueba local,
 o corte controlado con rollback previamente acordado. No publicar un build
 parcial ni tocar main sin acuerdo. B6.05 prepara backup/release/rollback;
 B6.06 solo después de autorización de corte. Registrar resultados físicos aparte.
+
+Evidencia posterior al gate B6.04: [B6_RELEASE.md](B6_RELEASE.md) registra corte 5.0.0, CI del candidato y prueba HTTP/Chromium en producción aprobadas; AC-28 técnica/publicación verificada, prueba física y cruce real de worker legacy no disponibles por Q12. No se altera retrospectivamente el resultado de este checkpoint.

@@ -1,12 +1,12 @@
 # Seguimiento vivo · Backlog Quest 5.0
 
 **Última actualización:** 29-12-2026 (zona America/Mexico_City).
-**Rama autoritativa:** `transformation/v5` hasta integrar B6.06; `main` después del corte.
+**Rama autoritativa para mantenimiento:** `main`. `transformation/v5` conserva el historial.
 **Base funcional estable:** 4.0.6, `e9a49e9c44f000a3aa6c3e86f45f2f70adac89cb`.
-**Versión candidata:** app 5.0.0, contrato v6.
-**Estado actual:** B0–B2 cerrados en diseño; B3 cerrado a su alcance técnico; B4 cerrado a su alcance técnico; B5 cerrado a su alcance técnico; B6 en progreso (B6.01–04 cerradas técnicamente; B6.05 cerrada en alcance técnico/decisión Q12; B6.06 candidata en validación).
+**Versión publicada:** app 5.0.0, contrato v6.
+**Estado actual:** B0–B2 cerrados en diseño; B3 cerrado a su alcance técnico; B4 cerrado a su alcance técnico; B5 cerrado a su alcance técnico; B6.01–06 cerradas a su alcance técnico y de publicación; aceptación física no disponible por Q12.
 Gates reales B2/B3/B4/B5 en CI aprobados y capturas revisadas; aceptación física en B6.
-42 de 43 tareas cerradas en sus respectivos alcances (98%); B6.05 preparada y Q12 acordada; B6.06 pendiente de CI e integración/verificación pública.
+43 de 43 tareas cerradas a su alcance técnico acordado (100%); CI, integración y verificación pública aprobadas. Aceptación física y transición de una instalación legacy real no verificadas, no bloqueantes por Q12.
 Runtime nuevo en v5/, independiente de src y dist. La versión anterior se preserva en rollback/4.0.6-pre-v5.
 
 ## Resumen por fase
@@ -19,7 +19,7 @@ Runtime nuevo en v5/, independiente de src y dist. La versión anterior se prese
 | B3 Base nueva          | Cerrado técnico   | Runtime, transacciones, UI, espacios, JSON, PWA, CI; Q09                          | Aceptación física/actualización entre releases B6; tema custom B4–6            |
 | B4 Núcleo              | Cerrado técnico   | Biblioteca, relaciones/catálogos, ejecuciones, historial y extensiones por perfil | Gate final aprobado; agenda, ranking y aceptación B5/B6                        |
 | B5 Planificación       | Cerrado técnico   | Lista, asignación, rotación, agenda, Inicio; Q10                                  | Criterios de corte, verificación física y extensiones B6                       |
-| B6 Corte               | En progreso       | último respaldo, conversión puntual, aceptación/publicación y rollback; Q11–12    | Informe privado, evidencia CI/navegador, versión publicada y aceptación física |
+| B6 Corte               | Cerrado técnico   | último respaldo, conversión puntual, publicación verificada y rollback; Q11–12     | Aceptación física no disponible; transición legacy instalada no comprobada     |
 
 ## B0 — subtareas
 
@@ -376,3 +376,10 @@ teléfono. El gate de almacenamiento y actualización entre builds v5 sí pasó.
 Alberto confirmó que no tiene posibilidad de probar previamente; solicita main tras gate técnico. Q12 resuelta. Rama rollback/4.0.6-pre-v5 preserva fadad1f13ac2669a5efd2f2840cdc236e968ae9c. Se prepara 5.0.0 oficial y workflow Pages solo dist-v5, con hashes HTTP y Chromium de producción sintético. El respaldo privado vigente permanece intacto, sin un archivo posterior facilitado. Próximo: verificar candidato local y CI, avanzar main sin force/ref ajeno, verificar Pages y registrar comprobación; aceptación física fuera del gate por aprobación explícita. No inventar verificación de worker legacy instalado.
 
 Validación local candidato 5.0.0: 118+5 pruebas, lint/formato/types/arquitectura, build y presupuesto (429,93/127,04/468,75/577,34 KiB); build legacy y verificador, ensayo storage y nueva actualización v5 real; 29 archivos HTTP SHA-256 en ruta /backlog_quest/ y Chromium nuevo online/offline con export sintético exacto. Round-trip del respaldo privado vigente repetido con la versión 5.0.0, original y salida intactos y peticiones externas bloqueadas. CI candidata pendiente.
+
+## Cierre B6.06 · publicación 5.0.0
+- CI del candidato [52566021776](https://github.com/Badfriend20/backlog_quest/actions/runs/52566021776) verde sobre `04236eab5340d58ad4ccb05772958e2399620bdd`, regresiones B2–B6, ensayo legacy, 118+5 pruebas. Main avanzó fast-forward desde fadad1f13ac2669a5efd2f2840cdc236e968ae9c al mismo commit, sin force.
+- Pages [52566752957](https://github.com/Badfriend20/backlog_quest/actions/runs/52566752957): build/deploy/verify correctos; [sitio 5.0.0](https://badfriend20.github.io/backlog_quest/). Verify job 162649200468: 29 ficheros coinciden SHA-256, Chromium fresco confirma 5.0.0, SW activo, reload offline, vistas lazy y JSON sintético idéntico.
+- Rollback/4.0.6-pre-v5 preserva el commit anterior; se reconstruyó y comparó el árbol de recuperación (770756033eae6c42858d25585a3ae3c0cd1db9c7, cero diferencias de ficheros frente al estable). No se ejecutó rollback.
+- Último respaldo privado v6 ya entregado y validado; no se publicaron respaldos ni se cambiaron datos reales. El runtime no migra automáticamente localStorage antiguo; importar v6 por Configuración. Aceptación física de Alberto no disponible por acuerdo Q12, cruce desde SW legacy instalado no demostrado. AC-28 técnico/publicación aprobado; parte física no aprobada ni exigida como entrada a corte.
+- Siguiente: mantenimiento normal en main si Alberto lo solicita; extensiones avanzadas Q07 quedan fuera de 5.0 y se planifican únicamente por nueva petición. Esta revisión documental no altera ningún artefacto desplegado ([skip ci]).

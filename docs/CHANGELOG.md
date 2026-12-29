@@ -6,7 +6,7 @@
 - Biblioteca, lista, rotación, agenda, perfiles y presets, espacios locales, importación/exportación completa y PWA.
 - IndexedDB local, transacciones y backup, actualización manual protegida; respaldo anterior convertido por separado, sin migración automática.
 - Núcleo verificado en CI; simulador, temporizador, gráficas/CSV/ICS, temas avanzados y portabilidad parcial quedan aplazados. Aceptación física previa no disponible por acuerdo.
-- Corte, estado de publicación y recuperación documentados en [B6_RELEASE](transformation/B6_RELEASE.md) y [PROGRESS](transformation/PROGRESS.md).
+- Publicada y comprobada en GitHub Pages el 29-12-2026: 29 archivos por SHA-256, Chromium con SW activo, recarga offline y exportación sintética exacta. [B6_RELEASE](transformation/B6_RELEASE.md) y [PROGRESS](transformation/PROGRESS.md) registran el corte y rollback.
 
 ## 4.0.6 — Fijar y liberar posiciones de Lista
 

@@ -221,3 +221,6 @@ CI [52560556272](https://github.com/Badfriend20/backlog_quest/actions/runs/52560
 
 ## B6.06 · acuerdo de corte
 Q12: Alberto autoriza corte directo sin prueba física previa. El candidato 5.0.0 se verifica técnicamente en CI y, tras publicación, por HTTP y Chromium en producción. AC-28 no se declara aprobado por completo: comprobación de actualización en una instalación legacy real y aceptación física no disponibles; no constituyen un requisito previo al corte por decisión explícita. Rollback preservado en rama específica.
+
+## B6.06 · resultado de publicación
+CI candidato [52566021776](https://github.com/Badfriend20/backlog_quest/actions/runs/52566021776) y publicación/verificación [52566752957](https://github.com/Badfriend20/backlog_quest/actions/runs/52566752957) aprobadas. AC-28 parte técnica/publicación: versión 5.0.0 y 29 archivos reales por SHA-256; arranque de Chromium móvil simulado, worker v6 activo, navegación y recarga offline, importación/exportación idéntica sintética; rollback rama y árbol verificados, ensayo storage previo. AC-28 parte física/actualización de instalación legacy real: no comprobadas; Q12 permitió corte directo. AC-27 respaldo real reconvertido anteriormente y verificado exacto de nuevo en este candidato, sin incluir datos privados en publicación. No se declara aceptación física integral.

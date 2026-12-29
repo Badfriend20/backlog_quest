@@ -196,7 +196,7 @@ cerradas técnicamente para la copia privada vigente; B6.01 y B6.04 cerradas té
 - [x] B6.05 Preparar backup, release y rollback (conservar código/almacenamiento v4 hasta
       aceptación), claves nuevas, corte explícito. Confirmar estrategia de prueba del
       usuario (si solo puede probar Pages/main, acordar cómo controlar corte y recuperación).
-- [ ] B6.06 Integrar main cuando aprobado el corte; verificar JSON de versión, assets y
+- [x] B6.06 Integrar main cuando aprobado el corte; verificar JSON de versión, assets y
       PWA servidos; entregar respaldo convertido por vía autorizada. Registrar despliegue,
       evidencia y aceptación física/pendiente; actualizar docs, changelog, README y router.
       Consolidar seguimiento y definir mantenimiento después de 5.0.
@@ -215,3 +215,5 @@ B6.04: [B6_GATE.md](B6_GATE.md), gate local integral y conversión repetida, CI 
 preparar el procedimiento sin efectuar el corte solo con el alcance acordado.
 
 29-12-2026: Q12 resuelta por Alberto: corte directo cuando completado el gate técnico; no dispone de prueba previa física. B6.05 cerrada en alcance de preparación, rama rollback/4.0.6-pre-v5. B6.06 candidato en validación, antes de publicar main. La aceptación física queda registrada como no disponible, no aprobada.
+
+**Cierre B6.06:** 43/43 tareas en su alcance técnico acordado. CI [52566021776](https://github.com/Badfriend20/backlog_quest/actions/runs/52566021776) y Pages [52566752957](https://github.com/Badfriend20/backlog_quest/actions/runs/52566752957) verdes; main 5.0.0 y sitio verificado por HTTP/Chromium. Aceptación física/actualización desde instalación legacy real no disponibles por Q12, se registran como no comprobadas. No quedan fases de reconstrucción bloqueantes. Mantenimiento en main; futuras extensiones Q07 por solicitud expresa.
