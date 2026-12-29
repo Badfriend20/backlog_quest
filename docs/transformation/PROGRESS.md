@@ -3,7 +3,7 @@
 **Última actualización:** 29-12-2026 (zona America/Mexico_City).
 **Rama autoritativa para mantenimiento:** `main`. `transformation/v5` conserva el historial.
 **Base funcional estable:** 4.0.6, `e9a49e9c44f000a3aa6c3e86f45f2f70adac89cb`.
-**Versión publicada:** app 5.0.0, contrato v6.
+**Versión publicada:** app 5.0.1, contrato v6.
 **Estado actual:** B0–B2 cerrados en diseño; B3 cerrado a su alcance técnico; B4 cerrado a su alcance técnico; B5 cerrado a su alcance técnico; B6.01–06 cerradas a su alcance técnico y de publicación; aceptación física no disponible por Q12.
 Gates reales B2/B3/B4/B5 en CI aprobados y capturas revisadas; aceptación física en B6.
 43 de 43 tareas cerradas a su alcance técnico acordado (100%); CI, integración y verificación pública aprobadas. Aceptación física y transición de una instalación legacy real no verificadas, no bloqueantes por Q12.
@@ -389,3 +389,7 @@ Validación local candidato 5.0.0: 118+5 pruebas, lint/formato/types/arquitectur
 Alberto eligió la propuesta A únicamente en Continuar. Se extraen ActivityIdentity y ActivityCover, identidad visual sin acciones de negocio; usa portada del registro (coverSource), proporción 2:3, placeholder reservado y carga lazy con transición al cargar, fallback si falta/falla. No se cambia prioridad, ejecución, datos ni visibilidad privada. Biblioteca/catálogos/detalle y las demás vistas mantienen código y diseño, sin refactorizar aún. La imagen se contiene para conservar la portada incluso si es horizontal. Se prepara 5.0.1 en rama feature/continue-cover, con gate automático y prueba Chromium de portada válida/ausente/fallida, títulos largos, escala, privacidad y acciones; pendiente integración y publicación. La revisión visual de Alberto definirá el siguiente uso transversal.
 
 Validación local del candidato: `npm run validate` (118+5 pruebas, lint, tipado, arquitectura, build, metadatos y presupuestos) y Chromium con fixture sintético a 360/384/768 px, 200% de texto a 384 px, estados de imagen, privacidad, prioridad y navegación de ejecución aprobados. Sin cambios en schema 6, almacenamiento ni respaldo. Pendiente CI del candidato.
+
+- CI del candidato [52578887011](https://github.com/Badfriend20/backlog_quest/actions/runs/52578887011) aprobada sobre `a10353db8935a937f5697ec05323e4ca5ceb4b59`, incluido gate de portadas (360/384/768 px, escala 200%). PR [#22](https://github.com/Badfriend20/backlog_quest/pull/22) integrada en main `240efcdbf4addad128fcc712da1cf3c41a24d5d2`, árbol idéntico al candidato.
+- Pages [52579752949](https://github.com/Badfriend20/backlog_quest/actions/runs/52579752949): build/deploy aprobados; 28 archivos publicados coinciden SHA-256. Primer verify agotó 30 s esperando controlador SW tras reload (job 162694520991); reintento sin cambios aprobado (job 162695708716): versión correcta, SW activo, rutas lazy y reload offline, JSON sintético idéntico. Disponible en [Backlog Quest](https://badfriend20.github.io/backlog_quest/).
+- Pendiente únicamente la opinión visual de Alberto sobre el tamaño/posición de la portada para decidir sus siguientes usos; no se requiere prueba física como prerrequisito. Sin cambios funcionales en otras vistas. Esta actualización documental no altera el artefacto publicado ([skip ci]).
