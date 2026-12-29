@@ -1,5 +1,10 @@
 # Changelog
 
+## 5.0.3 — Portada lateral en Próximos y Sugerida
+
+- Se reutiliza ActivityIdentity en SuggestedCard: portada vertical, título, contexto y prioridad; motivos y movimientos desplegables.
+- Acción principal a ancho completo; Ver detalle y Aplazar a partes iguales. Aplica en Inicio → Próximos y Lista → Sugerida, sin cambiar Lista manual, datos ni lógica de recomendación.
+
 ## 5.0.2 — Portada lateral integrada en Continuar (propuesta B)
 
 - Portada vertical más grande a la izquierda; título, estado y prioridad agrupados a la derecha. Botón Continuar a ancho completo debajo.

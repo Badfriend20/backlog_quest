@@ -832,6 +832,24 @@ details[open] > *:not(summary) {
   margin: 8px 0;
   padding-inline-start: 24px;
 }
+.suggested-card > details:first-of-type {
+  border-top: 1px solid var(--border);
+  padding-top: 4px;
+}
+.suggested-card-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  min-width: 0;
+}
+.suggested-card-actions > .button {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.suggested-card-actions > .button:first-child,
+.suggested-card-actions > .button:nth-child(2):last-child {
+  grid-column: 1 / -1;
+}
 .agenda-day {
   display: grid;
   gap: 8px;
