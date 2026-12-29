@@ -344,7 +344,7 @@ export function App() {
           </span>
           <div>
             <strong>Backlog Quest</strong>
-            <small>{import.meta.env.VITE_BQ_VERSION ?? "5.0.0-alpha.5"}</small>
+            <small>{import.meta.env.VITE_BQ_VERSION}</small>
           </div>
         </div>
         <div className="topbar-actions">

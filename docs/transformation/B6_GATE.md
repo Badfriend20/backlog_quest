@@ -98,8 +98,7 @@ de error de importación; se preindexa Lista en filtros de biblioteca.
 
 ## Puerta de corte
 
-No se añaden diferimientos a Q07. B6.04 tiene gate local; CI del mismo árbol
-queda por confirmar. La aceptación física/Q12 permanece abierta. Se recomienda
+No se añaden diferimientos a Q07. B6.04 tiene gate local y CI [52560556272](https://github.com/Badfriend20/backlog_quest/actions/runs/52560556272) aprobada sobre b766561; 118+5 tests, B2–B6 en Chromium. También pasaron de nuevo localmente las regresiones B3/B4/B5/B6.01 y actualización. La aceptación física/Q12 permanece abierta. Se recomienda
 preview HTTPS en origen/scope aislado con datos sintéticos y carga manual del
 respaldo privado solo por Alberto, sin publicarlo; alternativa prueba local,
 o corte controlado con rollback previamente acordado. No publicar un build

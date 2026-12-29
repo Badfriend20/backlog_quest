@@ -80,3 +80,6 @@ evidencia reproducible y límites. Para continuar, PROGRESS y B6.04;
 no confundir conciliación técnica con aceptación física/publicación.
 
 Gate B6.04: [B6_GATE.md](B6_GATE.md), matriz de los 30 AC, mediciones, pruebas de actualización/privacidad y límites de aceptación física.
+
+Preparación B6.05: [B6_RELEASE.md](B6_RELEASE.md), build candidato, protección de
+almacenes y procedimiento de corte/rollback. No implica autorización de publicación.

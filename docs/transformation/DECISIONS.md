@@ -199,3 +199,10 @@ aceptación física.
   No implica diferimiento ni cambio de contrato. [B6_GATE.md](B6_GATE.md).
   Q12 sigue abierta; recomendar preview HTTPS aislado, sin cargar datos
   privados por terceros. No declarar aceptación física o aprobación de corte.
+
+- B6.05 preparación (no corte): metadata de versión generada por build para
+  UI, manifest y endpoint de red sin precache; allowlist del artefacto, conservar
+  4.0.6 y v6 en almacenes separados. Ensayo local con SW bloqueados confirma
+  persistencia, no instalación ni actualización legacy. Q12 todavía sin
+  aprobación; recomendación de origen HTTPS distinto y rollback por nuevo
+  commit, no force ni borrado de storage. Ver [B6_RELEASE.md](B6_RELEASE.md).

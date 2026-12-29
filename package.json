@@ -20,7 +20,7 @@
     "build:v5": "tsc -p tsconfig.v5.json && vite build --config vite.v5.config.ts",
     "preview:v5": "vite preview --config vite.v5.config.ts",
     "test:v5": "vitest run --config vite.v5.config.ts",
-    "validate:v5": "npm run format:check:v5 && npm run lint:v5 && node scripts/v5-types.mjs --check && node scripts/v5-architecture.mjs && npm run test:v5 && npm run test:conversion:v5 && npm run build:v5 && node scripts/v5-budget.mjs",
+    "validate:v5": "npm run format:check:v5 && npm run lint:v5 && node scripts/v5-types.mjs --check && node scripts/v5-architecture.mjs && npm run test:v5 && npm run test:conversion:v5 && npm run build:v5 && node scripts/v5-budget.mjs && node scripts/v5-check-release.mjs",
     "format:check:v5": "prettier --check v5/src v5/public/update-clients.js scripts/v5-*.mjs vite.v5.config.ts",
     "lint:v5": "eslint --config eslint.v5.config.js v5/src scripts/v5-*.mjs vite.v5.config.ts --max-warnings 0",
     "test:conversion:v5": "node --test scripts/v5-conversion.test.mjs"

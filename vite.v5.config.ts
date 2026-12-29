@@ -2,11 +2,27 @@ import { defineConfig } from "vitest/config";
 import react from "@vitejs/plugin-react";
 import { VitePWA } from "vite-plugin-pwa";
 
+const version = process.env.VITE_BQ_VERSION ?? "5.0.0-alpha.5";
+if (!/^5\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/.test(version)) {
+  throw new Error("Invalid Backlog Quest 5 build version");
+}
+
 export default defineConfig({
   root: "v5",
   base: "./",
+  define: { "import.meta.env.VITE_BQ_VERSION": JSON.stringify(version) },
   plugins: [
     react(),
+    {
+      name: "bq-release-metadata",
+      generateBundle() {
+        this.emitFile({
+          type: "asset",
+          fileName: "version.json",
+          source: JSON.stringify({ version, schemaVersion: 6 }) + "\n",
+        });
+      },
+    },
     VitePWA({
       registerType: "prompt",
       injectRegister: false,
@@ -14,6 +30,8 @@ export default defineConfig({
         id: "./",
         name: "Backlog Quest 5",
         short_name: "Backlog Quest",
+        description: "Backlog Quest " + version + ": planificación local de actividades.",
+        lang: "es",
         start_url: "./",
         scope: "./",
         display: "standalone",

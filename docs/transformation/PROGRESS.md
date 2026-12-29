@@ -4,9 +4,9 @@
 **Rama autoritativa para continuar:** `transformation/v5`.
 **Base funcional estable:** 4.0.6, `e9a49e9c44f000a3aa6c3e86f45f2f70adac89cb`.
 **Versión objetivo:** app 5.0, contrato v6 en runtime aislado 5.0.0-alpha.5.
-**Estado actual:** B0–B2 cerrados en diseño; B3 cerrado a su alcance técnico; B4 cerrado a su alcance técnico; B5 cerrado a su alcance técnico; B6 en progreso (B6.01–03 cerradas técnicamente; B6.04 gate local aprobado, CI/Q12 pendientes).
+**Estado actual:** B0–B2 cerrados en diseño; B3 cerrado a su alcance técnico; B4 cerrado a su alcance técnico; B5 cerrado a su alcance técnico; B6 en progreso (B6.01–04 cerradas técnicamente; B6.05 preparación en curso, Q12 pendiente).
 Gates reales B2/B3/B4/B5 en CI aprobados y capturas revisadas; aceptación física en B6.
-40 de 43 tareas cerradas en sus respectivos alcances (93%); B6.04 gate local aprobado y validación remota pendiente; B6.05–06 pendientes.
+41 de 43 tareas cerradas en sus respectivos alcances (95%); B6.04 CI aprobado, B6.05 preparación en curso; B6.06 pendiente.
 Runtime nuevo en v5/, independiente de src y dist; main sigue sirviendo 4.0.6.
 
 ## Resumen por fase
@@ -356,5 +356,14 @@ inicial intactos. 118+5 pruebas, format/lint/types/arquitectura/build aprobados.
 Chromium 360/384/412/768/1280, 6 temas, 71 capturas sintéticas, axe y 200%,
 benchmark de 1.000 juegos relacionales, y actualización real entre dos builds.
 Round-trip privado y dry-run repetidos sin cambiar los respaldos. No main ni release.
-Siguiente: verificar CI del checkpoint B6.04 y resolver Q12; preparar B6.05
+CI [52560556272](https://github.com/Badfriend20/backlog_quest/actions/runs/52560556272) aprobada sobre b766561 (gate B2–B6 completo); todas las regresiones locales también verdes. Siguiente: resolver Q12 y preparar B6.05
 sin publicación, luego B6.06 solo con corte aprobado. Aceptación física pendiente.
+
+## B6.05 · preparación (en curso, no se ha aprobado corte)
+[B6_RELEASE.md](B6_RELEASE.md): metadata de release y allowlist, ensayo local
+v4→v5→v4→v5 con dos builds y ambos almacenes intactos; se deshabilitaron
+service workers para aislar la prueba de persistencia porque la activación
+legacy no alcanzó estado activo en servidor local. No sustituye el gate
+de instalación física. Mantener versión alpha.5 y deploy de main intactos.
+Próximo: comprobar CI de preparación B6.05; resolver Q12/preview seguro y
+acordar respaldo final y rollback antes de cierre técnico y corte B6.06.

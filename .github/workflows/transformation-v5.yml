@@ -37,6 +37,11 @@ jobs:
           node scripts/v5-b6-integral-browser.mjs || status=$?
           node scripts/v5-b6-update-browser.mjs || status=$?
           exit "$status"
+      - name: B6.05 storage rollback rehearsal (no deployment)
+        run: |
+          npm run build
+          npm run check:pages
+          node scripts/v5-b6-cutover-browser.mjs
       - uses: actions/upload-artifact@v6
         if: always()
         with:

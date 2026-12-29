@@ -217,4 +217,4 @@ Ver [B6_GATE.md](B6_GATE.md) para los 30 estados por AC, nueva regresión relaci
 de 1.000 actividades, cinco anchos/seis temas, mediciones, actualizaciones reales,
 privacidad y nuevo round-trip exacto privado. Aceptación física/lector de pantalla
 y AC-28 pendientes; AC-25 parcial por diferimiento Q07, no se elimina.
-CI de este checkpoint por confirmar, no es evidencia de despliegue.
+CI [52560556272](https://github.com/Badfriend20/backlog_quest/actions/runs/52560556272) aprobada sobre b766561; no es evidencia de despliegue.

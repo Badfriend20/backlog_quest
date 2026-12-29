@@ -174,8 +174,7 @@ Checkpoint y límites: [B4_CORE.md](B4_CORE.md). B4.01–06 cerrados a su alcanc
 ## B6 · Conversión, verificación integral, corte
 
 Checkpoint en [B6_CONVERSION.md](B6_CONVERSION.md) y PROGRESS: B6.02–03
-cerradas técnicamente para la copia privada vigente; B6.01 cerrada técnicamente, B6.04–06
-pendientes. No se afirma aceptación integral ni se promociona main.
+cerradas técnicamente para la copia privada vigente; B6.01 y B6.04 cerradas técnicamente, B6.05–06 pendientes. No se afirma aceptación integral ni se promociona main.
 
 - [x] B6.01 Revisar inventario, cerrar todas las C de corte y documentar resolución de
       Ext./Fuera (equivalencia, preservación y fecha/criterio de diferimiento). Revisar diferencias
@@ -191,7 +190,7 @@ pendientes. No se afirma aceptación integral ni se promociona main.
       recarga, hechos y relaciones conciliados; confrontar resultados con original y
       revisar excepciones con Alberto. No falsificar progresos/fechas/sesiones, no incluir
       respaldo privado en código, fixtures, CI ni Pages.
-- [ ] B6.04 Validación de todo AC de corte, tests/format/lint/arquitectura/build/PWA,
+- [x] B6.04 Validación de todo AC de corte, tests/format/lint/arquitectura/build/PWA,
       navegador móvil/escritorio y accesibilidad/rendimiento; evidencia de comparación de
       flujos, prueba de aceptación física cuando disponible. Resolver Q12 (preview/corte).
 - [ ] B6.05 Preparar backup, release y rollback (conservar código/almacenamiento v4 hasta
@@ -212,6 +211,5 @@ interrupción persiste también el estado parcial sin declarar éxito. No avanza
 no terminó Bn ni se autorizó una replanificación. Si en un bloque se descubre un mejor
 enfoque, actualizar primero los contratos/decisiones afectados sin perpetuar compatibilidad.
 
-B6.04: [B6_GATE.md](B6_GATE.md), gate local integral y conversión repetida,
-pendiente verificar CI, Q12 y aceptación física. No publicar. B6.05 puede
+B6.04: [B6_GATE.md](B6_GATE.md), gate local integral y conversión repetida, CI [52560556272](https://github.com/Badfriend20/backlog_quest/actions/runs/52560556272) aprobada. Q12 y aceptación física pendientes. No publicar. B6.05 puede
 preparar el procedimiento sin efectuar el corte solo con el alcance acordado.
